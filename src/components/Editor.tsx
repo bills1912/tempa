@@ -18,7 +18,6 @@ const tema = EditorView.theme({
   '&.cm-focused .cm-cursor': { borderLeftColor: '#ff7a3d', borderLeftWidth: '2px' },
   '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': { backgroundColor: 'rgb(255 122 61 / 0.3) !important' },
   '.cm-matchingBracket': { backgroundColor: 'rgb(255 176 103 / 0.25)', outline: 'none' },
-  '.cm-scroller': { borderRadius: '20px' },
 }, { dark: true });
 const sorot = HighlightStyle.define([
   { tag: [t.keyword, t.controlKeyword, t.operatorKeyword], color: '#ff8f5a', fontWeight: '600' },
@@ -39,7 +38,7 @@ export function Editor({ nilai, ubah, bahasa, jalankan }: { nilai: string; ubah:
   ], [bahasa, jalankan]);
   return (
     <div className="h-[min(62vh,580px)] min-h-[340px] overflow-hidden rounded-[20px] shadow-melayang ring-1 ring-arang-800">
-      <CodeMirror value={nilai} onChange={ubah} extensions={ekstensi} theme="none" height="100%" className="h-full"
+      <CodeMirror value={nilai} onChange={ubah} extensions={ekstensi} theme="none" height="100%" className="gulir-gelap h-full"
         basicSetup={{ tabSize: bahasa === 'python' ? 4 : 2, foldGutter: false, highlightActiveLine: true, autocompletion: true, bracketMatching: true, closeBrackets: true }}
         aria-label="Editor kode" />
     </div>

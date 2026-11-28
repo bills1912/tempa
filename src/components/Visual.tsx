@@ -152,8 +152,13 @@ export function TanggaTier({ progres }: { progres: Progres }) {
                 const r = maks ? dapat / maks : 0;
                 return (
                   <div key={t} className={cx('relative h-8 overflow-hidden rounded-lg', maks ? 'bg-stone-100' : 'border border-dashed border-stone-200')} style={{ marginInline: (t - 1) * 3 }}>
-                    {maks > 0 && <motion.div className="absolute inset-y-0 left-0 rounded-lg bg-gradient-to-r from-bara-400 to-bara-600" initial={{ width: 0 }} animate={{ width: `${r * 100}%` }} transition={{ ...pegas, delay: 0.15 + kol * 0.08 + t * 0.05 }} />}
-                    {maks > 0 && <span className={cx('relative ml-2 text-[11px] font-extrabold leading-8', r > 0.3 ? 'text-white' : 'text-stone-400')}>T{t}</span>}
+                    {maks > 0 && <span className="absolute left-2 text-[11px] font-extrabold leading-8 text-stone-400">T{t}</span>}
+                    {maks > 0 && (
+                      <motion.div className="absolute inset-y-0 left-0 overflow-hidden rounded-lg bg-gradient-to-r from-bara-400 to-bara-600" initial={{ width: 0 }} animate={{ width: `${r * 100}%` }} transition={{ ...pegas, delay: 0.15 + kol * 0.08 + t * 0.05 }}>
+                        {/* Salinan label putih yang terpotong lebar isian: bagian yang tertutup oranye selalu terbaca. */}
+                        <span aria-hidden className="absolute left-2 whitespace-nowrap text-[11px] font-extrabold leading-8 text-white">T{t}</span>
+                      </motion.div>
+                    )}
                   </div>
                 );
               })}

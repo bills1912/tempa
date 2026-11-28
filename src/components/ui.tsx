@@ -75,12 +75,12 @@ export function Segmen<T extends string | number>({ nilai, ubah, opsi, id, kecil
 /** Tab bergaris bawah dengan indikator meluncur. */
 export function Tab<T extends string>({ nilai, ubah, opsi, id }: { nilai: T; ubah: (v: T) => void; opsi: { nilai: T; label: ReactNode }[]; id: string }) {
   return (
-    <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-stone-200">
+    <div role="tablist" className="gulir-tipis flex gap-1 overflow-x-auto overflow-y-hidden border-b border-stone-200">
       {opsi.map((o) => (
         <button key={o.nilai} role="tab" type="button" aria-selected={nilai === o.nilai} onClick={() => ubah(o.nilai)}
           className={cx('relative shrink-0 px-3.5 pb-3 pt-2 text-sm font-semibold transition-colors', nilai === o.nilai ? 'text-stone-900' : 'text-stone-500 hover:text-stone-800')}>
           {o.label}
-          {nilai === o.nilai && <motion.span layoutId={`tab-${id}`} transition={pegas} className="absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-bara-500" />}
+          {nilai === o.nilai && <motion.span layoutId={`tab-${id}`} transition={pegas} className="absolute inset-x-2 bottom-0 h-[3px] rounded-full bg-bara-500" />}
         </button>
       ))}
     </div>

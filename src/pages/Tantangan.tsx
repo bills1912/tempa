@@ -126,7 +126,7 @@ export function Tantangan() {
               </>)}
               {tab === 'solusi' && (progres.solusiDibuka[c.id] ? (<>
                 <p className="mb-3 text-sm text-stone-500">Solusi referensi — lolos semua tes{c.lang === 'python' ? ' dan lint' : ''}. Bandingkan desainnya dengan milikmu.</p>
-                <pre className="max-h-[480px] overflow-auto rounded-2xl bg-arang-900 p-4 font-mono text-[13px] leading-relaxed text-stone-100">{c.ref}</pre>
+                <pre className="gulir-gelap max-h-[480px] overflow-auto rounded-2xl bg-arang-900 p-4 font-mono text-[13px] leading-relaxed text-stone-100">{c.ref}</pre>
               </>) : (
                 <div className="flex flex-col items-start gap-3">
                   <span className="grid size-11 place-items-center rounded-2xl bg-stone-100 text-stone-500"><Lock className="size-5" /></span>
@@ -194,7 +194,7 @@ function Hasil({ hasil, rincian, tier }: { hasil: HasilJalan; rincian: RincianSk
           <tbody>{hasil.table.values.map((row, i) => <tr key={i} className="border-t border-stone-100">{row.map((v, j) => <td key={j} className="px-3 py-1.5 angka">{v === null ? 'NULL' : String(v)}</td>)}</tr>)}</tbody></table></div>
       )}
       {hasil.viz != null && <VizHasil viz={hasil.viz} />}
-      {hasil.stdout && <div className="overflow-hidden rounded-2xl bg-arang-900"><div className="flex items-center gap-2 border-b border-white/10 px-4 py-2 text-xs font-semibold text-stone-400"><Terminal className="size-3.5" /> Output</div><pre className="max-h-60 overflow-auto whitespace-pre-wrap p-4 font-mono text-xs text-stone-200">{hasil.stdout}</pre></div>}
+      {hasil.stdout && <div className="overflow-hidden rounded-2xl bg-arang-900"><div className="flex items-center gap-2 border-b border-white/10 px-4 py-2 text-xs font-semibold text-stone-400"><Terminal className="size-3.5" /> Output</div><pre className="gulir-gelap max-h-60 overflow-auto whitespace-pre-wrap p-4 font-mono text-xs text-stone-200">{hasil.stdout}</pre></div>}
     </motion.div>
   );
 }

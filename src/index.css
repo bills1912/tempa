@@ -52,6 +52,27 @@ body { @apply bg-kanvas text-stone-800 antialiased; }
 ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #ff7a3d, #e0400c); background-clip: padding-box; }
 @supports (-moz-appearance: none) { * { scrollbar-width: thin; scrollbar-color: rgb(247 90 23 / 0.5) transparent; } }
 
+/* Scrollbar tipis (strip tab): hanya horizontal, tidak memakan tinggi. */
+@supports not selector(::-webkit-scrollbar) { .gulir-tipis { scrollbar-width: thin; } }
+.gulir-tipis::-webkit-scrollbar { height: 6px; }
+.gulir-tipis::-webkit-scrollbar-thumb { border: 0; }
+
+/* Scrollbar di blok kode gelap (editor + solusi): menempel di dalam blok,
+   menjauhi sudut membulat, dan berwarna senada dengan latar arang. */
+@supports not selector(::-webkit-scrollbar) {
+  .gulir-gelap, .gulir-gelap .cm-scroller { scrollbar-width: thin; scrollbar-color: rgb(255 140 80 / 0.45) transparent; }
+}
+.gulir-gelap::-webkit-scrollbar, .gulir-gelap .cm-scroller::-webkit-scrollbar { width: 10px; height: 10px; }
+.gulir-gelap::-webkit-scrollbar-track, .gulir-gelap .cm-scroller::-webkit-scrollbar-track { background: transparent; margin: 14px; }
+.gulir-gelap::-webkit-scrollbar-corner, .gulir-gelap .cm-scroller::-webkit-scrollbar-corner { background: transparent; }
+.gulir-gelap::-webkit-scrollbar-thumb, .gulir-gelap .cm-scroller::-webkit-scrollbar-thumb {
+  background: rgb(255 140 80 / 0.35); border: 3px solid transparent; background-clip: padding-box; border-radius: 999px;
+}
+.gulir-gelap::-webkit-scrollbar-thumb:hover, .gulir-gelap .cm-scroller::-webkit-scrollbar-thumb:hover { background: rgb(255 140 80 / 0.7); background-clip: padding-box; }
+/* CodeMirror: isi selalu setinggi wadah, scroller yang menggulir (bukan halaman). */
+.gulir-gelap .cm-editor { height: 100%; }
+.gulir-gelap .cm-scroller { overflow: auto; }
+
 /* Masuk halaman (CSS agar tidak pernah tersangkut transparan) */
 @keyframes masuk-halaman { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .masuk-halaman { animation: masuk-halaman 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
