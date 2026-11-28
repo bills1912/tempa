@@ -1,0 +1,138 @@
+/** Halaman masuk / daftar / setup admin pertama / verifikasi 2 langkah — dengan Cloudflare Turnstile. */
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowLeft, Eye, EyeOff, KeyRound, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
+import { api, queryClient } from '../lib/api';
+import type { InfoSaya } from '../lib/types';
+import { Kolom, Masukan, Segmen, Tombol, cx, pegas } from '../components/ui';
+import { Turnstile, type PeganganTurnstile } from '../components/Turnstile';
+import { IlustrasiLandasan, LatarBara } from '../components/Latar';
+import { Kredit } from '../components/Kredit';
+
+type Mode = 'masuk' | 'daftar';
+
+export function Masuk({ info }: { info: InfoSaya }) {
+  const undangan = new URLSearchParams(location.search).get('undangan') ?? '';
+  const [mode, setMode] = useState<Mode>(info.perluSetup || undangan ? 'daftar' : 'masuk');
+  const [infoUndangan, setInfoUndangan] = useState<{ sah: boolean; peran?: string; untuk?: string | null } | null>(null);
+  const [tiket2fa, setTiket2fa] = useState<string | null>(null);
+  const [galat, setGalat] = useState('');
+  const [proses, setProses] = useState(false);
+  const [sukses, setSukses] = useState('');
+  const [lihatSandi, setLihatSandi] = useState(false);
+  const [token, setToken] = useState('');
+  const ts = useRef<PeganganTurnstile>(null);
+  const [f, setF] = useState({ nama: '', username: '', sandi: '', kode_setup: '', kode: '' });
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
+
+  useEffect(() => {
+    if (!undangan) return;
+    api.get<{ sah: boolean; peran?: string; untuk?: string | null }>(`/auth/undangan/${encodeURIComponent(undangan)}`).then(setInfoUndangan).catch(() => setInfoUndangan({ sah: false }));
+  }, [undangan]);
+
+  const kirim = async (e: FormEvent) => {
+    e.preventDefault();
+    setGalat(''); setSukses('');
+    if (info.turnstile && !token && !tiket2fa) { setGalat('Tunggu pemeriksaan keamanan selesai.'); return; }
+    setProses(true);
+    try {
+      if (tiket2fa) {
+        await api.post('/auth/masuk-2fa', { tiket: tiket2fa, kode: f.kode });
+      } else if (mode === 'masuk') {
+        const r = await api.post<{ perlu2fa?: boolean; tiket?: string }>('/auth/masuk', { username: f.username, sandi: f.sandi, turnstile: token });
+        if (r.perlu2fa && r.tiket) { setTiket2fa(r.tiket); setProses(false); return; }
+      } else {
+        const r = await api.post<{ masuk: boolean }>('/auth/daftar', { nama: f.nama, username: f.username, sandi: f.sandi, kode_setup: f.kode_setup, undangan, turnstile: token });
+        if (!r.masuk) { setSukses('Pendaftaran terkirim. Akun aktif setelah disetujui admin.'); setMode('masuk'); ts.current?.reset(); setProses(false); return; }
+      }
+      history.replaceState(null, '', '/');
+      await queryClient.invalidateQueries({ queryKey: ['saya'] });
+    } catch (err) {
+      setGalat((err as Error).message);
+      ts.current?.reset();
+      setProses(false);
+    }
+  };
+
+  const bolehDaftar = info.perluSetup || Boolean(undangan) || info.modePendaftaran !== 'undangan';
+  const judul = tiket2fa ? 'Verifikasi 2 langkah' : info.perluSetup ? 'Siapkan admin pertama' : mode === 'masuk' ? 'Selamat datang kembali' : 'Buat akun Tempa';
+
+  return (
+    <div className="relative min-h-dvh overflow-hidden bg-gradient-to-br from-kanvas via-bara-50/60 to-amber-50">
+      <LatarBara />
+      <div className="relative mx-auto grid min-h-dvh max-w-6xl items-center gap-10 px-5 py-10 lg:grid-cols-[1.1fr_1fr]">
+        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ ...pegas, delay: 0.05 }} className="hidden lg:block">
+          <div className="mb-6 flex items-center gap-3">
+            <img src="/logo.svg" alt="" className="size-12" />
+            <div><div className="text-2xl font-extrabold tracking-tight text-stone-900">Tempa</div><div className="text-sm font-medium text-stone-500">Bengkel skill coding from scratch</div></div>
+          </div>
+          <h1 className="max-w-lg text-[44px] font-extrabold leading-[1.05] tracking-tight text-stone-900">Tetap <span className="bg-gradient-to-r from-bara-500 to-rose-500 bg-clip-text text-transparent">vibe coding</span>, tapi fondasinya tetap tajam.</h1>
+          <p className="mt-4 max-w-md text-[17px] text-stone-600">33 tantangan bertier — Python, JavaScript, R, SQL — dengan kasus nyata: object detection, remote sensing, deep learning, MCP, dan simulasi mobil otonom.</p>
+          <IlustrasiLandasan className="mt-4 w-full max-w-md" />
+        </motion.div>
+
+        <motion.div initial={{ opacity: 0, y: 24, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={pegas} className="mx-auto w-full max-w-md">
+          <div className="mb-6 flex items-center gap-3 lg:hidden"><img src="/logo.svg" alt="" className="size-11" /><div className="text-2xl font-extrabold text-stone-900">Tempa</div></div>
+          <div className="rounded-[28px] border border-white/70 bg-white/85 p-7 shadow-melayang backdrop-blur-xl">
+            <AnimatePresence mode="wait">
+              <motion.div key={judul} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
+                <h2 className="text-2xl font-extrabold tracking-tight text-stone-900">{judul}</h2>
+                <p className="mt-1 text-sm text-stone-500">
+                  {tiket2fa ? 'Masukkan 6 angka dari aplikasi autentikator di HP Anda.'
+                    : info.perluSetup ? 'Akun pertama otomatis menjadi admin.'
+                    : infoUndangan?.sah ? `Anda diundang sebagai ${infoUndangan.peran}${infoUndangan.untuk ? ` (${infoUndangan.untuk})` : ''}.`
+                    : mode === 'masuk' ? 'Lanjutkan latihan dari titik terakhir.' : info.modePendaftaran === 'persetujuan' ? 'Akun aktif setelah disetujui admin.' : 'Mulai menempa skill hari ini.'}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+
+            {!tiket2fa && !info.perluSetup && bolehDaftar && (
+              <div className="mt-5"><Segmen id="mode-masuk" nilai={mode} ubah={(m) => { setMode(m); setGalat(''); }} opsi={[{ nilai: 'masuk', label: 'Masuk' }, { nilai: 'daftar', label: 'Daftar' }]} /></div>
+            )}
+            {undangan && infoUndangan && !infoUndangan.sah && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Tautan undangan tidak berlaku (sudah dipakai, dibatalkan, atau lewat 72 jam).</p>}
+
+            <form onSubmit={kirim} className="mt-5 space-y-4">
+              <AnimatePresence mode="popLayout" initial={false}>
+                {tiket2fa ? (
+                  <motion.div key="2fa" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
+                    <Kolom label="Kode 6 angka"><Masukan autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={7} value={f.kode} onChange={set('kode')} className="text-center text-2xl font-bold tracking-[0.4em]" /></Kolom>
+                  </motion.div>
+                ) : (
+                  <motion.div key={mode} layout initial={{ opacity: 0, x: mode === 'daftar' ? 20 : -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="space-y-4">
+                    {mode === 'daftar' && <Kolom label="Nama lengkap" wajib><Masukan value={f.nama} onChange={set('nama')} autoComplete="name" maxLength={100} required /></Kolom>}
+                    <Kolom label="Username" wajib><Masukan value={f.username} onChange={set('username')} autoComplete="username" maxLength={30} required autoFocus={mode === 'masuk'} /></Kolom>
+                    <Kolom label="Kata sandi" wajib petunjuk={mode === 'daftar' ? `Minimal ${info.perluSetup ? 12 : 8} karakter, hindari sandi umum.` : undefined}>
+                      <div className="relative">
+                        <Masukan type={lihatSandi ? 'text' : 'password'} value={f.sandi} onChange={set('sandi')} autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'} maxLength={128} required className="pr-11" />
+                        <button type="button" onClick={() => setLihatSandi((v) => !v)} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-stone-400 hover:text-stone-700" aria-label={lihatSandi ? 'Sembunyikan sandi' : 'Tampilkan sandi'}>
+                          {lihatSandi ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                        </button>
+                      </div>
+                    </Kolom>
+                    {mode === 'daftar' && info.perluKodeSetup && (
+                      <Kolom label="Kode setup" wajib petunjuk="Ada di Railway → Variables → SETUP_TOKEN."><Masukan value={f.kode_setup} onChange={set('kode_setup')} autoComplete="off" required /></Kolom>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {info.turnstile && !tiket2fa && <Turnstile ref={ts} kunciSitus={info.turnstile} aksi={mode} onToken={setToken} />}
+
+              <AnimatePresence>
+                {galat && <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto', x: [0, -8, 8, -4, 4, 0] }} exit={{ opacity: 0, height: 0 }} className="rounded-xl bg-rose-50 px-3 py-2.5 text-sm font-medium text-rose-700" role="alert">{galat}</motion.p>}
+                {sukses && <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="rounded-xl bg-emerald-50 px-3 py-2.5 text-sm font-medium text-emerald-700">{sukses}</motion.p>}
+              </AnimatePresence>
+
+              <Tombol type="submit" besar memuat={proses} className="w-full" ikon={tiket2fa ? <KeyRound className="size-4" /> : mode === 'masuk' ? <LogIn className="size-4" /> : <UserPlus className="size-4" />}>
+                {tiket2fa ? 'Verifikasi' : mode === 'masuk' ? 'Masuk' : info.perluSetup ? 'Buat akun admin' : 'Daftar'}
+              </Tombol>
+              {tiket2fa && <button type="button" onClick={() => { setTiket2fa(null); setF({ ...f, kode: '' }); }} className="mx-auto flex items-center gap-1 text-sm font-semibold text-stone-500 hover:text-stone-800"><ArrowLeft className="size-4" /> Kembali</button>}
+            </form>
+            <p className={cx('mt-5 flex items-center justify-center gap-1.5 text-xs text-stone-400')}><ShieldCheck className="size-3.5" /> Sesi terenkripsi · dilindungi CAPTCHA & pembatas percobaan</p>
+          </div>
+          <Kredit className="mt-6" />
+        </motion.div>
+      </div>
+    </div>
+  );
+}

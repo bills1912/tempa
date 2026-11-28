@@ -1,0 +1,62 @@
+import { lazy, Suspense } from 'react';
+import { Link, Route, Routes } from 'react-router';
+import { motion } from 'motion/react';
+import { Compass } from 'lucide-react';
+import { useSaya } from './lib/hooks';
+import { PenyediaBelajar, useBelajar } from './lib/belajar';
+import { useUmpan } from './components/umpan';
+import { PenyediaPerayaan } from './perayaan/Perayaan';
+import { Tata } from './components/Tata';
+import { Kosong, Tombol } from './components/ui';
+import type { Pengguna } from './lib/types';
+import { Masuk } from './pages/Masuk';
+import { Beranda } from './pages/Beranda';
+import { Peta } from './pages/Peta';
+const Tantangan = lazy(() => import('./pages/Tantangan').then((m) => ({ default: m.Tantangan })));
+import { Penempatan } from './pages/Penempatan';
+import { Skor } from './pages/Skor';
+import { Pengingat } from './pages/Pengingat';
+const Pengaturan = lazy(() => import('./pages/Pengaturan').then((m) => ({ default: m.Pengaturan })));
+const Tim = lazy(() => import('./pages/Tim').then((m) => ({ default: m.Tim })));
+import { Panduan } from './pages/Panduan';
+
+export default function App() {
+  const { data, isLoading } = useSaya();
+  const { beritahu } = useUmpan();
+  if (isLoading || !data)
+    return (
+      <div className="grid min-h-dvh place-items-center">
+        <motion.img src="/logo.svg" alt="Memuat Tempa" className="size-16" animate={{ rotate: [0, -14, 0], scale: [1, 1.08, 1] }} transition={{ repeat: Infinity, duration: 1.1 }} />
+      </div>
+    );
+  if (!data.pengguna) return <Masuk info={data} />;
+  return (
+    <PenyediaBelajar idPengguna={data.pengguna.id} beritahu={(p) => beritahu('info', p)}>
+      <Isi pengguna={data.pengguna} />
+    </PenyediaBelajar>
+  );
+}
+
+function Isi({ pengguna }: { pengguna: Pengguna }) {
+  const { progres } = useBelajar();
+  return (
+    <PenyediaPerayaan pengaturan={progres.perayaan}>
+      <Tata pengguna={pengguna}>
+        <Suspense fallback={<div className="grid h-64 place-items-center"><motion.img src="/logo.svg" alt="" className="size-10" animate={{ rotate: [0, -14, 0] }} transition={{ repeat: Infinity, duration: 0.9 }} /></div>}>
+        <Routes>
+          <Route path="/" element={<Beranda pengguna={pengguna} />} />
+          <Route path="/peta" element={<Peta />} />
+          <Route path="/tantangan/:id" element={<Tantangan />} />
+          <Route path="/penempatan" element={<Penempatan />} />
+          <Route path="/skor" element={<Skor />} />
+          <Route path="/pengingat" element={<Pengingat />} />
+          <Route path="/pengaturan" element={<Pengaturan pengguna={pengguna} />} />
+          {pengguna.peran !== 'pelajar' && <Route path="/tim" element={<Tim />} />}
+          <Route path="/panduan" element={<Panduan />} />
+          <Route path="*" element={<Kosong ikon={<Compass className="size-7" />} judul="Halaman tidak ditemukan" aksi={<Link to="/"><Tombol>Kembali ke Beranda</Tombol></Link>} />} />
+        </Routes>
+        </Suspense>
+      </Tata>
+    </PenyediaPerayaan>
+  );
+}

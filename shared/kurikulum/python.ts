@@ -1,8 +1,8 @@
 /* Kurikulum Python — Tempa. Teks [[...]] dirender sebagai kode inline. */
-(function (root) {
-  'use strict';
-  const R = String.raw;
-  const C = [];
+import type { Tantangan } from './tipe.ts';
+
+const R = String.raw;
+const C: Tantangan[] = [];
 
   C.push({
     id: 'py-oop-sensor', lang: 'python', track: 'fondasi', tier: 1, minutes: 25,
@@ -2244,5 +2244,4 @@ def _():
 `
   });
 
-  root.TEMPA_PY = C;
-})(typeof self !== 'undefined' ? self : globalThis);
+export default C;

@@ -1,6 +1,6 @@
 /* Runner simulasi Autopilot. CSP: script-src 'self' 'unsafe-eval'; connect-src 'none'. */
 'use strict';
-importScripts('/js/sim-core.js');
+importScripts('/runner/sim-core.js');
 const post = self.postMessage.bind(self);
 self.onmessage = (ev) => {
   const msg = ev.data;

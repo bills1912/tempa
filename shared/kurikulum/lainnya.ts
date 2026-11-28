@@ -1,11 +1,11 @@
 /* Kurikulum JavaScript, Simulasi, R, SQL + tes penempatan — Tempa. */
-(function (root) {
-  'use strict';
-  const R = String.raw;
-  const C = [];
+import type { Soal, Tantangan } from './tipe.ts';
+
+const R = String.raw;
+const C: Tantangan[] = [];
 
   /* ---------------- Simulasi Autopilot (JavaScript) ---------------- */
-  const SIM_API = [
+  const SIM_API: string[] = [
     'Kontroler [[control(s, mem)]] dipanggil 30× per detik dan mengembalikan [[{ steer, throttle }]] — keduanya −1..1. [[steer > 0]] = belok kanan, [[throttle < 0]] = rem. [[mem]] adalah objek milikmu yang bertahan antar langkah (untuk integral, filter, state machine).',
     '[[s.rays]]: 9 jarak (px, maks 220) ke tepi lintasan/rintangan pada sudut −60°, −45°, −30°, −15°, 0°, 15°, 30°, 45°, 60° (kiri → kanan; indeks 4 = lurus). [[s.speed]] px/s, [[s.progress]] 0..1, [[s.lap]], [[s.t]].'
   ];
@@ -808,7 +808,7 @@ ORDER BY a.cohort, a.month_offset;
   });
 
   /* ---------------- Tes penempatan ---------------- */
-  const PLACEMENT = [
+  const PLACEMENT: Soal[] = [
     { tier: 1, track: 'fondasi', q: 'Apa output kode berikut?', code: 'def f(x, acc=[]):\n    acc.append(x)\n    return acc\n\nf(1)\nprint(f(2))', opts: ['[2]', '[1, 2]', 'Error', '[[1], 2]'], ans: 1, why: 'Default argumen dievaluasi sekali saat def; list dipakai bersama antar panggilan (aturan B006).' },
     { tier: 1, track: 'fondasi', q: 'Penamaan mana yang sesuai PEP 8?', opts: ['class data_loader / def LoadData()', 'class DataLoader / def load_data()', 'class DATALOADER / def loadData()', 'class Data_Loader / def load-data()'], ans: 1, why: 'Kelas CapWords, fungsi & variabel snake_case.' },
     { tier: 1, track: 'data', q: 'Di R ≥ 4.1, x |> f(y) setara dengan…', opts: ['f(y, x)', 'f(x, y)', 'x(f, y)', 'f(x)(y)'], ans: 1, why: 'Native pipe menyisipkan sisi kiri sebagai argumen pertama.' },
@@ -826,6 +826,5 @@ ORDER BY a.cohort, a.month_offset;
     { tier: 5, track: 'sim', q: 'Kontroler PID stabil tiba-tiba berosilasi setelah ditambah latensi aktuator 150 ms. Langkah pertama yang paling tepat?', opts: ['Naikkan gain P', 'Turunkan gain & tambahkan feed-forward/prediksi (mis. Smith predictor) karena latensi menggerus margin fase', 'Tambahkan integral besar', 'Hapus sensor yang bising'], ans: 1, why: 'Delay menambah lag fase; gain tinggi + lag = osilasi.' }
   ];
 
-  root.TEMPA_OTHER = C;
-  root.TEMPA_PLACEMENT = PLACEMENT;
-})(typeof self !== 'undefined' ? self : globalThis);
+export { PLACEMENT };
+export default C;

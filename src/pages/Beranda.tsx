@@ -1,0 +1,115 @@
+import { Link } from 'react-router';
+import { motion } from 'motion/react';
+import { ArrowRight, CalendarCheck, Flame, Medal, Target, Timer } from 'lucide-react';
+import { useBelajar } from '../lib/belajar';
+import { BAHASA, JALUR, TANTANGAN, TIER, poinMaks, type Bahasa } from '../../shared/kurikulum/index.ts';
+import { hariBeruntun, menitMingguIni, ratingTempa, rekomendasi, statistikBahasa, statistikTier, sudahDikuasai } from '../../shared/progres.ts';
+import { AngkaNaik, Bilah, Kartu, LencanaTier, bertahap, muncul, pegas } from '../components/ui';
+import { KalenderAktivitas, TanggaTier } from '../components/Visual';
+import type { Pengguna } from '../lib/types';
+
+export function Beranda({ pengguna }: { pengguna: Pengguna }) {
+  const { progres } = useBelajar();
+  const rek = rekomendasi(progres, 4);
+  const lanjut = rek[0];
+  const rating = ratingTempa(progres);
+  const stat = [
+    { ikon: Flame, nilai: hariBeruntun(progres), label: 'hari beruntun' },
+    { ikon: Timer, nilai: menitMingguIni(progres), label: 'menit ngoding · 7 hari' },
+    { ikon: Target, nilai: TANTANGAN.filter((c) => sudahDikuasai(progres, c)).length, label: `dari ${TANTANGAN.length} dikuasai` },
+    { ikon: Medal, nilai: ([1, 2, 3, 4, 5] as const).filter((t) => statistikTier(progres, t).sertifikat).length, label: 'tier tersertifikasi' },
+  ];
+  const jam = new Date().getHours();
+  const sapa = jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang' : jam < 19 ? 'Selamat sore' : 'Selamat malam';
+
+  return (
+    <motion.div variants={bertahap(0.07)} initial="hidden" animate="show">
+      <motion.p variants={muncul} className="text-sm font-semibold text-bara-600">{sapa}, {pengguna.nama.split(' ')[0]} 👋</motion.p>
+      <div className="mt-3 grid gap-5 lg:grid-cols-[1.15fr_1fr]">
+        <motion.div variants={muncul} whileHover={{ y: -3 }} transition={pegas} className="relative overflow-hidden rounded-[28px] bg-arang-900 p-7 text-white shadow-melayang">
+          <motion.div className="absolute -right-16 -top-16 size-64 rounded-full bg-[radial-gradient(closest-side,rgb(247_90_23/0.55),transparent)]" animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 5, repeat: Infinity }} />
+          <span className="relative text-sm font-semibold text-stone-300">{progres.percobaan.length ? 'Lanjutkan dari sini' : 'Mulai dari sini'}</span>
+          {lanjut ? (
+            <div className="relative">
+              <h1 className="mt-2 text-[30px] font-extrabold leading-tight tracking-tight sm:text-[34px]">{lanjut.title}</h1>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {[BAHASA[lanjut.lang], JALUR[lanjut.track], `Tier ${lanjut.tier} · ${TIER[lanjut.tier].nama}`, `±${lanjut.minutes} menit`].map((t) => <span key={t} className="rounded-full border border-white/20 px-2.5 py-0.5 text-xs font-semibold text-stone-200">{t}</span>)}
+              </div>
+              <p className="mt-4 max-w-xl text-[15px] text-stone-300">{lanjut.kasus}</p>
+              <Link to={`/tantangan/${lanjut.id}`}>
+                <motion.span whileHover={{ x: 4 }} whileTap={{ scale: 0.96 }} transition={pegas} className="mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-gradient-to-b from-bara-400 to-bara-600 px-6 font-bold shadow-bara">
+                  Buka tantangan <ArrowRight className="size-4" />
+                </motion.span>
+              </Link>
+            </div>
+          ) : <h1 className="relative mt-2 text-3xl font-extrabold">Semua tantangan sudah dikuasai 🔥</h1>}
+        </motion.div>
+
+        <motion.div variants={muncul} className="kartu p-6">
+          <div className="flex items-end gap-4">
+            <div className="text-[64px] font-extrabold leading-none tracking-tight text-bara-600"><AngkaNaik nilai={rating} /></div>
+            <div className="pb-1.5"><div className="font-bold text-stone-800">Tempa Rating</div><div className="text-xs text-stone-500">Skor terbaik × kebugaran per bahasa — turun pelan bila jarang latihan.</div></div>
+          </div>
+          <div className="mt-6"><TanggaTier progres={progres} /></div>
+        </motion.div>
+      </div>
+
+      <motion.div variants={bertahap(0.06)} className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {stat.map((s) => (
+          <motion.div key={s.label} variants={muncul}>
+            <Kartu angkat className="flex items-center gap-4 p-5">
+              <motion.span whileHover={{ rotate: -12, scale: 1.1 }} className="grid size-12 place-items-center rounded-2xl bg-bara-50 text-bara-600"><s.ikon className="size-6" /></motion.span>
+              <div><div className="text-2xl font-extrabold text-stone-900"><AngkaNaik nilai={s.nilai} /></div><div className="text-xs font-medium text-stone-500">{s.label}</div></div>
+            </Kartu>
+          </motion.div>
+        ))}
+      </motion.div>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+        <motion.div variants={muncul} className="kartu p-6">
+          <h2 className="text-lg font-extrabold text-stone-900">Penguasaan per bahasa</h2>
+          <p className="mt-0.5 text-xs text-stone-500">Arsiran = bagian yang "berkarat" karena lama tidak latihan (kebugaran meluruh setengah tiap 30 hari).</p>
+          <div className="mt-5 space-y-4">
+            {(Object.keys(BAHASA) as Bahasa[]).map((l) => {
+              const s = statistikBahasa(progres, l);
+              return (
+                <div key={l} className="grid grid-cols-[7rem_1fr_3rem] items-center gap-3 text-sm">
+                  <span className="font-semibold text-stone-700">{BAHASA[l]} <span className="text-xs font-medium text-stone-400">{s.tierCapai ? `T${s.tierCapai}` : '—'}</span></span>
+                  <Bilah nilai={s.penguasaan} karat={s.penguasaan * (1 - s.kebugaran)} />
+                  <span className="text-right font-bold text-stone-700 angka">{Math.round(s.penguasaan * 100)}%</span>
+                </div>
+              );
+            })}
+          </div>
+          <h3 className="mt-7 flex items-center gap-2 text-sm font-bold text-stone-700"><CalendarCheck className="size-4 text-bara-500" /> Aktivitas 18 minggu</h3>
+          <div className="mt-3"><KalenderAktivitas progres={progres} /></div>
+        </motion.div>
+
+        <motion.div variants={muncul} className="kartu p-6">
+          <h2 className="text-lg font-extrabold text-stone-900">Berikutnya</h2>
+          <p className="mt-0.5 text-xs text-stone-500">
+            {progres.penempatan ? <>Rekomendasi tes penempatan: mulai dari <b>Tier {progres.penempatan.mulai} · {TIER[progres.penempatan.mulai as 1].nama}</b>.</> : <>Belum tahu mulai dari mana? <Link to="/penempatan" className="font-semibold text-bara-600 underline">Ikuti tes penempatan</Link> (±8 menit).</>}
+          </p>
+          <motion.ul variants={bertahap(0.06)} className="mt-4 space-y-2.5">
+            {rek.map((c) => (
+              <motion.li key={c.id} variants={muncul}>
+                <Link to={`/tantangan/${c.id}`}>
+                  <motion.div whileHover={{ x: 4, backgroundColor: '#fff5ed' }} transition={pegas} className="flex items-center gap-3 rounded-2xl border border-stone-200/80 p-3.5">
+                    <LencanaTier tier={c.tier} />
+                    <div className="min-w-0 flex-1"><div className="truncate text-sm font-bold text-stone-800">{c.title}</div><div className="text-xs text-stone-500">{BAHASA[c.lang]} · {JALUR[c.track]}</div></div>
+                    <span className="text-xs font-semibold text-stone-500 angka">{progres.terbaik[c.id] ? `${progres.terbaik[c.id]!.s}/${poinMaks(c)}` : `${poinMaks(c)} poin`}</span>
+                    <ArrowRight className="size-4 text-stone-300" />
+                  </motion.div>
+                </Link>
+              </motion.li>
+            ))}
+          </motion.ul>
+          <div className="mt-5 flex items-center gap-4 rounded-2xl bg-kanvas p-3">
+            <img src="/img/hero-canva.png" width={198} height={112} alt="Ilustrasi bengkel tempa: palu, kode, mobil di lintasan, jaringan neural" className="w-[132px] rounded-xl sm:w-[160px]" />
+            <p className="text-xs text-stone-500"><b className="text-stone-700">Cara pakai:</b> kerjakan tanpa AI dulu, jalankan tes, lalu bandingkan dengan solusi referensi. Petunjuk −15% skor; membuka solusi memotong skor menjadi 30%.</p>
+          </div>
+        </motion.div>
+      </div>
+    </motion.div>
+  );
+}

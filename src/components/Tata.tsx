@@ -1,0 +1,171 @@
+/** Tata letak utama: menu samping (bisa diringkas), bilah atas, sesi fokus, dan pencarian cepat (Ctrl+K). */
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { NavLink, useLocation, useNavigate } from 'react-router';
+import { AnimatePresence, motion } from 'motion/react';
+import { BellRinging, BookOpenText, ChartLineUp, Compass, GearSix, House, Medal, UsersThree } from '@phosphor-icons/react';
+import { ChevronsLeft, CloudCheck, CloudOff, CornerDownLeft, Loader2, LogOut, Menu, Search, Timer, X } from 'lucide-react';
+import { api } from '../lib/api';
+import { useBelajar } from '../lib/belajar';
+import { useDetik } from '../lib/hooks';
+import type { Pengguna } from '../lib/types';
+import { BAHASA, JALUR, TANTANGAN } from '../../shared/kurikulum/index.ts';
+import { Avatar, LencanaTier, cx, pegas } from './ui';
+import { Kredit } from './Kredit';
+
+export function Tata({ pengguna, children }: { pengguna: Pengguna; children: ReactNode }) {
+  const MENU = useMemo(() => [
+    { ke: '/', label: 'Beranda', ikon: House },
+    { ke: '/peta', label: 'Peta Skill', ikon: Compass },
+    { ke: '/penempatan', label: 'Tes Penempatan', ikon: Medal },
+    { ke: '/skor', label: 'Skor & Riwayat', ikon: ChartLineUp },
+    { ke: '/pengingat', label: 'Pengingat', ikon: BellRinging },
+    ...(pengguna.peran !== 'pelajar' ? [{ ke: '/tim', label: 'Tim', ikon: UsersThree }] : []),
+    { ke: '/pengaturan', label: 'Pengaturan', ikon: GearSix },
+    { ke: '/panduan', label: 'Panduan', ikon: BookOpenText },
+  ], [pengguna.peran]);
+  const [laci, setLaci] = useState(false);
+  const [ringkas, setRingkas] = useState(() => { try { return localStorage.getItem('tempa-menu-ringkas') === '1'; } catch { return false; } });
+  const ubahRingkas = (v: boolean) => { setRingkas(v); try { localStorage.setItem('tempa-menu-ringkas', v ? '1' : '0'); } catch { /* */ } };
+  const [cari, setCari] = useState(false);
+  const lokasi = useLocation();
+  useEffect(() => setLaci(false), [lokasi.pathname]);
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setCari((v) => !v); } };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, []);
+  const keluar = async () => { try { await api.post('/auth/keluar'); } catch { /* tetap keluar */ } window.location.replace('/'); };
+
+  const isi = (r: boolean) => (
+    <div className="flex h-full flex-col">
+      <div className={cx('flex items-center gap-3 py-6', r ? 'justify-center' : 'px-5')}>
+        <motion.img src="/logo.svg" alt="" className="size-10 shrink-0" whileHover={{ rotate: -12, scale: 1.06 }} transition={pegas} />
+        {!r && (
+          <motion.div initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} className="min-w-0 whitespace-nowrap">
+            <div className="text-[19px] font-extrabold leading-tight tracking-tight text-stone-900">Tempa</div>
+            <div className="text-xs font-medium text-stone-400">Bengkel skill coding</div>
+          </motion.div>
+        )}
+      </div>
+      <button onClick={() => setCari(true)} className={cx('mb-4 flex items-center gap-2.5 rounded-xl border border-stone-200 bg-white text-sm text-stone-400 transition hover:border-stone-300', r ? 'mx-auto size-11 justify-center' : 'mx-4 px-3 py-2.5')}
+        aria-label="Cari cepat">
+        <Search className="size-4" />{!r && <><span className="flex-1 text-left">Cari tantangan…</span><kbd className="rounded-md bg-stone-100 px-1.5 py-0.5 text-[11px] font-semibold text-stone-500">Ctrl K</kbd></>}
+      </button>
+      <nav className="flex-1 space-y-0.5 px-3">
+        {MENU.map((m) => (
+          <NavLink key={m.ke} to={m.ke} end={m.ke === '/'} title={r ? m.label : undefined} className="relative block">
+            {({ isActive }) => (
+              <span className={cx('relative flex items-center gap-3 rounded-xl py-2.5 text-[15px] font-semibold transition-colors', r ? 'justify-center' : 'px-3', isActive ? 'text-bara-800' : 'text-stone-500 hover:bg-stone-100/70 hover:text-stone-800')}>
+                {isActive && <motion.span layoutId={r ? 'menu-r' : 'menu'} transition={pegas} className="absolute inset-0 rounded-xl bg-bara-100/70" />}
+                <m.ikon className="relative size-5 shrink-0" weight={isActive ? 'duotone' : 'regular'} />
+                {!r && <span className="relative whitespace-nowrap">{m.label}</span>}
+              </span>
+            )}
+          </NavLink>
+        ))}
+      </nav>
+      <div className={cx('m-3 flex items-center gap-3 rounded-2xl bg-white p-3 shadow-lembut', r && 'flex-col p-2')}>
+        <Avatar nama={pengguna.nama} />
+        {!r && <div className="min-w-0 flex-1"><div className="truncate text-sm font-bold text-stone-800">{pengguna.nama}</div><div className="truncate text-xs capitalize text-stone-400">{pengguna.peran} · @{pengguna.username}</div></div>}
+        <button onClick={keluar} title="Keluar" aria-label="Keluar" className="rounded-lg p-2 text-stone-400 transition hover:bg-rose-50 hover:text-rose-600"><LogOut className="size-4" /></button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-dvh lg:flex">
+      <motion.aside animate={{ width: ringkas ? 88 : 264 }} transition={pegas} className="sticky top-0 hidden h-dvh shrink-0 border-r border-stone-200/70 bg-kanvas/80 backdrop-blur lg:block">
+        {isi(ringkas)}
+        <button onClick={() => ubahRingkas(!ringkas)} aria-label={ringkas ? 'Lebarkan menu' : 'Ringkas menu'}
+          className="absolute -right-3 top-8 grid size-6 place-items-center rounded-full border border-stone-200 bg-white text-stone-500 shadow-sm transition hover:text-stone-800">
+          <motion.span animate={{ rotate: ringkas ? 180 : 0 }} transition={pegas}><ChevronsLeft className="size-3.5" /></motion.span>
+        </button>
+      </motion.aside>
+
+      <AnimatePresence>
+        {laci && (
+          <motion.div className="fixed inset-0 z-50 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <div className="absolute inset-0 bg-arang-900/30" onClick={() => setLaci(false)} />
+            <motion.aside initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }} transition={pegas} className="absolute inset-y-0 left-0 w-72 bg-kanvas shadow-melayang">{isi(false)}</motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <BilahAtas bukaLaci={() => setLaci(true)} />
+        <main key={lokasi.pathname} className="masuk-halaman mx-auto w-full max-w-[1320px] flex-1 px-4 pb-10 pt-4 sm:px-6 lg:px-10">{children}</main>
+        <Kredit className="px-4 pb-6" />
+      </div>
+      <CariCepat buka={cari} tutup={() => setCari(false)} />
+    </div>
+  );
+}
+
+function BilahAtas({ bukaLaci }: { bukaLaci: () => void }) {
+  const { fokus, status, progres } = useBelajar();
+  const kini = useDetik(Boolean(fokus.mulai));
+  const detik = fokus.mulai ? Math.floor((kini - fokus.mulai) / 1000) : 0;
+  const target = progres.pengingat.durasi * 60;
+  return (
+    <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-stone-200/60 bg-kanvas/80 px-4 py-3 backdrop-blur sm:px-6 lg:px-10">
+      <button onClick={bukaLaci} className="rounded-xl p-2 text-stone-600 hover:bg-stone-100 lg:hidden" aria-label="Buka menu"><Menu className="size-5" /></button>
+      <div className="flex-1" />
+      <motion.span key={status} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="hidden items-center gap-1.5 text-xs font-semibold text-stone-400 sm:flex">
+        {status === 'menyimpan' ? <><Loader2 className="size-3.5 animate-spin" /> Menyimpan…</> : status === 'gagal' ? <><CloudOff className="size-3.5 text-rose-500" /> Belum tersinkron</> : <><CloudCheck className="size-3.5 text-emerald-500" /> Tersimpan</>}
+      </motion.span>
+      <motion.button layout whileTap={{ scale: 0.95 }} transition={pegas} onClick={() => (fokus.mulai ? fokus.matikan() : fokus.nyalakan())}
+        className={cx('relative flex h-10 items-center gap-2 overflow-hidden rounded-full px-4 text-sm font-bold', fokus.mulai ? 'bg-arang-900 text-white' : 'border border-stone-200 bg-white text-stone-700 hover:border-stone-300')}>
+        {fokus.mulai && <motion.span className="absolute inset-y-0 left-0 bg-bara-500/30" animate={{ width: `${Math.min(100, (detik / target) * 100)}%` }} />}
+        <Timer className={cx('relative size-4', fokus.mulai !== null && 'text-bara-300')} />
+        <span className="relative angka">{fokus.mulai ? `${String(Math.floor(detik / 60)).padStart(2, '0')}:${String(detik % 60).padStart(2, '0')} / ${progres.pengingat.durasi}m` : 'Mulai sesi fokus'}</span>
+      </motion.button>
+    </header>
+  );
+}
+
+function CariCepat({ buka, tutup }: { buka: boolean; tutup: () => void }) {
+  const [q, setQ] = useState('');
+  const [pilih, setPilih] = useState(0);
+  const nav = useNavigate();
+  const hasil = useMemo(() => {
+    const k = q.trim().toLowerCase();
+    return TANTANGAN.filter((c) => !k || [c.title, c.kasus, BAHASA[c.lang], JALUR[c.track], `t${c.tier}`].join(' ').toLowerCase().includes(k)).slice(0, 8);
+  }, [q]);
+  useEffect(() => { if (buka) { setQ(''); setPilih(0); } }, [buka]);
+  const pergi = (id: string) => { tutup(); nav(`/tantangan/${id}`); };
+  return (
+    <AnimatePresence>
+      {buka && (
+        <motion.div className="fixed inset-0 z-[65] flex items-start justify-center p-4 pt-[12vh]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <div className="absolute inset-0 bg-arang-900/40 backdrop-blur-[3px]" onClick={tutup} />
+          <motion.div initial={{ y: -20, scale: 0.97 }} animate={{ y: 0, scale: 1 }} exit={{ y: -10, opacity: 0 }} transition={pegas} className="relative w-full max-w-xl overflow-hidden rounded-3xl bg-white shadow-melayang">
+            <div className="flex items-center gap-3 border-b border-stone-100 px-5">
+              <Search className="size-5 text-stone-400" />
+              <input autoFocus value={q} onChange={(e) => { setQ(e.target.value); setPilih(0); }} placeholder="Cari tantangan, bahasa, atau bidang…" className="h-14 flex-1 bg-transparent text-[15px] outline-none"
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') tutup();
+                  if (e.key === 'ArrowDown') { e.preventDefault(); setPilih((p) => Math.min(hasil.length - 1, p + 1)); }
+                  if (e.key === 'ArrowUp') { e.preventDefault(); setPilih((p) => Math.max(0, p - 1)); }
+                  if (e.key === 'Enter' && hasil[pilih]) pergi(hasil[pilih].id);
+                }} />
+              <button onClick={tutup} className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100" aria-label="Tutup"><X className="size-4" /></button>
+            </div>
+            <ul className="max-h-[50vh] overflow-y-auto p-2">
+              {hasil.map((c, i) => (
+                <li key={c.id}>
+                  <button onMouseEnter={() => setPilih(i)} onClick={() => pergi(c.id)} className="relative flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left">
+                    {pilih === i && <motion.span layoutId="cari-pilih" transition={pegas} className="absolute inset-0 rounded-2xl bg-bara-50" />}
+                    <LencanaTier tier={c.tier} className="relative" />
+                    <span className="relative min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-stone-800">{c.title}</span><span className="block text-xs text-stone-400">{BAHASA[c.lang]} · {JALUR[c.track]}</span></span>
+                    {pilih === i && <CornerDownLeft className="relative size-4 text-bara-500" />}
+                  </button>
+                </li>
+              ))}
+              {!hasil.length && <li className="px-3 py-8 text-center text-sm text-stone-400">Tidak ada yang cocok.</li>}
+            </ul>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
