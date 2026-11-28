@@ -10,7 +10,7 @@ import { useRayakan } from '../perayaan/Perayaan';
 import { GAYA } from '../perayaan/konfigurasi';
 import { bersihkan, gabungkan, progresKosong, type GayaPerayaan } from '../../shared/progres.ts';
 import type { Pengguna, Sesi } from '../lib/types';
-import { Avatar, JudulHalaman, Kolom, Label, Masukan, Saklar, Segmen, Tab, Tombol, cx, pegas } from '../components/ui';
+import { Avatar, JudulHalaman, Kolom, Label, Masukan, Pilihan, Saklar, Segmen, Tab, Tombol, cx, pegas } from '../components/ui';
 import { relatif, waktu } from '../lib/format';
 
 type TabNama = 'akun' | 'perayaan' | 'data' | 'pengguna' | 'undangan' | 'keamanan';
@@ -167,6 +167,13 @@ function Data() {
   );
 }
 
+const OPSI_PERAN = [
+  { nilai: 'pelajar' as const, label: 'Pelajar', keterangan: 'Mengerjakan tantangan' },
+  { nilai: 'mentor' as const, label: 'Mentor', keterangan: 'Bisa melihat halaman Tim' },
+  { nilai: 'admin' as const, label: 'Admin', keterangan: 'Kelola pengguna & keamanan' },
+];
+type NilaiPeran = (typeof OPSI_PERAN)[number]['nilai'];
+
 /* ---------------- Admin: pengguna ---------------- */
 type BarisPengguna = { id: number; username: string; nama: string; peran: string; status: string; totp_aktif: number; dibuat: string };
 function DaftarPengguna({ saya }: { saya: Pengguna }) {
@@ -181,7 +188,7 @@ function DaftarPengguna({ saya }: { saya: Pengguna }) {
           {q.data?.map((u) => (
             <motion.tr key={u.id} layout className="border-t border-stone-100">
               <td className="px-5 py-3"><div className="flex items-center gap-3"><Avatar nama={u.nama} /><div><div className="font-semibold">{u.nama} {u.totp_aktif ? <ShieldCheck className="inline size-3.5 text-emerald-500" /> : null}</div><div className="text-xs text-stone-400">@{u.username} · sejak {u.dibuat.slice(0, 10)}</div></div></div></td>
-              <td className="px-3 py-3"><select className="input !w-auto !py-1.5" value={u.peran} disabled={u.id === saya.id} onChange={(e) => ubah(u.id, { peran: e.target.value })}><option value="pelajar">pelajar</option><option value="mentor">mentor</option><option value="admin">admin</option></select></td>
+              <td className="px-3 py-3"><Pilihan kecil label={`Peran ${u.nama}`} className="w-32" nilai={u.peran as NilaiPeran} disabled={u.id === saya.id} opsi={OPSI_PERAN} ubah={(v) => ubah(u.id, { peran: v })} /></td>
               <td className="px-3 py-3"><Label warna={u.status === 'aktif' ? 'hijau' : u.status === 'menunggu' ? 'bara' : 'merah'}>{u.status}</Label></td>
               <td className="px-5 py-3">{u.id !== saya.id && (u.status === 'aktif'
                 ? <Tombol kecil varian="hantu" onClick={() => ubah(u.id, { status: 'nonaktif' })}>Nonaktifkan</Tombol>
@@ -211,7 +218,7 @@ function Undangan() {
         <p className="mt-3 text-xs text-stone-500">Undangan: hanya lewat tautan. Persetujuan: siapa pun bisa daftar, aktif setelah disetujui. Terbuka: langsung aktif (tetap dilindungi CAPTCHA & pembatas).</p>
         <h3 className="mt-7 text-lg font-extrabold">Buat tautan undangan</h3>
         <div className="mt-3 grid grid-cols-[auto_1fr] gap-3">
-          <select className="input !w-auto" value={baru.peran} onChange={(e) => setBaru({ ...baru, peran: e.target.value })}><option value="pelajar">pelajar</option><option value="mentor">mentor</option><option value="admin">admin</option></select>
+          <Pilihan label="Peran undangan" className="w-36" nilai={baru.peran as NilaiPeran} opsi={OPSI_PERAN} ubah={(v) => setBaru({ ...baru, peran: v })} />
           <Masukan placeholder="Untuk siapa (opsional)" value={baru.untuk} onChange={(e) => setBaru({ ...baru, untuk: e.target.value })} />
         </div>
         <Tombol className="mt-3" ikon={<Link2 className="size-4" />} onClick={async () => { const r = await api.post<{ token: string }>('/admin/undangan', baru); setTautan(`${location.origin}/?undangan=${r.token}`); daftar.refetch(); }}>Buat tautan (berlaku 72 jam)</Tombol>

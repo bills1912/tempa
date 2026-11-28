@@ -9,7 +9,7 @@ import { fmt, waktu } from '../lib/format';
 
 export function Skor() {
   const { progres } = useBelajar();
-  const riwayat = progres.percobaan.slice(-60).reverse();
+  const riwayat = [...progres.percobaan].reverse();
   return (
     <motion.div variants={bertahap(0.06)} initial="hidden" animate="show">
       <JudulHalaman judul="Skor & riwayat" sub={<>Semua angka dihitung dari tes otomatis. Tempa Rating saat ini <b className="text-bara-600"><AngkaNaik nilai={ratingTempa(progres)} /></b>.</>} />
@@ -59,16 +59,19 @@ export function Skor() {
       </motion.div>
 
       <motion.div variants={muncul} className="kartu mt-5 overflow-hidden">
-        <h2 className="px-6 pt-6 text-lg font-extrabold">Riwayat percobaan</h2>
+        <div className="flex items-baseline justify-between gap-3 px-6 pt-6">
+          <h2 className="text-lg font-extrabold">Riwayat percobaan</h2>
+          {riwayat.length > 0 && <span className="text-xs font-semibold text-stone-400">{riwayat.length} percobaan terakhir</span>}
+        </div>
         {riwayat.length ? (
-          <div className="mt-3 overflow-x-auto">
+          <div className="relative mx-3 mb-3 mt-3 max-h-[420px] overflow-auto rounded-2xl border border-stone-100">
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-xs text-stone-500"><th className="px-6 py-2 font-semibold">Waktu</th><th className="px-3 py-2 font-semibold">Tantangan</th><th className="px-3 py-2 text-right font-semibold">Tes</th><th className="px-6 py-2 text-right font-semibold">Skor</th></tr></thead>
+              <thead className="sticky top-0 z-10 bg-white/95 backdrop-blur"><tr className="text-left text-xs text-stone-500 shadow-[0_1px_0_rgb(231_229_228)]"><th className="px-6 py-2 font-semibold">Waktu</th><th className="px-3 py-2 font-semibold">Tantangan</th><th className="px-3 py-2 text-right font-semibold">Tes</th><th className="px-6 py-2 text-right font-semibold">Skor</th></tr></thead>
               <tbody>
                 {riwayat.map((a, k) => {
                   const c = PER_ID.get(a.id)!;
                   return (
-                    <motion.tr key={`${a.id}${a.t}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: Math.min(0.5, k * 0.02) }} className="border-t border-stone-100 hover:bg-bara-50/40">
+                    <motion.tr key={`${a.id}${a.t}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: Math.min(0.4, k * 0.02) }} className="border-t border-stone-100 first:border-t-0 hover:bg-bara-50/40">
                       <td className="whitespace-nowrap px-6 py-2.5 text-stone-500">{waktu(a.t)}</td>
                       <td className="px-3 py-2.5"><Link to={`/tantangan/${c.id}`} className="font-semibold text-stone-800 hover:text-bara-700">{c.title}</Link> <span className="text-xs text-stone-400">{BAHASA[c.lang]}</span></td>
                       <td className="px-3 py-2.5 text-right angka">{a.p === a.n ? <CheckCircle2 className="inline size-4 text-emerald-500" /> : `${a.p}/${a.n}`}</td>

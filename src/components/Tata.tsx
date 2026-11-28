@@ -74,10 +74,10 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
 
   return (
     <div className="min-h-dvh lg:flex">
-      <motion.aside animate={{ width: ringkas ? 88 : 264 }} transition={pegas} className="sticky top-0 hidden h-dvh shrink-0 border-r border-stone-200/70 bg-kanvas/80 backdrop-blur lg:block">
+      <motion.aside animate={{ width: ringkas ? 88 : 264 }} transition={pegas} className="sticky top-0 z-40 hidden h-dvh shrink-0 border-r border-stone-200/70 bg-kanvas/80 backdrop-blur lg:block">
         {isi(ringkas)}
         <button onClick={() => ubahRingkas(!ringkas)} aria-label={ringkas ? 'Lebarkan menu' : 'Ringkas menu'}
-          className="absolute -right-3 top-8 grid size-6 place-items-center rounded-full border border-stone-200 bg-white text-stone-500 shadow-sm transition hover:text-stone-800">
+          className="absolute -right-3 top-8 z-10 grid size-6 place-items-center rounded-full border border-stone-200 bg-white text-stone-500 shadow-sm transition hover:text-stone-800">
           <motion.span animate={{ rotate: ringkas ? 180 : 0 }} transition={pegas}><ChevronsLeft className="size-3.5" /></motion.span>
         </button>
       </motion.aside>

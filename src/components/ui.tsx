@@ -2,9 +2,10 @@
  * Komponen tampilan dasar. Ubah gaya di sini, seluruh aplikasi ikut berubah.
  * Semua interaksi memakai pegas (spring) yang sama agar terasa konsisten.
  */
-import { forwardRef, useEffect, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useTransform, type HTMLMotionProps } from 'motion/react';
-import { Loader2, X } from 'lucide-react';
+import { Check, ChevronDown, Loader2, X } from 'lucide-react';
 import { inisial, warnaAvatar } from '../lib/format';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
@@ -202,5 +203,90 @@ export function JudulHalaman({ judul, sub, aksi }: { judul: ReactNode; sub?: Rea
       </div>
       {aksi}
     </div>
+  );
+}
+
+/* ---------- Pilihan (dropdown kustom, pengganti <select>) ----------
+ * Daftar dirender lewat portal agar tidak terpotong oleh tabel/kontainer yang ber-overflow.
+ * Keyboard: ↑/↓ memilih, Enter/Spasi membuka & memilih, Esc menutup. */
+export type OpsiPilihan<T extends string> = { nilai: T; label: ReactNode; keterangan?: ReactNode };
+export function Pilihan<T extends string>({ nilai, ubah, opsi, disabled, kecil, className, label }: {
+  nilai: T; ubah: (v: T) => void; opsi: OpsiPilihan<T>[]; disabled?: boolean; kecil?: boolean; className?: string; label?: string;
+}) {
+  const [buka, setBuka] = useState(false);
+  const [sorot, setSorot] = useState(0);
+  const [pos, setPos] = useState<{ left: number; top: number; width: number; atas: boolean } | null>(null);
+  const tombol = useRef<HTMLButtonElement>(null);
+  const daftar = useRef<HTMLUListElement>(null);
+  const terpilih = opsi.find((o) => o.nilai === nilai);
+
+  const hitungPosisi = () => {
+    const r = tombol.current?.getBoundingClientRect();
+    if (!r) return;
+    const tinggi = Math.min(280, opsi.length * 44 + 12);
+    const atas = window.innerHeight - r.bottom < tinggi + 12 && r.top > tinggi + 12;
+    const lebar = Math.max(r.width, 220);
+    setPos({ left: Math.min(r.left, window.innerWidth - lebar - 8), top: atas ? r.top - 6 : r.bottom + 6, width: lebar, atas });
+  };
+  const bukaDaftar = () => { if (disabled) return; hitungPosisi(); setSorot(Math.max(0, opsi.findIndex((o) => o.nilai === nilai))); setBuka(true); };
+  const pilih = (v: T) => { ubah(v); setBuka(false); tombol.current?.focus(); };
+
+  useEffect(() => {
+    if (!buka) return;
+    const tutup = (e: Event) => { const t = e.target as Node; if (!tombol.current?.contains(t) && !daftar.current?.contains(t)) setBuka(false); };
+    const geser = (e: Event) => { if (!daftar.current?.contains(e.target as Node)) setBuka(false); };
+    document.addEventListener('pointerdown', tutup);
+    window.addEventListener('scroll', geser, true);
+    window.addEventListener('resize', geser);
+    return () => { document.removeEventListener('pointerdown', tutup); window.removeEventListener('scroll', geser, true); window.removeEventListener('resize', geser); };
+  }, [buka]);
+
+  const tekan = (e: React.KeyboardEvent) => {
+    if (disabled) return;
+    if (!buka && ['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); bukaDaftar(); return; }
+    if (!buka) return;
+    if (e.key === 'Escape') { e.preventDefault(); setBuka(false); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); setSorot((s) => Math.min(opsi.length - 1, s + 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setSorot((s) => Math.max(0, s - 1)); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const o = opsi[sorot]; if (o) pilih(o.nilai); }
+    else if (e.key === 'Tab') setBuka(false);
+  };
+
+  return (
+    <>
+      <motion.button ref={tombol} type="button" disabled={disabled} onClick={() => (buka ? setBuka(false) : bukaDaftar())} onKeyDown={tekan}
+        whileTap={disabled ? undefined : { scale: 0.97 }} transition={pegas}
+        aria-haspopup="listbox" aria-expanded={buka} aria-label={label}
+        className={cx('inline-flex items-center justify-between gap-2 rounded-xl border bg-white text-left font-semibold text-stone-700 transition',
+          kecil ? 'h-8 px-2.5 text-[13px]' : 'h-10 px-3.5 text-sm',
+          buka ? 'border-bara-400 ring-4 ring-bara-100' : 'border-stone-200 hover:border-stone-300',
+          disabled && 'cursor-not-allowed bg-stone-50 text-stone-400', className)}>
+        <span className="truncate capitalize">{terpilih?.label ?? '—'}</span>
+        <motion.span animate={{ rotate: buka ? 180 : 0 }} transition={pegas} className="text-stone-400"><ChevronDown className="size-4" /></motion.span>
+      </motion.button>
+      {createPortal(
+        <AnimatePresence>
+          {buka && pos && (
+            <motion.ul ref={daftar} role="listbox" tabIndex={-1}
+              initial={{ opacity: 0, y: pos.atas ? 6 : -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: pos.atas ? 4 : -4, scale: 0.98, transition: { duration: 0.12 } }} transition={pegas}
+              style={{ position: 'fixed', left: pos.left, width: pos.width, ...(pos.atas ? { bottom: window.innerHeight - pos.top } : { top: pos.top }), transformOrigin: pos.atas ? 'bottom' : 'top' }}
+              className="z-[90] max-h-[280px] overflow-y-auto rounded-2xl border border-stone-200 bg-white p-1.5 shadow-melayang">
+              {opsi.map((o, i) => (
+                <li key={o.nilai} role="option" aria-selected={o.nilai === nilai} onMouseEnter={() => setSorot(i)} onClick={() => pilih(o.nilai)}
+                  className="relative flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2.5 text-sm">
+                  {sorot === i && <motion.span layoutId={`pilihan-sorot-${label ?? ''}`} transition={pegas} className="absolute inset-0 rounded-xl bg-bara-50" />}
+                  <span className="relative min-w-0 flex-1">
+                    <span className={cx('block capitalize', o.nilai === nilai ? 'font-bold text-bara-700' : 'font-medium text-stone-700')}>{o.label}</span>
+                    {o.keterangan && <span className="block text-xs text-stone-400">{o.keterangan}</span>}
+                  </span>
+                  {o.nilai === nilai && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={pegas} className="relative text-bara-600"><Check className="size-4" strokeWidth={3} /></motion.span>}
+                </li>
+              ))}
+            </motion.ul>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
+    </>
   );
 }
