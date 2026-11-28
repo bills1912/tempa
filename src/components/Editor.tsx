@@ -10,24 +10,24 @@ import { tags as t } from '@lezer/highlight';
 import type { Bahasa } from '../../shared/kurikulum/index.ts';
 
 const tema = EditorView.theme({
-  '&': { backgroundColor: '#17110e', color: '#f3e9e2', borderRadius: '20px' },
-  '.cm-content': { caretColor: '#ff7a3d', padding: '14px 0' },
-  '.cm-gutters': { backgroundColor: '#17110e', color: '#7a675d', border: 'none', paddingLeft: '8px' },
-  '.cm-activeLine': { backgroundColor: 'rgb(255 122 61 / 0.07)' },
-  '.cm-activeLineGutter': { backgroundColor: 'transparent', color: '#ffb067' },
-  '&.cm-focused .cm-cursor': { borderLeftColor: '#ff7a3d', borderLeftWidth: '2px' },
-  '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': { backgroundColor: 'rgb(255 122 61 / 0.3) !important' },
-  '.cm-matchingBracket': { backgroundColor: 'rgb(255 176 103 / 0.25)', outline: 'none' },
+  '&': { backgroundColor: 'var(--arang-900)', color: '#eef0f4', borderRadius: '20px' },
+  '.cm-content': { caretColor: 'var(--a-400)', padding: '14px 0' },
+  '.cm-gutters': { backgroundColor: 'var(--arang-900)', color: '#6b7280', border: 'none', paddingLeft: '8px' },
+  '.cm-activeLine': { backgroundColor: 'color-mix(in oklab, var(--a-400) 9%, transparent)' },
+  '.cm-activeLineGutter': { backgroundColor: 'transparent', color: 'var(--a-300)' },
+  '&.cm-focused .cm-cursor': { borderLeftColor: 'var(--a-400)', borderLeftWidth: '2px' },
+  '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': { backgroundColor: 'color-mix(in oklab, var(--a-400) 30%, transparent) !important' },
+  '.cm-matchingBracket': { backgroundColor: 'color-mix(in oklab, var(--a-300) 25%, transparent)', outline: 'none' },
 }, { dark: true });
 const sorot = HighlightStyle.define([
-  { tag: [t.keyword, t.controlKeyword, t.operatorKeyword], color: '#ff8f5a', fontWeight: '600' },
+  { tag: [t.keyword, t.controlKeyword, t.operatorKeyword], color: 'var(--a-300)', fontWeight: '600' },
   { tag: [t.string, t.special(t.string)], color: '#a7d98a' },
   { tag: [t.number, t.bool, t.null], color: '#f7c873' },
-  { tag: [t.comment], color: '#7d6a5f', fontStyle: 'italic' },
+  { tag: [t.comment], color: '#7b8394', fontStyle: 'italic' },
   { tag: [t.function(t.variableName), t.function(t.propertyName)], color: '#7cc7ff' },
   { tag: [t.definition(t.variableName), t.className], color: '#ffd08a' },
   { tag: [t.propertyName], color: '#e7c6ff' },
-  { tag: [t.operator, t.punctuation], color: '#cdb9ad' },
+  { tag: [t.operator, t.punctuation], color: '#b7bdc8' },
 ]);
 const BAHASA_CM = { python: () => python(), javascript: () => javascript(), sql: () => sql(), r: () => StreamLanguage.define(r) };
 

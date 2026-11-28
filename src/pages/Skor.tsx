@@ -12,7 +12,7 @@ export function Skor() {
   const riwayat = [...progres.percobaan].reverse();
   return (
     <motion.div variants={bertahap(0.06)} initial="hidden" animate="show">
-      <JudulHalaman judul="Skor & riwayat" sub={<>Semua angka dihitung dari tes otomatis. Tempa Rating saat ini <b className="text-bara-600"><AngkaNaik nilai={ratingTempa(progres)} /></b>.</>} />
+      <JudulHalaman judul="Skor & riwayat" sub={<>Semua angka dihitung dari tes otomatis. Tempa Rating saat ini <b className="text-aksen-600"><AngkaNaik nilai={ratingTempa(progres)} /></b>.</>} />
       <div className="grid gap-5 lg:grid-cols-2">
         <motion.div variants={muncul} className="kartu p-6">
           <h2 className="mb-4 text-lg font-extrabold">Per bahasa</h2>
@@ -35,11 +35,11 @@ export function Skor() {
             {DAFTAR_TIER.map((t, k) => {
               const s = statistikTier(progres, t);
               return (
-                <motion.div key={t} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: k * 0.05 }} className={cx('flex items-center gap-3 rounded-2xl border p-3', s.sertifikat ? 'border-bara-300 bg-bara-50' : 'border-stone-200')}>
+                <motion.div key={t} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: k * 0.05 }} className={cx('flex items-center gap-3 rounded-2xl border p-3', s.sertifikat ? 'border-aksen-300 bg-aksen-50' : 'border-stone-200')}>
                   <LencanaTier tier={t} />
                   <div className="min-w-0 flex-1"><div className="text-sm font-bold text-stone-800">{TIER[t].nama}</div><div className="mt-1"><Bilah nilai={s.rasio} tinggi="h-1.5" /></div></div>
                   <span className="w-12 text-right text-sm font-bold angka">{Math.round(s.rasio * 100)}%</span>
-                  {s.sertifikat ? <Award className="size-5 text-bara-500" /> : <span className="size-5" />}
+                  {s.sertifikat ? <Award className="size-5 text-aksen-500" /> : <span className="size-5" />}
                 </motion.div>
               );
             })}
@@ -66,14 +66,14 @@ export function Skor() {
         {riwayat.length ? (
           <div className="relative mx-3 mb-3 mt-3 max-h-[420px] overflow-auto rounded-2xl border border-stone-100">
             <table className="w-full text-sm">
-              <thead className="sticky top-0 z-10 bg-white/95 backdrop-blur"><tr className="text-left text-xs text-stone-500 shadow-[0_1px_0_rgb(231_229_228)]"><th className="px-6 py-2 font-semibold">Waktu</th><th className="px-3 py-2 font-semibold">Tantangan</th><th className="px-3 py-2 text-right font-semibold">Tes</th><th className="px-6 py-2 text-right font-semibold">Skor</th></tr></thead>
+              <thead className="sticky top-0 z-10 bg-permukaan/95 backdrop-blur"><tr className="text-left text-xs text-stone-500 shadow-[0_1px_0_var(--color-stone-200)]"><th className="px-6 py-2 font-semibold">Waktu</th><th className="px-3 py-2 font-semibold">Tantangan</th><th className="px-3 py-2 text-right font-semibold">Tes</th><th className="px-6 py-2 text-right font-semibold">Skor</th></tr></thead>
               <tbody>
                 {riwayat.map((a, k) => {
                   const c = PER_ID.get(a.id)!;
                   return (
-                    <motion.tr key={`${a.id}${a.t}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: Math.min(0.4, k * 0.02) }} className="border-t border-stone-100 first:border-t-0 hover:bg-bara-50/40">
+                    <motion.tr key={`${a.id}${a.t}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: Math.min(0.4, k * 0.02) }} className="border-t border-stone-100 first:border-t-0 hover:bg-aksen-50/40">
                       <td className="whitespace-nowrap px-6 py-2.5 text-stone-500">{waktu(a.t)}</td>
-                      <td className="px-3 py-2.5"><Link to={`/tantangan/${c.id}`} className="font-semibold text-stone-800 hover:text-bara-700">{c.title}</Link> <span className="text-xs text-stone-400">{BAHASA[c.lang]}</span></td>
+                      <td className="px-3 py-2.5"><Link to={`/tantangan/${c.id}`} className="font-semibold text-stone-800 hover:text-aksen-700">{c.title}</Link> <span className="text-xs text-stone-400">{BAHASA[c.lang]}{c.mode === 'cerita' ? ' · Mode Cerita' : ''}</span></td>
                       <td className="px-3 py-2.5 text-right angka">{a.p === a.n ? <CheckCircle2 className="inline size-4 text-emerald-500" /> : `${a.p}/${a.n}`}</td>
                       <td className="px-6 py-2.5 text-right font-bold angka">{a.s}</td>
                     </motion.tr>
@@ -82,7 +82,7 @@ export function Skor() {
               </tbody>
             </table>
           </div>
-        ) : <p className="px-6 pb-6 pt-2 text-sm text-stone-500">Belum ada percobaan. <Link to="/peta" className="font-semibold text-bara-600">Pilih tantangan pertama</Link>.</p>}
+        ) : <p className="px-6 pb-6 pt-2 text-sm text-stone-500">Belum ada percobaan. <Link to="/peta" className="font-semibold text-aksen-600">Pilih tantangan pertama</Link>.</p>}
       </motion.div>
     </motion.div>
   );

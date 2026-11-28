@@ -1,6 +1,5 @@
 import { lazy, Suspense } from 'react';
 import { Link, Route, Routes } from 'react-router';
-import { motion } from 'motion/react';
 import { Compass } from 'lucide-react';
 import { useSaya } from './lib/hooks';
 import { PenyediaBelajar, useBelajar } from './lib/belajar';
@@ -12,6 +11,7 @@ import type { Pengguna } from './lib/types';
 import { Masuk } from './pages/Masuk';
 import { Beranda } from './pages/Beranda';
 import { Peta } from './pages/Peta';
+import { Logo } from './components/Logo';
 const Tantangan = lazy(() => import('./pages/Tantangan').then((m) => ({ default: m.Tantangan })));
 import { Penempatan } from './pages/Penempatan';
 import { Skor } from './pages/Skor';
@@ -26,7 +26,7 @@ export default function App() {
   if (isLoading || !data)
     return (
       <div className="grid min-h-dvh place-items-center">
-        <motion.img src="/logo.svg" alt="Memuat Tempa" className="size-16" animate={{ rotate: [0, -14, 0], scale: [1, 1.08, 1] }} transition={{ repeat: Infinity, duration: 1.1 }} />
+        <Logo className="size-16" animate={{ rotate: [0, -14, 0], scale: [1, 1.08, 1] }} transition={{ repeat: Infinity, duration: 1.1 }} />
       </div>
     );
   if (!data.pengguna) return <Masuk info={data} />;
@@ -42,7 +42,7 @@ function Isi({ pengguna }: { pengguna: Pengguna }) {
   return (
     <PenyediaPerayaan pengaturan={progres.perayaan}>
       <Tata pengguna={pengguna}>
-        <Suspense fallback={<div className="grid h-64 place-items-center"><motion.img src="/logo.svg" alt="" className="size-10" animate={{ rotate: [0, -14, 0] }} transition={{ repeat: Infinity, duration: 0.9 }} /></div>}>
+        <Suspense fallback={<div className="grid h-64 place-items-center"><Logo className="size-10" animate={{ rotate: [0, -14, 0] }} transition={{ repeat: Infinity, duration: 0.9 }} /></div>}>
         <Routes>
           <Route path="/" element={<Beranda pengguna={pengguna} />} />
           <Route path="/peta" element={<Peta />} />

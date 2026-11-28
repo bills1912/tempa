@@ -6,6 +6,8 @@
 - **Kurikulum** ada di `shared/kurikulum/` (dipakai server untuk validasi dan tampilan). Tantangan baru: tambahkan ke `python.ts` / `lainnya.ts`, sertakan `ref` yang lulus semua tes dan nol catatan lint.
 - **Database**: hanya TAMBAHKAN migrasi baru di akhir array `MIGRASI` di `server/db.ts`.
 - Server dijalankan langsung dari TypeScript (Node type-stripping): jangan pakai `enum`, `namespace`, atau parameter properties; impor lokal memakai akhiran `.ts`.
+- **Mode Cerita** (soal cerita/game, terpisah dari kurikulum bertier): `shared/kurikulum/cerita*.ts`, dibuat dengan `kisah()`; tingkat `kesulitan` 1–4 (Advanced-Easy…Very Hard), skor `POIN_KISAH`, tidak ikut Tempa Rating/sertifikasi. Game papan memakai `viz({"type": "grid", ...})` dari tes Python (lihat `VizGrid` di `src/components/Visual.tsx`).
+- **Tema**: warna aksen pakai token `aksen-*`, permukaan kartu `bg-permukaan` (jangan `bg-white`), netral `stone-*` otomatis dibalik di mode gelap. Area yang selalu gelap (blok kode, hero) beri kelas `permukaan-gelap`. Palet baru: `src/index.css` + `src/lib/tema.ts` + `public/tema-awal.js`.
 - **Perayaan** (animasi saat tantangan selesai): atur di `src/perayaan/konfigurasi.ts`; panggil `useRayakan()` dari komponen mana pun; mesin partikel di `src/perayaan/partikel.ts`.
 - Setelah perubahan jalankan `npm run build` sebelum commit. Railway otomatis deploy dari cabang `main` (Dockerfile).
 

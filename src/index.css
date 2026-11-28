@@ -1,74 +1,295 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/bricolage-grotesque';
 @import '@fontsource-variable/jetbrains-mono';
 
-/* Tema Tempa: bara api (ember) di atas kanvas krem hangat. Ubah warna di sini, seluruh aplikasi ikut berubah. */
+/*
+ * TEMA TEMPA
+ * - Warna aksen: token `aksen-*` (50–950) diambil dari palet aktif [data-tema] di <html>.
+ * - Netral: skala `stone-*` ditimpa per palet (hangat/sejuk) dan DIBALIK pada mode gelap,
+ *   jadi kelas seperti text-stone-800 / bg-stone-100 otomatis benar di kedua mode.
+ * - Permukaan kartu/panel memakai `bg-permukaan` (bukan bg-white).
+ * Tambah palet baru: salin satu blok [data-tema='…'] dan daftarkan di src/lib/tema.ts.
+ */
 @theme {
-  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-judul: 'Bricolage Grotesque Variable', 'Geist Variable', ui-sans-serif, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', monospace;
-  --color-bara-50: #fff5ed;
-  --color-bara-100: #ffe7d4;
-  --color-bara-200: #ffcba8;
-  --color-bara-300: #ffa671;
-  --color-bara-400: #ff7a3d;
-  --color-bara-500: #f75a17;
-  --color-bara-600: #e0400c;
-  --color-bara-700: #b9300d;
-  --color-bara-800: #932913;
-  --color-bara-900: #772513;
-  --color-arang-800: #241a16;
-  --color-arang-900: #17110e;
-  --color-kanvas: #faf6f1;
-  --shadow-lembut: 0 1px 2px rgb(41 24 12 / 0.04), 0 4px 16px -4px rgb(41 24 12 / 0.07);
-  --shadow-melayang: 0 12px 40px -12px rgb(41 24 12 / 0.28);
-  --shadow-bara: 0 8px 30px -8px rgb(247 90 23 / 0.45);
+  --color-aksen-50: var(--a-50);
+  --color-aksen-100: var(--a-100);
+  --color-aksen-200: var(--a-200);
+  --color-aksen-300: var(--a-300);
+  --color-aksen-400: var(--a-400);
+  --color-aksen-500: var(--a-500);
+  --color-aksen-600: var(--a-600);
+  --color-aksen-700: var(--a-700);
+  --color-aksen-800: var(--a-800);
+  --color-aksen-900: var(--a-900);
+  --color-aksen-950: var(--a-950);
+  --color-stone-50: var(--n-50);
+  --color-stone-100: var(--n-100);
+  --color-stone-200: var(--n-200);
+  --color-stone-300: var(--n-300);
+  --color-stone-400: var(--n-400);
+  --color-stone-500: var(--n-500);
+  --color-stone-600: var(--n-600);
+  --color-stone-700: var(--n-700);
+  --color-stone-800: var(--n-800);
+  --color-stone-900: var(--n-900);
+  --color-stone-950: var(--n-950);
+  --color-permukaan: var(--permukaan);
+  --color-kanvas: var(--kanvas);
+  --color-arang-800: var(--arang-800);
+  --color-arang-900: var(--arang-900);
+  --shadow-lembut: var(--bayang-lembut);
+  --shadow-melayang: var(--bayang-melayang);
+  --shadow-aksen: 0 8px 30px -8px color-mix(in oklab, var(--a-500) 50%, transparent);
+}
+
+/* Palet aksen */
+:root, [data-tema='kobalt'] {
+  --a-50: #eff4ff;
+  --a-100: #dbe6fe;
+  --a-200: #bfd3fe;
+  --a-300: #93b4fd;
+  --a-400: #6090fa;
+  --a-500: #3b6cf6;
+  --a-600: #2550eb;
+  --a-700: #1d3fd8;
+  --a-800: #1e35af;
+  --a-900: #1e328a;
+  --a-950: #172154;
+  --kanvas-terang: #f4f6fb; --kanvas-gelap: #0d1016; --netral: sejuk;
+}
+[data-tema='bara'] {
+  --a-50: #fff5ed;
+  --a-100: #ffe7d4;
+  --a-200: #ffcba8;
+  --a-300: #ffa671;
+  --a-400: #ff7a3d;
+  --a-500: #f75a17;
+  --a-600: #e0400c;
+  --a-700: #b9300d;
+  --a-800: #932913;
+  --a-900: #772513;
+  --a-950: #40100a;
+  --kanvas-terang: #faf6f1; --kanvas-gelap: #12100e; --netral: hangat;
+}
+[data-tema='zamrud'] {
+  --a-50: #effcf6;
+  --a-100: #d8f7e8;
+  --a-200: #b3eed4;
+  --a-300: #7fe0b8;
+  --a-400: #45c996;
+  --a-500: #20ae7c;
+  --a-600: #138d65;
+  --a-700: #117154;
+  --a-800: #125a45;
+  --a-900: #114a3a;
+  --a-950: #062a21;
+  --kanvas-terang: #f2f7f5; --kanvas-gelap: #0c1110; --netral: sejuk;
+}
+[data-tema='anggrek'] {
+  --a-50: #f7f3ff;
+  --a-100: #efe8ff;
+  --a-200: #e1d4ff;
+  --a-300: #cbb2ff;
+  --a-400: #b084fd;
+  --a-500: #9655f8;
+  --a-600: #8336ec;
+  --a-700: #7024d0;
+  --a-800: #5e20aa;
+  --a-900: #4e1d8a;
+  --a-950: #31105d;
+  --kanvas-terang: #f6f4fb; --kanvas-gelap: #0f0d15; --netral: sejuk;
+}
+[data-tema='delima'] {
+  --a-50: #fff1f3;
+  --a-100: #ffe1e6;
+  --a-200: #ffc8d2;
+  --a-300: #ffa0b1;
+  --a-400: #fd6987;
+  --a-500: #f43b62;
+  --a-600: #e11a4f;
+  --a-700: #be0f41;
+  --a-800: #9f103d;
+  --a-900: #87123a;
+  --a-950: #4c041b;
+  --kanvas-terang: #fbf5f4; --kanvas-gelap: #130e0f; --netral: hangat;
+}
+[data-tema='grafit'] {
+  --a-50: #f6f7f9;
+  --a-100: #eceef2;
+  --a-200: #d5d9e2;
+  --a-300: #b0b8c9;
+  --a-400: #8592ab;
+  --a-500: #667491;
+  --a-600: #515c78;
+  --a-700: #434b62;
+  --a-800: #3a4153;
+  --a-900: #343947;
+  --a-950: #22252f;
+  --kanvas-terang: #f3f4f6; --kanvas-gelap: #0c0d10; --netral: sejuk;
+}
+
+/* Netral hangat (bara, delima) & sejuk (lainnya) — mode terang */
+[data-tema='bara'], [data-tema='delima'] {
+  --n-50: #fafaf9;
+  --n-100: #f5f5f4;
+  --n-200: #e7e5e4;
+  --n-300: #d6d3d1;
+  --n-400: #a8a29e;
+  --n-500: #78716c;
+  --n-600: #57534e;
+  --n-700: #44403c;
+  --n-800: #292524;
+  --n-900: #1c1917;
+  --n-950: #0c0a09;
+  --arang-900: #17110e; --arang-800: color-mix(in oklab, #17110e 85%, white);
+}
+:root, [data-tema='kobalt'], [data-tema='zamrud'], [data-tema='anggrek'], [data-tema='grafit'] {
+  --n-50: #f8f9fb;
+  --n-100: #f1f3f6;
+  --n-200: #e3e6ec;
+  --n-300: #cdd2db;
+  --n-400: #9aa2b1;
+  --n-500: #6b7383;
+  --n-600: #4f5666;
+  --n-700: #3d4350;
+  --n-800: #262a33;
+  --n-900: #171a20;
+  --n-950: #0b0d11;
+  --arang-900: #0f1218; --arang-800: color-mix(in oklab, #0f1218 85%, white);
+}
+:root { --permukaan: #ffffff; --kanvas: var(--kanvas-terang); color-scheme: light;
+  --bayang-lembut: 0 1px 2px rgb(20 24 40 / 0.04), 0 4px 16px -4px rgb(20 24 40 / 0.08);
+  --bayang-melayang: 0 12px 40px -12px rgb(20 24 40 / 0.3); }
+
+/* MODE GELAP: netral dibalik, aksen & warna status jadi rona lembut di atas permukaan gelap */
+[data-mode='gelap'][data-tema='bara'], [data-mode='gelap'][data-tema='delima'] {
+  --n-50: #1a1715;
+  --n-100: #211d1a;
+  --n-200: #332e2a;
+  --n-300: #45403b;
+  --n-400: #6b645e;
+  --n-500: #958d86;
+  --n-600: #b3aca5;
+  --n-700: #ccc6c0;
+  --n-800: #e2ddd8;
+  --n-900: #efebe7;
+  --n-950: #f9f7f5;
+  --permukaan: #1c1916;
+}
+[data-mode='gelap'][data-tema='kobalt'], [data-mode='gelap'][data-tema='zamrud'], [data-mode='gelap'][data-tema='anggrek'], [data-mode='gelap'][data-tema='grafit'], [data-mode='gelap']:not([data-tema]) {
+  --n-50: #14161b;
+  --n-100: #1a1d23;
+  --n-200: #282c35;
+  --n-300: #383d48;
+  --n-400: #5d6474;
+  --n-500: #8a91a0;
+  --n-600: #a9afbb;
+  --n-700: #c4c9d2;
+  --n-800: #dde0e6;
+  --n-900: #eceef2;
+  --n-950: #f7f8fa;
+  --permukaan: #16181d;
+}
+[data-mode='gelap'] {
+  color-scheme: dark;
+  --kanvas: var(--kanvas-gelap);
+  --bayang-lembut: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px -6px rgb(0 0 0 / 0.45);
+  --bayang-melayang: 0 16px 48px -12px rgb(0 0 0 / 0.7);
+  --color-aksen-50: color-mix(in oklab, var(--a-500) 12%, var(--permukaan));
+  --color-aksen-100: color-mix(in oklab, var(--a-500) 20%, var(--permukaan));
+  --color-aksen-200: color-mix(in oklab, var(--a-500) 32%, var(--permukaan));
+  --color-aksen-300: color-mix(in oklab, var(--a-400) 70%, var(--permukaan));
+  --color-aksen-600: var(--a-500);
+  --color-aksen-700: var(--a-300);
+  --color-aksen-800: var(--a-200);
+  --color-aksen-900: var(--a-100);
+  --color-emerald-50: color-mix(in oklab, oklch(69.6% 0.17 162.48) 12%, transparent); --color-emerald-100: color-mix(in oklab, oklch(69.6% 0.17 162.48) 20%, transparent);
+  --color-emerald-200: color-mix(in oklab, oklch(69.6% 0.17 162.48) 32%, transparent); --color-emerald-300: color-mix(in oklab, oklch(76.5% 0.177 163.223) 60%, transparent);
+  --color-emerald-600: oklch(76.5% 0.177 163.223); --color-emerald-700: oklch(84.5% 0.143 164.978); --color-emerald-800: oklch(84.5% 0.143 164.978);
+  --color-amber-50: color-mix(in oklab, oklch(76.9% 0.188 70.08) 12%, transparent); --color-amber-100: color-mix(in oklab, oklch(76.9% 0.188 70.08) 20%, transparent);
+  --color-amber-200: color-mix(in oklab, oklch(76.9% 0.188 70.08) 32%, transparent); --color-amber-300: color-mix(in oklab, oklch(82.8% 0.189 84.429) 60%, transparent);
+  --color-amber-600: oklch(82.8% 0.189 84.429); --color-amber-700: oklch(87.9% 0.169 91.605); --color-amber-800: oklch(87.9% 0.169 91.605);
+  --color-rose-50: color-mix(in oklab, oklch(64.5% 0.246 16.439) 12%, transparent); --color-rose-100: color-mix(in oklab, oklch(64.5% 0.246 16.439) 20%, transparent);
+  --color-rose-200: color-mix(in oklab, oklch(64.5% 0.246 16.439) 32%, transparent); --color-rose-300: color-mix(in oklab, oklch(71.2% 0.194 13.428) 60%, transparent);
+  --color-rose-600: oklch(71.2% 0.194 13.428); --color-rose-700: oklch(81% 0.117 11.638); --color-rose-800: oklch(81% 0.117 11.638);
+  --color-sky-50: color-mix(in oklab, oklch(68.5% 0.169 237.323) 12%, transparent); --color-sky-100: color-mix(in oklab, oklch(68.5% 0.169 237.323) 20%, transparent);
+  --color-sky-200: color-mix(in oklab, oklch(68.5% 0.169 237.323) 32%, transparent); --color-sky-300: color-mix(in oklab, oklch(74.6% 0.16 232.661) 60%, transparent);
+  --color-sky-600: oklch(74.6% 0.16 232.661); --color-sky-700: oklch(82.8% 0.111 230.318); --color-sky-800: oklch(82.8% 0.111 230.318);
+  --color-violet-50: color-mix(in oklab, oklch(60.6% 0.25 292.717) 12%, transparent); --color-violet-100: color-mix(in oklab, oklch(60.6% 0.25 292.717) 20%, transparent);
+  --color-violet-200: color-mix(in oklab, oklch(60.6% 0.25 292.717) 32%, transparent); --color-violet-300: color-mix(in oklab, oklch(70.2% 0.183 293.541) 60%, transparent);
+  --color-violet-600: oklch(70.2% 0.183 293.541); --color-violet-700: oklch(81.1% 0.111 293.571); --color-violet-800: oklch(81.1% 0.111 293.571);
+}
+
+/* Permukaan yang selalu gelap (hero, blok kode, output): netral tetap skala terang agar teks abu-abu terbaca di kedua mode. */
+[data-mode='gelap'] .permukaan-gelap {
+  --color-stone-50: #f8f9fb;
+  --color-stone-100: #f1f3f6;
+  --color-stone-200: #e3e6ec;
+  --color-stone-300: #cdd2db;
+  --color-stone-400: #9aa2b1;
+  --color-stone-500: #6b7383;
+  --color-stone-600: #4f5666;
+  --color-stone-700: #3d4350;
+  --color-stone-800: #262a33;
+  --color-stone-900: #171a20;
+  --color-stone-950: #0b0d11;
 }
 
 html { -webkit-tap-highlight-color: transparent; }
 body { @apply bg-kanvas text-stone-800 antialiased; }
-::selection { background: var(--color-bara-200); }
+/* Transisi warna lembut hanya ketika pengguna mengganti tema/mode */
+.ganti-tema, .ganti-tema *, .ganti-tema *::before, .ganti-tema *::after {
+  transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, fill 0.4s ease, box-shadow 0.4s ease !important;
+}
+h1, h2, .font-judul { font-family: var(--font-judul); font-optical-sizing: auto; letter-spacing: -0.02em; }
+::selection { background: color-mix(in oklab, var(--a-400) 35%, transparent); }
 @layer base {
   .grid > * { min-width: 0; }
-  :focus-visible { outline: 3px solid var(--color-bara-300); outline-offset: 2px; border-radius: 10px; }
+  :focus-visible { outline: 3px solid var(--color-aksen-300); outline-offset: 2px; border-radius: 10px; }
 }
 .angka { font-variant-numeric: tabular-nums; }
 
 @layer components {
   .input {
-    @apply w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-[15px] text-stone-800 outline-none transition
-      placeholder:text-stone-400 hover:border-stone-300 focus:border-bara-400 focus:ring-4 focus:ring-bara-100 disabled:bg-stone-50;
+    @apply w-full rounded-xl border border-stone-200 bg-permukaan px-3.5 py-2.5 text-[15px] text-stone-800 outline-none transition
+      placeholder:text-stone-400 hover:border-stone-300 focus:border-aksen-400 focus:ring-4 focus:ring-aksen-100 disabled:bg-stone-50;
   }
-  .kartu { @apply rounded-3xl border border-stone-200/70 bg-white shadow-lembut; }
-  .kode-inline { @apply rounded-md bg-stone-100 px-1.5 py-0.5 font-mono text-[0.85em] text-bara-800; }
+  .kartu { @apply rounded-3xl border border-stone-200/70 bg-permukaan shadow-lembut; }
+  .kode-inline { @apply rounded-md bg-stone-100 px-1.5 py-0.5 font-mono text-[0.85em] text-aksen-800; }
 }
 
 /* Scrollbar bertema bara */
 ::-webkit-scrollbar { width: 12px; height: 12px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgb(255 166 113 / 0.55), rgb(247 90 23 / 0.5));
+  background: color-mix(in oklab, var(--a-400) 55%, transparent);
   border: 2px solid transparent; background-clip: padding-box; border-radius: 999px;
 }
-::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #ff7a3d, #e0400c); background-clip: padding-box; }
-@supports (-moz-appearance: none) { * { scrollbar-width: thin; scrollbar-color: rgb(247 90 23 / 0.5) transparent; } }
+::-webkit-scrollbar-thumb:hover { background: var(--a-500); background-clip: padding-box; }
+@supports (-moz-appearance: none) { * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--a-400) 55%, transparent) transparent; } }
 
 /* Scrollbar tipis (strip tab): hanya horizontal, tidak memakan tinggi. */
 @supports not selector(::-webkit-scrollbar) { .gulir-tipis { scrollbar-width: thin; } }
-.gulir-tipis::-webkit-scrollbar { height: 6px; }
+.gulir-tipis::-webkit-scrollbar { height: 4px; }
+.gulir-tipis::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--a-400) 30%, transparent) !important; }
 .gulir-tipis::-webkit-scrollbar-thumb { border: 0; }
 
 /* Scrollbar di blok kode gelap (editor + solusi): menempel di dalam blok,
    menjauhi sudut membulat, dan berwarna senada dengan latar arang. */
 @supports not selector(::-webkit-scrollbar) {
-  .gulir-gelap, .gulir-gelap .cm-scroller { scrollbar-width: thin; scrollbar-color: rgb(255 140 80 / 0.45) transparent; }
+  .gulir-gelap, .gulir-gelap .cm-scroller { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--a-400) 45%, transparent) transparent; }
 }
 .gulir-gelap::-webkit-scrollbar, .gulir-gelap .cm-scroller::-webkit-scrollbar { width: 10px; height: 10px; }
 .gulir-gelap::-webkit-scrollbar-track, .gulir-gelap .cm-scroller::-webkit-scrollbar-track { background: transparent; margin: 14px; }
 .gulir-gelap::-webkit-scrollbar-corner, .gulir-gelap .cm-scroller::-webkit-scrollbar-corner { background: transparent; }
 .gulir-gelap::-webkit-scrollbar-thumb, .gulir-gelap .cm-scroller::-webkit-scrollbar-thumb {
-  background: rgb(255 140 80 / 0.35); border: 3px solid transparent; background-clip: padding-box; border-radius: 999px;
+  background: color-mix(in oklab, var(--a-400) 35%, transparent); border: 3px solid transparent; background-clip: padding-box; border-radius: 999px;
 }
-.gulir-gelap::-webkit-scrollbar-thumb:hover, .gulir-gelap .cm-scroller::-webkit-scrollbar-thumb:hover { background: rgb(255 140 80 / 0.7); background-clip: padding-box; }
+.gulir-gelap::-webkit-scrollbar-thumb:hover, .gulir-gelap .cm-scroller::-webkit-scrollbar-thumb:hover { background: color-mix(in oklab, var(--a-400) 70%, transparent); background-clip: padding-box; }
 /* CodeMirror: isi selalu setinggi wadah, scroller yang menggulir (bukan halaman). */
 .gulir-gelap .cm-editor { height: 100%; }
 .gulir-gelap .cm-scroller { overflow: auto; }
@@ -87,6 +308,22 @@ body { @apply bg-kanvas text-stone-800 antialiased; }
 @keyframes denyut-panas { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.85; transform: scale(1.06); } }
 .denyut-panas { animation: denyut-panas 4.5s ease-in-out infinite; }
 
+/* Ayunan palu di ilustrasi masuk. Titik putar = genggaman (290,121) dalam koordinat viewBox.
+   0° = kepala palu mendarat rata di bilah. Siklus 2 detik: diam sedikit terangkat → ancang-ancang tinggi
+   (lambat, melambat di puncak) → hantaman cepat (makin cepat) → pantul kecil → kembali. Percikan sinkron di 0,81 s. */
+.palu-ayun, .palu-diam { transform-box: view-box; transform-origin: 290px 121px; }
+.palu-diam { transform: rotate(14deg); }
+.palu-ayun { animation: palu-ayun 2s infinite; }
+@keyframes palu-ayun {
+  0%    { transform: rotate(14deg); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  29%   { transform: rotate(62deg); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.4); }
+  40.5% { transform: rotate(0deg);  animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  46%   { transform: rotate(7deg);  animation-timing-function: cubic-bezier(0.5, 0, 0.7, 1); }
+  51%   { transform: rotate(0deg);  animation-timing-function: ease-in-out; }
+  70%   { transform: rotate(0deg);  animation-timing-function: ease-in-out; }
+  100%  { transform: rotate(14deg); }
+}
+
 /* Kilau pada tombol "Jalankan" saat proses */
 @keyframes kilau { from { transform: translateX(-120%); } to { transform: translateX(220%); } }
 .kilau::after {
@@ -96,7 +333,8 @@ body { @apply bg-kanvas text-stone-800 antialiased; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .masuk-halaman, .bara, .denyut-panas, .kilau::after { animation: none !important; }
+  .masuk-halaman, .bara, .denyut-panas, .kilau::after, .palu-ayun { animation: none !important; }
+  .palu-ayun { transform: rotate(14deg); }
   .bara { display: none; }
 }
 

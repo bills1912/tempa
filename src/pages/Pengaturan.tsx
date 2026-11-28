@@ -12,22 +12,24 @@ import { bersihkan, gabungkan, progresKosong, type GayaPerayaan } from '../../sh
 import type { Pengguna, Sesi } from '../lib/types';
 import { Avatar, JudulHalaman, Kolom, Label, Masukan, Pilihan, Saklar, Segmen, Tab, Tombol, cx, pegas } from '../components/ui';
 import { relatif, waktu } from '../lib/format';
+import { PanelTampilan } from '../components/PemilihTampilan';
 
-type TabNama = 'akun' | 'perayaan' | 'data' | 'pengguna' | 'undangan' | 'keamanan';
+type TabNama = 'akun' | 'tampilan' | 'perayaan' | 'data' | 'pengguna' | 'undangan' | 'keamanan';
 
 export function Pengaturan({ pengguna }: { pengguna: Pengguna }) {
   const [tab, setTab] = useState<TabNama>('akun');
   const admin = pengguna.peran === 'admin';
   return (
     <div>
-      <JudulHalaman judul="Pengaturan" sub="Akun, keamanan, animasi perayaan, dan data progres." />
+      <JudulHalaman judul="Pengaturan" sub="Akun, keamanan, tampilan, animasi perayaan, dan data progres." />
       <div className="mb-6"><Tab id="tab-pengaturan" nilai={tab} ubah={setTab} opsi={[
-        { nilai: 'akun', label: 'Akun & keamanan' }, { nilai: 'perayaan', label: 'Perayaan' }, { nilai: 'data', label: 'Data progres' },
+        { nilai: 'akun', label: 'Akun & keamanan' }, { nilai: 'tampilan', label: 'Tampilan' }, { nilai: 'perayaan', label: 'Perayaan' }, { nilai: 'data', label: 'Data progres' },
         ...(admin ? [{ nilai: 'pengguna' as const, label: 'Pengguna' }, { nilai: 'undangan' as const, label: 'Undangan & pendaftaran' }, { nilai: 'keamanan' as const, label: 'Log keamanan' }] : []),
       ]} /></div>
       <AnimatePresence mode="wait">
         <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
           {tab === 'akun' && <Akun pengguna={pengguna} />}
+          {tab === 'tampilan' && <div className="kartu max-w-3xl p-6"><h2 className="mb-1 text-lg font-extrabold text-stone-900">Tampilan</h2><p className="mb-5 text-sm text-stone-500">Pilih mode terang, gelap, atau ikuti sistem, lalu palet warna favoritmu.</p><PanelTampilan besar /></div>}
           {tab === 'perayaan' && <Perayaan />}
           {tab === 'data' && <Data />}
           {tab === 'pengguna' && <DaftarPengguna saya={pengguna} />}
@@ -54,14 +56,14 @@ function Akun({ pengguna }: { pengguna: Pengguna }) {
       <div className="kartu p-6">
         <div className="flex items-center gap-4"><Avatar besar nama={pengguna.nama} /><div><div className="text-lg font-extrabold">{pengguna.nama}</div><div className="text-sm text-stone-500">@{pengguna.username} · <span className="capitalize">{pengguna.peran}</span></div></div></div>
         <form className="mt-6 space-y-3" onSubmit={(e) => { e.preventDefault(); ganti.mutate(); }}>
-          <h3 className="flex items-center gap-2 font-bold"><KeyRound className="size-4 text-bara-500" /> Ganti kata sandi</h3>
+          <h3 className="flex items-center gap-2 font-bold"><KeyRound className="size-4 text-aksen-500" /> Ganti kata sandi</h3>
           <Kolom label="Kata sandi lama"><Masukan type="password" autoComplete="current-password" value={sandi.lama} onChange={(e) => setSandi({ ...sandi, lama: e.target.value })} required /></Kolom>
           <Kolom label="Kata sandi baru" petunjuk={`Minimal ${pengguna.peran === 'admin' ? 12 : 8} karakter.`}><Masukan type="password" autoComplete="new-password" value={sandi.baru} onChange={(e) => setSandi({ ...sandi, baru: e.target.value })} required /></Kolom>
           <Tombol type="submit" memuat={ganti.isPending}>Simpan sandi baru</Tombol>
         </form>
       </div>
       <div className="kartu p-6">
-        <h3 className="flex items-center gap-2 font-bold"><ShieldCheck className="size-4 text-bara-500" /> Verifikasi 2 langkah</h3>
+        <h3 className="flex items-center gap-2 font-bold"><ShieldCheck className="size-4 text-aksen-500" /> Verifikasi 2 langkah</h3>
         <p className="mt-1 text-sm text-stone-500">Kode 6 angka dari Google/Microsoft Authenticator setiap kali masuk. Sangat disarankan untuk admin.</p>
         {pengguna.totp_aktif ? (
           <div className="mt-4 space-y-3"><Label warna="hijau">Aktif</Label>
@@ -78,12 +80,12 @@ function Akun({ pengguna }: { pengguna: Pengguna }) {
           </motion.div>
         ) : <Tombol varian="lembut" className="mt-4" onClick={async () => { try { setQr(await api.post('/akun/2fa/mulai')); } catch (e) { beritahu('galat', (e as Error).message); } }}>Mulai aktifkan</Tombol>}
 
-        <h3 className="mt-7 flex items-center gap-2 font-bold"><Laptop className="size-4 text-bara-500" /> Perangkat yang sedang masuk</h3>
+        <h3 className="mt-7 flex items-center gap-2 font-bold"><Laptop className="size-4 text-aksen-500" /> Perangkat yang sedang masuk</h3>
         <ul className="mt-3 space-y-2">
           <AnimatePresence>{sesi.data?.map((s) => (
             <motion.li key={s.id} layout exit={{ opacity: 0, x: 30 }} className="flex items-center gap-3 rounded-2xl border border-stone-200 p-3 text-sm">
               <Laptop className="size-4 text-stone-400" />
-              <div className="min-w-0 flex-1"><div className="font-semibold">{s.perangkat} {s.ini && <Label warna="bara">ini</Label>}</div><div className="text-xs text-stone-400">aktif {relatif(s.terakhir_aktif)} · {s.ip}</div></div>
+              <div className="min-w-0 flex-1"><div className="font-semibold">{s.perangkat} {s.ini && <Label warna="aksen">ini</Label>}</div><div className="text-xs text-stone-400">aktif {relatif(s.terakhir_aktif)} · {s.ip}</div></div>
               {!s.ini && <button onClick={async () => { await api.del(`/akun/sesi/${s.id}`); sesi.refetch(); }} className="rounded-lg p-1.5 text-stone-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Keluarkan perangkat"><LogOut className="size-4" /></button>}
             </motion.li>
           ))}</AnimatePresence>
@@ -103,7 +105,7 @@ function Perayaan() {
   return (
     <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
       <div className="kartu p-6">
-        <h3 className="flex items-center gap-2 text-lg font-extrabold"><PartyPopper className="size-5 text-bara-500" /> Animasi saat tantangan selesai</h3>
+        <h3 className="flex items-center gap-2 text-lg font-extrabold"><PartyPopper className="size-5 text-aksen-500" /> Animasi saat tantangan selesai</h3>
         <p className="mt-1 text-sm text-stone-500">Muncul saat semua tes lulus, saat rekor pribadi naik, dan saat sebuah tier tersertifikasi.</p>
         <div className="mt-5 space-y-4">
           <Saklar aktif={p.aktif} ubah={(v) => set((x) => { x.aktif = v; })} label="Aktifkan perayaan" />
@@ -114,8 +116,8 @@ function Perayaan() {
         <div className="mt-2 grid gap-3 sm:grid-cols-2">
           {(Object.keys(GAYA) as GayaPerayaan[]).map((g) => (
             <motion.button key={g} whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} transition={pegas} onClick={() => set((x) => { x.gaya = g; })}
-              className={cx('relative rounded-2xl border-2 p-4 text-left', p.gaya === g ? 'border-bara-500 bg-bara-50' : 'border-stone-200 bg-white hover:border-stone-300')}>
-              {p.gaya === g && <motion.span layoutId="gaya-pilih" transition={pegas} className="absolute right-3 top-3 size-2.5 rounded-full bg-bara-500" />}
+              className={cx('relative rounded-2xl border-2 p-4 text-left', p.gaya === g ? 'border-aksen-500 bg-aksen-50' : 'border-stone-200 bg-permukaan hover:border-stone-300')}>
+              {p.gaya === g && <motion.span layoutId="gaya-pilih" transition={pegas} className="absolute right-3 top-3 size-2.5 rounded-full bg-aksen-500" />}
               <div className="flex gap-1">{GAYA[g].warna.slice(0, 5).map((w) => <span key={w} className="size-3 rounded-full" style={{ background: w }} />)}</div>
               <div className="mt-2 font-bold text-stone-800">{GAYA[g].nama}</div>
               <div className="text-xs text-stone-500">{GAYA[g].deskripsi}</div>
@@ -189,7 +191,7 @@ function DaftarPengguna({ saya }: { saya: Pengguna }) {
             <motion.tr key={u.id} layout className="border-t border-stone-100">
               <td className="px-5 py-3"><div className="flex items-center gap-3"><Avatar nama={u.nama} /><div><div className="font-semibold">{u.nama} {u.totp_aktif ? <ShieldCheck className="inline size-3.5 text-emerald-500" /> : null}</div><div className="text-xs text-stone-400">@{u.username} · sejak {u.dibuat.slice(0, 10)}</div></div></div></td>
               <td className="px-3 py-3"><Pilihan kecil label={`Peran ${u.nama}`} className="w-32" nilai={u.peran as NilaiPeran} disabled={u.id === saya.id} opsi={OPSI_PERAN} ubah={(v) => ubah(u.id, { peran: v })} /></td>
-              <td className="px-3 py-3"><Label warna={u.status === 'aktif' ? 'hijau' : u.status === 'menunggu' ? 'bara' : 'merah'}>{u.status}</Label></td>
+              <td className="px-3 py-3"><Label warna={u.status === 'aktif' ? 'hijau' : u.status === 'menunggu' ? 'aksen' : 'merah'}>{u.status}</Label></td>
               <td className="px-5 py-3">{u.id !== saya.id && (u.status === 'aktif'
                 ? <Tombol kecil varian="hantu" onClick={() => ubah(u.id, { status: 'nonaktif' })}>Nonaktifkan</Tombol>
                 : <Tombol kecil varian="lembut" ikon={<UserCheck className="size-3.5" />} onClick={() => ubah(u.id, { status: 'aktif' })}>{u.status === 'menunggu' ? 'Setujui' : 'Aktifkan'}</Tombol>)}</td>
@@ -223,8 +225,8 @@ function Undangan() {
         </div>
         <Tombol className="mt-3" ikon={<Link2 className="size-4" />} onClick={async () => { const r = await api.post<{ token: string }>('/admin/undangan', baru); setTautan(`${location.origin}/?undangan=${r.token}`); daftar.refetch(); }}>Buat tautan (berlaku 72 jam)</Tombol>
         <AnimatePresence>{tautan && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mt-3 flex items-center gap-2 rounded-2xl bg-bara-50 p-3">
-            <code className="min-w-0 flex-1 break-all text-xs text-bara-900">{tautan}</code>
+          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mt-3 flex items-center gap-2 rounded-2xl bg-aksen-50 p-3">
+            <code className="min-w-0 flex-1 break-all text-xs text-aksen-900">{tautan}</code>
             <Tombol kecil varian="kedua" ikon={<Copy className="size-3.5" />} onClick={async () => { await navigator.clipboard.writeText(tautan); beritahu('sukses', 'Tautan disalin.'); }}>Salin</Tombol>
           </motion.div>
         )}</AnimatePresence>

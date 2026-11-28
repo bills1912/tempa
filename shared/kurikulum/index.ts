@@ -1,17 +1,24 @@
 /** Daftar lengkap tantangan + metadata tier/jalur/bahasa. Tambah tantangan baru di python.ts / lainnya.ts. */
 import PYTHON from './python.ts';
 import LAINNYA, { PLACEMENT } from './lainnya.ts';
-import type { Bahasa, Jalur, Tantangan, Tier } from './tipe.ts';
+import { KISAH, SAGA, KESULITAN } from './cerita.ts';
+import type { Bahasa, Jalur, Kesulitan, Tantangan, Tier } from './tipe.ts';
 
-export type { Bahasa, Jalur, Tantangan, Tier, Soal } from './tipe.ts';
+export type { Bahasa, Jalur, Tantangan, Tier, Soal, Kesulitan, Cerita, GayaKisah } from './tipe.ts';
+export { KISAH, SAGA, KESULITAN };
 
 export const TANTANGAN: Tantangan[] = [...PYTHON, ...LAINNYA];
 export const SOAL_PENEMPATAN = PLACEMENT;
-export const PER_ID = new Map(TANTANGAN.map((c) => [c.id, c]));
+/** Semua tantangan, termasuk Mode Cerita (KISAH). Mode Cerita TIDAK ikut rating/sertifikasi tier. */
+export const PER_ID = new Map([...TANTANGAN, ...KISAH].map((c) => [c.id, c]));
 
 /** Poin dasar per tier */
 export const POIN: Record<Tier, number> = { 1: 100, 2: 200, 3: 350, 4: 550, 5: 800 };
-export const poinMaks = (c: Tantangan) => POIN[c.tier];
+/** Poin Mode Cerita per tingkat kesulitan */
+export const POIN_KISAH: Record<Kesulitan, number> = { 1: 80, 2: 150, 3: 250, 4: 400 };
+export const poinMaks = (c: Tantangan) => (c.mode === 'cerita' && c.kesulitan ? POIN_KISAH[c.kesulitan] : POIN[c.tier]);
+/** Bintang Mode Cerita: ≥50% = 1, ≥80% = 2, 100% = 3 */
+export const bintang = (skor: number | undefined, maks: number) => (!skor ? 0 : skor >= maks ? 3 : skor >= 0.8 * maks ? 2 : skor >= 0.5 * maks ? 1 : 0);
 
 export const TIER: Record<Tier, { nama: string; sub: string }> = {
   1: { nama: 'Fondasi', sub: 'Vanilla, from scratch' },

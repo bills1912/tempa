@@ -24,10 +24,10 @@ export function Beranda({ pengguna }: { pengguna: Pengguna }) {
 
   return (
     <motion.div variants={bertahap(0.07)} initial="hidden" animate="show">
-      <motion.p variants={muncul} className="text-sm font-semibold text-bara-600">{sapa}, {pengguna.nama.split(' ')[0]} 👋</motion.p>
+      <motion.p variants={muncul} className="text-sm font-semibold text-aksen-600">{sapa}, {pengguna.nama.split(' ')[0]} 👋</motion.p>
       <div className="mt-3 grid gap-5 lg:grid-cols-[1.15fr_1fr]">
-        <motion.div variants={muncul} whileHover={{ y: -3 }} transition={pegas} className="relative overflow-hidden rounded-[28px] bg-arang-900 p-7 text-white shadow-melayang">
-          <motion.div className="absolute -right-16 -top-16 size-64 rounded-full bg-[radial-gradient(closest-side,rgb(247_90_23/0.55),transparent)]" animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 5, repeat: Infinity }} />
+        <motion.div variants={muncul} whileHover={{ y: -3 }} transition={pegas} className="permukaan-gelap relative overflow-hidden rounded-[28px] bg-arang-900 p-7 text-white shadow-melayang">
+          <motion.div className="absolute -right-16 -top-16 size-64 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--a-500)_55%,transparent),transparent)]" animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 5, repeat: Infinity }} />
           <span className="relative text-sm font-semibold text-stone-300">{progres.percobaan.length ? 'Lanjutkan dari sini' : 'Mulai dari sini'}</span>
           {lanjut ? (
             <div className="relative">
@@ -37,7 +37,7 @@ export function Beranda({ pengguna }: { pengguna: Pengguna }) {
               </div>
               <p className="mt-4 max-w-xl text-[15px] text-stone-300">{lanjut.kasus}</p>
               <Link to={`/tantangan/${lanjut.id}`}>
-                <motion.span whileHover={{ x: 4 }} whileTap={{ scale: 0.96 }} transition={pegas} className="mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-gradient-to-b from-bara-400 to-bara-600 px-6 font-bold shadow-bara">
+                <motion.span whileHover={{ x: 4 }} whileTap={{ scale: 0.96 }} transition={pegas} className="mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-gradient-to-b from-aksen-400 to-aksen-600 px-6 font-bold shadow-aksen">
                   Buka tantangan <ArrowRight className="size-4" />
                 </motion.span>
               </Link>
@@ -47,7 +47,7 @@ export function Beranda({ pengguna }: { pengguna: Pengguna }) {
 
         <motion.div variants={muncul} className="kartu p-6">
           <div className="flex items-end gap-4">
-            <div className="text-[64px] font-extrabold leading-none tracking-tight text-bara-600"><AngkaNaik nilai={rating} /></div>
+            <div className="text-[64px] font-extrabold leading-none tracking-tight text-aksen-600"><AngkaNaik nilai={rating} /></div>
             <div className="pb-1.5"><div className="font-bold text-stone-800">Tempa Rating</div><div className="text-xs text-stone-500">Skor terbaik × kebugaran per bahasa — turun pelan bila jarang latihan.</div></div>
           </div>
           <div className="mt-6"><TanggaTier progres={progres} /></div>
@@ -58,7 +58,7 @@ export function Beranda({ pengguna }: { pengguna: Pengguna }) {
         {stat.map((s) => (
           <motion.div key={s.label} variants={muncul}>
             <Kartu angkat className="flex items-center gap-4 p-5">
-              <motion.span whileHover={{ rotate: -12, scale: 1.1 }} className="grid size-12 place-items-center rounded-2xl bg-bara-50 text-bara-600"><s.ikon className="size-6" /></motion.span>
+              <motion.span whileHover={{ rotate: -12, scale: 1.1 }} className="grid size-12 place-items-center rounded-2xl bg-aksen-50 text-aksen-600"><s.ikon className="size-6" /></motion.span>
               <div><div className="text-2xl font-extrabold text-stone-900"><AngkaNaik nilai={s.nilai} /></div><div className="text-xs font-medium text-stone-500">{s.label}</div></div>
             </Kartu>
           </motion.div>
@@ -81,20 +81,20 @@ export function Beranda({ pengguna }: { pengguna: Pengguna }) {
               );
             })}
           </div>
-          <h3 className="mt-7 flex items-center gap-2 text-sm font-bold text-stone-700"><CalendarCheck className="size-4 text-bara-500" /> Aktivitas 18 minggu</h3>
+          <h3 className="mt-7 flex items-center gap-2 text-sm font-bold text-stone-700"><CalendarCheck className="size-4 text-aksen-500" /> Aktivitas 18 minggu</h3>
           <div className="mt-3"><KalenderAktivitas progres={progres} /></div>
         </motion.div>
 
         <motion.div variants={muncul} className="kartu p-6">
           <h2 className="text-lg font-extrabold text-stone-900">Berikutnya</h2>
           <p className="mt-0.5 text-xs text-stone-500">
-            {progres.penempatan ? <>Rekomendasi tes penempatan: mulai dari <b>Tier {progres.penempatan.mulai} · {TIER[progres.penempatan.mulai as 1].nama}</b>.</> : <>Belum tahu mulai dari mana? <Link to="/penempatan" className="font-semibold text-bara-600 underline">Ikuti tes penempatan</Link> (±8 menit).</>}
+            {progres.penempatan ? <>Rekomendasi tes penempatan: mulai dari <b>Tier {progres.penempatan.mulai} · {TIER[progres.penempatan.mulai as 1].nama}</b>.</> : <>Belum tahu mulai dari mana? <Link to="/penempatan" className="font-semibold text-aksen-600 underline">Ikuti tes penempatan</Link> (±8 menit).</>}
           </p>
           <motion.ul variants={bertahap(0.06)} className="mt-4 space-y-2.5">
             {rek.map((c) => (
               <motion.li key={c.id} variants={muncul}>
                 <Link to={`/tantangan/${c.id}`}>
-                  <motion.div whileHover={{ x: 4, backgroundColor: '#fff5ed' }} transition={pegas} className="flex items-center gap-3 rounded-2xl border border-stone-200/80 p-3.5">
+                  <motion.div whileHover={{ x: 4 }} transition={pegas} className="flex items-center gap-3 rounded-2xl border border-stone-200/80 p-3.5 transition-colors hover:bg-aksen-50">
                     <LencanaTier tier={c.tier} />
                     <div className="min-w-0 flex-1"><div className="truncate text-sm font-bold text-stone-800">{c.title}</div><div className="text-xs text-stone-500">{BAHASA[c.lang]} · {JALUR[c.track]}</div></div>
                     <span className="text-xs font-semibold text-stone-500 angka">{progres.terbaik[c.id] ? `${progres.terbaik[c.id]!.s}/${poinMaks(c)}` : `${poinMaks(c)} poin`}</span>

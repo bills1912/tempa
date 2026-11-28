@@ -20,7 +20,7 @@ export function Tim() {
       <JudulHalaman judul="Tim" sub="Ringkasan kemampuan setiap anggota — rating, tantangan dikuasai, dan kebiasaan latihan 7 hari terakhir." aksi={<div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" /><Masukan className="pl-9" placeholder="Cari anggota" value={cari} onChange={(e) => setCari(e.target.value)} /></div>} />
       <div className="mb-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
         <div className="kartu p-5"><div className="text-xs font-semibold text-stone-500">Anggota aktif</div><div className="text-3xl font-extrabold"><AngkaNaik nilai={data.length} /></div></div>
-        <div className="kartu p-5"><div className="text-xs font-semibold text-stone-500">Rata-rata rating</div><div className="text-3xl font-extrabold text-bara-600"><AngkaNaik nilai={rata} /></div></div>
+        <div className="kartu p-5"><div className="text-xs font-semibold text-stone-500">Rata-rata rating</div><div className="text-3xl font-extrabold text-aksen-600"><AngkaNaik nilai={rata} /></div></div>
         <div className="kartu p-5"><div className="text-xs font-semibold text-stone-500">Latihan minggu ini</div><div className="text-3xl font-extrabold"><AngkaNaik nilai={data.reduce((s, a) => s + a.menit7, 0)} /> <span className="text-sm text-stone-400">menit</span></div></div>
       </div>
       {!data.length && !q.isLoading ? <Kosong ikon={<Users className="size-7" />} judul="Belum ada anggota" teks="Undang anggota dari Pengaturan → Undangan & pendaftaran." /> : (
@@ -30,13 +30,13 @@ export function Tim() {
               {(Object.keys(BAHASA) as Bahasa[]).map((l) => <th key={l} className="px-3 py-3 text-right font-semibold">{BAHASA[l]}</th>)}<th className="px-3 py-3 text-right font-semibold">7 hari</th><th className="px-5 py-3 font-semibold">Terakhir</th></tr></thead>
             <tbody>
               {data.map((a, i) => (
-                <motion.tr key={a.id} variants={muncul} className="border-t border-stone-100 hover:bg-bara-50/40">
+                <motion.tr key={a.id} variants={muncul} className="border-t border-stone-100 hover:bg-aksen-50/40">
                   <td className="px-5 py-3 font-bold text-stone-400">{i + 1}</td>
                   <td className="px-3 py-3"><div className="flex items-center gap-3"><Avatar nama={a.nama} /><div><div className="font-semibold">{a.nama}</div><div className="text-xs text-stone-400">@{a.username} · {a.peran}</div></div></div></td>
-                  <td className="px-3 py-3 text-right font-extrabold text-bara-600 angka">{fmt(a.rating)}</td>
+                  <td className="px-3 py-3 text-right font-extrabold text-aksen-600 angka">{fmt(a.rating)}</td>
                   <td className="px-3 py-3 text-right angka">{a.dikuasai}/{a.total}</td>
                   {(Object.keys(BAHASA) as Bahasa[]).map((l) => <td key={l} className="px-3 py-3 text-right angka">{a.bahasa[l]}%</td>)}
-                  <td className="px-3 py-3 text-right angka">{a.menit7}m {a.beruntun > 1 && <Label warna="bara"><Flame className="size-3" />{a.beruntun}</Label>}</td>
+                  <td className="px-3 py-3 text-right angka">{a.menit7}m {a.beruntun > 1 && <Label warna="aksen"><Flame className="size-3" />{a.beruntun}</Label>}</td>
                   <td className="whitespace-nowrap px-5 py-3 text-xs text-stone-500">{relatif(a.terakhir)}</td>
                 </motion.tr>
               ))}

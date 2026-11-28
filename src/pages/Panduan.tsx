@@ -18,7 +18,7 @@ export function Panduan() {
       <motion.div variants={bertahap(0.06)} initial="hidden" animate="show" className="grid gap-4 md:grid-cols-2">
         {BAGIAN.map((b) => (
           <motion.div key={b.judul} variants={muncul} whileHover={{ y: -3 }} className="kartu flex gap-4 p-5">
-            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-bara-50 text-bara-600"><b.ikon className="size-5" /></span>
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-aksen-50 text-aksen-600"><b.ikon className="size-5" /></span>
             <div><h3 className="font-extrabold text-stone-900">{b.judul}</h3><p className="mt-1 text-sm text-stone-600">{b.isi}</p></div>
           </motion.div>
         ))}

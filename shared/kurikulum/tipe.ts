@@ -21,12 +21,30 @@ export type Tantangan = {
   tests?: string;
   forbid?: string[];
   pkgs?: string[];
-  viz?: 'boxes' | 'points';
+  viz?: 'boxes' | 'points' | 'grid';
   /** Level simulasi Autopilot (1–5) */
   sim?: number;
   /** SQL */
   setup?: string;
   sqlChecks?: { name: string; re: string }[];
+  /** Mode Cerita (modul game/soal cerita, terpisah dari kurikulum bertier) */
+  mode?: 'cerita';
+  kesulitan?: Kesulitan;
+  cerita?: Cerita;
+};
+
+/** 1 = Advanced-Easy, 2 = Medium, 3 = Hard, 4 = Very Hard */
+export type Kesulitan = 1 | 2 | 3 | 4;
+export type GayaKisah = 'lanjutkan' | 'teka-teki' | 'game' | 'debug';
+export type Cerita = {
+  /** id saga (lihat SAGA di cerita.ts) */
+  kisah: string;
+  bab: number;
+  /** Narasi pembuka sebelum misi (paragraf dipisah baris kosong) */
+  pembuka: string;
+  /** Narasi yang muncul setelah semua tes lulus */
+  penutup: string;
+  gaya: GayaKisah;
 };
 
 export type Soal = {

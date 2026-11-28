@@ -2,7 +2,7 @@
  * PROGRES BELAJAR — struktur data, validasi, penggabungan, dan analitik skor.
  * Dipakai bersama: server memvalidasi kiriman dengan `bersihkan()`, tampilan menghitung skor & rekomendasi.
  */
-import { BAHASA, JALUR, PER_ID, POIN, TANTANGAN, poinMaks, type Bahasa, type Jalur, type Tantangan, type Tier } from './kurikulum/index.ts';
+import { BAHASA, JALUR, PER_ID, TANTANGAN, poinMaks, type Bahasa, type Jalur, type Tantangan, type Tier } from './kurikulum/index.ts';
 
 export type GayaPerayaan = 'tempa' | 'konfeti' | 'kembang-api' | 'minimal';
 export type PengaturanPerayaan = {
@@ -128,7 +128,7 @@ export function hitungSkor(c: Tantangan, tes: HasilTes[], jumlahLint: number, pr
   const pakaiLint = c.lang === 'python' || (c.lang === 'javascript' && !c.sim);
   const fKualitas = 1 - Math.min(0.2, 0.03 * (pakaiLint ? jumlahLint : 0));
   const fSolusi = progres.solusiDibuka[c.id] ? 0.3 : 1;
-  return { n, p, lulus, fPetunjuk, fKualitas, fSolusi, skor: Math.round(POIN[c.tier] * lulus * lulus * fPetunjuk * fKualitas * fSolusi) };
+  return { n, p, lulus, fPetunjuk, fKualitas, fSolusi, skor: Math.round(poinMaks(c) * lulus * lulus * fPetunjuk * fKualitas * fSolusi) };
 }
 
 /* ---------------- Analitik ---------------- */

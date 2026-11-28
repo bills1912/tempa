@@ -91,11 +91,11 @@ function Panggung({ acara, selesai }: { acara: Acara; selesai: () => void }) {
       <motion.div className="pointer-events-none fixed inset-0 z-[80]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
         <canvas ref={kanvas} className="absolute inset-0 size-full" />
         <motion.button onClick={selesai} initial={{ y: -80, scale: 0.9 }} animate={{ y: 0, scale: 1 }} exit={{ y: -60, opacity: 0 }} transition={pegas}
-          className="pointer-events-auto absolute left-1/2 top-5 flex -translate-x-1/2 items-center gap-3 rounded-2xl bg-arang-900 py-3 pl-3 pr-5 text-left text-white shadow-melayang">
-          <motion.span initial={{ rotate: -40, scale: 0 }} animate={{ rotate: 0, scale: 1 }} transition={{ ...pegas, delay: 0.1 }} className="grid size-10 place-items-center rounded-xl bg-bara-500"><TrendingUp className="size-5" /></motion.span>
+          className="permukaan-gelap pointer-events-auto absolute left-1/2 top-5 flex -translate-x-1/2 items-center gap-3 rounded-2xl bg-arang-900 py-3 pl-3 pr-5 text-left text-white shadow-melayang">
+          <motion.span initial={{ rotate: -40, scale: 0 }} animate={{ rotate: 0, scale: 1 }} transition={{ ...pegas, delay: 0.1 }} className="grid size-10 place-items-center rounded-xl bg-aksen-500"><TrendingUp className="size-5" /></motion.span>
           <span>
             <span className="block text-sm font-extrabold">{teks}</span>
-            <span className="block text-xs text-stone-300">{acara.judul}: {acara.sebelumnya ?? 0} → <AngkaNaik nilai={acara.skor ?? 0} durasi={0.8} className="font-bold text-bara-300" /> poin</span>
+            <span className="block text-xs text-stone-300">{acara.judul}: {acara.sebelumnya ?? 0} → <AngkaNaik nilai={acara.skor ?? 0} durasi={0.8} className="font-bold text-aksen-300" /> poin</span>
           </span>
         </motion.button>
       </motion.div>
@@ -106,10 +106,10 @@ function Panggung({ acara, selesai }: { acara: Acara; selesai: () => void }) {
   return (
     <motion.div className="fixed inset-0 z-[80] grid cursor-pointer place-items-center p-4" onClick={selesai} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.25 } }}
       role="dialog" aria-live="assertive" aria-label={teks}>
-      <motion.div className="absolute inset-0 bg-arang-900/55 backdrop-blur-[3px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} />
+      <motion.div className="permukaan-gelap absolute inset-0 bg-arang-900/55 backdrop-blur-[3px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} />
       <motion.div ref={kartu} initial={{ scale: 0.7, y: 40, rotate: -2 }} animate={{ scale: 1, y: 0, rotate: 0 }} exit={{ scale: 0.9, y: 20, opacity: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-        className="relative w-full max-w-sm overflow-hidden rounded-[28px] bg-white p-7 text-center shadow-melayang">
-        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-bara-100 to-transparent" />
+        className="relative w-full max-w-sm overflow-hidden rounded-[28px] bg-permukaan p-7 text-center shadow-melayang">
+        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-aksen-100 to-transparent" />
         <div className="relative mx-auto mb-3 grid size-28 place-items-center">
           {tier ? <Medali /> : <PaluLandasan />}
         </div>
@@ -120,12 +120,12 @@ function Panggung({ acara, selesai }: { acara: Acara; selesai: () => void }) {
         {!tier && (
           <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.7, ...pegas }} className="relative mt-5 flex items-center justify-center gap-3">
             {acara.tier && <LencanaTier tier={acara.tier} />}
-            <span className="text-4xl font-extrabold text-bara-600">+<AngkaNaik nilai={acara.skor ?? 0} durasi={1} /></span>
+            <span className="text-4xl font-extrabold text-aksen-600">+<AngkaNaik nilai={acara.skor ?? 0} durasi={1} /></span>
             <span className="text-sm font-semibold text-stone-400">/ {acara.maks} poin</span>
           </motion.div>
         )}
         <motion.div className="relative mt-5 h-1 overflow-hidden rounded-full bg-stone-100">
-          <motion.div className="h-full bg-gradient-to-r from-bara-400 to-bara-600" initial={{ width: '100%' }} animate={{ width: 0 }} transition={{ duration: durasi / 1000, ease: 'linear' }} />
+          <motion.div className="h-full bg-gradient-to-r from-aksen-400 to-aksen-600" initial={{ width: '100%' }} animate={{ width: 0 }} transition={{ duration: durasi / 1000, ease: 'linear' }} />
         </motion.div>
         <p className="relative mt-2 text-xs text-stone-400">Klik di mana saja untuk lanjut</p>
       </motion.div>
@@ -159,10 +159,10 @@ function Medali() {
   return (
     <motion.div className="relative grid size-28 place-items-center" initial={{ rotateY: 180, scale: 0.3 }} animate={{ rotateY: [180, -20, 0], scale: [0.3, 1.1, 1] }} transition={{ duration: 1.1, ease: 'easeOut' }} style={{ perspective: 600 }}>
       <motion.div className="absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,#ffd08a,#ff7a3d,#f75a17,#ffd08a)]" animate={{ rotate: 360 }} transition={{ duration: 6, repeat: Infinity, ease: 'linear' }} />
-      <div className="absolute inset-2 rounded-full bg-gradient-to-br from-amber-200 via-bara-300 to-bara-600 shadow-inner" />
+      <div className="absolute inset-2 rounded-full bg-gradient-to-br from-amber-200 via-aksen-300 to-aksen-600 shadow-inner" />
       <Award className="relative size-12 text-white drop-shadow" />
       <motion.span className="absolute -right-1 top-1 text-amber-300" animate={{ scale: [0.6, 1.2, 0.6], rotate: [0, 20, 0] }} transition={{ duration: 1.6, repeat: Infinity }}><Sparkles className="size-6" /></motion.span>
-      <motion.span className="absolute -left-2 bottom-2 text-bara-400" animate={{ scale: [1, 0.6, 1] }} transition={{ duration: 1.3, repeat: Infinity }}><Flame className="size-5" /></motion.span>
+      <motion.span className="absolute -left-2 bottom-2 text-aksen-400" animate={{ scale: [1, 0.6, 1] }} transition={{ duration: 1.3, repeat: Infinity }}><Flame className="size-5" /></motion.span>
     </motion.div>
   );
 }

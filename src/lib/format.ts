@@ -10,5 +10,5 @@ export const relatif = (t: number | string | null) => {
   return `${Math.floor(d / 86400)} hari lalu`;
 };
 export const inisial = (nama: string) => nama.split(/\s+/).filter(Boolean).slice(0, 2).map((s) => s[0]!.toUpperCase()).join('') || '?';
-const WARNA = ['bg-bara-100 text-bara-800', 'bg-amber-100 text-amber-800', 'bg-emerald-100 text-emerald-800', 'bg-sky-100 text-sky-800', 'bg-violet-100 text-violet-800', 'bg-rose-100 text-rose-800'];
+const WARNA = ['bg-aksen-100 text-aksen-800', 'bg-amber-100 text-amber-800', 'bg-emerald-100 text-emerald-800', 'bg-sky-100 text-sky-800', 'bg-violet-100 text-violet-800', 'bg-rose-100 text-rose-800'];
 export const warnaAvatar = (s: string) => WARNA[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % WARNA.length]!;

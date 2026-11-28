@@ -54,14 +54,14 @@ export function Pengingat() {
       <JudulHalaman judul="Pengingat belajar" sub="Tiga lapis pengingat: notifikasi saat Tempa terbuka, acara berulang di kalender laptop (.ics), dan tugas terjadwal sistem operasi yang membuka Tempa otomatis — tetap jalan walau browser tertutup." />
       <div className="grid gap-5 lg:grid-cols-2">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="kartu p-6">
-          <h2 className="flex items-center gap-2 text-lg font-extrabold"><BellRing className="size-5 text-bara-500" /> Jadwal</h2>
+          <h2 className="flex items-center gap-2 text-lg font-extrabold"><BellRing className="size-5 text-aksen-500" /> Jadwal</h2>
           <div className="mt-4 text-[13px] font-semibold text-stone-600">Hari</div>
           <div className="mt-2 flex flex-wrap gap-2">
             {HARI.map((h, i) => {
               const on = r.hari.includes(i);
               return (
                 <motion.button key={h} whileTap={{ scale: 0.9 }} transition={pegas} onClick={() => simpan((x) => { x.hari = on ? x.hari.filter((d) => d !== i) : [...x.hari, i]; })}
-                  className={cx('h-11 w-14 rounded-xl text-sm font-bold transition-colors', on ? 'bg-arang-900 text-white' : 'border border-stone-200 bg-white text-stone-600 hover:border-stone-300')}>{h}</motion.button>
+                  className={cx('h-11 w-14 rounded-xl text-sm font-bold transition-colors', on ? 'bg-stone-900 text-permukaan' : 'border border-stone-200 bg-permukaan text-stone-600 hover:border-stone-300')}>{h}</motion.button>
               );
             })}
           </div>
@@ -78,7 +78,7 @@ export function Pengingat() {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.06 }} className="kartu p-6">
-          <h2 className="flex items-center gap-2 text-lg font-extrabold"><CalendarPlus className="size-5 text-bara-500" /> Kalender & laptop</h2>
+          <h2 className="flex items-center gap-2 text-lg font-extrabold"><CalendarPlus className="size-5 text-aksen-500" /> Kalender & laptop</h2>
           <Tombol varian="kedua" className="mt-4" ikon={<Download className="size-4" />} onClick={unduhIcs}>Unduh acara kalender (.ics)</Tombol>
           <p className="mt-2 text-xs text-stone-500">Buka dengan Google Calendar, Outlook, atau Apple Calendar — berulang sesuai jadwal, alarm 5 menit sebelumnya.</p>
           <div className="mt-5 space-y-4">
@@ -86,7 +86,7 @@ export function Pengingat() {
               <div key={os}>
                 <div className="mb-1.5 flex items-center justify-between"><span className="flex items-center gap-1.5 text-sm font-bold text-stone-700"><Laptop className="size-4" /> {os}</span>
                   <Tombol kecil varian="hantu" ikon={<Copy className="size-3.5" />} onClick={() => salin(s)}>Salin</Tombol></div>
-                <pre className="overflow-x-auto rounded-xl bg-arang-900 p-3 font-mono text-[12px] text-stone-200">{s}</pre>
+                <pre className="permukaan-gelap overflow-x-auto rounded-xl bg-arang-900 p-3 font-mono text-[12px] text-stone-200">{s}</pre>
               </div>
             ))}
           </div>

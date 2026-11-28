@@ -2,7 +2,7 @@
  * Komponen tampilan dasar. Ubah gaya di sini, seluruh aplikasi ikut berubah.
  * Semua interaksi memakai pegas (spring) yang sama agar terasa konsisten.
  */
-import { forwardRef, useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useTransform, type HTMLMotionProps } from 'motion/react';
 import { Check, ChevronDown, Loader2, X } from 'lucide-react';
@@ -15,11 +15,11 @@ export const pegasLembut = { type: 'spring', stiffness: 220, damping: 26 } as co
 /* ---------- Tombol ---------- */
 type Varian = 'utama' | 'kedua' | 'hantu' | 'bahaya' | 'lembut' | 'gelap';
 const GAYA: Record<Varian, string> = {
-  utama: 'bg-gradient-to-b from-bara-500 to-bara-600 text-white shadow-bara hover:from-bara-500 hover:to-bara-700',
-  kedua: 'bg-white text-stone-700 border border-stone-200 hover:border-stone-300 hover:bg-stone-50',
+  utama: 'bg-gradient-to-b from-aksen-500 to-aksen-600 text-white shadow-aksen hover:from-aksen-500 hover:to-aksen-700',
+  kedua: 'bg-permukaan text-stone-700 border border-stone-200 hover:border-stone-300 hover:bg-stone-50',
   hantu: 'text-stone-600 hover:bg-stone-100 hover:text-stone-900',
   bahaya: 'bg-rose-600 text-white hover:bg-rose-700',
-  lembut: 'bg-bara-50 text-bara-700 hover:bg-bara-100',
+  lembut: 'bg-aksen-50 text-aksen-700 hover:bg-aksen-100',
   gelap: 'bg-arang-900 text-white hover:bg-arang-800',
 };
 type PropsTombol = Omit<HTMLMotionProps<'button'>, 'children'> & { varian?: Varian; ikon?: ReactNode; memuat?: boolean; kecil?: boolean; besar?: boolean; children?: ReactNode };
@@ -64,7 +64,7 @@ export function Segmen<T extends string | number>({ nilai, ubah, opsi, id, kecil
       {opsi.map((o) => (
         <button key={String(o.nilai)} type="button" onClick={() => ubah(o.nilai)} aria-pressed={nilai === o.nilai}
           className={cx('relative rounded-xl font-semibold transition-colors', kecil ? 'px-2.5 py-1 text-xs' : 'px-3.5 py-1.5 text-[13px]', nilai === o.nilai ? 'text-stone-900' : 'text-stone-500 hover:text-stone-800')}>
-          {nilai === o.nilai && <motion.span layoutId={`segmen-${id}`} transition={pegas} className="absolute inset-0 rounded-xl bg-white shadow-sm" />}
+          {nilai === o.nilai && <motion.span layoutId={`segmen-${id}`} transition={pegas} className="absolute inset-0 rounded-xl bg-permukaan shadow-sm" />}
           <span className="relative flex items-center gap-1.5">{o.label}{o.jumlah !== undefined && <span className="rounded-md bg-stone-200/70 px-1.5 text-[11px] text-stone-600">{o.jumlah}</span>}</span>
         </button>
       ))}
@@ -80,7 +80,7 @@ export function Tab<T extends string>({ nilai, ubah, opsi, id }: { nilai: T; uba
         <button key={o.nilai} role="tab" type="button" aria-selected={nilai === o.nilai} onClick={() => ubah(o.nilai)}
           className={cx('relative shrink-0 px-3.5 pb-3 pt-2 text-sm font-semibold transition-colors', nilai === o.nilai ? 'text-stone-900' : 'text-stone-500 hover:text-stone-800')}>
           {o.label}
-          {nilai === o.nilai && <motion.span layoutId={`tab-${id}`} transition={pegas} className="absolute inset-x-2 bottom-0 h-[3px] rounded-full bg-bara-500" />}
+          {nilai === o.nilai && <motion.span layoutId={`tab-${id}`} transition={pegas} className="absolute inset-x-2 bottom-0 h-[3px] rounded-full bg-aksen-500" />}
         </button>
       ))}
     </div>
@@ -90,7 +90,7 @@ export function Tab<T extends string>({ nilai, ubah, opsi, id }: { nilai: T; uba
 export function Saklar({ aktif, ubah, label, keterangan }: { aktif: boolean; ubah: (v: boolean) => void; label?: ReactNode; keterangan?: ReactNode }) {
   return (
     <button type="button" role="switch" aria-checked={aktif} onClick={() => ubah(!aktif)} className="flex w-full items-center gap-3 text-left text-sm font-medium text-stone-700">
-      <span className={cx('flex h-6 w-11 shrink-0 rounded-full p-0.5 transition-colors', aktif ? 'justify-end bg-bara-500' : 'justify-start bg-stone-300')}>
+      <span className={cx('flex h-6 w-11 shrink-0 rounded-full p-0.5 transition-colors', aktif ? 'justify-end bg-aksen-500' : 'justify-start bg-stone-300')}>
         <motion.span layout transition={pegas} className="size-5 rounded-full bg-white shadow" />
       </span>
       <span className="min-w-0"><span className="block">{label}</span>{keterangan && <span className="block text-xs font-normal text-stone-400">{keterangan}</span>}</span>
@@ -107,11 +107,11 @@ export function Kartu({ className, children, angkat, ...rest }: HTMLMotionProps<
   );
 }
 export function LencanaTier({ tier, className }: { tier: number; className?: string }) {
-  const g = ['', 'bg-stone-100 text-stone-700', 'bg-amber-100 text-amber-800', 'bg-bara-100 text-bara-800', 'bg-arang-900 text-bara-200', 'bg-gradient-to-br from-bara-500 to-rose-600 text-white'][tier];
+  const g = ['', 'bg-stone-100 text-stone-700', 'bg-amber-100 text-amber-800', 'bg-aksen-100 text-aksen-800', 'bg-[var(--a-900)] text-[var(--a-200)]', 'bg-gradient-to-br from-aksen-500 to-rose-600 text-white'][tier];
   return <span className={cx('inline-flex h-6 items-center rounded-lg px-2 text-xs font-extrabold tracking-wide', g, className)}>T{tier}</span>;
 }
-export function Label({ children, warna = 'stone' }: { children: ReactNode; warna?: 'stone' | 'bara' | 'hijau' | 'merah' | 'biru' }) {
-  const g = { stone: 'bg-stone-100 text-stone-600', bara: 'bg-bara-50 text-bara-700', hijau: 'bg-emerald-50 text-emerald-700', merah: 'bg-rose-50 text-rose-700', biru: 'bg-sky-50 text-sky-700' }[warna];
+export function Label({ children, warna = 'stone' }: { children: ReactNode; warna?: 'stone' | 'aksen' | 'hijau' | 'merah' | 'biru' }) {
+  const g = { stone: 'bg-stone-100 text-stone-600', aksen: 'bg-aksen-50 text-aksen-700', hijau: 'bg-emerald-50 text-emerald-700', merah: 'bg-rose-50 text-rose-700', biru: 'bg-sky-50 text-sky-700' }[warna];
   return <span className={cx('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold', g)}>{children}</span>;
 }
 export function Avatar({ nama, besar }: { nama: string; besar?: boolean }) {
@@ -133,7 +133,7 @@ export function AngkaNaik({ nilai, durasi = 1.1, className, format = (n: number)
 }
 
 /** Bilah progres yang mengisi dengan animasi saat terlihat. */
-export function Bilah({ nilai, warna = 'bg-gradient-to-r from-bara-400 to-bara-600', tinggi = 'h-2.5', karat = 0 }: { nilai: number; warna?: string; tinggi?: string; karat?: number }) {
+export function Bilah({ nilai, warna = 'bg-gradient-to-r from-aksen-400 to-aksen-600', tinggi = 'h-2.5', karat = 0 }: { nilai: number; warna?: string; tinggi?: string; karat?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const terlihat = useInView(ref, { once: true });
   return (
@@ -161,7 +161,7 @@ export function Jendela({ buka, tutup, judul, children, lebar = 'max-w-lg' }: { 
         <motion.div className="fixed inset-0 z-[70] grid place-items-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <div className="absolute inset-0 bg-arang-900/40 backdrop-blur-[3px]" onClick={tutup} />
           <motion.div role="dialog" aria-modal="true" initial={{ scale: 0.92, y: 16 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.96, opacity: 0 }} transition={pegas}
-            className={cx('relative max-h-[90vh] w-full overflow-y-auto rounded-3xl bg-white p-6 shadow-melayang', lebar)}>
+            className={cx('relative max-h-[90vh] w-full overflow-y-auto rounded-3xl bg-permukaan p-6 shadow-melayang', lebar)}>
             <div className="mb-4 flex items-start justify-between gap-4">
               <h3 className="text-lg font-extrabold text-stone-900">{judul}</h3>
               <TombolIkon label="Tutup" onClick={tutup}><X className="size-4" /></TombolIkon>
@@ -177,7 +177,7 @@ export function Jendela({ buka, tutup, judul, children, lebar = 'max-w-lg' }: { 
 export function Kosong({ ikon, judul, teks, aksi }: { ikon: ReactNode; judul: string; teks?: ReactNode; aksi?: ReactNode }) {
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-stone-300 px-6 py-14 text-center">
-      <motion.span initial={{ scale: 0.6, rotate: -12 }} animate={{ scale: 1, rotate: 0 }} transition={pegas} className="grid size-14 place-items-center rounded-2xl bg-bara-50 text-bara-600">{ikon}</motion.span>
+      <motion.span initial={{ scale: 0.6, rotate: -12 }} animate={{ scale: 1, rotate: 0 }} transition={pegas} className="grid size-14 place-items-center rounded-2xl bg-aksen-50 text-aksen-600">{ikon}</motion.span>
       <h3 className="text-base font-bold text-stone-800">{judul}</h3>
       {teks && <p className="max-w-sm text-sm text-stone-500">{teks}</p>}
       {aksi}
@@ -257,9 +257,9 @@ export function Pilihan<T extends string>({ nilai, ubah, opsi, disabled, kecil, 
       <motion.button ref={tombol} type="button" disabled={disabled} onClick={() => (buka ? setBuka(false) : bukaDaftar())} onKeyDown={tekan}
         whileTap={disabled ? undefined : { scale: 0.97 }} transition={pegas}
         aria-haspopup="listbox" aria-expanded={buka} aria-label={label}
-        className={cx('inline-flex items-center justify-between gap-2 rounded-xl border bg-white text-left font-semibold text-stone-700 transition',
+        className={cx('inline-flex items-center justify-between gap-2 rounded-xl border bg-permukaan text-left font-semibold text-stone-700 transition',
           kecil ? 'h-8 px-2.5 text-[13px]' : 'h-10 px-3.5 text-sm',
-          buka ? 'border-bara-400 ring-4 ring-bara-100' : 'border-stone-200 hover:border-stone-300',
+          buka ? 'border-aksen-400 ring-4 ring-aksen-100' : 'border-stone-200 hover:border-stone-300',
           disabled && 'cursor-not-allowed bg-stone-50 text-stone-400', className)}>
         <span className="truncate capitalize">{terpilih?.label ?? '—'}</span>
         <motion.span animate={{ rotate: buka ? 180 : 0 }} transition={pegas} className="text-stone-400"><ChevronDown className="size-4" /></motion.span>
@@ -270,16 +270,16 @@ export function Pilihan<T extends string>({ nilai, ubah, opsi, disabled, kecil, 
             <motion.ul ref={daftar} role="listbox" tabIndex={-1}
               initial={{ opacity: 0, y: pos.atas ? 6 : -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: pos.atas ? 4 : -4, scale: 0.98, transition: { duration: 0.12 } }} transition={pegas}
               style={{ position: 'fixed', left: pos.left, width: pos.width, ...(pos.atas ? { bottom: window.innerHeight - pos.top } : { top: pos.top }), transformOrigin: pos.atas ? 'bottom' : 'top' }}
-              className="z-[90] max-h-[280px] overflow-y-auto rounded-2xl border border-stone-200 bg-white p-1.5 shadow-melayang">
+              className="z-[90] max-h-[280px] overflow-y-auto rounded-2xl border border-stone-200 bg-permukaan p-1.5 shadow-melayang">
               {opsi.map((o, i) => (
                 <li key={o.nilai} role="option" aria-selected={o.nilai === nilai} onMouseEnter={() => setSorot(i)} onClick={() => pilih(o.nilai)}
                   className="relative flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2.5 text-sm">
-                  {sorot === i && <motion.span layoutId={`pilihan-sorot-${label ?? ''}`} transition={pegas} className="absolute inset-0 rounded-xl bg-bara-50" />}
+                  {sorot === i && <motion.span layoutId={`pilihan-sorot-${label ?? ''}`} transition={pegas} className="absolute inset-0 rounded-xl bg-aksen-50" />}
                   <span className="relative min-w-0 flex-1">
-                    <span className={cx('block capitalize', o.nilai === nilai ? 'font-bold text-bara-700' : 'font-medium text-stone-700')}>{o.label}</span>
+                    <span className={cx('block capitalize', o.nilai === nilai ? 'font-bold text-aksen-700' : 'font-medium text-stone-700')}>{o.label}</span>
                     {o.keterangan && <span className="block text-xs text-stone-400">{o.keterangan}</span>}
                   </span>
-                  {o.nilai === nilai && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={pegas} className="relative text-bara-600"><Check className="size-4" strokeWidth={3} /></motion.span>}
+                  {o.nilai === nilai && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={pegas} className="relative text-aksen-600"><Check className="size-4" strokeWidth={3} /></motion.span>}
                 </li>
               ))}
             </motion.ul>
@@ -288,5 +288,40 @@ export function Pilihan<T extends string>({ nilai, ubah, opsi, disabled, kecil, 
         document.body,
       )}
     </>
+  );
+}
+
+/* ---------- Mengambang (popover) ----------
+ * Panel yang menempel pada elemen jangkar, dirender lewat portal. Tutup saat klik di luar, Esc, atau ukuran layar berubah. */
+export function Mengambang({ jangkar, buka, tutup, children, rata = 'kanan', lebar = 340, className }: {
+  jangkar: RefObject<HTMLElement | null>; buka: boolean; tutup: () => void; children: ReactNode; rata?: 'kiri' | 'kanan'; lebar?: number; className?: string;
+}) {
+  const panel = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ left: number; top: number; w: number } | null>(null);
+  useEffect(() => {
+    if (!buka) return;
+    const hitung = () => {
+      const r = jangkar.current?.getBoundingClientRect(); if (!r) return;
+      const w = Math.min(lebar, window.innerWidth - 16);
+      const kiri = rata === 'kanan' ? r.right - w : r.left;
+      setPos({ left: Math.max(8, Math.min(kiri, window.innerWidth - w - 8)), top: r.bottom + 8, w });
+    };
+    hitung();
+    const luar = (e: Event) => { const t = e.target as Node; if (!panel.current?.contains(t) && !jangkar.current?.contains(t)) tutup(); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { tutup(); jangkar.current?.focus(); } };
+    document.addEventListener('pointerdown', luar); document.addEventListener('keydown', esc); window.addEventListener('resize', hitung);
+    return () => { document.removeEventListener('pointerdown', luar); document.removeEventListener('keydown', esc); window.removeEventListener('resize', hitung); };
+  }, [buka, jangkar, tutup, rata, lebar]);
+  return createPortal(
+    <AnimatePresence>
+      {buka && pos && (
+        <motion.div ref={panel} role="dialog" initial={{ opacity: 0, y: -8, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.98 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 32 }} style={{ position: 'fixed', left: pos.left, top: pos.top, width: pos.w, transformOrigin: rata === 'kanan' ? 'top right' : 'top left' }}
+          className={cx('z-[80] max-h-[calc(100dvh-90px)] overflow-y-auto rounded-3xl border border-stone-200/80 bg-permukaan p-4 shadow-melayang', className)}>
+          {children}
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
   );
 }

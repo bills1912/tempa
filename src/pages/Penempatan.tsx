@@ -47,7 +47,7 @@ export function Penempatan() {
         {p ? (
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="kartu overflow-hidden">
             <div className="flex flex-wrap items-center gap-5 bg-gradient-to-r from-arang-900 to-arang-800 p-6 text-white">
-              <motion.span initial={{ rotate: -30, scale: 0 }} animate={{ rotate: 0, scale: 1 }} transition={pegas} className="grid size-16 place-items-center rounded-2xl bg-bara-500"><Medal className="size-8" /></motion.span>
+              <motion.span initial={{ rotate: -30, scale: 0 }} animate={{ rotate: 0, scale: 1 }} transition={pegas} className="grid size-16 place-items-center rounded-2xl bg-aksen-500"><Medal className="size-8" /></motion.span>
               <div className="flex-1"><div className="text-sm text-stone-300">Rekomendasi titik mulai</div><div className="text-3xl font-extrabold">Tier {p.mulai} · {TIER[p.mulai as 1].nama}</div></div>
               {pertama && <Link to={`/tantangan/${pertama.id}`}><Tombol besar ikon={<ArrowRight className="size-4" />}>Mulai: {pertama.title}</Tombol></Link>}
             </div>
@@ -68,11 +68,11 @@ export function Penempatan() {
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-2 flex items-center justify-between text-sm font-semibold text-stone-500"><span>Soal {i + 1} dari {total}</span><span className="flex items-center gap-2"><LencanaTier tier={q.tier} /> {JALUR[q.track]}</span></div>
-      <div className="mb-6 h-2 overflow-hidden rounded-full bg-stone-200"><motion.div className="h-full rounded-full bg-gradient-to-r from-bara-400 to-bara-600" animate={{ width: `${((i + (dijawab ? 1 : 0)) / total) * 100}%` }} transition={pegas} /></div>
+      <div className="mb-6 h-2 overflow-hidden rounded-full bg-stone-200"><motion.div className="h-full rounded-full bg-gradient-to-r from-aksen-400 to-aksen-600" animate={{ width: `${((i + (dijawab ? 1 : 0)) / total) * 100}%` }} transition={pegas} /></div>
       <AnimatePresence mode="wait">
         <motion.div key={i} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={pegas} className="kartu p-6">
           <h2 className="text-xl font-extrabold text-stone-900">{q.q}</h2>
-          {q.code && <pre className="mt-4 overflow-x-auto rounded-2xl bg-arang-900 p-4 font-mono text-[13px] text-stone-100">{q.code}</pre>}
+          {q.code && <pre className="permukaan-gelap mt-4 overflow-x-auto rounded-2xl bg-arang-900 p-4 font-mono text-[13px] text-stone-100">{q.code}</pre>}
           <div className="mt-5 space-y-2.5">
             {urut.map((oi) => {
               const benar = oi === q.ans, dipilih = jawab[i] === oi;
@@ -80,7 +80,7 @@ export function Penempatan() {
                 <motion.button key={oi} disabled={dijawab} onClick={() => setJawab({ ...jawab, [i]: oi })} whileHover={dijawab ? undefined : { x: 4 }} whileTap={dijawab ? undefined : { scale: 0.98 }} transition={pegas}
                   animate={dijawab && dipilih && !benar ? { x: [0, -8, 8, -4, 0] } : undefined}
                   className={cx('flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-[15px] font-medium transition-colors',
-                    !dijawab ? 'border-stone-200 bg-white hover:border-bara-300' : benar ? 'border-emerald-400 bg-emerald-50' : dipilih ? 'border-rose-400 bg-rose-50' : 'border-stone-100 bg-stone-50 text-stone-400')}>
+                    !dijawab ? 'border-stone-200 bg-permukaan hover:border-aksen-300' : benar ? 'border-emerald-400 bg-emerald-50' : dipilih ? 'border-rose-400 bg-rose-50' : 'border-stone-100 bg-stone-50 text-stone-400')}>
                   <span className="flex-1">{q.opts[oi]}</span>
                   {dijawab && benar && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={pegas} className="grid size-6 place-items-center rounded-full bg-emerald-500 text-white"><Check className="size-4" /></motion.span>}
                   {dijawab && dipilih && !benar && <span className="grid size-6 place-items-center rounded-full bg-rose-500 text-white"><X className="size-4" /></span>}
@@ -91,7 +91,7 @@ export function Penempatan() {
           <AnimatePresence>
             {dijawab && (
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="overflow-hidden">
-                <p className="mt-5 rounded-2xl border-l-4 border-bara-500 bg-bara-50/70 p-4 text-sm text-stone-700">{q.why}</p>
+                <p className="mt-5 rounded-2xl border-l-4 border-aksen-500 bg-aksen-50/70 p-4 text-sm text-stone-700">{q.why}</p>
                 <Tombol besar className="mt-4" ikon={<ArrowRight className="size-4" />} onClick={() => (i + 1 < total ? setI(i + 1) : selesai())}>{i + 1 < total ? 'Soal berikutnya' : 'Lihat hasil'}</Tombol>
               </motion.div>
             )}
@@ -110,7 +110,7 @@ function TabelHasil({ judul, baris }: { judul: string; baris: [React.ReactNode, 
         {baris.map(([l, [c, n]], k) => (
           <div key={k} className="grid grid-cols-[1fr_6rem_2.5rem] items-center gap-3 text-sm">
             <span className="text-stone-700">{l}</span>
-            <span className="h-2 overflow-hidden rounded-full bg-stone-100"><motion.span className="block h-full rounded-full bg-bara-500" initial={{ width: 0 }} animate={{ width: `${(c / n) * 100}%` }} transition={{ ...pegas, delay: k * 0.04 }} /></span>
+            <span className="h-2 overflow-hidden rounded-full bg-stone-100"><motion.span className="block h-full rounded-full bg-aksen-500" initial={{ width: 0 }} animate={{ width: `${(c / n) * 100}%` }} transition={{ ...pegas, delay: k * 0.04 }} /></span>
             <span className="text-right font-semibold angka">{c}/{n}</span>
           </div>
         ))}

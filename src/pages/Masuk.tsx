@@ -1,4 +1,5 @@
 /** Halaman masuk / daftar / setup admin pertama / verifikasi 2 langkah — dengan Cloudflare Turnstile. */
+import { Logo } from '../components/Logo';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, Eye, EyeOff, KeyRound, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
@@ -58,22 +59,22 @@ export function Masuk({ info }: { info: InfoSaya }) {
   const judul = tiket2fa ? 'Verifikasi 2 langkah' : info.perluSetup ? 'Siapkan admin pertama' : mode === 'masuk' ? 'Selamat datang kembali' : 'Buat akun Tempa';
 
   return (
-    <div className="relative min-h-dvh overflow-hidden bg-gradient-to-br from-kanvas via-bara-50/60 to-amber-50">
+    <div className="relative min-h-dvh overflow-hidden bg-gradient-to-br from-kanvas via-aksen-50/60 to-amber-50">
       <LatarBara />
       <div className="relative mx-auto grid min-h-dvh max-w-6xl items-center gap-10 px-5 py-10 lg:grid-cols-[1.1fr_1fr]">
         <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ ...pegas, delay: 0.05 }} className="hidden lg:block">
           <div className="mb-6 flex items-center gap-3">
-            <img src="/logo.svg" alt="" className="size-12" />
+            <Logo className="size-12" />
             <div><div className="text-2xl font-extrabold tracking-tight text-stone-900">Tempa</div><div className="text-sm font-medium text-stone-500">Bengkel skill coding from scratch</div></div>
           </div>
-          <h1 className="max-w-lg text-[44px] font-extrabold leading-[1.05] tracking-tight text-stone-900">Tetap <span className="bg-gradient-to-r from-bara-500 to-rose-500 bg-clip-text text-transparent">vibe coding</span>, tapi fondasinya tetap tajam.</h1>
+          <h1 className="max-w-lg text-[44px] font-extrabold leading-[1.05] tracking-tight text-stone-900">Tetap <span className="bg-gradient-to-r from-aksen-500 to-rose-500 bg-clip-text text-transparent">vibe coding</span>, tapi fondasinya tetap tajam.</h1>
           <p className="mt-4 max-w-md text-[17px] text-stone-600">33 tantangan bertier — Python, JavaScript, R, SQL — dengan kasus nyata: object detection, remote sensing, deep learning, MCP, dan simulasi mobil otonom.</p>
           <IlustrasiLandasan className="mt-4 w-full max-w-md" />
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 24, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={pegas} className="mx-auto w-full max-w-md">
-          <div className="mb-6 flex items-center gap-3 lg:hidden"><img src="/logo.svg" alt="" className="size-11" /><div className="text-2xl font-extrabold text-stone-900">Tempa</div></div>
-          <div className="rounded-[28px] border border-white/70 bg-white/85 p-7 shadow-melayang backdrop-blur-xl">
+          <div className="mb-6 flex items-center gap-3 lg:hidden"><Logo className="size-11" /><div className="text-2xl font-extrabold text-stone-900">Tempa</div></div>
+          <div className="rounded-[28px] border border-permukaan/70 bg-permukaan/85 p-7 shadow-melayang backdrop-blur-xl">
             <AnimatePresence mode="wait">
               <motion.div key={judul} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
                 <h2 className="text-2xl font-extrabold tracking-tight text-stone-900">{judul}</h2>

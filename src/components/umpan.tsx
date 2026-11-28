@@ -43,16 +43,16 @@ export function PenyediaUmpan({ children }: { children: ReactNode }) {
           {daftar.map((t) => (
             <motion.div key={t.id} layout initial={{ opacity: 0, y: 24, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, x: 60, transition: { duration: 0.18 } }} transition={pegas}
-              className="pointer-events-auto relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-2xl border border-stone-200 bg-white py-3.5 pl-4 pr-3 shadow-melayang">
+              className="pointer-events-auto relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-2xl border border-stone-200 bg-permukaan py-3.5 pl-4 pr-3 shadow-melayang">
               <span className="mt-px">{IKON[t.jenis]}</span>
               <div className="min-w-0 flex-1 break-words text-sm font-medium text-stone-700">{t.pesan}</div>
               {t.urungkan && (
-                <button onClick={() => { t.urungkan!(); tutup(t.id); }} className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-bold text-bara-700 hover:bg-bara-50">
+                <button onClick={() => { t.urungkan!(); tutup(t.id); }} className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-bold text-aksen-700 hover:bg-aksen-50">
                   <Undo2 className="size-4" /> Urungkan
                 </button>
               )}
               <button onClick={() => tutup(t.id)} className="rounded-lg p-1 text-stone-400 hover:bg-stone-100"><X className="size-4" /></button>
-              <motion.span className={cx('absolute bottom-0 left-0 h-0.5', t.jenis === 'galat' ? 'bg-rose-400' : 'bg-bara-400')}
+              <motion.span className={cx('absolute bottom-0 left-0 h-0.5', t.jenis === 'galat' ? 'bg-rose-400' : 'bg-aksen-400')}
                 initial={{ width: '100%' }} animate={{ width: 0 }} transition={{ duration: t.durasi / 1000, ease: 'linear' }} />
             </motion.div>
           ))}
@@ -64,7 +64,7 @@ export function PenyediaUmpan({ children }: { children: ReactNode }) {
           <motion.div className="fixed inset-0 z-[70] grid place-items-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="absolute inset-0 bg-stone-900/30 backdrop-blur-[2px]" onClick={() => jawab(false)} />
             <motion.div role="alertdialog" aria-modal="true" tabIndex={-1} ref={(el) => el?.focus({ preventScroll: true })} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); jawab(false); } }} initial={{ scale: 0.9, y: 10 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0 }} transition={pegas}
-              className="scroll-tipis relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-6 shadow-melayang outline-none">
+              className="scroll-tipis relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-permukaan p-6 shadow-melayang outline-none">
               <div className={cx('mb-4 grid size-12 place-items-center rounded-2xl', dialog.bahaya ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-amber-600')}>
                 <AlertTriangle className="size-6" />
               </div>
