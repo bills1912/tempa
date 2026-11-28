@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Tempa R sandbox</title></head><body><script>
+/* Runner R (webR) di iframe sandbox ber-origin opaque: tidak punya akses ke cookie, storage, atau API Tempa. */
+(function (root) {
+  'use strict';
+  const BASE = 'https://webr.r-wasm.org/v0.6.0/';
+  const HARNESS = String.raw`
+local({
+  env <- new.env(parent = globalenv())
+  env$.src <- .src
+  results <- list()
+  env$test_that <- function(name, code) {
+    r <- tryCatch({ force(code); list(TRUE, "") },
+                  error = function(e) list(FALSE, conditionMessage(e)))
+    results[[length(results) + 1]] <<- list(name = name, ok = r[[1]], msg = r[[2]])
+    invisible(NULL)
+  }
+  env$expect_equal <- function(a, b, tolerance = 1e-6) {
+    ok <- isTRUE(all.equal(a, b, tolerance = tolerance, check.attributes = FALSE))
+    if (!ok) stop(paste0("dapat ", paste(format(utils::head(a, 6)), collapse = ", "),
+                         " | harap ", paste(format(utils::head(b, 6)), collapse = ", ")), call. = FALSE)
+  }
+  env$expect_true <- function(x) if (!isTRUE(x)) stop("kondisi tidak terpenuhi", call. = FALSE)
+  err <- NULL
+  out <- tryCatch(utils::capture.output(eval(parse(text = .src), envir = env)),
+                  error = function(e) { err <<- conditionMessage(e); character(0) })
+  if (is.null(err)) {
+    terr <- tryCatch({ eval(parse(text = .tests), envir = env); NULL },
+                     error = function(e) conditionMessage(e))
+    if (!is.null(terr)) err <- paste("Tes gagal dimuat:", terr)
+  }
+  esc <- function(s) {
+    s <- enc2utf8(paste(s, collapse = "\n"))
+    cp <- utf8ToInt(s)
+    if (length(cp) == 0 || anyNA(cp)) cp <- integer(0)
+    paste0("[", paste(cp, collapse = ","), "]")
+  }
+  tj <- vapply(results, function(r) paste0("{\"name\":", esc(r$name), ",\"ok\":",
+               if (isTRUE(r$ok)) "true" else "false", ",\"msg\":", esc(r$msg), "}"), character(1))
+  paste0("{\"tests\":[", paste(tj, collapse = ","), "],\"stdout\":", esc(out),
+         ",\"error\":", if (is.null(err)) "null" else esc(err), "}")
+})
+`;
+  let webR = null;
+  let ready = null;
+  function ensure() {
+    if (!ready) {
+      ready = (async () => {
+        const mod = await import(BASE + 'webr.mjs');
+        webR = new mod.WebR({ baseUrl: BASE, channelType: mod.ChannelType.PostMessage, interactive: false });
+        await webR.init();
+      })();
+      ready.catch(() => { ready = null; webR = null; });
+    }
+    return ready;
+  }
+  function kill() {
+    try { if (webR) webR.close(); } catch (e) { /* sudah mati */ }
+    webR = null;
+    ready = null;
+  }
+  async function exec(code, tests) {
+    await ensure();
+    await webR.objs.globalEnv.bind('.src', String(code).slice(0, 100000));
+    await webR.objs.globalEnv.bind('.tests', String(tests));
+    const raw = await webR.evalRString(HARNESS);
+    const res = JSON.parse(raw);
+    const dec = (a) => (Array.isArray(a) ? String.fromCodePoint(...a.slice(0, 20000).filter((n) => Number.isInteger(n) && n >= 0 && n <= 0x10ffff)) : '');
+    return {
+      stdout: dec(res.stdout),
+      error: res.error === null ? null : dec(res.error),
+      tests: (Array.isArray(res.tests) ? res.tests : []).map((t) => ({ name: dec(t.name), ok: t.ok === true, msg: dec(t.msg) })),
+      lint: []
+    };
+  }
+  function run(code, tests, ms) {
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        kill();
+        resolve({ error: 'Timeout: eksekusi R melebihi ' + Math.round(ms / 1000) + ' detik (cek loop tak berhenti).', tests: [], lint: [] });
+      }, ms);
+      exec(code, tests).then((r) => { clearTimeout(timer); resolve(r); }, (e) => {
+        clearTimeout(timer);
+        resolve({ error: 'Runtime R: ' + String(e && e.message || e).slice(0, 500), tests: [], lint: [] });
+      });
+    });
+  }
+  const PARENT = location.origin;
+  window.addEventListener('message', (ev) => {
+    if (ev.source !== window.parent || ev.origin !== PARENT) return;
+    const m = ev.data;
+    if (!m || m.type !== 'run' || typeof m.code !== 'string' || typeof m.tests !== 'string' || typeof m.id !== 'number') return;
+    const ms = Math.min(300000, Math.max(5000, Number(m.ms) || 45000));
+    run(m.code, m.tests, ms).then((result) => window.parent.postMessage({ type: 'result', id: m.id, result, loaded: !!webR }, PARENT));
+  });
+  window.parent.postMessage({ type: 'ready' }, PARENT);
+})(window);
+</script></body></html>

@@ -1,0 +1,13 @@
+{
+  "name": "tempa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tempa — bengkel skill coding from scratch bertier untuk Data Science, ML, CV, dan AI Engineering",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "verify": "python3 test/verify_py.py && node test/verify_js.cjs"
+  },
+  "engines": { "node": ">=22.13" },
+  "license": "UNLICENSED"
+}
