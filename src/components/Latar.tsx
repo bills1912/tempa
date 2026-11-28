@@ -43,7 +43,7 @@ export function IlustrasiLandasan({ className }: { className?: string }) {
       <motion.text x="176" y="157" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="9" fontWeight="700" fill="#5c1a06"
         animate={diam ? undefined : { opacity: [0.5, 1, 0.5] }} transition={{ duration: 1.8, repeat: Infinity }}>def tempa():</motion.text>
       {/* palu */}
-      <motion.g style={{ originX: '300px', originY: '120px' }} animate={diam ? undefined : { rotate: [-38, 6, -2, -38] }} transition={{ duration: 1.1, times: [0, 0.35, 0.45, 1], ease: 'easeInOut', ...ulang }}>
+      <motion.g style={{ transformBox: 'view-box', transformOrigin: '300px 112px' }} animate={diam ? undefined : { rotate: [-38, 6, -2, -38] }} transition={{ duration: 1.1, times: [0, 0.35, 0.45, 1], ease: 'easeInOut', ...ulang }}>
         <rect x="186" y="104" width="120" height="10" rx="5" fill="#8a5a3c" transform="rotate(-8 246 109)" />
         <rect x="176" y="84" width="34" height="50" rx="6" fill="#2d2420" transform="rotate(-8 193 109)" />
         <rect x="178" y="88" width="10" height="42" rx="3" fill="#4a3a33" transform="rotate(-8 193 109)" />
