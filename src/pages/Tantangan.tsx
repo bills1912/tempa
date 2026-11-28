@@ -9,6 +9,7 @@ import { useUmpan } from '../components/umpan';
 import { useRayakan } from '../perayaan/Perayaan';
 import { BAHASA, JALUR, KISAH, PER_ID, SAGA, bintang, poinMaks, DAFTAR_TIER, type Tantangan as DataTantangan } from '../../shared/kurikulum/index.ts';
 import { Bintang, GAYA, LencanaKesulitan } from './PetaCerita';
+import { IkonSaga, latarSaga } from '../components/IkonSaga';
 import { hitungSkor, statistikTier, type RincianSkor } from '../../shared/progres.ts';
 import { Editor } from '../components/Editor';
 import { ReplaySimulasi, VizHasil } from '../components/Visual';
@@ -89,7 +90,7 @@ export function Tantangan() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           {cerita && c.kesulitan ? (
-            <div className="mb-2 flex flex-wrap items-center gap-2"><LencanaKesulitan k={c.kesulitan} /><Label warna="aksen">{saga?.ikon} {saga?.judul} · Bab {cerita.bab}</Label><Label>{BAHASA[c.lang]}</Label><Label>{GAYA[cerita.gaya].label}</Label><Label>±{c.minutes} menit</Label></div>
+            <div className="mb-2 flex flex-wrap items-center gap-2"><LencanaKesulitan k={c.kesulitan} /><Label warna="aksen"><IkonSaga id={cerita.kisah} className="size-4" />{saga?.judul} · Bab {cerita.bab}</Label><Label>{BAHASA[c.lang]}</Label><Label>{GAYA[cerita.gaya].label}</Label><Label>±{c.minutes} menit</Label></div>
           ) : (
             <div className="mb-2 flex flex-wrap items-center gap-2"><LencanaTier tier={c.tier} /><Label warna="aksen">{BAHASA[c.lang]}</Label><Label>{JALUR[c.track]}</Label><Label>±{c.minutes} menit</Label></div>
           )}
@@ -163,9 +164,10 @@ export function Tantangan() {
           <AnimatePresence>
             {cerita && lulusSemua && (
               <motion.div initial={{ opacity: 0, y: 12, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }} transition={pegas}
-                className="relative overflow-hidden rounded-3xl p-5 text-white shadow-melayang" style={{ background: saga ? `linear-gradient(135deg, ${saga.warna[0]}, ${saga.warna[1]})` : undefined }}>
-                <div className="flex items-center gap-2 text-sm font-bold text-white/85"><span className="text-xl">{saga?.ikon}</span> Bab {cerita.bab} selesai!<span className="ml-auto"><Bintang n={bintang(rincian?.skor, poinMaks(c))} besar /></span></div>
-                <p className="mt-2 text-[15px] leading-relaxed">{cerita.penutup}</p>
+                className="relative overflow-hidden rounded-3xl p-5 text-white shadow-melayang" style={latarSaga(cerita.kisah)}>
+                <IkonSaga id={cerita.kisah} mengambang className="pointer-events-none absolute -right-2 -top-2 size-24 opacity-80" />
+                <div className="relative flex items-center gap-2 pr-20 text-sm font-bold text-white/85">Bab {cerita.bab} selesai!<span className="ml-auto"><Bintang n={bintang(rincian?.skor, poinMaks(c))} besar /></span></div>
+                <p className="relative mt-2 pr-16 text-[15px] leading-relaxed">{cerita.penutup}</p>
                 {babBerikut ? (
                   <Link to={`/tantangan/${babBerikut.id}`}><motion.span whileHover={{ x: 4 }} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white/20 px-4 py-2 text-sm font-bold backdrop-blur">Lanjut Bab {babBerikut.cerita!.bab}: {babBerikut.title} <ArrowRight className="size-4" /></motion.span></Link>
                 ) : <p className="mt-3 text-sm font-bold">🎉 Saga {saga?.judul} tamat!</p>}
@@ -235,7 +237,7 @@ function PanelCerita({ c }: { c: DataTantangan }) {
     <div>
       <div className="flex gap-3">
         <motion.span initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={pegas}
-          className="grid size-12 shrink-0 place-items-center rounded-2xl text-2xl text-white shadow-lembut" style={{ background: saga ? `linear-gradient(135deg, ${saga.warna[0]}, ${saga.warna[1]})` : undefined }}>{saga?.ikon}</motion.span>
+          className="grid size-12 shrink-0 place-items-center rounded-2xl p-1.5 shadow-lembut" style={latarSaga(cerita.kisah)}><IkonSaga id={cerita.kisah} className="size-full" /></motion.span>
         <div className="min-w-0 flex-1">
           <div className="text-sm font-extrabold text-stone-900">{saga?.tokoh} <span className="font-medium text-stone-400">· {saga?.peran}</span></div>
           <div className="mt-1.5 space-y-2">

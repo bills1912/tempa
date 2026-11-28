@@ -7,6 +7,7 @@ import { useBelajar } from '../lib/belajar';
 import { useSimpanLokal } from '../lib/hooks';
 import { BAHASA, KESULITAN, KISAH, SAGA, bintang, poinMaks, type GayaKisah, type Kesulitan } from '../../shared/kurikulum/index.ts';
 import { Segmen, cx, pegas } from '../components/ui';
+import { IkonSaga, latarSaga } from '../components/IkonSaga';
 
 export const WARNA_KESULITAN: Record<Kesulitan, string> = {
   1: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -92,16 +93,16 @@ export function PetaCerita() {
           const berikut = misi.find((c) => bintang(progres.terbaik[c.id]?.s, poinMaks(c)) === 0);
           return (
             <motion.section key={saga.id} layout initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ ...pegas, delay: si * 0.05 }} className="kartu overflow-hidden">
-              <div className="relative overflow-hidden p-5 text-white" style={{ background: `linear-gradient(135deg, ${saga.warna[0]}, ${saga.warna[1]})` }}>
-                <motion.div aria-hidden className="absolute -right-6 -top-8 text-[96px] leading-none opacity-20" animate={{ rotate: [0, 6, 0] }} transition={{ duration: 6, repeat: Infinity }}>{saga.ikon}</motion.div>
-                <div className="relative flex items-center gap-3">
-                  <span className="grid size-11 place-items-center rounded-2xl bg-white/20 text-2xl backdrop-blur">{saga.ikon}</span>
+              <div className="relative overflow-hidden p-5 text-white" style={latarSaga(saga.id)}>
+                <IkonSaga id={saga.id} mengambang className="pointer-events-none absolute -right-3 -top-3 size-28 opacity-90 sm:size-32" />
+                <div className="relative flex items-center gap-3 pr-24">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-white/30 bg-white/15 p-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] backdrop-blur-md"><IkonSaga id={saga.id} className="size-full" /></span>
                   <div className="min-w-0">
                     <h3 className="truncate text-lg font-extrabold">{saga.judul}</h3>
                     <div className="text-xs font-semibold text-white/80">bersama {saga.tokoh} · {saga.peran}</div>
                   </div>
                 </div>
-                <p className="relative mt-3 text-sm text-white/90">{saga.ringkas}</p>
+                <p className="relative mt-3 pr-20 text-sm text-white/90">{saga.ringkas}</p>
                 <div className="relative mt-3 flex items-center gap-3">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/25"><motion.div className="h-full rounded-full bg-white" initial={{ width: 0 }} animate={{ width: `${(bDapat / (misi.length * 3)) * 100}%` }} transition={pegas} /></div>
                   <span className="flex items-center gap-1 text-xs font-bold angka"><Star className="size-3.5 fill-white" />{bDapat}/{misi.length * 3}</span>
@@ -127,9 +128,8 @@ export function PetaCerita() {
                             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-500"><G.ikon className="size-3.5" />{G.label}</span>
                             <span className="text-[11px] font-semibold text-stone-400">{BAHASA[c.lang]} · <Clock className="inline size-3" /> {c.minutes}m</span>
                             {rekom && <span className="rounded-full bg-aksen-500 px-2 py-0.5 text-[10px] font-bold text-white">Berikutnya</span>}
-                            <span className="ml-auto"><Bintang n={b} /></span>
                           </div>
-                          <div className="mt-1 font-bold leading-snug text-stone-800">{c.title}</div>
+                          <div className="mt-1 flex items-start gap-3"><span className="flex-1 font-bold leading-snug text-stone-800">{c.title}</span><span className="pt-0.5"><Bintang n={b} /></span></div>
                         </motion.div>
                       </Link>
                     </li>
