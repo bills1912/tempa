@@ -1,5 +1,5 @@
 /** Halaman satu tantangan: tugas, konsep, standar, petunjuk, solusi; editor; hasil tes; replay simulasi; perayaan. */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, Check, Lightbulb, Lock, Play, RotateCcw, Terminal, X } from 'lucide-react';
@@ -10,6 +10,8 @@ import { useRayakan } from '../perayaan/Perayaan';
 import { BAHASA, JALUR, KISAH, PER_ID, SAGA, bintang, poinMaks, DAFTAR_TIER, type Tantangan as DataTantangan } from '../../shared/kurikulum/index.ts';
 import { Bintang, GAYA, LencanaKesulitan } from './PetaCerita';
 import { IkonSaga, latarSaga } from '../components/IkonSaga';
+
+const Adegan = lazy(() => import('../adegan'));
 import { hitungSkor, statistikTier, type RincianSkor } from '../../shared/progres.ts';
 import { Editor } from '../components/Editor';
 import { ReplaySimulasi, VizHasil } from '../components/Visual';
@@ -31,6 +33,7 @@ export function Tantangan() {
   const [rincian, setRincian] = useState<RincianSkor | null>(null);
   const [proses, setProses] = useState(false);
   const [status, setStatus] = useState('');
+  const [denyut, setDenyut] = useState(0);
   const kodeRef = useRef(kode);
   kodeRef.current = kode;
 
@@ -42,7 +45,7 @@ export function Tantangan() {
     panaskan(c.lang);
   }, [c]);
 
-  const ubahKode = (v: string) => { setKode(v); tandaiAktif(); try { localStorage.setItem(kunciDraf(id), v.slice(0, 200000)); } catch { /* */ } };
+  const ubahKode = (v: string) => { setKode(v); setDenyut((d) => d + 1); tandaiAktif(); try { localStorage.setItem(kunciDraf(id), v.slice(0, 200000)); } catch { /* */ } };
 
   const jalankanTes = useCallback(async () => {
     if (!c || proses) return;
@@ -104,6 +107,12 @@ export function Tantangan() {
       </div>
 
       <div className="grid items-start gap-6 xl:grid-cols-[0.9fr_1.1fr]">
+        <div className="min-w-0 space-y-4">
+        {c.adegan && (
+          <Suspense fallback={<div className="kartu grid h-[300px] place-items-center text-sm text-stone-400">Menyiapkan adegan 3D…</div>}>
+            <Adegan jenis={c.adegan} kode={kode} hasil={hasil} lulus={lulusSemua || (!hasil && denyut === 0 && (terbaik?.s ?? 0) >= poinMaks(c))} denyut={denyut} idMisi={c.id} />
+          </Suspense>
+        )}
         <div className="kartu p-5">
           <Tab id="tab-tantangan" nilai={tab} ubah={setTab} opsi={[
             { nilai: 'tugas', label: cerita ? 'Cerita & misi' : 'Tugas' }, { nilai: 'konsep', label: cerita ? 'Konsep' : 'Konsep terkini' }, { nilai: 'standar', label: cerita ? 'Kriteria' : 'Standar industri' },
@@ -149,6 +158,7 @@ export function Tantangan() {
               ))}
             </motion.div>
           </AnimatePresence>
+        </div>
         </div>
 
         <div className="space-y-4">

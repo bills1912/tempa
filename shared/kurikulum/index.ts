@@ -4,7 +4,7 @@ import LAINNYA, { PLACEMENT } from './lainnya.ts';
 import { KISAH, SAGA, KESULITAN } from './cerita.ts';
 import type { Bahasa, Jalur, Kesulitan, Tantangan, Tier } from './tipe.ts';
 
-export type { Bahasa, Jalur, Tantangan, Tier, Soal, Kesulitan, Cerita, GayaKisah } from './tipe.ts';
+export type { Bahasa, Jalur, Tantangan, Tier, Soal, Kesulitan, Cerita, GayaKisah, Adegan } from './tipe.ts';
 export { KISAH, SAGA, KESULITAN };
 
 export const TANTANGAN: Tantangan[] = [...PYTHON, ...LAINNYA];

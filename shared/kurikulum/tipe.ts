@@ -31,7 +31,11 @@ export type Tantangan = {
   mode?: 'cerita';
   kesulitan?: Kesulitan;
   cerita?: Cerita;
+  /** Adegan 3D interaktif di atas panel misi (lihat src/adegan/) */
+  adegan?: Adegan;
 };
+
+export type Adegan = 'bengkel-diagnosa' | 'bengkel-busi' | 'bengkel-pengapian' | 'bengkel-ecu' | 'detektif-lineup';
 
 /** 1 = Advanced-Easy, 2 = Medium, 3 = Hard, 4 = Very Hard */
 export type Kesulitan = 1 | 2 | 3 | 4;

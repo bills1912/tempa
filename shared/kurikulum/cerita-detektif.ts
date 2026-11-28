@@ -24,7 +24,7 @@ INSERT INTO shift VALUES
 `;
 
 C.push(kisah({
-  id: 'dd-1-malam', lang: 'sql', track: 'data', kesulitan: 1, minutes: 8,
+  id: 'dd-1-malam', lang: 'sql', track: 'data', kesulitan: 1, minutes: 8, adegan: 'detektif-lineup',
   title: 'Siapa yang masuk malam itu?',
   cerita: {
     kisah: 'detektif', bab: 1, gaya: 'lanjutkan',
@@ -58,7 +58,7 @@ ORDER BY a.waktu;
 }));
 
 C.push(kisah({
-  id: 'dd-2-alibi', lang: 'sql', track: 'data', kesulitan: 2, minutes: 15,
+  id: 'dd-2-alibi', lang: 'sql', track: 'data', kesulitan: 2, minutes: 15, adegan: 'detektif-lineup',
   title: 'Memeriksa alibi',
   cerita: {
     kisah: 'detektif', bab: 2, gaya: 'teka-teki',
@@ -153,7 +153,7 @@ C.push(kisah({
   cerita: {
     kisah: 'detektif', bab: 4, gaya: 'game',
     pembuka: 'Babak final. Sistem RFID mencatat setiap kali peti berpindah lokasi. Peti nomor P-17 keluar dari Gudang 17 malam itu, lalu berpindah-pindah tangan sampai lenyap.\n\nInspektur Bayu: "Telusuri jejaknya dari Gudang 17. Setiap perpindahan berikutnya harus BERANGKAT dari lokasi tujuan sebelumnya dan terjadi SETELAH perpindahan sebelumnya. Hati-hati — ada catatan palsu yang ditanam pelaku untuk mengecoh."',
-    penutup: 'Jejak berakhir di sebuah ruko di Belawan. Polisi menggerebek dan menemukan seluruh 12 peti. Inspektur Bayu menjabat tanganmu: "Kasus ditutup. Recursive CTE-mu yang menangkap mereka."',
+    penutup: 'Jejak berakhir di sebuah ruko di Belawan. Polisi menggerebek dan menemukan seluruh 12 peti! Tapi ruko itu kosong. Inspektur Bayu mengerutkan dahi: "Barangnya kembali, dalangnya belum. Satu langkah lagi."',
   },
   kasus: 'Telusuri rantai dengan recursive CTE dan syarat urutan waktu.',
   brief: [
@@ -193,6 +193,67 @@ FROM jejak
 ORDER BY langkah;
 `,
   sqlChecks: [{ name: 'Memakai WITH RECURSIVE', re: '\\bWITH\\s+RECURSIVE\\b' }],
+}));
+
+C.push(kisah({
+  id: 'dd-5-dalang', lang: 'sql', track: 'data', kesulitan: 4, minutes: 35, adegan: 'detektif-lineup',
+  title: 'Siapa dalangnya?',
+  cerita: {
+    kisah: 'detektif', bab: 5, gaya: 'game',
+    pembuka: 'Semua bukti sudah di meja: log akses, jadwal shift, transfer mencurigakan, dan kini data kepemilikan rekening pegawai.\n\nInspektur Bayu menarik kursinya. "Dalangnya pasti memenuhi DUA syarat sekaligus: masuk Gudang 17 di luar shift pada 20 November, DAN memiliki rekening yang melakukan 3 transfer atau lebih dalam 60 menit. Gabungkan semua petunjukmu. Lihat ruang lineup — setiap kali query dijalankan, hanya orang yang ada di hasilmu yang tetap berdiri."',
+    penutup: 'Hanya satu orang yang tersisa di bawah sorot lampu. Wajahnya pucat. Inspektur Bayu menutup map kasus dengan mantap: "Kasus Gudang 17 resmi ditutup. Detektif data terbaik yang pernah bekerja denganku."',
+  },
+  kasus: 'Gabungkan dua jalur bukti dengan beberapa CTE untuk menemukan tepat satu dalang.',
+  brief: [
+    'Tabel baru [[rekening(pegawai_id, no_rek)]]. Tabel [[transfer]] sama seperti bab 3.',
+    'CTE 1: pegawai yang mengakses Gudang 17 tanggal 2026-11-20 di luar shift atau tanpa shift (bab 2). CTE 2: rekening [[dari]] yang punya ≥ 3 transfer dalam jendela 60 menit (bab 3).',
+    'Tampilkan [[nama, divisi, no_rek]] pegawai yang memenuhi KEDUA syarat (rekeningnya ada di CTE 2), urut nama.',
+  ],
+  konsep: ['Beberapa CTE bisa ditulis berurutan: [[WITH a AS (...), b AS (...), c AS (...) SELECT ...]].', 'Irisan dua himpunan bukti = JOIN (atau INTERSECT) antar CTE.', 'Detektif data sungguhan bekerja seperti ini: setiap petunjuk jadi satu himpunan, jawabannya adalah irisannya.'],
+  standar: ['Dua syarat wajib terpenuhi bersamaan', 'Memakai CTE agar mudah dibaca', 'Tanpa hardcode nama tersangka'],
+  hints: ["WITH luar_shift AS (SELECT DISTINCT a.pegawai_id FROM akses a LEFT JOIN shift s ON ... WHERE ...),", "w AS (SELECT dari, COUNT(*) OVER (PARTITION BY dari ORDER BY CAST(strftime('%s', waktu) AS INTEGER) RANGE BETWEEN CURRENT ROW AND 3600 FOLLOWING) AS n FROM transfer), curiga AS (SELECT DISTINCT dari FROM w WHERE n >= 3)", 'SELECT p.nama, p.divisi, r.no_rek FROM pegawai p JOIN luar_shift l ON l.pegawai_id = p.id JOIN rekening r ON r.pegawai_id = p.id JOIN curiga c ON c.dari = r.no_rek ORDER BY p.nama;'],
+  setup: SETUP_KASUS + R`
+CREATE TABLE rekening (pegawai_id INTEGER, no_rek TEXT);
+INSERT INTO rekening VALUES (1, 'REK-Q'), (2, 'REK-C'), (3, 'REK-M'), (4, 'REK-A'), (5, 'REK-E'), (6, 'REK-F');
+CREATE TABLE transfer (id INTEGER PRIMARY KEY, dari TEXT, ke TEXT, jumlah INTEGER, waktu TEXT);
+INSERT INTO transfer (dari, ke, jumlah, waktu) VALUES
+ ('REK-A', 'REK-X', 4900000, '2026-11-20 23:10:00'), ('REK-A', 'REK-Y', 4800000, '2026-11-20 23:40:00'),
+ ('REK-A', 'REK-Z', 4950000, '2026-11-21 00:10:00'), ('REK-C', 'REK-X', 900000, '2026-11-20 22:00:00'),
+ ('REK-C', 'REK-Y', 900000, '2026-11-20 22:20:00'), ('REK-C', 'REK-Z', 900000, '2026-11-20 23:00:00'),
+ ('REK-Q', 'REK-X', 1500000, '2026-11-20 20:00:00'), ('REK-Q', 'REK-Y', 1500000, '2026-11-20 21:30:00'),
+ ('REK-E', 'REK-X', 700000, '2026-11-20 12:00:00');`,
+  starter: R`-- Ruang lineup: semua pegawai masih berdiri. Saring sampai tersisa dalangnya!
+SELECT p.nama, p.divisi
+FROM pegawai p
+ORDER BY p.nama;
+`,
+  ref: R`WITH luar_shift AS (
+  SELECT DISTINCT a.pegawai_id
+  FROM akses a
+  LEFT JOIN shift s
+    ON s.pegawai_id = a.pegawai_id AND s.tanggal = substr(a.waktu, 1, 10)
+  WHERE a.pintu = 'Gudang 17'
+    AND substr(a.waktu, 1, 10) = '2026-11-20'
+    AND (s.pegawai_id IS NULL OR substr(a.waktu, 12, 5) NOT BETWEEN s.mulai AND s.selesai)
+),
+w AS (
+  SELECT dari,
+         COUNT(*) OVER (
+           PARTITION BY dari
+           ORDER BY CAST(strftime('%s', waktu) AS INTEGER)
+           RANGE BETWEEN CURRENT ROW AND 3600 FOLLOWING
+         ) AS n
+  FROM transfer
+),
+curiga AS (SELECT DISTINCT dari FROM w WHERE n >= 3)
+SELECT p.nama, p.divisi, r.no_rek
+FROM pegawai p
+JOIN luar_shift l ON l.pegawai_id = p.id
+JOIN rekening r ON r.pegawai_id = p.id
+JOIN curiga c ON c.dari = r.no_rek
+ORDER BY p.nama;
+`,
+  sqlChecks: [{ name: 'Memakai CTE (WITH)', re: '\\bWITH\\b' }, { name: 'Memakai window function (OVER)', re: '\\bOVER\\b' }],
 }));
 
 export default C;
