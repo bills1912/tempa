@@ -8,6 +8,7 @@ import { useFrame } from '@react-three/fiber';
 import { Html, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import { LantaiKilap, Panggung, useWarna } from './Panggung';
+import { teksturRiak } from './tekstur';
 import { HudPojok, HudTahap, Konfeti, damp, useDenyut } from './alat';
 
 type T = { label: string; ok: boolean };
@@ -64,7 +65,7 @@ export default function Satelit({ mode, tahap, lulus, denyut }: { mode: string; 
   const judul = { ndvi: 'Pengolah NDVI', awan: 'Masker awan', zona: 'Statistik zona', pulau: 'Penghitung pulau', banjir: 'Deteksi banjir' }[mode] ?? 'Analisis';
   const pojok = { ndvi: lulus ? 'Peta NDVI selesai — pohon tumbuh di vegetasi rapat' : `Lapisan NDVI ${Math.round(p * 100)}%`, awan: lulus ? '75% citra tertutup awan' : 'Citra Garuda-1 · musim hujan', zona: lulus ? 'Rata-rata NDVI per kelas' : 'Kabupaten — 3 kelas lahan', pulau: lulus ? '5 pulau · terbesar 5 piksel' : 'Masker daratan 1/0', banjir: lulus ? '3 genangan baru terdeteksi' : 'Sebelum vs sesudah hujan' }[mode];
   return (
-    <Panggung kamera={[0.3, 4.3, 5.0]} target={[0, 0.35, 0]} label={`Adegan 3D satelit: ${mode}`}
+    <Panggung hdri="sky" kamera={[0.3, 4.3, 5.0]} target={[0, 0.35, 0]} label={`Adegan 3D satelit: ${mode}`}
       hud={<><HudTahap judul={judul} tahap={tahap} lulus={lulus} /><HudPojok>{pojok}</HudPojok></>}>
       <LantaiKilap bulat ukuran={5.4} warna={w.gelap ? '#14161b' : '#d5d9e0'} kekasaran={0.7} kuat={0.6} />
       <SatelitModel denyut={dRef} />
@@ -165,7 +166,7 @@ function Pulau({ lulus, p }: { lulus: boolean; p: number }) {
   useFrame((s) => { laut.current.position.y = 0.03 + Math.sin(s.clock.elapsedTime * 1.5) * 0.008; });
   return (
     <group scale={1.4}>
-      <mesh ref={laut} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}><planeGeometry args={[6 * S + 0.3, 5 * S + 0.3]} /><meshStandardMaterial color="#0ea5e9" transparent opacity={0.8} roughness={0.15} metalness={0.2} /></mesh>
+      <mesh ref={laut} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}><planeGeometry args={[6 * S + 0.3, 5 * S + 0.3]} /><meshPhysicalMaterial color="#0b7fb3" normalMap={teksturRiak([4, 3]).normalMap} normalScale={new THREE.Vector2(0.3, 0.3)} transparent opacity={0.85} roughness={0.08} clearcoat={1} clearcoatRoughness={0.05} /></mesh>
       {MASKER.flatMap((b, r) => b.map((v, c) => {
         if (!v) return null; const [x, z] = xy(r, c, 5, 6); const id = lab[r]![c]!;
         return <Petak key={`${r}${c}`} x={x} z={z} warna={lulus ? WARNA_PULAU[id % 5]! : p > 0.3 ? '#d6b48a' : '#a3a3a3'} tinggi={lulus ? 0.12 + luas[id]! * 0.05 : 0.1} />;

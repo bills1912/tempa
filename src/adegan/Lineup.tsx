@@ -6,16 +6,18 @@
  */
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Html, RoundedBox } from '@react-three/drei';
+import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { AnimatePresence, motion } from 'motion/react';
 import { ScanSearch } from 'lucide-react';
 import type { HasilJalan } from '../lib/runner';
 import { LantaiKilap, Panggung, useWarna } from './Panggung';
+import { Tubuh, animasiRangka, rangkaKosong, type GayaRambut, type Rangka } from './alat';
+import { teksturBeton } from './tekstur';
 import { cx } from '../components/ui';
 
 type Aksesori = 'helm' | 'topi' | 'dasi' | 'kacamata';
-type Rambut = 'pendek' | 'panjang' | 'sanggul' | 'cepak';
+type Rambut = GayaRambut;
 const PEGAWAI: { nama: string; divisi: string; baju: string; kulit: string; rambut: string; gaya: Rambut; aksesori: Aksesori; tinggi: number }[] = [
   { nama: 'Andi', divisi: 'Gudang', baju: '#f59e0b', kulit: '#d9a77c', rambut: '#1f1b18', gaya: 'pendek', aksesori: 'helm', tinggi: 1.02 },
   { nama: 'Butet', divisi: 'Keuangan', baju: '#e11d48', kulit: '#c68b5e', rambut: '#2b1d16', gaya: 'panjang', aksesori: 'dasi', tinggi: 0.95 },
@@ -33,15 +35,12 @@ type Status = 'netral' | 'masuk' | 'keluar' | 'tersangka';
 function Orang({ data, indeks, status, disebut, dalang, denyut }: { data: (typeof PEGAWAI)[number]; indeks: number; status: Status; disebut: boolean; dalang: boolean; denyut: number }) {
   const w = useWarna();
   const grup = useRef<THREE.Group>(null!);
-  const kepala = useRef<THREE.Group>(null!);
+  const rangka = useRef<Rangka>(rangkaKosong());
   const cincin = useRef<THREE.Mesh>(null!);
-  const materi = useRef<THREE.MeshStandardMaterial[]>([]);
+  const materi = useRef<THREE.MeshPhysicalMaterial[]>([]);
   const st = useRef({ pudar: 0, lompat: 0 });
   useEffect(() => { st.current.lompat = 1; }, [denyut]);
-
-  const mat = (warna: string, ekstra?: Partial<THREE.MeshStandardMaterialParameters>) => (
-    <meshStandardMaterial ref={(m) => { if (m && !materi.current.includes(m)) { m.userData.asli = new THREE.Color(warna); materi.current.push(m); } }} color={warna} roughness={0.55} transparent {...ekstra} />
-  );
+  const kumpul = (m: THREE.MeshPhysicalMaterial, warna: string) => { if (!materi.current.includes(m)) { m.userData.asli = new THREE.Color(warna); materi.current.push(m); } };
 
   useFrame((s, dt) => {
     const t = s.clock.elapsedTime;
@@ -55,10 +54,11 @@ function Orang({ data, indeks, status, disebut, dalang, denyut }: { data: (typeo
     g.position.x = THREE.MathUtils.damp(g.position.x, tx, 2.2, dt);
     g.position.z = THREE.MathUtils.damp(g.position.z, tz, 2.6, dt);
     const berjalan = Math.abs(dx) > 0.05 || Math.abs(tz - g.position.z) > 0.05;
-    g.position.y = ty + (berjalan ? Math.abs(Math.sin(t * 10)) * 0.05 : Math.sin(t * 2 + indeks) * 0.008) + S.lompat * 0.06 * Math.abs(Math.sin(t * 18));
+    g.position.y = ty + S.lompat * 0.05 * Math.abs(Math.sin(t * 18));
+    animasiRangka(rangka.current, berjalan ? 'jalan' : 'diam', t + indeks, Math.min(dt, 0.05));
     g.rotation.y = THREE.MathUtils.damp(g.rotation.y, berjalan ? Math.sign(dx) * 0.5 : 0, 4, dt);
     // kepala menoleh ke arah berkas pemindai / kamera
-    kepala.current.rotation.y = Math.sin(t * 0.7 + indeks * 1.3) * 0.18 + (disebut ? Math.sin(t * 3) * 0.1 : 0);
+    if (rangka.current.kepala) rangka.current.kepala.rotation.y = Math.sin(t * 0.7 + indeks * 1.3) * 0.18 + (disebut ? Math.sin(t * 3) * 0.1 : 0);
     // memudar & keabuan saat tersaring keluar
     const targetPudar = status === 'keluar' ? 1 : 0;
     S.pudar = THREE.MathUtils.damp(S.pudar, targetPudar, 3, dt);
@@ -78,55 +78,7 @@ function Orang({ data, indeks, status, disebut, dalang, denyut }: { data: (typeo
         <ringGeometry args={[0.32, 0.4, 48]} />
         <meshStandardMaterial color={status === 'tersangka' ? '#f43f5e' : w.aksen} emissive={status === 'tersangka' ? '#f43f5e' : w.aksen} emissiveIntensity={1.6} transparent opacity={0.9} />
       </mesh>
-      <group scale={[1, h, 1]}>
-        {/* kaki & sepatu */}
-        {[-0.1, 0.1].map((x) => (
-          <group key={x}>
-            <mesh position={[x, 0.36, 0]} castShadow><capsuleGeometry args={[0.085, 0.5, 10, 24]} />{mat('#2b3240')}</mesh>
-            <RoundedBox args={[0.15, 0.08, 0.24]} radius={0.03} position={[x, 0.05, 0.04]}>{mat('#15181e')}</RoundedBox>
-          </group>
-        ))}
-        {/* badan & lengan */}
-        <mesh position={[0, 0.95, 0]} castShadow><capsuleGeometry args={[0.21, 0.36, 12, 32]} />{mat(data.baju)}</mesh>
-        {[-0.29, 0.29].map((x) => (
-          <group key={x} position={[x, 1.12, 0]} rotation={[0, 0, x > 0 ? 0.12 : -0.12]}>
-            <mesh position={[0, -0.22, 0]} castShadow><capsuleGeometry args={[0.065, 0.36, 10, 20]} />{mat(data.baju)}</mesh>
-            <mesh position={[0, -0.46, 0]}><sphereGeometry args={[0.06, 12, 12]} />{mat(data.kulit)}</mesh>
-          </group>
-        ))}
-        {data.aksesori === 'dasi' && <mesh position={[0, 1.0, 0.205]}><boxGeometry args={[0.06, 0.26, 0.02]} />{mat('#1e293b')}</mesh>}
-      </group>
-      {/* kepala (tidak ikut skala tinggi agar proporsional) */}
-      <group ref={kepala} position={[0, 1.18 * h + 0.24, 0]}>
-        <mesh castShadow><sphereGeometry args={[0.17, 40, 40]} />{mat(data.kulit)}</mesh>
-        {[-0.06, 0.06].map((x) => <mesh key={x} position={[x, 0.02, 0.155]}><sphereGeometry args={[0.018, 8, 8]} />{mat('#111827')}</mesh>)}
-        <mesh position={[0, -0.06, 0.155]} rotation={[0, 0, Math.PI]}><torusGeometry args={[0.035, 0.008, 6, 16, Math.PI]} />{mat('#7c2d12')}</mesh>
-        {/* rambut */}
-        {data.gaya !== 'cepak' && <mesh position={[0, 0.06, -0.01]} scale={[1.05, 0.75, 1.05]}><sphereGeometry args={[0.172, 24, 24, 0, Math.PI * 2, 0, Math.PI / 2]} />{mat(data.rambut)}</mesh>}
-        {data.gaya === 'cepak' && <mesh position={[0, 0.05, -0.005]} scale={[1.02, 0.62, 1.02]}><sphereGeometry args={[0.172, 24, 24, 0, Math.PI * 2, 0, Math.PI / 2]} />{mat(data.rambut)}</mesh>}
-        {data.gaya === 'panjang' && <RoundedBox args={[0.34, 0.36, 0.12]} radius={0.05} position={[0, -0.1, -0.1]}>{mat(data.rambut)}</RoundedBox>}
-        {data.gaya === 'sanggul' && <mesh position={[0, 0.12, -0.15]}><sphereGeometry args={[0.08, 16, 16]} />{mat(data.rambut)}</mesh>}
-        {/* aksesori kepala */}
-        {data.aksesori === 'helm' && (
-          <group position={[0, 0.07, 0]}>
-            <mesh><sphereGeometry args={[0.19, 24, 24, 0, Math.PI * 2, 0, Math.PI / 2]} />{mat('#facc15', { roughness: 0.35 })}</mesh>
-            <mesh position={[0, 0, 0.04]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.17, 0.25, 32, 1, -Math.PI * 0.15, Math.PI * 1.3]} />{mat('#eab308', { side: THREE.DoubleSide })}</mesh>
-          </group>
-        )}
-        {data.aksesori === 'topi' && (
-          <group position={[0, 0.1, 0]}>
-            <mesh><cylinderGeometry args={[0.17, 0.18, 0.12, 24]} />{mat('#1e293b')}</mesh>
-            <mesh position={[0, -0.05, 0.14]}><boxGeometry args={[0.26, 0.02, 0.14]} />{mat('#0f172a')}</mesh>
-            <mesh position={[0, 0.0, 0.175]}><boxGeometry args={[0.06, 0.05, 0.01]} />{mat('#facc15', { metalness: 0.8 })}</mesh>
-          </group>
-        )}
-        {data.aksesori === 'kacamata' && (
-          <group position={[0, 0.02, 0.16]}>
-            {[-0.06, 0.06].map((x) => <mesh key={x} position={[x, 0, 0]}><torusGeometry args={[0.04, 0.008, 8, 24]} />{mat('#0f172a')}</mesh>)}
-            <mesh><boxGeometry args={[0.04, 0.008, 0.008]} />{mat('#0f172a')}</mesh>
-          </group>
-        )}
-      </group>
+      <Tubuh baju={data.baju} kulit={data.kulit} rambut={data.rambut} gaya={data.gaya} aksesori={data.aksesori} tinggi={h * 0.94} rangka={rangka} kumpul={kumpul} />
       {/* label nama */}
       <Html position={[0, -0.05, 0.4]} center distanceFactor={4.2} zIndexRange={[10, 0]}>
         <div className={cx('pointer-events-none select-none whitespace-nowrap rounded-full px-2 py-0.5 text-center text-[12px] font-bold shadow-lembut transition-all duration-500',
@@ -155,7 +107,7 @@ function Ruang({ denyut }: { denyut: number }) {
   return (
     <group>
       {/* dinding tinggi badan */}
-      <mesh position={[0, 1.4, -1.25]} receiveShadow><planeGeometry args={[8.5, 2.9]} /><meshStandardMaterial color={w.gelap ? '#181b21' : '#f3f5f8'} /></mesh>
+      <mesh position={[0, 1.4, -1.25]} receiveShadow><planeGeometry args={[8.5, 2.9]} /><meshStandardMaterial {...teksturBeton('#f4f4f4', [4, 1.4])} color={w.gelap ? '#2a2e36' : '#f3f5f8'} roughness={0.9} /></mesh>
       {Array.from({ length: 11 }, (_, i) => (
         <mesh key={i} position={[0, 0.2 + i * 0.22, -1.24]}><planeGeometry args={[8.5, i % 5 === 0 ? 0.022 : 0.009]} /><meshBasicMaterial color={garis} /></mesh>
       ))}
@@ -217,7 +169,7 @@ export default function Lineup({ kode, hasil, lulus, denyut, final }: { kode: st
     </div>
   );
   return (
-    <Panggung kamera={[0, 2.3, 8.4]} target={[0, 0.95, 0]} hud={hud} tinggi={320} label="Adegan 3D ruang lineup tersangka">
+    <Panggung hdri="lab" kamera={[0, 2.3, 8.4]} target={[0, 0.95, 0]} hud={hud} tinggi={320} label="Adegan 3D ruang lineup tersangka">
       <Ruang denyut={denyut} />
       <Sorot aktif={!!satu} />
       {PEGAWAI.map((p, i) => <Orang key={p.nama} data={p} indeks={i} status={status(p.nama)} disebut={disebut.has(p.nama)} dalang={final && lulus} denyut={denyut} />)}

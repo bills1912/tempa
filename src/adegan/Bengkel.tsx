@@ -14,6 +14,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Check, X } from 'lucide-react';
 import { LANGKAH_BUSI } from '../../shared/kurikulum/cerita-bengkel.ts';
 import { LantaiKilap, Panggung, useWarna } from './Panggung';
+import { teksturBeton } from './tekstur';
 import { cx } from '../components/ui';
 
 export type ModeBengkel = 'diagnosa' | 'busi' | 'pengapian' | 'ecu';
@@ -76,12 +77,12 @@ const GEO = (() => {
 })();
 
 function BodiMobil({ warna, kaca }: { warna: string; kaca: string }) {
-  const cat = <meshPhysicalMaterial color={warna} metalness={0.55} roughness={0.3} clearcoat={1} clearcoatRoughness={0.05} />;
+  const cat = <CatMobil warna={warna} />;
   return (
     <group>
       {[0.77, -0.77].map((z) => <mesh key={z} geometry={GEO.samping} position={[0, 0, z]} castShadow receiveShadow>{cat}</mesh>)}
       <mesh geometry={GEO.inti} castShadow receiveShadow>{cat}</mesh>
-      <mesh geometry={GEO.kabin}><meshPhysicalMaterial color={kaca} metalness={0.85} roughness={0.03} clearcoat={1} transparent opacity={0.88} /></mesh>
+      <mesh geometry={GEO.kabin}><meshPhysicalMaterial color={kaca} metalness={0} roughness={0.02} clearcoat={1} clearcoatRoughness={0} ior={1.52} specularIntensity={1} transparent opacity={0.82} /></mesh>
       <mesh geometry={GEO.atap} castShadow>{cat}</mesh>
       {/* bemper & lis krom */}
       <RoundedBox args={[0.1, 0.12, 1.62]} radius={0.04} position={[1.9, 0.38, 0]}><meshStandardMaterial color="#2a2d33" roughness={0.6} /></RoundedBox>
@@ -102,6 +103,16 @@ function Busi({ kotor, warnaLogam }: { kotor?: boolean; warnaLogam: string }) {
       <mesh position={[0, 0.1, 0]}><cylinderGeometry args={[0.028, 0.034, 0.13, 16]} /><meshStandardMaterial color={kotor ? '#8a7f74' : '#f4f1ea'} roughness={0.4} /></mesh>
       <mesh position={[0, 0.18, 0]}><cylinderGeometry args={[0.012, 0.012, 0.04, 8]} /><meshStandardMaterial color="#9aa3b0" metalness={0.8} roughness={0.3} /></mesh>
     </group>
+  );
+}
+
+/** Cat mobil metalik: lapisan dasar berbintik flake (normal map halus) + clearcoat licin di atasnya. */
+const FLAKE = teksturBeton('#ffffff', [28, 28]);
+const karet = { normalMap: teksturBeton('#808080', [10, 2]).normalMap, normalScale: new THREE.Vector2(0.6, 0.6) };
+function CatMobil({ warna }: { warna: string }) {
+  return (
+    <meshPhysicalMaterial color={warna} metalness={0.6} roughness={0.42} normalMap={FLAKE.normalMap} normalScale={new THREE.Vector2(0.08, 0.08)}
+      clearcoat={1} clearcoatRoughness={0.03} specularIntensity={1} />
   );
 }
 
@@ -262,7 +273,7 @@ function Mobil({ mode, kode, lulus, denyut, rpmRef, kilatRef }: Props & { rpmRef
         {/* roda */}
         {[[1.15, 0.78], [1.15, -0.78], [-1.15, 0.78], [-1.15, -0.78]].map(([x, z], i) => (
           <group key={i} position={[x!, 0.36, z!]} ref={(g) => { if (g) roda.current[i] = g; }}>
-            <mesh castShadow><torusGeometry args={[0.265, 0.1, 20, 48]} /><meshStandardMaterial color="#15171b" roughness={0.9} /></mesh>
+            <mesh castShadow><torusGeometry args={[0.265, 0.1, 24, 64]} /><meshPhysicalMaterial color="#16181c" {...karet} roughness={0.85} clearcoat={0.15} clearcoatRoughness={0.7} /></mesh>
             <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.2, 0.2, 0.16, 32]} /><meshStandardMaterial color="#2a2d33" metalness={0.6} roughness={0.4} /></mesh>
             {Array.from({ length: 5 }, (_, k) => <mesh key={k} position={[0, 0, z! > 0 ? 0.075 : -0.075]} rotation={[0, 0, (k / 5) * Math.PI * 2]}><boxGeometry args={[0.04, 0.34, 0.025]} /><meshStandardMaterial color="#e5e9f0" metalness={1} roughness={0.15} /></mesh>)}
             <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, z! > 0 ? 0.08 : -0.08]}><cylinderGeometry args={[0.05, 0.05, 0.03, 16]} /><meshStandardMaterial color="#e5e9f0" metalness={1} roughness={0.15} /></mesh>
@@ -309,7 +320,7 @@ function Mobil({ mode, kode, lulus, denyut, rpmRef, kilatRef }: Props & { rpmRef
         ))}
         {/* kap mesin (engsel di dekat kaca depan) */}
         <group ref={kap} position={[0.62, 0.96, 0]}>
-          <mesh geometry={GEO.kap} castShadow><meshPhysicalMaterial color={warnaBadan} metalness={0.55} roughness={0.3} clearcoat={1} clearcoatRoughness={0.06} /></mesh>
+          <mesh geometry={GEO.kap} castShadow><CatMobil warna={warnaBadan} /></mesh>
         </group>
       </group>
       {/* asap */}
@@ -421,7 +432,7 @@ export default function Bengkel(p: Props) {
   const k = KAMERA[p.mode];
   const hud = p.mode === 'busi' ? <HudBusi kode={p.kode} lulus={p.lulus} /> : p.mode === 'ecu' ? <Takometer rpmRef={rpmRef} /> : p.mode === 'pengapian' ? <HudPengapian kode={p.kode} kilatRef={kilatRef} lulus={p.lulus} /> : <HudDiagnosa kode={p.kode} lulus={p.lulus} />;
   return (
-    <Panggung kamera={k.kamera} target={k.target} hud={hud} label={`Adegan 3D bengkel: ${p.mode}`}>
+    <Panggung hdri="workshop" kamera={k.kamera} target={k.target} hud={hud} label={`Adegan 3D bengkel: ${p.mode}`}>
       <Mobil {...p} rpmRef={rpmRef} kilatRef={kilatRef} />
       {p.lulus && (p.mode === 'busi' || p.mode === 'pengapian') && <pointLight position={[2.6, 0.7, 0]} intensity={3} distance={4} color="#fff3c4" />}
     </Panggung>

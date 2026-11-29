@@ -25,10 +25,10 @@ function Kastel({ gerbangBuka = 0 }: { gerbangBuka?: number }) {
   });
   return (
     <group position={[0, 0, -1.3]}>
-      {[-1, 1].map((d) => <RoundedBox key={d} args={[1.6, 1.0, 0.35]} radius={0.04} position={[d * 1.25, 0.5, 0]} castShadow receiveShadow><meshStandardMaterial map={teksturBeton(tembok, [2, 1])} roughness={0.85} /></RoundedBox>)}
+      {[-1, 1].map((d) => <RoundedBox key={d} args={[1.6, 1.0, 0.35]} radius={0.04} position={[d * 1.25, 0.5, 0]} castShadow receiveShadow><meshStandardMaterial {...teksturBeton(tembok, [2, 1])} roughness={0.85} /></RoundedBox>)}
       {[-2.1, -0.45, 0.45, 2.1].map((x) => (
         <group key={x} position={[x, 0, 0]}>
-          <mesh position={[0, 0.75, 0]} castShadow><cylinderGeometry args={[0.24, 0.27, 1.5, 24]} /><meshStandardMaterial map={teksturBeton(tembok, [2, 2])} roughness={0.85} /></mesh>
+          <mesh position={[0, 0.75, 0]} castShadow><cylinderGeometry args={[0.24, 0.27, 1.5, 24]} /><meshStandardMaterial {...teksturBeton(tembok, [2, 2])} roughness={0.85} /></mesh>
           <mesh position={[0, 1.65, 0]} castShadow><coneGeometry args={[0.3, 0.4, 24]} /><meshPhysicalMaterial color={w.aksen} metalness={0.4} roughness={0.3} clearcoat={1} /></mesh>
           <mesh position={[0, 1.2, 0.25]}><boxGeometry args={[0.06, 0.12, 0.02]} /><meshStandardMaterial color={w.aksenMuda} emissive={w.aksenMuda} emissiveIntensity={1.4} /></mesh>
         </group>
@@ -48,7 +48,7 @@ export default function Benteng({ mode, tahap, lulus, denyut }: { mode: string; 
   useEffect(() => { if (lulus) setPesta((x) => x + 1); }, [lulus]);
   const judul = { caesar: 'Mesin sandi Caesar', gerbang: '8 gembok gerbang', laju: 'Token bucket', penyusup: 'Pemburu penyusup', inventori: 'Laporan inventaris', papan: 'Papan peringkat' }[mode] ?? 'Kode';
   return (
-    <Panggung kamera={[0.4, 2.9, 5.4]} target={[0, 0.65, -0.4]} label={`Adegan 3D benteng siber: ${mode}`}
+    <Panggung hdri="studio" kamera={[0.4, 2.9, 5.4]} target={[0, 0.65, -0.4]} label={`Adegan 3D benteng siber: ${mode}`}
       hud={<HudTahap judul={judul} tahap={tahap} lulus={lulus} />}>
       <LantaiKilap bulat ukuran={8} warna={w.gelap ? '#16181d' : '#d9dde4'} kekasaran={0.65} kuat={0.7} />
       <GridLantai />
@@ -133,9 +133,15 @@ function Gembok({ x, y, ok, label, buka }: { x: number; y: number; ok: boolean; 
 function Laju({ lulus, p }: { lulus: boolean; p: number }) {
   const w = useWarna();
   const [token, setToken] = useState(5);
+  const tokenRef = useRef(5);
   const paket = useRef<THREE.Mesh[]>([]);
   const st = useRef(paket.current.map(() => 0));
-  useEffect(() => { const id = setInterval(() => setToken((t) => Math.min(5, t + 1)), 1000); return () => clearInterval(id); }, []);
+  // isi ulang di interval; konsumsi dicatat di ref (useFrame) lalu disinkronkan ke tampilan tanpa setState per frame
+  useEffect(() => {
+    const isi = setInterval(() => { tokenRef.current = Math.min(5, tokenRef.current + 1); }, 1000);
+    const sinkron = setInterval(() => setToken(tokenRef.current), 120);
+    return () => { clearInterval(isi); clearInterval(sinkron); };
+  }, []);
   useFrame((s, dt) => {
     paket.current.forEach((m, i) => {
       if (!m) return;
@@ -145,7 +151,7 @@ function Laju({ lulus, p }: { lulus: boolean; p: number }) {
       const x = 2.6 - f * 2.6;
       m.position.set(ditolak && f > 0.8 ? 0.5 + (f - 0.8) * 3 : x, 0.5 + Math.sin(i * 1.7) * 0.25 + (ditolak && f > 0.8 ? (f - 0.8) * 2 : 0), 0.3 + (i % 3) * 0.12);
       (m.material as THREE.MeshStandardMaterial).color.set(ditolak && f > 0.8 ? '#ef4444' : w.aksenMuda);
-      if (f < dt * 0.6 && !ditolak) setToken((t) => Math.max(0, t - 1));
+      if (f < dt * 0.6 && !ditolak) tokenRef.current = Math.max(0, tokenRef.current - 1);
     });
   });
   return (

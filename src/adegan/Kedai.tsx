@@ -10,7 +10,7 @@ import { Html, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import { teksturBeton, teksturKayu, teksturSikat, teksturUbin } from './tekstur';
 import { Panggung, useWarna } from './Panggung';
-import { HudPojok, HudTahap, Karakter, Konfeti, damp, useDenyut } from './alat';
+import { HudPojok, HudTahap, Karakter, Konfeti, damp, useDenyut, type Pose } from './alat';
 import { cx } from '../components/ui';
 
 type T = { label: string; ok: boolean };
@@ -49,7 +49,7 @@ function MesinEspresso({ nyala, denyut }: { nyala: number; denyut: MutableRefObj
   useFrame((s) => { lampu.current.emissiveIntensity = 0.2 + nyala * 2 + denyut.current * 2 + Math.sin(s.clock.elapsedTime * 5) * 0.2 * nyala; });
   return (
     <group position={[-0.75, 0.95, -0.15]}>
-      <RoundedBox args={[0.6, 0.5, 0.42]} radius={0.06} position={[0, 0.25, 0]} castShadow><meshStandardMaterial map={teksturSikat('#d4d8df')} metalness={1} roughness={0.22} /></RoundedBox>
+      <RoundedBox args={[0.6, 0.5, 0.42]} radius={0.06} position={[0, 0.25, 0]} castShadow><meshStandardMaterial {...teksturSikat('#d4d8df')} metalness={1} roughness={0.22} /></RoundedBox>
       <RoundedBox args={[0.62, 0.08, 0.44]} radius={0.03} position={[0, 0.52, 0]}><meshStandardMaterial color={w.aksen} /></RoundedBox>
       <mesh position={[0, 0.3, 0.215]}><circleGeometry args={[0.06, 24]} /><meshStandardMaterial ref={lampu} color={w.aksenMuda} emissive={w.aksenMuda} emissiveIntensity={0.2} /></mesh>
       <mesh position={[0, 0.1, 0.18]}><cylinderGeometry args={[0.04, 0.05, 0.06, 16]} /><meshStandardMaterial color="#1f2937" metalness={0.6} /></mesh>
@@ -75,8 +75,8 @@ function Kasir({ layar, warnaLayar }: { layar: string; warnaLayar?: string }) {
 function Konter() {
   return (
     <group>
-      <RoundedBox args={[3.2, 0.95, 0.75]} radius={0.05} position={[0, 0.475, 0]} castShadow receiveShadow><meshStandardMaterial map={teksturKayu(KAYU, [3, 1])} roughness={0.7} /></RoundedBox>
-      <RoundedBox args={[3.3, 0.06, 0.85]} radius={0.02} position={[0, 0.97, 0]} receiveShadow><meshPhysicalMaterial map={teksturBeton('#ece6dc', [2, 1])} roughness={0.25} clearcoat={0.6} clearcoatRoughness={0.2} /></RoundedBox>
+      <RoundedBox args={[3.2, 0.95, 0.75]} radius={0.05} position={[0, 0.475, 0]} castShadow receiveShadow><meshStandardMaterial {...teksturKayu(KAYU, [3, 1])} roughness={0.7} /></RoundedBox>
+      <RoundedBox args={[3.3, 0.06, 0.85]} radius={0.02} position={[0, 0.97, 0]} receiveShadow><meshPhysicalMaterial {...teksturBeton('#ece6dc', [2, 1])} roughness={0.25} clearcoat={0.6} clearcoatRoughness={0.2} /></RoundedBox>
     </group>
   );
 }
@@ -97,13 +97,13 @@ export default function Kedai({ mode, tahap, lulus, denyut }: { mode: string; ta
   const layarStruk = tahap[1]?.ok || lulus ? 'Rp50.000' : tahap[0]?.ok ? '50,000' : '50000';
 
   return (
-    <Panggung kamera={[0.2, 3.3, 5.9]} target={[0, 0.85, -0.25]} label={`Adegan 3D kedai kopi: ${mode}`}
+    <Panggung hdri="apartment" kamera={[0.2, 3.3, 5.9]} target={[0, 0.85, -0.25]} label={`Adegan 3D kedai kopi: ${mode}`}
       hud={<><HudTahap judul={{ struk: 'Program kasir', grafik: 'Analisis jam sibuk', promo: 'Mesin promo', antrean: 'Penjadwal barista', stok: 'Stok bahan', paket: 'Paket hemat' }[mode] ?? 'Kode'} tahap={tahap} lulus={lulus} />
         {mode === 'promo' && <HudPojok>{lulus ? 'Bayar Rp42.800 (hemat 7.200)' : 'Subtotal Rp50.000'}</HudPojok>}
         {mode === 'paket' && <HudPojok>Anggaran Rp40.000 {lulus ? '· terpakai 40.000 ✓' : ''}</HudPojok>}
       </>}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[9, 7]} /><meshStandardMaterial map={teksturUbin(w.gelap ? '#2b2724' : '#efe7dc', w.gelap ? '#1a1715' : '#cfc3b3', [9, 7])} roughness={0.55} /></mesh>
-      <mesh position={[0, 1.6, -1.2]} receiveShadow><planeGeometry args={[9, 3.2]} /><meshStandardMaterial map={teksturKayu(w.gelap ? '#3a2e26' : '#d9c3a5', [6, 2])} roughness={0.8} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[9, 7]} /><meshStandardMaterial {...teksturUbin(w.gelap ? '#2b2724' : '#efe7dc', w.gelap ? '#1a1715' : '#cfc3b3', [9, 7])} roughness={0.55} /></mesh>
+      <mesh position={[0, 1.6, -1.2]} receiveShadow><planeGeometry args={[9, 3.2]} /><meshStandardMaterial {...teksturKayu(w.gelap ? '#3a2e26' : '#d9c3a5', [6, 2])} roughness={0.8} /></mesh>
       <Konter />
       <MesinEspresso nyala={p} denyut={dRef} />
       <Kasir layar={mode === 'struk' ? layarStruk : mode === 'promo' ? (lulus ? 'Rp42.800' : 'Rp50.000') : mode === 'paket' ? (lulus ? 'Rp40.000' : 'Rp0') : 'KEDAI SENJA'} warnaLayar={mode === 'struk' && !tahap[1]?.ok && !lulus ? 'text-amber-300' : undefined} />
@@ -226,15 +226,22 @@ function Antrean({ lulus, p }: { lulus: boolean; p: number }) {
 }
 function Pelanggan({ id, warna, x, z, dilayani, selesai }: { id: string; warna: string; x: number; z: number; dilayani: boolean; selesai: boolean }) {
   const g = useRef<THREE.Group>(null!);
-  const [jalan, setJalan] = useState(false);
+  const pose = useRef<Pose>('diam');
+  const arah = useRef(Math.PI);
   useFrame((_, dt) => {
     const dx = x - g.current.position.x, dz = z - g.current.position.z;
-    g.current.position.x = damp(g.current.position.x, x, 3, dt); g.current.position.z = damp(g.current.position.z, z, 3, dt);
-    const j = Math.abs(dx) + Math.abs(dz) > 0.05; if (j !== jalan) setJalan(j);
+    g.current.position.x = damp(g.current.position.x, x, 2.4, dt); g.current.position.z = damp(g.current.position.z, z, 2.4, dt);
+    const jalan = Math.abs(dx) + Math.abs(dz) > 0.06;
+    pose.current = jalan ? 'jalan' : selesai ? 'sorak' : 'diam';
+    // menghadap arah langkah, kembali menghadap konter saat berhenti
+    const tuju = jalan ? Math.atan2(dx, dz) : Math.PI;
+    let beda = tuju - arah.current; beda = Math.atan2(Math.sin(beda), Math.cos(beda));
+    arah.current += beda * Math.min(1, dt * 6);
+    g.current.rotation.y = arah.current - Math.PI;
   });
   return (
     <group ref={g} position={[x, 0, z]}>
-      <Karakter baju={warna} pose={jalan ? 'jalan' : selesai ? 'sorak' : 'diam'} rotasiY={Math.PI} skala={0.85} />
+      <Karakter baju={warna} poseRef={pose} rotasiY={Math.PI} skala={0.85} />
       <Html position={[0, 1.75, 0]} center distanceFactor={5}><span className={cx('pointer-events-none rounded-full px-1.5 text-[10px] font-bold', dilayani ? 'bg-amber-400 text-stone-900' : 'bg-permukaan/90 text-stone-700')}>{id}</span></Html>
     </group>
   );
@@ -291,8 +298,8 @@ function Paket({ lulus, p }: { lulus: boolean; p: number }) {
 }
 function ItemMenu({ i, nama, warna, keNampan, sorot, slot }: { i: number; nama: string; warna: string; keNampan: boolean; sorot: boolean; slot: number }) {
   const g = useRef<THREE.Group>(null!);
-  const asal = new THREE.Vector3(-1.4 + i * 0.42, 1.0, -0.25);
-  const tuju = new THREE.Vector3(0.1 + slot * 0.35, 1.03, 0.15);
+  const asal = useMemo(() => new THREE.Vector3(-1.4 + i * 0.42, 1.0, -0.25), [i]);
+  const tuju = useMemo(() => new THREE.Vector3(0.1 + slot * 0.35, 1.03, 0.15), [slot]);
   useFrame((s, dt) => {
     const t = keNampan ? tuju : asal;
     g.current.position.x = damp(g.current.position.x, t.x, 3, dt); g.current.position.z = damp(g.current.position.z, t.z, 3, dt);

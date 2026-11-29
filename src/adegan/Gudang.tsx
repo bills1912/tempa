@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'rea
 import { useFrame } from '@react-three/fiber';
 import { Html, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
+import { easing } from 'maath';
 import type { HasilJalan } from '../lib/runner';
 import { teksturBeton } from './tekstur';
 import { Panggung, useWarna } from './Panggung';
@@ -22,12 +23,12 @@ const PETA: Record<string, string[]> = {
 };
 const U = 0.5;
 
-function Robot({ arah, denyutRef, senang }: { arah: number; denyutRef: MutableRefObject<number>; senang: number }) {
+function Robot({ arahRef, denyutRef, senang }: { arahRef: MutableRefObject<number>; denyutRef: MutableRefObject<number>; senang: number }) {
   const w = useWarna();
   const g = useRef<THREE.Group>(null!);
   const antena = useRef<THREE.MeshStandardMaterial>(null!);
   const putar = useRef(0);
-  const hadap = useRef(arah);
+  const hadap = useRef(arahRef.current);
   useEffect(() => { if (senang) putar.current = Math.PI * 2; }, [senang]);
   useFrame((s, dt) => {
     const t = s.clock.elapsedTime;
@@ -35,7 +36,7 @@ function Robot({ arah, denyutRef, senang }: { arah: number; denyutRef: MutableRe
     g.current.position.y = Math.abs(Math.sin(t * 16)) * 0.08 * d + Math.sin(t * 3) * 0.01;
     putar.current = damp(putar.current, 0, 4, dt);
     // belok halus lewat sudut terpendek
-    let beda = arah - hadap.current;
+    let beda = arahRef.current - hadap.current;
     beda = Math.atan2(Math.sin(beda), Math.cos(beda));
     hadap.current += beda * Math.min(1, dt * 9);
     g.current.rotation.y = hadap.current + putar.current;
@@ -92,17 +93,17 @@ export default function Gudang({ mode, tahap, lulus, denyut, hasil }: { mode: st
   const koinTersisa = sel.filter((s) => s.ch === '$' && !terpungut.has(`${s.r},${s.c}`)).length;
 
   return (
-    <Panggung kamera={kamera} target={[0, 0, 0.1]} label="Adegan 3D gudang robot BOT-7"
+    <Panggung hdri="warehouse" kamera={kamera} target={[0, 0, 0.1]} label="Adegan 3D gudang robot BOT-7"
       hud={<>
         <HudTahap judul={mode === 'rg-1' || mode === 'rg-2' ? 'Modul BOT-7' : 'Algoritma BOT-7'} tahap={tahap} lulus={lulus} />
         <HudPojok>{jalur.length ? (viz?.berhasil && langkahKe >= jalur.length ? '✓ BOT-7 tiba di tujuan' : `Langkah ${Math.min(langkahKe, jalur.length)}/${jalur.length}`) : 'Jalankan tes → BOT-7 bergerak'}{sel.some((s) => s.ch === '$') ? ` · 🪙 ${koinTersisa}` : ''}</HudPojok>
       </>}>
       <group>
-        <mesh position={[0, -0.03, 0]} receiveShadow><boxGeometry args={[kolom * U + 0.3, 0.06, baris * U + 0.3]} /><meshStandardMaterial map={teksturBeton(w.gelap ? '#202329' : '#d5d9e0', [3, 3])} roughness={0.9} /></mesh>
+        <mesh position={[0, -0.03, 0]} receiveShadow><boxGeometry args={[kolom * U + 0.3, 0.06, baris * U + 0.3]} /><meshStandardMaterial {...teksturBeton(w.gelap ? '#202329' : '#d5d9e0', [3, 3])} roughness={0.9} /></mesh>
         {sel.map(({ ch, r, c }) => {
           const p = pos(r, c);
           const k = `${r},${c}`;
-          if (ch === '#') return <RoundedBox key={k} args={[U * 0.98, 0.26, U * 0.98]} radius={0.04} position={[p.x, 0.13, p.z]} castShadow receiveShadow><meshStandardMaterial map={teksturBeton(dinding, [1, 1])} roughness={0.75} /></RoundedBox>;
+          if (ch === '#') return <RoundedBox key={k} args={[U * 0.98, 0.26, U * 0.98]} radius={0.04} position={[p.x, 0.13, p.z]} castShadow receiveShadow><meshStandardMaterial {...teksturBeton(dinding, [1, 1])} roughness={0.75} /></RoundedBox>;
           return (
             <group key={k} position={[p.x, 0, p.z]}>
               <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[U * 0.94, U * 0.94]} /><meshStandardMaterial color={ch === 'S' ? w.aksenMuda : lantai} roughness={0.55} metalness={0.05} /></mesh>
@@ -124,28 +125,40 @@ export default function Gudang({ mode, tahap, lulus, denyut, hasil }: { mode: st
 
 function RobotJalan({ jalur, pos, awal, lompat, injak, denyutRef, senang }: { jalur: [number, number][]; pos: (r: number, c: number) => THREE.Vector3; awal: { r: number; c: number }; lompat: boolean; injak: (r: number, c: number, i: number) => void; denyutRef: MutableRefObject<number>; senang: number }) {
   const robot = useRef<THREE.Group>(null!);
-  const [arah, setArah] = useState(0);
   const arahRef = useRef(0);
-  const st = useRef({ i: 0 });
-  useEffect(() => { st.current.i = 0; if (robot.current) robot.current.position.copy(pos(awal.r, awal.c)); }, [jalur]); // eslint-disable-line react-hooks/exhaustive-deps
+  const st = useRef({ jarak: 0, i: 0 });
+  // Lintasan halus Catmull-Rom (centripetal) melewati setiap sel jalur; jarak kumulatif poligon untuk memicu injak().
+  const lintas = useMemo(() => {
+    if (!jalur.length) return null;
+    const titik = jalur.map(([r, c]) => pos(r, c));
+    const kum: number[] = [0];
+    for (let i = 1; i < titik.length; i++) kum.push(kum[i - 1]! + titik[i]!.distanceTo(titik[i - 1]!));
+    const unik = titik.filter((p, i) => i === 0 || p.distanceTo(titik[i - 1]!) > 1e-4);
+    const kurva = unik.length > 1 ? new THREE.CatmullRomCurve3(unik, false, 'centripetal', 0.5) : null;
+    return { titik, kum, total: kum[kum.length - 1]!, kurva, panjang: kurva?.getLength() ?? 0 };
+  }, [jalur]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tmp = useMemo(() => ({ p: new THREE.Vector3(), t: new THREE.Vector3() }), []);
+  const posAwal = useMemo(() => pos(awal.r, awal.c), [awal.r, awal.c, jalur]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { st.current = { jarak: 0, i: 0 }; const p0 = pos(awal.r, awal.c); robot.current?.position.copy(p0); }, [jalur]); // eslint-disable-line react-hooks/exhaustive-deps
   useFrame((_, dt) => {
     const R = robot.current;
-    if (!jalur.length) { R.position.lerp(pos(awal.r, awal.c), 0.2); return; }
     const S = st.current;
-    if (S.i >= jalur.length) return;
-    const [r, c] = jalur[S.i]!;
-    const d = pos(r, c).sub(R.position);
-    const laju = (lompat ? 2.2 : jalur.length > 60 ? 6 : 3.2) * dt;
-    if (d.length() > 0.01) {
-      const a = Math.atan2(d.x, d.z);
-      if (Math.abs(a - arahRef.current) > 0.01) { arahRef.current = a; setArah(a); }
-      R.position.add(d.clampLength(0, laju));
-      return;
+    if (!lintas) { easing.damp3(R.position, posAwal, 0.2, dt); return; }
+    if (S.i >= lintas.titik.length) return;
+    const laju = (lompat ? 2.2 : lintas.titik.length > 60 ? 6 : 3.2);
+    S.jarak = Math.min(lintas.total, S.jarak + laju * Math.min(dt, 0.05));
+    if (lintas.kurva && lintas.total > 0) {
+      const u = S.jarak / lintas.total;
+      lintas.kurva.getPointAt(u, tmp.p);
+      lintas.kurva.getTangentAt(Math.min(u, 0.999), tmp.t);
+      R.position.copy(tmp.p);
+      // lompat: busur kecil di setiap langkah
+      if (lompat) R.position.y = Math.abs(Math.sin((S.jarak / U) * Math.PI)) * 0.12;
+      if (tmp.t.lengthSq() > 1e-6) arahRef.current = Math.atan2(tmp.t.x, tmp.t.z);
     }
-    injak(r, c, S.i);
-    S.i++;
+    while (S.i < lintas.titik.length && lintas.kum[S.i]! <= S.jarak + 1e-4) { const [r, c] = jalur[S.i]!; injak(r, c, S.i); S.i++; }
   });
-  return <group ref={robot} position={pos(awal.r, awal.c)}><Robot arah={arah} denyutRef={denyutRef} senang={senang} /></group>;
+  return <group ref={robot} position={pos(awal.r, awal.c)}><Robot arahRef={arahRef} denyutRef={denyutRef} senang={senang} /></group>;
 }
 
 function Koin() {

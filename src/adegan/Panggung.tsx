@@ -6,13 +6,14 @@
  */
 import { Suspense, createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { AdaptiveDpr, ContactShadows, Environment, Lightformer, MeshReflectorMaterial, OrbitControls, PerformanceMonitor } from '@react-three/drei';
-import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing';
+import { AdaptiveDpr, AdaptiveEvents, ContactShadows, Environment, Lightformer, MeshReflectorMaterial, OrbitControls, PerformanceMonitor, SoftShadows } from '@react-three/drei';
+import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import * as THREE from 'three';
 import { Gauge, Move3d } from 'lucide-react';
 import { useTampilan, warnaKanvas } from '../lib/tema';
 import { cx } from '../components/ui';
+import { teksturBeton } from './tekstur';
 
 let _webgl: boolean | null = null;
 export function dukungWebGL() {
@@ -38,12 +39,16 @@ export const useKualitas = () => useContext(KualitasCtx);
 /** Lantai mengilap dengan pantulan nyata (kualitas tinggi) atau lantai biasa (hemat). */
 export function LantaiKilap({ ukuran = 9, warna, bulat, kekasaran = 0.75, kuat = 0.6, y = 0 }: { ukuran?: number; warna: string; bulat?: boolean; kekasaran?: number; kuat?: number; y?: number }) {
   const q = useKualitas();
+  // lantai epoksi/beton poles: pori & bercak (normal+roughness) memecah pantulan agar tidak seperti cermin plastik
+  const ulang = Math.max(2, Math.round(ukuran / 2.2));
+  const beton = teksturBeton('#ededed', [ulang, ulang]);
+  const pbr = useMemo(() => ({ ...beton, normalScale: new THREE.Vector2(0.12, 0.12) }), [beton]);
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y, 0]} receiveShadow>
       {bulat ? <circleGeometry args={[ukuran / 2, 96]} /> : <planeGeometry args={[ukuran, ukuran]} />}
       {q === 'tinggi'
-        ? <MeshReflectorMaterial color={warna} blur={[400, 120]} resolution={512} mixBlur={1} mixStrength={kuat} roughness={kekasaran} depthScale={1.1} minDepthThreshold={0.4} maxDepthThreshold={1.3} metalness={0.25} mirror={0} />
-        : <meshStandardMaterial color={warna} roughness={0.8} />}
+        ? <MeshReflectorMaterial {...pbr} color={warna} blur={[400, 120]} resolution={512} mixBlur={1} mixStrength={kuat} roughness={kekasaran} depthScale={1.1} minDepthThreshold={0.4} maxDepthThreshold={1.3} metalness={0.25} mirror={0} />
+        : <meshStandardMaterial {...pbr} color={warna} roughness={0.8} />}
     </mesh>
   );
 }
@@ -55,12 +60,13 @@ function kualitasAwal(): Kualitas {
 
 function pilihanManual() { try { return localStorage.getItem(KUNCI) !== null; } catch { return false; } }
 
-function Studio({ gelap, aksen }: { gelap: boolean; aksen: string }) {
-  // Lingkungan pantulan prosedural: softbox di atas, strip di samping, aksen tema di belakang.
+export type Hdri = 'workshop' | 'warehouse' | 'apartment' | 'sky' | 'sunset' | 'lab' | 'studio';
+
+function Studio({ gelap, aksen, hdri }: { gelap: boolean; aksen: string; hdri: Hdri }) {
+  // IBL: HDRI CC0 (pmndrs/assets) di-host sendiri di /public/hdri + softbox Lightformer sebagai pantulan kunci.
   return (
-    <Environment resolution={256} frames={1} environmentIntensity={gelap ? 0.45 : 0.55}>
-      <color attach="background" args={[gelap ? '#0b0d12' : '#dfe3ea']} />
-      <Lightformer form="rect" intensity={2} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[10, 6, 1]} />
+    <Environment files={`/hdri/${hdri}.exr`} resolution={256} environmentIntensity={gelap ? 0.5 : 0.62}>
+      <Lightformer form="rect" intensity={1.4} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[10, 6, 1]} />
       <Lightformer form="rect" intensity={2} position={[-6, 2, 2]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} />
       <Lightformer form="rect" intensity={1.4} position={[6, 2, -2]} rotation-y={-Math.PI / 2} scale={[6, 2, 1]} />
       <Lightformer form="ring" intensity={1.2} color={aksen} position={[0, 2, -6]} scale={3} />
@@ -68,8 +74,8 @@ function Studio({ gelap, aksen }: { gelap: boolean; aksen: string }) {
   );
 }
 
-export function Panggung({ children, kamera, target, hud, tinggi = 300, label, kabut = [14, 34] }: {
-  children: ReactNode; kamera: [number, number, number]; target: [number, number, number]; hud?: ReactNode; tinggi?: number; label: string; kabut?: [number, number];
+export function Panggung({ children, kamera, target, hud, tinggi = 300, label, kabut = [14, 34], hdri = 'studio', fov = 34 }: {
+  children: ReactNode; kamera: [number, number, number]; target: [number, number, number]; hud?: ReactNode; tinggi?: number; label: string; kabut?: [number, number]; hdri?: Hdri; fov?: number;
 }) {
   const w = useWarna();
   const [kualitas, setKualitas] = useState<Kualitas>(kualitasAwal);
@@ -83,29 +89,36 @@ export function Panggung({ children, kamera, target, hud, tinggi = 300, label, k
   }
   return (
     <div role="img" aria-label={label} className="kartu relative overflow-hidden" style={{ height: tinggi, background: latar }}>
-      <Canvas shadows={tinggiQ ? 'soft' : false} dpr={[1, tinggiQ ? 1.75 : 1.25]} camera={{ position: kamera, fov: 36 }}
-        gl={{ antialias: !tinggiQ, alpha: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: w.gelap ? 0.95 : 0.9 }}>
+      {/* Satu tone mapping saja: AgX lewat post-processing (renderer NoToneMapping), atau AgX di renderer saat mode hemat. */}
+      <Canvas key={kualitas} shadows={tinggiQ} dpr={[1, tinggiQ ? 1.75 : 1.25]} camera={{ position: kamera, fov, near: 0.1, far: 60 }}
+        gl={{ antialias: !tinggiQ, alpha: false, powerPreference: 'high-performance', outputColorSpace: THREE.SRGBColorSpace, toneMapping: tinggiQ ? THREE.NoToneMapping : THREE.AgXToneMapping, toneMappingExposure: 1 }}>
         <color attach="background" args={[latar]} />
         <fog attach="fog" args={[latar, kabut[0], kabut[1]]} />
         <PerformanceMonitor onDecline={() => { if (!pilihanManual()) setKualitas('hemat'); }} flipflops={2} />
         <AdaptiveDpr pixelated={false} />
-        <Studio gelap={w.gelap} aksen={w.aksenMuda} />
-        <ambientLight intensity={w.gelap ? 0.12 : 0.15} />
-        <hemisphereLight args={[w.gelap ? '#9fb2ff' : '#ffffff', w.gelap ? '#0b0d11' : '#cfd5df', w.gelap ? 0.28 : 0.3]} />
-        {/* cahaya utama hangat (matahari/lampu studio) + cahaya tepi sejuk */}
-        <directionalLight position={[4.5, 7, 3.5]} intensity={w.gelap ? 1.5 : 1.75} color="#fff1dc" castShadow={tinggiQ}
-          shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.025} shadow-radius={6}
-          shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={6} shadow-camera-bottom={-6} shadow-camera-far={25} />
-        <directionalLight position={[-5, 3, -4]} intensity={0.6} color={w.aksenMuda} />
+        <AdaptiveEvents />
+        {tinggiQ && <SoftShadows size={22} samples={12} focus={0.6} />}
+        <Suspense fallback={null}><Studio gelap={w.gelap} aksen={w.aksenMuda} hdri={hdri} /></Suspense>
+        {!tinggiQ && <hemisphereLight args={[w.gelap ? '#9fb2ff' : '#ffffff', w.gelap ? '#0b0d11' : '#cfd5df', 0.5]} />}
+        {/* satu cahaya kunci pembentuk bayangan, searah bagian paling terang lingkungan */}
+        <directionalLight position={[4.5, 8, 3.5]} intensity={w.gelap ? 1.9 : 2.4} color="#fff1dc" castShadow={tinggiQ}
+          shadow-mapSize={[2048, 2048]} shadow-bias={-0.0001} shadow-normalBias={0.02}>
+          <orthographicCamera attach="shadow-camera" args={[-6, 6, 6, -6, 0.5, 25]} />
+        </directionalLight>
+        <directionalLight position={[-5, 3, -4]} intensity={0.45} color={w.aksenMuda} />
         <KualitasCtx.Provider value={kualitas}><Suspense fallback={null}>{children}</Suspense></KualitasCtx.Provider>
         <ContactShadows position={[0, 0.002, 0]} opacity={w.gelap ? 0.65 : 0.45} scale={14} blur={2.6} far={3.5} resolution={512} />
-        <OrbitControls target={target} enablePan={false} enableZoom={false} enableDamping dampingFactor={0.08} minPolarAngle={0.45} maxPolarAngle={1.45} rotateSpeed={0.55} />
+        <OrbitControls makeDefault target={target} enablePan={false} enableZoom={false} enableDamping dampingFactor={0.06} minPolarAngle={0.45} maxPolarAngle={Math.PI / 2 - 0.08} rotateSpeed={0.5} />
         {tinggiQ && (
+          // urutan sesuai skill: AO → bloom → tone mapping → vignette → AA
           <EffectComposer multisampling={0} enableNormalPass={false}>
-            <N8AO aoRadius={0.5} intensity={w.gelap ? 2.6 : 2.4} distanceFalloff={0.6} halfRes quality="medium" />
-            <Bloom mipmapBlur luminanceThreshold={1.15} luminanceSmoothing={0.15} intensity={0.9} radius={0.7} />
-            <Vignette offset={0.32} darkness={w.gelap ? 0.6 : 0.38} />
-            <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+            <N8AO aoRadius={0.5} intensity={w.gelap ? 2.2 : 2} distanceFalloff={1} halfRes quality="high" />
+            <Bloom mipmapBlur luminanceThreshold={0.9} luminanceSmoothing={0.15} intensity={0.45} radius={0.7} />
+            <ToneMapping mode={ToneMappingMode.AGX} />
+            {/* AgX cenderung datar: sedikit kontras & saturasi agar material tetap 'hidup' */}
+            <BrightnessContrast brightness={0} contrast={0.1} />
+            <HueSaturation saturation={0.12} />
+            <Vignette offset={0.3} darkness={w.gelap ? 0.5 : 0.35} />
             <SMAA />
           </EffectComposer>
         )}

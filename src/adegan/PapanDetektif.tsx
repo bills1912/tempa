@@ -18,8 +18,8 @@ type T = { label: string; ok: boolean };
 function Papan() {
   return (
     <group position={[0, 1.15, -0.6]}>
-      <RoundedBox args={[4.4, 2.3, 0.08]} radius={0.04} castShadow><meshStandardMaterial map={teksturBeton('#b88a5a', [4, 2])} roughness={0.95} /></RoundedBox>
-      <RoundedBox args={[4.55, 2.45, 0.05]} radius={0.04} position={[0, 0, -0.04]}><meshStandardMaterial map={teksturKayu('#5b4030', [2, 1])} roughness={0.6} /></RoundedBox>
+      <RoundedBox args={[4.4, 2.3, 0.08]} radius={0.04} castShadow><meshStandardMaterial {...teksturBeton('#b88a5a', [4, 2])} roughness={0.95} /></RoundedBox>
+      <RoundedBox args={[4.55, 2.45, 0.05]} radius={0.04} position={[0, 0, -0.04]}><meshStandardMaterial {...teksturKayu('#5b4030', [2, 1])} roughness={0.6} /></RoundedBox>
     </group>
   );
 }
@@ -45,9 +45,9 @@ export default function PapanDetektif({ mode, tahap, lulus, denyut, hasil }: { m
   const sel = useMemo(() => new Set((hasil?.table?.values ?? []).flat().filter((v): v is string => typeof v === 'string')), [hasil]);
   const baris = hasil?.table?.values ?? [];
   return (
-    <Panggung kamera={[0, 1.3, 3.9]} target={[0, 1.1, -0.6]} label={`Adegan 3D papan investigasi: ${mode}`}
+    <Panggung hdri="apartment" kamera={[0, 1.3, 3.9]} target={[0, 1.1, -0.6]} label={`Adegan 3D papan investigasi: ${mode}`}
       hud={<><HudTahap judul={mode === 'transfer' ? 'Analisis transfer' : 'Jejak peti P-17'} tahap={tahap} lulus={lulus} />{hasil?.table && <HudPojok>{baris.length} baris hasil query</HudPojok>}</>}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[8, 5]} /><meshStandardMaterial color={w.gelap ? '#16181d' : '#e9ecf1'} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[8, 5]} /><meshStandardMaterial {...teksturKayu(w.gelap ? '#3a2e26' : '#b89572', [5, 3])} roughness={0.6} /></mesh>
       <Papan />
       {mode === 'transfer' ? <Transfer sel={sel} denyut={dRef} p={tahap.filter((t) => t.ok).length / tahap.length} /> : <Rantai baris={baris} />}
       <Konfeti picu={pesta} asal={[0, 2, 0.4]} warna={['#ef4444', '#facc15', w.aksen, '#f8fafc']} />

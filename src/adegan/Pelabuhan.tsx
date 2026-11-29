@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'rea
 import { useFrame } from '@react-three/fiber';
 import { Html, Line, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
-import { teksturKayu } from './tekstur';
+import { teksturKayu, teksturRiak } from './tekstur';
 import { Panggung, useWarna } from './Panggung';
 import { HudTahap, Karakter, Konfeti, damp, useDenyut } from './alat';
 import { cx } from '../components/ui';
@@ -15,24 +15,33 @@ import { cx } from '../components/ui';
 type T = { label: string; ok: boolean };
 
 function Laut({ denyut }: { denyut: MutableRefObject<number> }) {
-  const ref = useRef<THREE.Mesh>(null!);
-  const geo = useMemo(() => new THREE.PlaneGeometry(9, 6, 48, 32), []);
+  // Gelombang Gerstner berlapis (vertex) + riak normal map yang digulir dua arah (detail halus permukaan).
+  const geo = useMemo(() => new THREE.PlaneGeometry(9, 6, 72, 48), []);
   const asal = useMemo(() => Float32Array.from(geo.attributes.position!.array), [geo]);
-  useFrame((s) => {
-    const t = s.clock.elapsedTime; const pos = geo.attributes.position!;
+  const riak = useMemo(() => { const r = teksturRiak([3, 2]); const n = r.normalMap.clone(); n.needsUpdate = true; return { ...r, normalMap: n }; }, []);
+  useFrame((s, dt) => {
+    const t = s.clock.elapsedTime; const pos = geo.attributes.position!; const arr = pos.array as Float32Array;
+    const d = denyut.current;
     for (let i = 0; i < pos.count; i++) {
       const x = asal[i * 3]!, y = asal[i * 3 + 1]!;
-      pos.setZ(i, Math.sin(x * 1.6 + t * 1.4) * 0.035 + Math.cos(y * 2.1 + t) * 0.025 + denyut.current * 0.04 * Math.sin(x * 4 + t * 8));
+      arr[i * 3 + 2] = Math.sin(x * 1.3 + y * 0.4 + t * 1.2) * 0.032 + Math.sin(x * 2.7 - y * 1.9 + t * 1.9) * 0.014
+        + Math.cos(y * 2.3 + t * 0.9) * 0.02 + d * 0.035 * Math.sin(x * 4 + t * 8);
     }
     pos.needsUpdate = true; geo.computeVertexNormals();
+    riak.normalMap.offset.x += dt * 0.018; riak.normalMap.offset.y += dt * 0.011;
   });
-  return <mesh ref={ref} geometry={geo} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0.5]} receiveShadow><meshPhysicalMaterial color="#0b6a85" roughness={0.06} metalness={0.15} clearcoat={1} clearcoatRoughness={0.05} transparent opacity={0.94} /></mesh>;
+  return (
+    <mesh geometry={geo} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0.5]} receiveShadow>
+      <meshPhysicalMaterial color="#0a5c73" normalMap={riak.normalMap} normalScale={riak.normalScale} roughness={0.08} metalness={0}
+        clearcoat={1} clearcoatRoughness={0.04} ior={1.33} specularIntensity={1} sheen={0.25} sheenColor="#7dd3fc" transparent opacity={0.93} />
+    </mesh>
+  );
 }
 
 export function Kapal({ warna = '#f8fafc', aksen = '#ef4444', skala = 1 }: { warna?: string; aksen?: string; skala?: number }) {
   return (
     <group scale={skala}>
-      <RoundedBox args={[0.7, 0.16, 0.26]} radius={0.06} position={[0, 0.08, 0]} castShadow><meshStandardMaterial color={warna} /></RoundedBox>
+      <RoundedBox args={[0.7, 0.16, 0.26]} radius={0.06} position={[0, 0.08, 0]} castShadow><meshStandardMaterial {...teksturKayu('#f2f2f2', [1, 0.5])} color={warna} roughness={0.55} /></RoundedBox>
       <mesh position={[0, 0.03, 0]}><boxGeometry args={[0.72, 0.04, 0.27]} /><meshStandardMaterial color={aksen} /></mesh>
       <RoundedBox args={[0.22, 0.14, 0.18]} radius={0.03} position={[-0.1, 0.23, 0]}><meshStandardMaterial color="#e2e8f0" /></RoundedBox>
       <mesh position={[0.12, 0.32, 0]}><cylinderGeometry args={[0.01, 0.01, 0.35, 6]} /><meshStandardMaterial color="#64748b" /></mesh>
@@ -42,8 +51,8 @@ export function Kapal({ warna = '#f8fafc', aksen = '#ef4444', skala = 1 }: { war
 function Dermaga() {
   return (
     <group>
-      <RoundedBox args={[6.5, 0.12, 1.3]} radius={0.03} position={[0, 0.2, -1.55]} receiveShadow castShadow><meshStandardMaterial map={teksturKayu('#9a6b48', [5, 1])} roughness={0.85} /></RoundedBox>
-      {Array.from({ length: 8 }, (_, i) => <mesh key={i} position={[-3 + i * 0.86, 0.08, -0.92]}><cylinderGeometry args={[0.05, 0.05, 0.35, 10]} /><meshStandardMaterial color="#6b4a33" /></mesh>)}
+      <RoundedBox args={[6.5, 0.12, 1.3]} radius={0.03} position={[0, 0.2, -1.55]} receiveShadow castShadow><meshStandardMaterial {...teksturKayu('#9a6b48', [5, 1])} roughness={0.85} /></RoundedBox>
+      {Array.from({ length: 8 }, (_, i) => <mesh key={i} position={[-3 + i * 0.86, 0.08, -0.92]}><cylinderGeometry args={[0.05, 0.05, 0.35, 10]} /><meshStandardMaterial {...teksturKayu('#6b4a33', [0.5, 1])} roughness={0.9} /></mesh>)}
     </group>
   );
 }
@@ -56,7 +65,7 @@ export default function Pelabuhan({ mode, tahap, lulus, denyut }: { mode: string
   useEffect(() => { if (lulus) setPesta((x) => x + 1); }, [lulus]);
   const judul = { timbang: 'Rekap timbangan', pasang: 'Jendela pasang', sandar: 'Jadwal dermaga', lelang: 'Juru lelang', gelombang: 'Deque monoton', rute: 'Dijkstra' }[mode] ?? 'Kode';
   return (
-    <Panggung kamera={mode === 'rute' ? [0, 4.4, 3.6] : [0.3, 3.6, 5.6]} target={mode === 'rute' ? [0, 0, 0.2] : [0, 0.45, -0.7]} label={`Adegan 3D pelabuhan: ${mode}`}
+    <Panggung hdri="sunset" kamera={mode === 'rute' ? [0, 4.4, 3.6] : [0.3, 3.6, 5.6]} target={mode === 'rute' ? [0, 0, 0.2] : [0, 0.45, -0.7]} label={`Adegan 3D pelabuhan: ${mode}`}
       hud={<HudTahap judul={judul} tahap={tahap} lulus={lulus} />}>
       <Laut denyut={dRef} />
       {mode !== 'rute' && <Dermaga />}
@@ -116,7 +125,7 @@ function Pasang({ lulus, p }: { lulus: boolean; p: number }) {
         {Array.from({ length: 6 }, (_, i) => <mesh key={i} position={[0.06, 0.1 + i * 0.24, 0]}><boxGeometry args={[0.05, 0.015, 0.09]} /><meshStandardMaterial color={i === 2 ? '#ef4444' : '#334155'} /></mesh>)}
         <Html position={[0.35, 0.36 + 0.6 * 0.5, 0]} center distanceFactor={5}><span className="pointer-events-none whitespace-nowrap rounded bg-rose-500 px-1 text-[9px] font-bold text-white">200 cm</span></Html>
       </group>
-      <mesh ref={air} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.2, 0.5]}><planeGeometry args={[9, 3]} /><meshStandardMaterial color="#38bdf8" transparent opacity={0.45} /></mesh>
+      <mesh ref={air} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.2, 0.5]}><planeGeometry args={[9, 3]} /><meshPhysicalMaterial color="#0c6d86" normalMap={teksturRiak([3, 1]).normalMap} roughness={0.06} clearcoat={1} clearcoatRoughness={0.04} transparent opacity={0.55} /></mesh>
       <group ref={kapal} position={[2.6, 0.2, 0.3]} rotation={[0, Math.PI, 0]}><Kapal skala={1.6} warna="#f1f5f9" aksen="#1d4ed8" /></group>
       <Html position={[1.4, 1.5, -0.5]} center distanceFactor={5}><div className={cx('pointer-events-none whitespace-nowrap rounded-lg px-2 py-1 text-[10px] font-bold', aman ? 'bg-emerald-500 text-white' : 'bg-stone-800 text-stone-100')}>jam {jam} · {TINGGI[jam]} cm {aman ? '· AMAN' : ''}{p > 0 && !lulus ? '' : ''}</div></Html>
     </group>
