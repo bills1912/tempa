@@ -108,9 +108,9 @@ export function Tantangan() {
 
       <div className="grid items-start gap-6 xl:grid-cols-[0.9fr_1.1fr]">
         <div className="min-w-0 space-y-4">
-        {c.adegan && (
+        {c.mode === 'cerita' && (
           <Suspense fallback={<div className="kartu grid h-[300px] place-items-center text-sm text-stone-400">Menyiapkan adegan 3D…</div>}>
-            <Adegan jenis={c.adegan} kode={kode} hasil={hasil} lulus={lulusSemua || (!hasil && denyut === 0 && (terbaik?.s ?? 0) >= poinMaks(c))} denyut={denyut} idMisi={c.id} />
+            <Adegan jenis={c.adegan} lang={c.lang} kode={kode} hasil={hasil} lulus={lulusSemua || (!hasil && denyut === 0 && (terbaik?.s ?? 0) >= poinMaks(c))} denyut={denyut} idMisi={c.id} />
           </Suspense>
         )}
         <div className="kartu p-5">
