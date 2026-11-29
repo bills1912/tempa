@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject, type React
 import { useFrame } from '@react-three/fiber';
 import { Html, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
+import { teksturBeton, teksturKayu, teksturSikat, teksturUbin } from './tekstur';
 import { Panggung, useWarna } from './Panggung';
 import { HudPojok, HudTahap, Karakter, Konfeti, damp, useDenyut } from './alat';
 import { cx } from '../components/ui';
@@ -34,7 +35,7 @@ function Cangkir({ isi, posisi, warna = '#f8fafc' }: { isi: number; posisi: [num
   useFrame((_, dt) => { const s = damp(kopi.current.scale.y, Math.max(0.01, isi), 3, dt); kopi.current.scale.y = s; kopi.current.position.y = 0.01 + 0.055 * s; });
   return (
     <group position={posisi}>
-      <mesh position={[0, 0.07, 0]} castShadow><cylinderGeometry args={[0.07, 0.055, 0.14, 20, 1, true]} /><meshStandardMaterial color={warna} side={THREE.DoubleSide} /></mesh>
+      <mesh position={[0, 0.07, 0]} castShadow><cylinderGeometry args={[0.07, 0.055, 0.14, 20, 1, true]} /><meshPhysicalMaterial color={warna} side={THREE.DoubleSide} roughness={0.15} clearcoat={1} /></mesh>
       <mesh position={[0, 0.003, 0]}><cylinderGeometry args={[0.055, 0.055, 0.006, 20]} /><meshStandardMaterial color={warna} /></mesh>
       <mesh ref={kopi} position={[0, 0.01, 0]}><cylinderGeometry args={[0.064, 0.055, 0.11, 20]} /><meshStandardMaterial color="#5b3a24" roughness={0.3} /></mesh>
       <mesh position={[0.085, 0.075, 0]} rotation={[0, 0, Math.PI / 2]}><torusGeometry args={[0.03, 0.01, 8, 16]} /><meshStandardMaterial color={warna} /></mesh>
@@ -48,7 +49,7 @@ function MesinEspresso({ nyala, denyut }: { nyala: number; denyut: MutableRefObj
   useFrame((s) => { lampu.current.emissiveIntensity = 0.2 + nyala * 2 + denyut.current * 2 + Math.sin(s.clock.elapsedTime * 5) * 0.2 * nyala; });
   return (
     <group position={[-0.75, 0.95, -0.15]}>
-      <RoundedBox args={[0.6, 0.5, 0.42]} radius={0.06} position={[0, 0.25, 0]} castShadow><meshStandardMaterial color="#c7ccd6" metalness={0.85} roughness={0.25} /></RoundedBox>
+      <RoundedBox args={[0.6, 0.5, 0.42]} radius={0.06} position={[0, 0.25, 0]} castShadow><meshStandardMaterial map={teksturSikat('#d4d8df')} metalness={1} roughness={0.22} /></RoundedBox>
       <RoundedBox args={[0.62, 0.08, 0.44]} radius={0.03} position={[0, 0.52, 0]}><meshStandardMaterial color={w.aksen} /></RoundedBox>
       <mesh position={[0, 0.3, 0.215]}><circleGeometry args={[0.06, 24]} /><meshStandardMaterial ref={lampu} color={w.aksenMuda} emissive={w.aksenMuda} emissiveIntensity={0.2} /></mesh>
       <mesh position={[0, 0.1, 0.18]}><cylinderGeometry args={[0.04, 0.05, 0.06, 16]} /><meshStandardMaterial color="#1f2937" metalness={0.6} /></mesh>
@@ -74,8 +75,8 @@ function Kasir({ layar, warnaLayar }: { layar: string; warnaLayar?: string }) {
 function Konter() {
   return (
     <group>
-      <RoundedBox args={[3.2, 0.95, 0.75]} radius={0.05} position={[0, 0.475, 0]} castShadow receiveShadow><meshStandardMaterial color={KAYU} roughness={0.75} /></RoundedBox>
-      <RoundedBox args={[3.3, 0.06, 0.85]} radius={0.02} position={[0, 0.97, 0]} receiveShadow><meshStandardMaterial color="#e7e1d8" roughness={0.4} /></RoundedBox>
+      <RoundedBox args={[3.2, 0.95, 0.75]} radius={0.05} position={[0, 0.475, 0]} castShadow receiveShadow><meshStandardMaterial map={teksturKayu(KAYU, [3, 1])} roughness={0.7} /></RoundedBox>
+      <RoundedBox args={[3.3, 0.06, 0.85]} radius={0.02} position={[0, 0.97, 0]} receiveShadow><meshPhysicalMaterial map={teksturBeton('#ece6dc', [2, 1])} roughness={0.25} clearcoat={0.6} clearcoatRoughness={0.2} /></RoundedBox>
     </group>
   );
 }
@@ -101,8 +102,8 @@ export default function Kedai({ mode, tahap, lulus, denyut }: { mode: string; ta
         {mode === 'promo' && <HudPojok>{lulus ? 'Bayar Rp42.800 (hemat 7.200)' : 'Subtotal Rp50.000'}</HudPojok>}
         {mode === 'paket' && <HudPojok>Anggaran Rp40.000 {lulus ? '· terpakai 40.000 ✓' : ''}</HudPojok>}
       </>}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[9, 7]} /><meshStandardMaterial color={w.gelap ? '#1c1a19' : '#efe7dc'} /></mesh>
-      <mesh position={[0, 1.6, -1.2]} receiveShadow><planeGeometry args={[9, 3.2]} /><meshStandardMaterial color={w.gelap ? '#24201d' : '#f6efe6'} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[9, 7]} /><meshStandardMaterial map={teksturUbin(w.gelap ? '#2b2724' : '#efe7dc', w.gelap ? '#1a1715' : '#cfc3b3', [9, 7])} roughness={0.55} /></mesh>
+      <mesh position={[0, 1.6, -1.2]} receiveShadow><planeGeometry args={[9, 3.2]} /><meshStandardMaterial map={teksturKayu(w.gelap ? '#3a2e26' : '#d9c3a5', [6, 2])} roughness={0.8} /></mesh>
       <Konter />
       <MesinEspresso nyala={p} denyut={dRef} />
       <Kasir layar={mode === 'struk' ? layarStruk : mode === 'promo' ? (lulus ? 'Rp42.800' : 'Rp50.000') : mode === 'paket' ? (lulus ? 'Rp40.000' : 'Rp0') : 'KEDAI SENJA'} warnaLayar={mode === 'struk' && !tahap[1]?.ok && !lulus ? 'text-amber-300' : undefined} />

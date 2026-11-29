@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, X } from 'lucide-react';
 import { LANGKAH_BUSI } from '../../shared/kurikulum/cerita-bengkel.ts';
-import { Panggung, useWarna } from './Panggung';
+import { LantaiKilap, Panggung, useWarna } from './Panggung';
 import { cx } from '../components/ui';
 
 export type ModeBengkel = 'diagnosa' | 'busi' | 'pengapian' | 'ecu';
@@ -38,6 +38,60 @@ const bacaUrutan = (kode: string) => {
 
 const damp = THREE.MathUtils.damp;
 const ZS = [0.39, 0.13, -0.13, -0.39]; // posisi z silinder 1..4 (silinder 1 paling dekat kamera)
+
+/* ---------- geometri bodi mobil ---------- */
+function siluet(titik: [number, number][], lengkung = true) {
+  const sh = new THREE.Shape();
+  sh.moveTo(...titik[0]!);
+  for (const t of titik.slice(1)) sh.lineTo(...t);
+  if (lengkung) {
+    // sisi bawah dengan lengkung spakbor (roda di x = ±1.15, y = 0.36)
+    sh.lineTo(1.84, 0.3); sh.lineTo(1.58, 0.3);
+    sh.absarc(1.15, 0.36, 0.43, -0.14, Math.PI + 0.14, false);
+    sh.lineTo(-0.72, 0.3);
+    sh.absarc(-1.15, 0.36, 0.43, -0.14, Math.PI + 0.14, false);
+    sh.lineTo(-1.82, 0.3);
+  }
+  sh.closePath();
+  return sh;
+}
+function ekstrusi(sh: THREE.Shape, tebal: number, bevel = 0.03) {
+  const g = new THREE.ExtrudeGeometry(sh, { depth: tebal, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 24 });
+  g.translate(0, 0, -tebal / 2);
+  g.computeVertexNormals();
+  return g;
+}
+const PROFIL_ATAS: [number, number][] = [[-1.84, 0.62], [-1.8, 0.84], [-1.32, 0.9], [-1.06, 0.95], [-0.8, 1.38], [-0.62, 1.43], [0.06, 1.44], [0.22, 1.4], [0.62, 0.98], [1.2, 0.92], [1.78, 0.86], [1.88, 0.66]];
+const GEO = (() => {
+  const samping = siluet(PROFIL_ATAS);
+  // jendela samping (lubang menembus panel), dipisah pilar B
+  const j1 = new THREE.Path(); j1.moveTo(-0.95, 1.0); j1.lineTo(-0.74, 1.34); j1.lineTo(-0.36, 1.36); j1.lineTo(-0.36, 1.0); j1.closePath();
+  const j2 = new THREE.Path(); j2.moveTo(-0.28, 1.0); j2.lineTo(-0.28, 1.36); j2.lineTo(0.12, 1.36); j2.lineTo(0.5, 1.0); j2.closePath();
+  samping.holes.push(j1, j2);
+  const inti = siluet([[-1.84, 0.62], [-1.8, 0.84], [-1.32, 0.9], [-1.06, 0.95], [0.62, 0.98], [0.62, 0.62], [1.86, 0.62]]);
+  const kabin = new THREE.Shape(); kabin.moveTo(-1.04, 0.95); kabin.lineTo(-0.79, 1.37); kabin.lineTo(-0.6, 1.415); kabin.lineTo(0.05, 1.42); kabin.lineTo(0.2, 1.38); kabin.lineTo(0.6, 0.98); kabin.closePath();
+  const atap = new THREE.Shape(); atap.moveTo(-0.72, 1.4); atap.lineTo(-0.6, 1.44); atap.lineTo(0.06, 1.45); atap.lineTo(0.16, 1.41); atap.lineTo(0.06, 1.42); atap.lineTo(-0.6, 1.415); atap.closePath();
+  const kap = new THREE.Shape(); kap.moveTo(0, 0.02); kap.lineTo(0.58, -0.03); kap.lineTo(1.16, -0.1); kap.lineTo(1.16, -0.14); kap.lineTo(0.58, -0.07); kap.lineTo(0, -0.02); kap.closePath();
+  return { samping: ekstrusi(samping, 0.06, 0.02), inti: ekstrusi(inti, 1.44), kabin: ekstrusi(kabin, 1.44, 0.02), atap: ekstrusi(atap, 1.5, 0.02), kap: ekstrusi(kap, 1.5, 0.02) };
+})();
+
+function BodiMobil({ warna, kaca }: { warna: string; kaca: string }) {
+  const cat = <meshPhysicalMaterial color={warna} metalness={0.55} roughness={0.3} clearcoat={1} clearcoatRoughness={0.05} />;
+  return (
+    <group>
+      {[0.77, -0.77].map((z) => <mesh key={z} geometry={GEO.samping} position={[0, 0, z]} castShadow receiveShadow>{cat}</mesh>)}
+      <mesh geometry={GEO.inti} castShadow receiveShadow>{cat}</mesh>
+      <mesh geometry={GEO.kabin}><meshPhysicalMaterial color={kaca} metalness={0.85} roughness={0.03} clearcoat={1} transparent opacity={0.88} /></mesh>
+      <mesh geometry={GEO.atap} castShadow>{cat}</mesh>
+      {/* bemper & lis krom */}
+      <RoundedBox args={[0.1, 0.12, 1.62]} radius={0.04} position={[1.9, 0.38, 0]}><meshStandardMaterial color="#2a2d33" roughness={0.6} /></RoundedBox>
+      <RoundedBox args={[0.1, 0.12, 1.62]} radius={0.04} position={[-1.9, 0.38, 0]}><meshStandardMaterial color="#2a2d33" roughness={0.6} /></RoundedBox>
+      {[0.8, -0.8].map((z) => <mesh key={z} position={[-0.2, 0.98, z]}><boxGeometry args={[1.6, 0.012, 0.012]} /><meshStandardMaterial color="#e5e9f0" metalness={1} roughness={0.1} /></mesh>)}
+      {/* spion */}
+      {[0.86, -0.86].map((z) => <RoundedBox key={z} args={[0.1, 0.07, 0.12]} radius={0.02} position={[0.45, 1.04, z]}>{cat}</RoundedBox>)}
+    </group>
+  );
+}
 
 /* ---------- busi ---------- */
 function Busi({ kotor, warnaLogam }: { kotor?: boolean; warnaLogam: string }) {
@@ -186,47 +240,32 @@ function Mobil({ mode, kode, lulus, denyut, rpmRef, kilatRef }: Props & { rpmRef
         </group>
       )}
       <group ref={badan} position={[0, mode === 'ecu' ? 0.12 : 0, 0]}>
-        {/* sasis bawah (sepanjang mobil) + badan belakang; ruang mesin di depan berupa rongga terbuka */}
-        <RoundedBox args={[3.6, 0.32, 1.7]} radius={0.14} smoothness={4} position={[0, 0.46, 0]} castShadow receiveShadow>
-          <meshStandardMaterial color={warnaBadan} metalness={0.35} roughness={0.35} />
-        </RoundedBox>
-        <RoundedBox args={[2.42, 0.36, 1.7]} radius={0.14} smoothness={4} position={[-0.6, 0.72, 0]} castShadow>
-          <meshStandardMaterial color={warnaBadan} metalness={0.35} roughness={0.35} />
-        </RoundedBox>
-        {/* kabin */}
-        <RoundedBox args={[1.75, 0.62, 1.5]} radius={0.22} smoothness={4} position={[-0.42, 1.15, 0]} castShadow>
-          <meshStandardMaterial color={warnaBadan} metalness={0.35} roughness={0.35} />
-        </RoundedBox>
-        <RoundedBox args={[1.6, 0.46, 1.52]} radius={0.16} smoothness={4} position={[-0.42, 1.2, 0]}>
-          <meshStandardMaterial color={kaca} metalness={0.6} roughness={0.12} />
-        </RoundedBox>
-        {/* fender ruang mesin */}
-        {[0.82, -0.82].map((z) => (
-          <RoundedBox key={z} args={[1.24, 0.4, 0.07]} radius={0.03} position={[1.18, 0.8, z]} castShadow><meshStandardMaterial color={warnaBadan} metalness={0.35} roughness={0.35} /></RoundedBox>
-        ))}
-        <RoundedBox args={[0.08, 0.4, 1.7]} radius={0.03} position={[1.76, 0.8, 0]}><meshStandardMaterial color={warnaBadan} metalness={0.35} roughness={0.35} /></RoundedBox>
+        {/* bodi berlekuk dari siluet samping (ExtrudeGeometry): panel samping + inti + kaca kabin */}
+        <BodiMobil warna={warnaBadan} kaca={kaca} />
         {/* gril & lampu */}
-        <mesh position={[1.81, 0.62, 0]}><boxGeometry args={[0.02, 0.16, 0.9]} /><meshStandardMaterial color="#1f2430" roughness={0.6} /></mesh>
+        <mesh position={[1.875, 0.58, 0]}><boxGeometry args={[0.02, 0.14, 0.8]} /><meshStandardMaterial color="#1f2430" roughness={0.6} /></mesh>
         {[0.6, -0.6].map((z, i) => (
-          <mesh key={z} position={[1.8, 0.68, z]}><boxGeometry args={[0.04, 0.1, 0.32]} />
+          <mesh key={z} position={[1.86, 0.72, z]} rotation={[0, 0, -0.25]}><boxGeometry args={[0.04, 0.08, 0.34]} />
             <meshStandardMaterial ref={(m) => { if (m) lampu.current[i] = m; }} color="#f8fafc" emissive="#fff7d6" emissiveIntensity={0.05} />
           </mesh>
         ))}
         {[0.82, -0.82].map((z, i) => (
-          <mesh key={z} position={[1.62, 0.66, z * 1.01]}><boxGeometry args={[0.16, 0.06, 0.02]} />
+          <mesh key={z} position={[1.6, 0.72, z > 0 ? 0.805 : -0.805]}><boxGeometry args={[0.16, 0.05, 0.02]} />
             <meshStandardMaterial ref={(m) => { if (m) hazard.current[i] = m; }} color="#f59e0b" emissive="#f59e0b" emissiveIntensity={0.05} />
           </mesh>
         ))}
         {[0.6, -0.6].map((z) => (
-          <mesh key={z} position={[-1.8, 0.7, z]}><boxGeometry args={[0.04, 0.1, 0.3]} /><meshStandardMaterial color="#b91c1c" emissive="#ef4444" emissiveIntensity={0.4} /></mesh>
+          <mesh key={z} position={[-1.85, 0.74, z]}><boxGeometry args={[0.04, 0.09, 0.32]} /><meshStandardMaterial color="#b91c1c" emissive="#ef4444" emissiveIntensity={0.4} /></mesh>
         ))}
         {/* knalpot */}
         <mesh position={[-1.85, 0.32, -0.5]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.05, 0.05, 0.25, 12]} /><meshStandardMaterial color={logam} metalness={0.9} roughness={0.3} /></mesh>
         {/* roda */}
-        {[[1.15, 0.82], [1.15, -0.82], [-1.15, 0.82], [-1.15, -0.82]].map(([x, z], i) => (
+        {[[1.15, 0.78], [1.15, -0.78], [-1.15, 0.78], [-1.15, -0.78]].map(([x, z], i) => (
           <group key={i} position={[x!, 0.36, z!]} ref={(g) => { if (g) roda.current[i] = g; }}>
-            <mesh rotation={[Math.PI / 2, 0, 0]} castShadow><cylinderGeometry args={[0.36, 0.36, 0.26, 32]} /><meshStandardMaterial color="#1b1e24" roughness={0.85} /></mesh>
-            <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, z! > 0 ? 0.135 : -0.135]}><cylinderGeometry args={[0.2, 0.2, 0.02, 6]} /><meshStandardMaterial color={logam} metalness={0.9} roughness={0.25} /></mesh>
+            <mesh castShadow><torusGeometry args={[0.265, 0.1, 20, 48]} /><meshStandardMaterial color="#15171b" roughness={0.9} /></mesh>
+            <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.2, 0.2, 0.16, 32]} /><meshStandardMaterial color="#2a2d33" metalness={0.6} roughness={0.4} /></mesh>
+            {Array.from({ length: 5 }, (_, k) => <mesh key={k} position={[0, 0, z! > 0 ? 0.075 : -0.075]} rotation={[0, 0, (k / 5) * Math.PI * 2]}><boxGeometry args={[0.04, 0.34, 0.025]} /><meshStandardMaterial color="#e5e9f0" metalness={1} roughness={0.15} /></mesh>)}
+            <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, z! > 0 ? 0.08 : -0.08]}><cylinderGeometry args={[0.05, 0.05, 0.03, 16]} /><meshStandardMaterial color="#e5e9f0" metalness={1} roughness={0.15} /></mesh>
           </group>
         ))}
 
@@ -269,10 +308,8 @@ function Mobil({ mode, kode, lulus, denyut, rpmRef, kilatRef }: Props & { rpmRef
           </group>
         ))}
         {/* kap mesin (engsel di dekat kaca depan) */}
-        <group ref={kap} position={[0.58, 1.0, 0]}>
-          <RoundedBox args={[1.26, 0.06, 1.62]} radius={0.03} position={[0.63, 0.03, 0]} castShadow>
-            <meshStandardMaterial color={warnaBadan} metalness={0.35} roughness={0.3} />
-          </RoundedBox>
+        <group ref={kap} position={[0.62, 0.96, 0]}>
+          <mesh geometry={GEO.kap} castShadow><meshPhysicalMaterial color={warnaBadan} metalness={0.55} roughness={0.3} clearcoat={1} clearcoatRoughness={0.06} /></mesh>
         </group>
       </group>
       {/* asap */}
@@ -280,7 +317,7 @@ function Mobil({ mode, kode, lulus, denyut, rpmRef, kilatRef }: Props & { rpmRef
         <mesh key={i} ref={(m) => { if (m) asap.current[i] = m; }} scale={0.001}><sphereGeometry args={[1, 12, 12]} /><meshStandardMaterial color={w.gelap ? '#9aa3b2' : '#cbd2dc'} transparent opacity={0} depthWrite={false} /></mesh>
       ))}
       {/* lantai bengkel */}
-      <mesh position={[0, -0.02, 0]} receiveShadow><cylinderGeometry args={[3.4, 3.4, 0.04, 64]} /><meshStandardMaterial color={w.gelap ? '#1a1d23' : '#eef0f4'} roughness={0.9} /></mesh>
+      <LantaiKilap bulat ukuran={7.4} warna={w.gelap ? '#23262c' : '#b9bec7'} kekasaran={0.6} kuat={0.9} y={0.001} />
     </group>
   );
 }

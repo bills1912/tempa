@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { AnimatePresence, motion } from 'motion/react';
 import { ScanSearch } from 'lucide-react';
 import type { HasilJalan } from '../lib/runner';
-import { Panggung, useWarna } from './Panggung';
+import { LantaiKilap, Panggung, useWarna } from './Panggung';
 import { cx } from '../components/ui';
 
 type Aksesori = 'helm' | 'topi' | 'dasi' | 'kacamata';
@@ -82,15 +82,15 @@ function Orang({ data, indeks, status, disebut, dalang, denyut }: { data: (typeo
         {/* kaki & sepatu */}
         {[-0.1, 0.1].map((x) => (
           <group key={x}>
-            <mesh position={[x, 0.36, 0]} castShadow><capsuleGeometry args={[0.085, 0.5, 6, 12]} />{mat('#2b3240')}</mesh>
+            <mesh position={[x, 0.36, 0]} castShadow><capsuleGeometry args={[0.085, 0.5, 10, 24]} />{mat('#2b3240')}</mesh>
             <RoundedBox args={[0.15, 0.08, 0.24]} radius={0.03} position={[x, 0.05, 0.04]}>{mat('#15181e')}</RoundedBox>
           </group>
         ))}
         {/* badan & lengan */}
-        <mesh position={[0, 0.95, 0]} castShadow><capsuleGeometry args={[0.21, 0.36, 8, 16]} />{mat(data.baju)}</mesh>
+        <mesh position={[0, 0.95, 0]} castShadow><capsuleGeometry args={[0.21, 0.36, 12, 32]} />{mat(data.baju)}</mesh>
         {[-0.29, 0.29].map((x) => (
           <group key={x} position={[x, 1.12, 0]} rotation={[0, 0, x > 0 ? 0.12 : -0.12]}>
-            <mesh position={[0, -0.22, 0]} castShadow><capsuleGeometry args={[0.065, 0.36, 6, 12]} />{mat(data.baju)}</mesh>
+            <mesh position={[0, -0.22, 0]} castShadow><capsuleGeometry args={[0.065, 0.36, 10, 20]} />{mat(data.baju)}</mesh>
             <mesh position={[0, -0.46, 0]}><sphereGeometry args={[0.06, 12, 12]} />{mat(data.kulit)}</mesh>
           </group>
         ))}
@@ -98,7 +98,7 @@ function Orang({ data, indeks, status, disebut, dalang, denyut }: { data: (typeo
       </group>
       {/* kepala (tidak ikut skala tinggi agar proporsional) */}
       <group ref={kepala} position={[0, 1.18 * h + 0.24, 0]}>
-        <mesh castShadow><sphereGeometry args={[0.17, 24, 24]} />{mat(data.kulit)}</mesh>
+        <mesh castShadow><sphereGeometry args={[0.17, 40, 40]} />{mat(data.kulit)}</mesh>
         {[-0.06, 0.06].map((x) => <mesh key={x} position={[x, 0.02, 0.155]}><sphereGeometry args={[0.018, 8, 8]} />{mat('#111827')}</mesh>)}
         <mesh position={[0, -0.06, 0.155]} rotation={[0, 0, Math.PI]}><torusGeometry args={[0.035, 0.008, 6, 16, Math.PI]} />{mat('#7c2d12')}</mesh>
         {/* rambut */}
@@ -160,7 +160,7 @@ function Ruang({ denyut }: { denyut: number }) {
         <mesh key={i} position={[0, 0.2 + i * 0.22, -1.24]}><planeGeometry args={[8.5, i % 5 === 0 ? 0.022 : 0.009]} /><meshBasicMaterial color={garis} /></mesh>
       ))}
       {/* lantai */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[9, 5]} /><meshStandardMaterial color={w.gelap ? '#14161b' : '#e9ecf1'} /></mesh>
+      <LantaiKilap ukuran={10} warna={w.gelap ? '#1b1e24' : '#d8dce3'} kekasaran={0.55} kuat={0.8} />
       {/* berkas pemindai */}
       <mesh ref={pindai} position={[99, 1.15, 0.2]}><planeGeometry args={[0.07, 2.4]} /><meshBasicMaterial color={w.aksen} transparent opacity={0.55} depthWrite={false} /></mesh>
     </group>

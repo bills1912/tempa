@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'rea
 import { useFrame } from '@react-three/fiber';
 import { Html, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
-import { Panggung, useWarna } from './Panggung';
+import { LantaiKilap, Panggung, useWarna } from './Panggung';
 import { HudPojok, HudTahap, Konfeti, damp, useDenyut } from './alat';
 
 type T = { label: string; ok: boolean };
@@ -66,7 +66,7 @@ export default function Satelit({ mode, tahap, lulus, denyut }: { mode: string; 
   return (
     <Panggung kamera={[0.3, 4.3, 5.0]} target={[0, 0.35, 0]} label={`Adegan 3D satelit: ${mode}`}
       hud={<><HudTahap judul={judul} tahap={tahap} lulus={lulus} /><HudPojok>{pojok}</HudPojok></>}>
-      <mesh position={[0, -0.02, 0]} receiveShadow><cylinderGeometry args={[2.6, 2.6, 0.04, 64]} /><meshStandardMaterial color={w.gelap ? '#14161b' : '#e8ebf0'} /></mesh>
+      <LantaiKilap bulat ukuran={5.4} warna={w.gelap ? '#14161b' : '#d5d9e0'} kekasaran={0.7} kuat={0.6} />
       <SatelitModel denyut={dRef} />
       {mode === 'ndvi' && <Ndvi p={p} lulus={lulus} />}
       {mode === 'awan' && <Awan tahap={tahap} lulus={lulus} />}

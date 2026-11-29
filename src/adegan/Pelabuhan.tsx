@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'rea
 import { useFrame } from '@react-three/fiber';
 import { Html, Line, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
+import { teksturKayu } from './tekstur';
 import { Panggung, useWarna } from './Panggung';
 import { HudTahap, Karakter, Konfeti, damp, useDenyut } from './alat';
 import { cx } from '../components/ui';
@@ -25,7 +26,7 @@ function Laut({ denyut }: { denyut: MutableRefObject<number> }) {
     }
     pos.needsUpdate = true; geo.computeVertexNormals();
   });
-  return <mesh ref={ref} geometry={geo} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0.5]} receiveShadow><meshStandardMaterial color="#0e7490" roughness={0.25} metalness={0.2} transparent opacity={0.92} /></mesh>;
+  return <mesh ref={ref} geometry={geo} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0.5]} receiveShadow><meshPhysicalMaterial color="#0b6a85" roughness={0.06} metalness={0.15} clearcoat={1} clearcoatRoughness={0.05} transparent opacity={0.94} /></mesh>;
 }
 
 export function Kapal({ warna = '#f8fafc', aksen = '#ef4444', skala = 1 }: { warna?: string; aksen?: string; skala?: number }) {
@@ -41,7 +42,7 @@ export function Kapal({ warna = '#f8fafc', aksen = '#ef4444', skala = 1 }: { war
 function Dermaga() {
   return (
     <group>
-      <RoundedBox args={[6.5, 0.12, 1.3]} radius={0.03} position={[0, 0.2, -1.55]} receiveShadow castShadow><meshStandardMaterial color="#a0714f" roughness={0.85} /></RoundedBox>
+      <RoundedBox args={[6.5, 0.12, 1.3]} radius={0.03} position={[0, 0.2, -1.55]} receiveShadow castShadow><meshStandardMaterial map={teksturKayu('#9a6b48', [5, 1])} roughness={0.85} /></RoundedBox>
       {Array.from({ length: 8 }, (_, i) => <mesh key={i} position={[-3 + i * 0.86, 0.08, -0.92]}><cylinderGeometry args={[0.05, 0.05, 0.35, 10]} /><meshStandardMaterial color="#6b4a33" /></mesh>)}
     </group>
   );

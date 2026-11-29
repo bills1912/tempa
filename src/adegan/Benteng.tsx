@@ -7,7 +7,8 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'rea
 import { useFrame } from '@react-three/fiber';
 import { Html, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
-import { Panggung, useWarna } from './Panggung';
+import { teksturBeton } from './tekstur';
+import { LantaiKilap, Panggung, useWarna } from './Panggung';
 import { HudTahap, Karakter, Konfeti, damp, useDenyut } from './alat';
 import { cx } from '../components/ui';
 
@@ -24,11 +25,11 @@ function Kastel({ gerbangBuka = 0 }: { gerbangBuka?: number }) {
   });
   return (
     <group position={[0, 0, -1.3]}>
-      {[-1, 1].map((d) => <RoundedBox key={d} args={[1.6, 1.0, 0.35]} radius={0.04} position={[d * 1.25, 0.5, 0]} castShadow receiveShadow><meshStandardMaterial color={tembok} roughness={0.8} /></RoundedBox>)}
+      {[-1, 1].map((d) => <RoundedBox key={d} args={[1.6, 1.0, 0.35]} radius={0.04} position={[d * 1.25, 0.5, 0]} castShadow receiveShadow><meshStandardMaterial map={teksturBeton(tembok, [2, 1])} roughness={0.85} /></RoundedBox>)}
       {[-2.1, -0.45, 0.45, 2.1].map((x) => (
         <group key={x} position={[x, 0, 0]}>
-          <mesh position={[0, 0.75, 0]} castShadow><cylinderGeometry args={[0.24, 0.27, 1.5, 16]} /><meshStandardMaterial color={tembok} roughness={0.8} /></mesh>
-          <mesh position={[0, 1.65, 0]} castShadow><coneGeometry args={[0.3, 0.4, 16]} /><meshStandardMaterial color={w.aksen} /></mesh>
+          <mesh position={[0, 0.75, 0]} castShadow><cylinderGeometry args={[0.24, 0.27, 1.5, 24]} /><meshStandardMaterial map={teksturBeton(tembok, [2, 2])} roughness={0.85} /></mesh>
+          <mesh position={[0, 1.65, 0]} castShadow><coneGeometry args={[0.3, 0.4, 24]} /><meshPhysicalMaterial color={w.aksen} metalness={0.4} roughness={0.3} clearcoat={1} /></mesh>
           <mesh position={[0, 1.2, 0.25]}><boxGeometry args={[0.06, 0.12, 0.02]} /><meshStandardMaterial color={w.aksenMuda} emissive={w.aksenMuda} emissiveIntensity={1.4} /></mesh>
         </group>
       ))}
@@ -49,7 +50,7 @@ export default function Benteng({ mode, tahap, lulus, denyut }: { mode: string; 
   return (
     <Panggung kamera={[0.4, 2.9, 5.4]} target={[0, 0.65, -0.4]} label={`Adegan 3D benteng siber: ${mode}`}
       hud={<HudTahap judul={judul} tahap={tahap} lulus={lulus} />}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><circleGeometry args={[4, 64]} /><meshStandardMaterial color={w.gelap ? '#15171c' : '#e6e9ef'} /></mesh>
+      <LantaiKilap bulat ukuran={8} warna={w.gelap ? '#16181d' : '#d9dde4'} kekasaran={0.65} kuat={0.7} />
       <GridLantai />
       <Kastel gerbangBuka={mode === 'gerbang' && lulus ? 1 : mode === 'inventori' && lulus ? 0.6 : 0} />
       {mode === 'caesar' && <Caesar p={p} lulus={lulus} denyut={dRef} />}

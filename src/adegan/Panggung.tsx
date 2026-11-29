@@ -1,9 +1,18 @@
-/** Wrapper bersama adegan 3D: kanvas WebGL transparan, cahaya, kontrol orbit terbatas, fallback tanpa WebGL. */
-import { Suspense, useMemo, type ReactNode } from 'react';
+/**
+ * Wrapper bersama adegan 3D.
+ * Kualitas "tinggi": pencahayaan studio prosedural (Environment + Lightformer, tanpa unduhan), bayangan lembut,
+ * post-processing (ambient occlusion N8AO, bloom untuk lampu/api, vignette, SMAA), kabut atmosfer.
+ * Kualitas "hemat": tanpa post-processing & bayangan real-time. Turun otomatis bila FPS rendah.
+ */
+import { Suspense, createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { ContactShadows, OrbitControls } from '@react-three/drei';
-import { Move3d } from 'lucide-react';
+import { AdaptiveDpr, ContactShadows, Environment, Lightformer, MeshReflectorMaterial, OrbitControls, PerformanceMonitor } from '@react-three/drei';
+import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing';
+import { ToneMappingMode } from 'postprocessing';
+import * as THREE from 'three';
+import { Gauge, Move3d } from 'lucide-react';
 import { useTampilan, warnaKanvas } from '../lib/tema';
+import { cx } from '../components/ui';
 
 let _webgl: boolean | null = null;
 export function dukungWebGL() {
@@ -22,26 +31,92 @@ export function useWarna() {
   return useMemo(() => warnaKanvas(), [t.tema, t.gelap]);
 }
 
-export function Panggung({ children, kamera, target, hud, tinggi = 300, label }: {
-  children: ReactNode; kamera: [number, number, number]; target: [number, number, number]; hud?: ReactNode; tinggi?: number; label: string;
+type Kualitas = 'tinggi' | 'hemat';
+const KualitasCtx = createContext<Kualitas>('tinggi');
+export const useKualitas = () => useContext(KualitasCtx);
+
+/** Lantai mengilap dengan pantulan nyata (kualitas tinggi) atau lantai biasa (hemat). */
+export function LantaiKilap({ ukuran = 9, warna, bulat, kekasaran = 0.75, kuat = 0.6, y = 0 }: { ukuran?: number; warna: string; bulat?: boolean; kekasaran?: number; kuat?: number; y?: number }) {
+  const q = useKualitas();
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y, 0]} receiveShadow>
+      {bulat ? <circleGeometry args={[ukuran / 2, 96]} /> : <planeGeometry args={[ukuran, ukuran]} />}
+      {q === 'tinggi'
+        ? <MeshReflectorMaterial color={warna} blur={[400, 120]} resolution={512} mixBlur={1} mixStrength={kuat} roughness={kekasaran} depthScale={1.1} minDepthThreshold={0.4} maxDepthThreshold={1.3} metalness={0.25} mirror={0} />
+        : <meshStandardMaterial color={warna} roughness={0.8} />}
+    </mesh>
+  );
+}
+const KUNCI = 'tempa:grafis';
+function kualitasAwal(): Kualitas {
+  try { const v = localStorage.getItem(KUNCI); if (v === 'tinggi' || v === 'hemat') return v; } catch { /* */ }
+  return (navigator.hardwareConcurrency ?? 8) <= 2 ? 'hemat' : 'tinggi';
+}
+
+function pilihanManual() { try { return localStorage.getItem(KUNCI) !== null; } catch { return false; } }
+
+function Studio({ gelap, aksen }: { gelap: boolean; aksen: string }) {
+  // Lingkungan pantulan prosedural: softbox di atas, strip di samping, aksen tema di belakang.
+  return (
+    <Environment resolution={256} frames={1} environmentIntensity={gelap ? 0.45 : 0.55}>
+      <color attach="background" args={[gelap ? '#0b0d12' : '#dfe3ea']} />
+      <Lightformer form="rect" intensity={2} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[10, 6, 1]} />
+      <Lightformer form="rect" intensity={2} position={[-6, 2, 2]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} />
+      <Lightformer form="rect" intensity={1.4} position={[6, 2, -2]} rotation-y={-Math.PI / 2} scale={[6, 2, 1]} />
+      <Lightformer form="ring" intensity={1.2} color={aksen} position={[0, 2, -6]} scale={3} />
+    </Environment>
+  );
+}
+
+export function Panggung({ children, kamera, target, hud, tinggi = 300, label, kabut = [14, 34] }: {
+  children: ReactNode; kamera: [number, number, number]; target: [number, number, number]; hud?: ReactNode; tinggi?: number; label: string; kabut?: [number, number];
 }) {
   const w = useWarna();
+  const [kualitas, setKualitas] = useState<Kualitas>(kualitasAwal);
+  const tinggiQ = kualitas === 'tinggi';
+  const ganti = (k: Kualitas) => { setKualitas(k); try { localStorage.setItem(KUNCI, k); } catch { /* */ } };
+  // Warna latar = permukaan dengan sedikit rona aksen (dipakai juga untuk kabut agar menyatu).
+  const latar = useMemo(() => '#' + new THREE.Color(w.permukaan).lerp(new THREE.Color(w.aksenMuda), w.gelap ? 0.05 : 0.08).multiplyScalar(w.gelap ? 1 : 0.94).getHexString(), [w]);
+
   if (!dukungWebGL()) {
     return <div className="kartu grid place-items-center p-6 text-center text-sm text-stone-500" style={{ height: tinggi }}>Perangkat/browser ini tidak mendukung WebGL, jadi adegan 3D tidak bisa ditampilkan. Misi tetap bisa dikerjakan seperti biasa.</div>;
   }
   return (
-    <div role="img" aria-label={label} className="kartu relative overflow-hidden" style={{ height: tinggi, background: `radial-gradient(120% 90% at 50% 0%, color-mix(in oklab, var(--a-200) 45%, var(--permukaan)) 0%, var(--permukaan) 70%)` }}>
-      <Canvas shadows dpr={[1, 1.75]} camera={{ position: kamera, fov: 38 }} gl={{ antialias: true, alpha: true }}>
-        <ambientLight intensity={w.gelap ? 0.55 : 0.75} />
-        <hemisphereLight args={[w.gelap ? '#9fb2ff' : '#ffffff', w.gelap ? '#0b0d11' : '#d9dde6', 0.55]} />
-        <directionalLight position={[4, 6, 3]} intensity={1.4} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={5} shadow-camera-bottom={-5} />
-        <directionalLight position={[-4, 3, -2]} intensity={0.35} color={w.aksenMuda} />
-        <Suspense fallback={null}>{children}</Suspense>
-        <ContactShadows position={[0, 0.001, 0]} opacity={w.gelap ? 0.6 : 0.35} scale={12} blur={2.4} far={3} />
-        <OrbitControls target={target} enablePan={false} enableZoom={false} minPolarAngle={0.5} maxPolarAngle={1.45} rotateSpeed={0.6} />
+    <div role="img" aria-label={label} className="kartu relative overflow-hidden" style={{ height: tinggi, background: latar }}>
+      <Canvas shadows={tinggiQ ? 'soft' : false} dpr={[1, tinggiQ ? 1.75 : 1.25]} camera={{ position: kamera, fov: 36 }}
+        gl={{ antialias: !tinggiQ, alpha: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: w.gelap ? 0.95 : 0.9 }}>
+        <color attach="background" args={[latar]} />
+        <fog attach="fog" args={[latar, kabut[0], kabut[1]]} />
+        <PerformanceMonitor onDecline={() => { if (!pilihanManual()) setKualitas('hemat'); }} flipflops={2} />
+        <AdaptiveDpr pixelated={false} />
+        <Studio gelap={w.gelap} aksen={w.aksenMuda} />
+        <ambientLight intensity={w.gelap ? 0.12 : 0.15} />
+        <hemisphereLight args={[w.gelap ? '#9fb2ff' : '#ffffff', w.gelap ? '#0b0d11' : '#cfd5df', w.gelap ? 0.28 : 0.3]} />
+        {/* cahaya utama hangat (matahari/lampu studio) + cahaya tepi sejuk */}
+        <directionalLight position={[4.5, 7, 3.5]} intensity={w.gelap ? 1.5 : 1.75} color="#fff1dc" castShadow={tinggiQ}
+          shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.025} shadow-radius={6}
+          shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={6} shadow-camera-bottom={-6} shadow-camera-far={25} />
+        <directionalLight position={[-5, 3, -4]} intensity={0.6} color={w.aksenMuda} />
+        <KualitasCtx.Provider value={kualitas}><Suspense fallback={null}>{children}</Suspense></KualitasCtx.Provider>
+        <ContactShadows position={[0, 0.002, 0]} opacity={w.gelap ? 0.65 : 0.45} scale={14} blur={2.6} far={3.5} resolution={512} />
+        <OrbitControls target={target} enablePan={false} enableZoom={false} enableDamping dampingFactor={0.08} minPolarAngle={0.45} maxPolarAngle={1.45} rotateSpeed={0.55} />
+        {tinggiQ && (
+          <EffectComposer multisampling={0} enableNormalPass={false}>
+            <N8AO aoRadius={0.5} intensity={w.gelap ? 2.6 : 2.4} distanceFalloff={0.6} halfRes quality="medium" />
+            <Bloom mipmapBlur luminanceThreshold={1.15} luminanceSmoothing={0.15} intensity={0.9} radius={0.7} />
+            <Vignette offset={0.32} darkness={w.gelap ? 0.6 : 0.38} />
+            <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+            <SMAA />
+          </EffectComposer>
+        )}
       </Canvas>
       {hud}
-      <span className="pointer-events-none absolute bottom-2.5 right-3 flex items-center gap-1 rounded-full bg-permukaan/80 px-2 py-0.5 text-[10px] font-semibold text-stone-500 backdrop-blur"><Move3d className="size-3" /> seret untuk memutar</span>
+      <div className="pointer-events-none absolute bottom-2.5 right-3 flex items-center gap-1.5">
+        <button onClick={() => ganti(tinggiQ ? 'hemat' : 'tinggi')} title="Kualitas grafis" className={cx('pointer-events-auto flex items-center gap-1 rounded-full bg-permukaan/80 px-2 py-0.5 text-[10px] font-semibold backdrop-blur transition-colors hover:text-stone-900', tinggiQ ? 'text-aksen-600' : 'text-stone-500')}>
+          <Gauge className="size-3" /> Grafis: {tinggiQ ? 'Tinggi' : 'Hemat'}
+        </button>
+        <span className="flex items-center gap-1 rounded-full bg-permukaan/80 px-2 py-0.5 text-[10px] font-semibold text-stone-500 backdrop-blur"><Move3d className="size-3" /> seret</span>
+      </div>
     </div>
   );
 }

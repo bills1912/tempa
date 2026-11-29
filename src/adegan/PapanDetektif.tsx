@@ -8,6 +8,7 @@ import { useFrame } from '@react-three/fiber';
 import { Html, Line, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import type { HasilJalan } from '../lib/runner';
+import { teksturBeton, teksturKayu } from './tekstur';
 import { Panggung, useWarna } from './Panggung';
 import { HudPojok, HudTahap, Konfeti, damp, useDenyut } from './alat';
 import { cx } from '../components/ui';
@@ -17,8 +18,8 @@ type T = { label: string; ok: boolean };
 function Papan() {
   return (
     <group position={[0, 1.15, -0.6]}>
-      <RoundedBox args={[4.4, 2.3, 0.08]} radius={0.04} castShadow><meshStandardMaterial color="#b08457" roughness={0.95} /></RoundedBox>
-      <RoundedBox args={[4.55, 2.45, 0.05]} radius={0.04} position={[0, 0, -0.04]}><meshStandardMaterial color="#5b4030" /></RoundedBox>
+      <RoundedBox args={[4.4, 2.3, 0.08]} radius={0.04} castShadow><meshStandardMaterial map={teksturBeton('#b88a5a', [4, 2])} roughness={0.95} /></RoundedBox>
+      <RoundedBox args={[4.55, 2.45, 0.05]} radius={0.04} position={[0, 0, -0.04]}><meshStandardMaterial map={teksturKayu('#5b4030', [2, 1])} roughness={0.6} /></RoundedBox>
     </group>
   );
 }

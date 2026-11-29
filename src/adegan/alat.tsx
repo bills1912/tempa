@@ -42,13 +42,13 @@ export function Karakter({ baju, kulit = '#d6a074', rambut = '#1f1b18', aksesori
   });
   return (
     <group ref={g} position={posisi} rotation={[0, rotasiY, 0]} scale={skala}>
-      {[-0.1, 0.1].map((x) => <mesh key={x} position={[x, 0.36, 0]} castShadow><capsuleGeometry args={[0.085, 0.5, 6, 12]} /><meshStandardMaterial color="#2b3240" /></mesh>)}
-      <mesh position={[0, 0.95, 0]} castShadow><capsuleGeometry args={[0.21, 0.36, 8, 16]} /><meshStandardMaterial color={baju} roughness={0.6} /></mesh>
+      {[-0.1, 0.1].map((x) => <mesh key={x} position={[x, 0.36, 0]} castShadow><capsuleGeometry args={[0.085, 0.5, 10, 24]} /><meshStandardMaterial color="#2b3240" /></mesh>)}
+      <mesh position={[0, 0.95, 0]} castShadow><capsuleGeometry args={[0.21, 0.36, 12, 32]} /><meshPhysicalMaterial color={baju} roughness={0.75} sheen={1} sheenRoughness={0.6} sheenColor="#ffffff" /></mesh>
       {celemek && <RoundedBox args={[0.3, 0.42, 0.04]} radius={0.02} position={[0, 0.85, 0.2]}><meshStandardMaterial color={celemek} /></RoundedBox>}
-      <group ref={tanganKiri} position={[-0.29, 1.12, 0]}><mesh position={[0, -0.22, 0]} castShadow><capsuleGeometry args={[0.065, 0.36, 6, 12]} /><meshStandardMaterial color={baju} /></mesh><mesh position={[0, -0.46, 0]}><sphereGeometry args={[0.06, 12, 12]} /><meshStandardMaterial color={kulit} /></mesh></group>
-      <group ref={tanganKanan} position={[0.29, 1.12, 0]}><mesh position={[0, -0.22, 0]} castShadow><capsuleGeometry args={[0.065, 0.36, 6, 12]} /><meshStandardMaterial color={baju} /></mesh><mesh position={[0, -0.46, 0]}><sphereGeometry args={[0.06, 12, 12]} /><meshStandardMaterial color={kulit} /></mesh></group>
+      <group ref={tanganKiri} position={[-0.29, 1.12, 0]}><mesh position={[0, -0.22, 0]} castShadow><capsuleGeometry args={[0.065, 0.36, 10, 20]} /><meshStandardMaterial color={baju} /></mesh><mesh position={[0, -0.46, 0]}><sphereGeometry args={[0.06, 12, 12]} /><meshStandardMaterial color={kulit} /></mesh></group>
+      <group ref={tanganKanan} position={[0.29, 1.12, 0]}><mesh position={[0, -0.22, 0]} castShadow><capsuleGeometry args={[0.065, 0.36, 10, 20]} /><meshStandardMaterial color={baju} /></mesh><mesh position={[0, -0.46, 0]}><sphereGeometry args={[0.06, 12, 12]} /><meshStandardMaterial color={kulit} /></mesh></group>
       <group position={[0, 1.44, 0]}>
-        <mesh castShadow><sphereGeometry args={[0.17, 24, 24]} /><meshStandardMaterial color={kulit} /></mesh>
+        <mesh castShadow><sphereGeometry args={[0.17, 40, 40]} /><meshStandardMaterial color={kulit} /></mesh>
         {[-0.06, 0.06].map((x) => <mesh key={x} position={[x, 0.02, 0.155]}><sphereGeometry args={[0.018, 8, 8]} /><meshStandardMaterial color="#111827" /></mesh>)}
         <mesh position={[0, -0.06, 0.155]} rotation={[0, 0, Math.PI]}><torusGeometry args={[0.035, 0.008, 6, 16, Math.PI]} /><meshStandardMaterial color="#7c2d12" /></mesh>
         <mesh position={[0, 0.06, -0.01]} scale={[1.05, 0.75, 1.05]}><sphereGeometry args={[0.172, 24, 24, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color={rambut} /></mesh>
