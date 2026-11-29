@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'rea
 import { useFrame } from '@react-three/fiber';
 import { Html, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
-import { teksturBeton } from './tekstur';
+import { teksturBatu, teksturSikat } from './tekstur';
 import { LantaiKilap, Panggung, useWarna } from './Panggung';
 import { HudTahap, Karakter, Konfeti, damp, useDenyut } from './alat';
 import { cx } from '../components/ui';
@@ -18,24 +18,24 @@ function Kastel({ gerbangBuka = 0 }: { gerbangBuka?: number }) {
   const w = useWarna();
   const pintuL = useRef<THREE.Group>(null!);
   const pintuR = useRef<THREE.Group>(null!);
-  const tembok = w.gelap ? '#2a2f3a' : '#cbd2dc';
+  const tembok = w.gelap ? '#5b606b' : '#9a9690';
   useFrame((_, dt) => {
     pintuL.current.rotation.y = damp(pintuL.current.rotation.y, gerbangBuka * 1.4, 2.5, dt);
     pintuR.current.rotation.y = damp(pintuR.current.rotation.y, -gerbangBuka * 1.4, 2.5, dt);
   });
   return (
     <group position={[0, 0, -1.3]}>
-      {[-1, 1].map((d) => <RoundedBox key={d} args={[1.6, 1.0, 0.35]} radius={0.04} position={[d * 1.25, 0.5, 0]} castShadow receiveShadow><meshStandardMaterial {...teksturBeton(tembok, [2, 1])} roughness={0.85} /></RoundedBox>)}
+      {[-1, 1].map((d) => <RoundedBox key={d} args={[1.6, 1.0, 0.35]} radius={0.04} position={[d * 1.25, 0.5, 0]} castShadow receiveShadow><meshStandardMaterial {...teksturBatu(tembok, [2, 1])} roughness={0.9} /></RoundedBox>)}
       {[-2.1, -0.45, 0.45, 2.1].map((x) => (
         <group key={x} position={[x, 0, 0]}>
-          <mesh position={[0, 0.75, 0]} castShadow><cylinderGeometry args={[0.24, 0.27, 1.5, 24]} /><meshStandardMaterial {...teksturBeton(tembok, [2, 2])} roughness={0.85} /></mesh>
+          <mesh position={[0, 0.75, 0]} castShadow><cylinderGeometry args={[0.24, 0.27, 1.5, 24]} /><meshStandardMaterial {...teksturBatu(tembok, [2, 1.5])} roughness={0.9} /></mesh>
           <mesh position={[0, 1.65, 0]} castShadow><coneGeometry args={[0.3, 0.4, 24]} /><meshPhysicalMaterial color={w.aksen} metalness={0.4} roughness={0.3} clearcoat={1} /></mesh>
           <mesh position={[0, 1.2, 0.25]}><boxGeometry args={[0.06, 0.12, 0.02]} /><meshStandardMaterial color={w.aksenMuda} emissive={w.aksenMuda} emissiveIntensity={1.4} /></mesh>
         </group>
       ))}
-      <mesh position={[0, 1.15, 0]}><boxGeometry args={[0.9, 0.3, 0.3]} /><meshStandardMaterial color={tembok} /></mesh>
-      <group ref={pintuL} position={[-0.4, 0, 0.12]}><RoundedBox args={[0.4, 0.95, 0.06]} radius={0.02} position={[0.2, 0.48, 0]}><meshStandardMaterial color="#334155" metalness={0.6} roughness={0.3} /></RoundedBox></group>
-      <group ref={pintuR} position={[0.4, 0, 0.12]}><RoundedBox args={[0.4, 0.95, 0.06]} radius={0.02} position={[-0.2, 0.48, 0]}><meshStandardMaterial color="#334155" metalness={0.6} roughness={0.3} /></RoundedBox></group>
+      <mesh position={[0, 1.15, 0]}><boxGeometry args={[0.9, 0.3, 0.3]} /><meshStandardMaterial {...teksturBatu(tembok, [1, 0.5])} roughness={0.9} /></mesh>
+      <group ref={pintuL} position={[-0.4, 0, 0.12]}><RoundedBox args={[0.4, 0.95, 0.06]} radius={0.02} position={[0.2, 0.48, 0]}><meshStandardMaterial {...teksturSikat('#3b4352', [1, 2])} metalness={1} roughness={0.45} /></RoundedBox></group>
+      <group ref={pintuR} position={[0.4, 0, 0.12]}><RoundedBox args={[0.4, 0.95, 0.06]} radius={0.02} position={[-0.2, 0.48, 0]}><meshStandardMaterial {...teksturSikat('#3b4352', [1, 2])} metalness={1} roughness={0.45} /></RoundedBox></group>
     </group>
   );
 }
@@ -48,9 +48,9 @@ export default function Benteng({ mode, tahap, lulus, denyut }: { mode: string; 
   useEffect(() => { if (lulus) setPesta((x) => x + 1); }, [lulus]);
   const judul = { caesar: 'Mesin sandi Caesar', gerbang: '8 gembok gerbang', laju: 'Token bucket', penyusup: 'Pemburu penyusup', inventori: 'Laporan inventaris', papan: 'Papan peringkat' }[mode] ?? 'Kode';
   return (
-    <Panggung hdri="studio" kamera={[0.4, 2.9, 5.4]} target={[0, 0.65, -0.4]} label={`Adegan 3D benteng siber: ${mode}`}
+    <Panggung hdri="warehouse" kamera={[0.4, 2.9, 5.4]} target={[0, 0.65, -0.4]} label={`Adegan 3D benteng siber: ${mode}`}
       hud={<HudTahap judul={judul} tahap={tahap} lulus={lulus} />}>
-      <LantaiKilap bulat ukuran={8} warna={w.gelap ? '#16181d' : '#d9dde4'} kekasaran={0.65} kuat={0.7} />
+      <LantaiKilap bulat ukuran={8} warna={w.gelap ? '#16181d' : '#a9adb5'} kekasaran={0.6} kuat={0.8} />
       <GridLantai />
       <Kastel gerbangBuka={mode === 'gerbang' && lulus ? 1 : mode === 'inventori' && lulus ? 0.6 : 0} />
       {mode === 'caesar' && <Caesar p={p} lulus={lulus} denyut={dRef} />}
@@ -66,7 +66,7 @@ export default function Benteng({ mode, tahap, lulus, denyut }: { mode: string; 
 
 function GridLantai() {
   const w = useWarna();
-  return <gridHelper args={[8, 32, w.aksenMuda, w.gelap ? '#262a33' : '#d5d9e2']} position={[0, 0.003, 0]} />;
+  return <gridHelper args={[8, 32, w.aksenMuda, w.gelap ? '#262a33' : '#8f949d']} position={[0, 0.003, 0]} />;
 }
 
 /* ---------- roda sandi Caesar ---------- */

@@ -161,6 +161,33 @@ export function teksturBeton(dasar = '#c9ccd2', ulang: [number, number] = [3, 3]
   });
 }
 
+/** Pasangan batu benteng: blok berselang-seling dengan nat dalam, tiap blok bernada & berpori berbeda. */
+export function teksturBatu(dasar = '#8d929b', ulang: [number, number] = [2, 1]) {
+  const n = 512;
+  return buatSet(`batu${dasar}`, n, ulang, 3.6, 0.85, (alb, tin, kas) => {
+    const [cr, cg, cb] = srgb(dasar);
+    const r = acak(97);
+    const pori = fbm(n, 101, 6, 4), bercak = fbm(n, 103, 3, 2);
+    const barisN = 4, kolomN = 3, tb = n / barisN, lb = n / kolomN;
+    const nada = Array.from({ length: barisN * kolomN * 2 }, () => 0.78 + r() * 0.3);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const i = y * n + x;
+      const br = Math.floor(y / tb);
+      const geser = (br % 2) * lb / 2;
+      const xx = (x + geser) % n;
+      const kl = Math.floor(xx / lb);
+      const dx = Math.min(xx % lb, lb - (xx % lb)), dy = Math.min(y % tb, tb - (y % tb));
+      const d = Math.min(dx, dy);
+      const nat = d < 4;
+      const tepi = Math.min(1, Math.max(0, (d - 4) / 10)); // bevel blok
+      const v = nat ? 0.55 + (pori[i] - 0.5) * 0.2 : nada[br * kolomN + kl]! * (0.9 + (pori[i] - 0.5) * 0.25 + (bercak[i] - 0.5) * 0.2);
+      alb[i * 3] = cr * v; alb[i * 3 + 1] = cg * v; alb[i * 3 + 2] = cb * v * 1.02;
+      tin[i] = nat ? 0 : 0.35 + tepi * 0.4 + pori[i] * 0.25;
+      kas[i] = nat ? 1 : 0.78 + (bercak[i] - 0.5) * 0.25;
+    }
+  });
+}
+
 /** Ubin keramik mengilap dengan nat cekung (nat kasar, keramik licin). */
 export function teksturUbin(dasar = '#e7e9ee', nat = '#c4c9d2', ulang: [number, number] = [6, 6]) {
   const n = 256;
