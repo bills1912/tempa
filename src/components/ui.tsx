@@ -3,6 +3,7 @@
  * Semua interaksi memakai pegas (spring) yang sama agar terasa konsisten.
  */
 import { forwardRef, useEffect, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type RefObject } from 'react';
+import { useKunciGulir } from '../lib/kunciGulir';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useTransform, type HTMLMotionProps } from 'motion/react';
 import { Check, ChevronDown, Loader2, X } from 'lucide-react';
@@ -149,6 +150,7 @@ export function Bilah({ nilai, warna = 'bg-gradient-to-r from-aksen-400 to-aksen
 
 /* ---------- Jendela (modal) ---------- */
 export function Jendela({ buka, tutup, judul, children, lebar = 'max-w-lg' }: { buka: boolean; tutup: () => void; judul: ReactNode; children: ReactNode; lebar?: string }) {
+  useKunciGulir(buka);
   useEffect(() => {
     if (!buka) return;
     const h = (e: KeyboardEvent) => { if (e.key === 'Escape') tutup(); };
