@@ -55,12 +55,13 @@ function Akun({ pengguna }: { pengguna: Pengguna }) {
     <div className="grid gap-5 lg:grid-cols-2">
       <div className="kartu p-6">
         <div className="flex items-center gap-4"><Avatar besar nama={pengguna.nama} /><div><div className="text-lg font-extrabold">{pengguna.nama}</div><div className="text-sm text-stone-500">@{pengguna.username} · <span className="capitalize">{pengguna.peran}</span></div></div></div>
+        {pengguna.lewat ? <p className="mt-6 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">Sesi ini dibuka dari Master Admin. Kata sandi dan verifikasi 2 langkah hanya bisa diubah oleh pemilik akun.</p> : (
         <form className="mt-6 space-y-3" onSubmit={(e) => { e.preventDefault(); ganti.mutate(); }}>
           <h3 className="flex items-center gap-2 font-bold"><KeyRound className="size-4 text-aksen-500" /> Ganti kata sandi</h3>
           <Kolom label="Kata sandi lama"><Masukan type="password" autoComplete="current-password" value={sandi.lama} onChange={(e) => setSandi({ ...sandi, lama: e.target.value })} required /></Kolom>
           <Kolom label="Kata sandi baru" petunjuk={`Minimal ${pengguna.peran === 'admin' ? 12 : 8} karakter.`}><Masukan type="password" autoComplete="new-password" value={sandi.baru} onChange={(e) => setSandi({ ...sandi, baru: e.target.value })} required /></Kolom>
           <Tombol type="submit" memuat={ganti.isPending}>Simpan sandi baru</Tombol>
-        </form>
+        </form>)}
       </div>
       <div className="kartu p-6">
         <h3 className="flex items-center gap-2 font-bold"><ShieldCheck className="size-4 text-aksen-500" /> Verifikasi 2 langkah</h3>

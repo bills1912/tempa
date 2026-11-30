@@ -12,6 +12,12 @@
 - **Perayaan** (animasi saat tantangan selesai): atur di `src/perayaan/konfigurasi.ts`; panggil `useRayakan()` dari komponen mana pun; mesin partikel di `src/perayaan/partikel.ts`.
 - Setelah perubahan jalankan `npm run build` sebelum commit. Railway otomatis deploy dari cabang `main` (Dockerfile).
 
+Master Admin (`server/routes/master.ts`, repo `bills1912/master-admin-apps`):
+- `/api/master/*` dipanggil server Master Admin, ditandatangani HMAC-SHA256 dengan `MASTER_API_SECRET` (+ waktu ±5 menit, nonce sekali pakai). Kosong = mati (503). Dipasang SEBELUM `wajibLogin`.
+- Tempa tidak memakai satker (`multiSatker: false`). Rute: `info` (+`fitur`), `statistik`, `pengguna` (GET; POST = undangan), `pengguna/:id` (PATCH peran/aktif/resetPassword), `undangan/batal`, `pengaturan` (GET skema formulir / PATCH `{nilai}`), `log-masuk`, `sesi` + `sesi/cabut`, `sso`.
+- SSO membuka SATU akun nyata (bawaan admin aktif pertama); `sesi.lewat` = nama pengelola → ganti sandi & 2 langkah ditolak, pita "Dibuka dari Master Admin" tampil. Tindakan Master Admin dicatat di `log_masuk` (Tempa tidak punya tabel riwayat).
+- Pengaturan baru yang ingin diatur dari Master Admin: tambahkan isian di `GET /master/pengaturan` dan validasinya di `PATCH /master/pengaturan`.
+
 Keamanan:
 - Kode pengguna hanya boleh berjalan di `public/runner/*` (worker, CSP sendiri tanpa akses API) atau `public/r-sandbox.html` (iframe sandbox origin opaque). Jangan pernah `eval` di halaman utama; CSP halaman tidak mengizinkan `unsafe-eval`.
 - Mengubah skrip inline `r-sandbox.html` otomatis memperbarui hash CSP saat server start.

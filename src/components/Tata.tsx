@@ -96,7 +96,14 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
 
       <div className="flex min-w-0 flex-1 flex-col">
         <BilahAtas bukaLaci={() => setLaci(true)} />
-        <main key={lokasi.pathname} className="masuk-halaman mx-auto w-full max-w-[1320px] flex-1 px-4 pb-10 pt-4 sm:px-6 lg:px-10">{children}</main>
+        <main key={lokasi.pathname} className="masuk-halaman mx-auto w-full max-w-[1320px] flex-1 px-4 pb-10 pt-4 sm:px-6 lg:px-10">
+          {pengguna.lewat && (
+            <div className="mb-5 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200/70">
+              Dibuka dari <b>Master Admin</b> oleh {pengguna.lewat} sebagai <b>{pengguna.nama}</b>. Kata sandi dan verifikasi 2 langkah akun ini tidak bisa diubah dari sesi ini.
+            </div>
+          )}
+          {children}
+        </main>
         <Kredit className="px-4 pb-6" />
       </div>
       <CariCepat buka={cari} tutup={() => setCari(false)} />

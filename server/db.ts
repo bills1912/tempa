@@ -38,6 +38,8 @@ const MIGRASI: string[] = [
    CREATE TABLE progres (
      pengguna_id INTEGER PRIMARY KEY REFERENCES pengguna(id) ON DELETE CASCADE,
      data TEXT NOT NULL, diperbarui INTEGER NOT NULL);`,
+  /* 2 — sesi yang dibuka dari aplikasi Master Admin (login sekali klik) ditandai nama pengelolanya */
+  `ALTER TABLE sesi ADD COLUMN lewat TEXT;`,
 ];
 
 db.exec('CREATE TABLE IF NOT EXISTS migrasi (versi INTEGER PRIMARY KEY)');

@@ -1,5 +1,5 @@
 export type Peran = 'admin' | 'mentor' | 'pelajar';
-export type Pengguna = { id: number; username: string; nama: string; peran: Peran; totp_aktif: number };
+export type Pengguna = { id: number; username: string; nama: string; peran: Peran; totp_aktif: number; /** nama pengelola bila sesi dibuka dari Master Admin */ lewat?: string | null };
 export type InfoSaya = {
   pengguna: Pengguna | null;
   perluSetup: boolean;

@@ -18,6 +18,7 @@ import { buatPembatas, cekKodeTotp, cekSandiBaru, cekTurnstile, KUNCI_SITUS, tur
 import { GagalError, bacaJson, ipKlien, teks } from './util.ts';
 import { akun } from './routes/akun.ts';
 import { admin, hashToken } from './routes/admin.ts';
+import { apiMaster } from './routes/master.ts';
 import { TANTANGAN } from '../shared/kurikulum/index.ts';
 
 const app = new Hono<Env>();
@@ -253,6 +254,8 @@ app.post('/api/auth/keluar', (c) => {
 });
 
 /* ---------- API yang memerlukan login ---------- */
+/* API Master Admin (tanda tangan HMAC) & login sekali klik — sebelum wajibLogin */
+app.route('/api', apiMaster);
 app.use('/api/*', wajibLogin);
 app.route('/api', akun);
 app.route('/api', admin);
