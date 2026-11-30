@@ -15,6 +15,7 @@
  */
 import { Hono, type Context } from 'hono';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import { db, ambilPengaturan, simpanModePendaftaran, type ModePendaftaran } from '../db.ts';
 import { buatSesi, cabutSemuaSesi, cabutSesi, hashSandi, type Peran } from '../auth.ts';
 import { bersihkan, ringkasan } from '../../shared/progres.ts';
@@ -59,8 +60,18 @@ const isi = (c: Context) => (c.get('isiMaster' as never) ?? {}) as Record<string
 const n = (q: string, ...p: (string | number)[]) => (db.prepare(q).get(...p) as { n: number }).n;
 
 /* ---------- Info ---------- */
+
+/** Versi aplikasi (dari "version" di package.json) + kode commit build Railway — ditampilkan sebagai chip di Master Admin. */
+const VERSI = (() => {
+  for (const p of ['../../package.json']) {
+    try { const v = JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8')); if (v.versi || v.version) return String(v.versi ?? v.version); } catch { /* coba berikutnya */ }
+  }
+  return null;
+})();
+const KOMIT = (process.env.RAILWAY_GIT_COMMIT_SHA ?? '').slice(0, 7) || null;
+
 apiMaster.get('/master/info', (c) => c.json({
-  aplikasi: 'tempa', nama: 'Tempa', protokol: 1,
+  aplikasi: 'tempa', nama: 'Tempa', protokol: 1, versi: VERSI, komit: KOMIT,
   keterangan: 'Bengkel latihan coding bertier: tantangan, skor, sertifikasi, dan pantauan progres tim',
   peran: [
     { kode: 'admin', nama: 'Admin', keterangan: 'Kelola pengguna, undangan, dan pengaturan + semua fitur belajar' },

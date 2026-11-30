@@ -25,3 +25,5 @@ Keamanan:
 - Semua kiriman progres divalidasi `bersihkan()` di `shared/progres.ts` — field baru wajib ditambahkan di sana.
 - POST/PUT/DELETE harus JSON dan berasal dari halaman sendiri (cek Origin di `server/index.ts`). Domain baru → `ALAMAT_APLIKASI`.
 - Uji serangan hanya di server lokal (`DATA_DIR` sementara), jangan ke production.
+
+- **Versi**: ubah `"version"` di `package.json` → chip di kaki halaman (`src/components/ChipVersi.tsx`) dan `versi` di `/api/master/info` (Master Admin). Naikkan setiap rilis yang terlihat pengguna.
