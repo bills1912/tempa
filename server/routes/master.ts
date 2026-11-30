@@ -179,7 +179,7 @@ apiMaster.get('/master/log-masuk', (c) => {
   const batas = Math.min(300, Math.max(1, Number(c.req.query('batas')) || 150));
   const rows = db.prepare('SELECT id, waktu, username, ip, user_agent, hasil FROM log_masuk ORDER BY id DESC LIMIT ?').all(batas) as
     { id: number; waktu: string; username: string; ip: string | null; user_agent: string | null; hasil: string }[];
-  return c.json(rows.map((r) => ({ id: r.id, waktu: r.waktu, username: r.username, ip: r.ip, perangkat: r.user_agent, hasil: r.hasil, berhasil: r.hasil.startsWith('berhasil') })));
+  return c.json(rows.map((r) => ({ id: r.id, waktu: r.waktu, username: r.username, ip: r.ip, perangkat: r.user_agent, hasil: r.hasil, berhasil: /^(berhasil|tindakan Master Admin)/.test(r.hasil) })));
 });
 apiMaster.get('/master/sesi', (c) => {
   const rows = db.prepare(`SELECT s.id, s.dibuat, s.terakhir_aktif, s.ip, s.user_agent, s.lewat, p.username FROM sesi s JOIN pengguna p ON p.id = s.pengguna_id
