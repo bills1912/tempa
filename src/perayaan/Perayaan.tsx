@@ -117,7 +117,7 @@ function Panggung({ acara, selesai }: { acara: Acara; selesai: () => void }) {
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.62 }} className="relative mt-1 text-sm text-stone-500">
           {tier ? `Tier ${acara.tier} · ${TIER[(acara.tier ?? 1) as 1].nama} — ≥ 70% poin tier ini sudah kamu kuasai.` : acara.judul}
         </motion.p>
-        {!tier && (
+        {!tier && acara.skor !== undefined && (
           <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.7, ...pegas }} className="relative mt-5 flex items-center justify-center gap-3">
             {acara.tier && <LencanaTier tier={acara.tier} />}
             <span className="text-4xl font-extrabold text-aksen-600">+<AngkaNaik nilai={acara.skor ?? 0} durasi={1} /></span>

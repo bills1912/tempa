@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
-import { ArrowRight, CalendarCheck, Flame, Medal, Target, Timer } from 'lucide-react';
+import { ArrowRight, CalendarCheck, Flame, GraduationCap, Medal, Target, Timer } from 'lucide-react';
+import { KURSUS, pelajaranKursus } from '../../shared/akademi/index.ts';
 import { useBelajar } from '../lib/belajar';
 import { BAHASA, JALUR, TANTANGAN, TIER, poinMaks, type Bahasa } from '../../shared/kurikulum/index.ts';
 import { hariBeruntun, menitMingguIni, ratingTempa, rekomendasi, statistikBahasa, statistikTier, sudahDikuasai } from '../../shared/progres.ts';
@@ -53,6 +54,27 @@ export function Beranda({ pengguna }: { pengguna: Pengguna }) {
           <div className="mt-6"><TanggaTier progres={progres} /></div>
         </motion.div>
       </div>
+
+      <motion.div variants={muncul} className="mt-5">
+        {KURSUS.map((k) => {
+          const semua = pelajaranKursus(k);
+          const beres = semua.filter((l) => progres.akademi[l.id]?.s).length;
+          const lanjutL = semua.find((l) => !progres.akademi[l.id]?.s) ?? semua[0];
+          return (
+            <Link key={k.id} to={`/akademi/${lanjutL.id}`}>
+              <motion.div whileHover={{ y: -3 }} transition={pegas} className="kartu flex flex-wrap items-center gap-4 p-5">
+                <span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-aksen-500 to-violet-600 text-white shadow-aksen"><GraduationCap className="size-6" /></span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-bold uppercase tracking-wider text-aksen-600">Akademi · kursus interaktif</div>
+                  <div className="font-extrabold text-stone-900">{k.judul}</div>
+                  <div className="text-sm text-stone-500">{beres ? `${beres}/${semua.length} pelajaran selesai · berikutnya: ${lanjutL.judul}` : k.sub}</div>
+                </div>
+                <span className="inline-flex h-10 items-center gap-2 rounded-xl bg-stone-900 px-4 text-sm font-bold text-permukaan">{beres ? 'Lanjutkan' : 'Mulai'} <ArrowRight className="size-4" /></span>
+              </motion.div>
+            </Link>
+          );
+        })}
+      </motion.div>
 
       <motion.div variants={bertahap(0.06)} className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stat.map((s) => (

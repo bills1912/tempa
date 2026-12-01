@@ -2,6 +2,7 @@
  * PROGRES BELAJAR — struktur data, validasi, penggabungan, dan analitik skor.
  * Dipakai bersama: server memvalidasi kiriman dengan `bersihkan()`, tampilan menghitung skor & rekomendasi.
  */
+import { PELAJARAN } from './akademi/index.ts';
 import { BAHASA, JALUR, PER_ID, TANTANGAN, poinMaks, type Bahasa, type Jalur, type Tantangan, type Tier } from './kurikulum/index.ts';
 
 export type GayaPerayaan = 'tempa' | 'konfeti' | 'kembang-api' | 'minimal';
@@ -29,14 +30,17 @@ export type Progres = {
   penempatan: Penempatan | null;
   pengingat: Pengingat;
   perayaan: PengaturanPerayaan;
+  /** Akademi: per id pelajaran → l = jumlah langkah yang sudah dilalui berurutan, s = waktu selesai (0 = belum) */
+  akademi: Record<string, ProgresPelajaran>;
   diubah: number;
 };
+export type ProgresPelajaran = { l: number; s: number };
 
 export const PERAYAAN_BAWAAN: PengaturanPerayaan = { aktif: true, gaya: 'tempa', intensitas: 2, suara: false, rekor: true };
 export const progresKosong = (): Progres => ({
   v: 2, terbaik: {}, percobaan: [], hari: {}, petunjuk: {}, solusiDibuka: {}, penempatan: null,
   pengingat: { aktif: false, hari: [1, 3, 5], jam: '19:30', durasi: 45, diubah: 0 },
-  perayaan: { ...PERAYAAN_BAWAAN }, diubah: 0,
+  perayaan: { ...PERAYAAN_BAWAAN }, akademi: {}, diubah: 0,
 });
 
 /* ---------------- Validasi (anti data rusak / berbahaya) ---------------- */
@@ -88,6 +92,10 @@ export function bersihkan(o: unknown): Progres {
       rekor: r.rekor !== false,
     };
   }
+  for (const [k, v] of pasangan(o.akademi)) {
+    const info = PELAJARAN.get(k);
+    if (info && objek(v)) s.akademi[k] = { l: Math.round(angka(v.l, 0, info.pelajaran.langkah.length)), s: angka(v.s, 0, 9e15) };
+  }
   s.diubah = angka(o.diubah, 0, 9e15);
   return s;
 }
@@ -103,6 +111,7 @@ export function gabungkan(a: Progres, b: Progres): Progres {
     for (const [k, v] of Object.entries(src.hari)) m.hari[k] = Math.max(m.hari[k] ?? 0, v);
     for (const [k, v] of Object.entries(src.petunjuk)) m.petunjuk[k] = Math.max(m.petunjuk[k] ?? 0, v);
     for (const k of Object.keys(src.solusiDibuka)) m.solusiDibuka[k] = true;
+    for (const [k, v] of Object.entries(src.akademi)) { const kini = m.akademi[k]; m.akademi[k] = { l: Math.max(kini?.l ?? 0, v.l), s: kini?.s && v.s ? Math.min(kini.s, v.s) : kini?.s || v.s }; }
   }
   const lihat = new Set<string>();
   m.percobaan = [...a.percobaan, ...b.percobaan]

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useKunciGulir } from '../lib/kunciGulir';
 import { NavLink, useLocation, useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { BellRinging, BookOpenText, ChartLineUp, Compass, GearSix, House, Medal, UsersThree } from '@phosphor-icons/react';
+import { BellRinging, BookOpenText, ChartLineUp, Compass, GearSix, GraduationCap, House, Medal, UsersThree } from '@phosphor-icons/react';
 import { ChevronsLeft, CloudCheck, CloudOff, CornerDownLeft, Loader2, LogOut, Menu, Search, Timer, X } from 'lucide-react';
 import { api } from '../lib/api';
 import { useBelajar } from '../lib/belajar';
@@ -20,6 +20,7 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
   const MENU = useMemo(() => [
     { ke: '/', label: 'Beranda', ikon: House },
     { ke: '/peta', label: 'Peta Skill', ikon: Compass },
+    { ke: '/akademi', label: 'Akademi', ikon: GraduationCap },
     { ke: '/penempatan', label: 'Tes Penempatan', ikon: Medal },
     { ke: '/skor', label: 'Skor & Riwayat', ikon: ChartLineUp },
     { ke: '/pengingat', label: 'Pengingat', ikon: BellRinging },
@@ -58,7 +59,7 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
       </button>
       <nav className="flex-1 space-y-0.5 px-3">
         {MENU.map((m) => (
-          <NavLink key={m.ke} to={m.ke} end={m.ke === '/'} title={r ? m.label : undefined} className="relative block">
+          <NavLink key={m.ke} to={m.ke} end={m.ke === '/' || m.ke === '/akademi' ? m.ke === '/' : false} title={r ? m.label : undefined} className="relative block">
             {({ isActive }) => (
               <span className={cx('relative flex items-center gap-3 rounded-xl py-2.5 text-[15px] font-semibold transition-colors', r ? 'justify-center' : 'px-3', isActive ? 'text-aksen-800' : 'text-stone-500 hover:bg-stone-100/70 hover:text-stone-800')}>
                 {isActive && <motion.span layoutId={r ? 'menu-r' : 'menu'} transition={pegas} className="absolute inset-0 rounded-xl bg-aksen-100/70" />}

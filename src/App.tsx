@@ -19,6 +19,8 @@ import { Pengingat } from './pages/Pengingat';
 const Pengaturan = lazy(() => import('./pages/Pengaturan').then((m) => ({ default: m.Pengaturan })));
 const Tim = lazy(() => import('./pages/Tim').then((m) => ({ default: m.Tim })));
 import { Panduan } from './pages/Panduan';
+const Akademi = lazy(() => import('./pages/Akademi').then((m) => ({ default: m.Akademi })));
+const Pelajaran = lazy(() => import('./pages/Pelajaran').then((m) => ({ default: m.Pelajaran })));
 
 export default function App() {
   const { data, isLoading } = useSaya();
@@ -47,6 +49,8 @@ function Isi({ pengguna }: { pengguna: Pengguna }) {
           <Route path="/" element={<Beranda pengguna={pengguna} />} />
           <Route path="/peta" element={<Peta />} />
           <Route path="/tantangan/:id" element={<Tantangan />} />
+          <Route path="/akademi" element={<Akademi />} />
+          <Route path="/akademi/:id" element={<Pelajaran />} />
           <Route path="/penempatan" element={<Penempatan />} />
           <Route path="/skor" element={<Skor />} />
           <Route path="/pengingat" element={<Pengingat />} />
