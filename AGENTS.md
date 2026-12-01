@@ -19,6 +19,7 @@ Master Admin (`server/routes/master.ts`, repo `bills1912/master-admin-apps`):
 - Pengaturan baru yang ingin diatur dari Master Admin: tambahkan isian di `GET /master/pengaturan` dan validasinya di `PATCH /master/pengaturan`.
 
 Keamanan:
+- **Lupa akun admin**: isi variabel Railway `PULIHKAN_ADMIN` (kata sandi baru, ≥12 karakter) → saat start kata sandi admin pertama diganti sekali dan username-nya tercetak di log (`server/pemulihan.ts`). Hapus variabelnya setelah masuk.
 - Kode pengguna hanya boleh berjalan di `public/runner/*` (worker, CSP sendiri tanpa akses API) atau `public/r-sandbox.html` (iframe sandbox origin opaque). Jangan pernah `eval` di halaman utama; CSP halaman tidak mengizinkan `unsafe-eval`.
 - Mengubah skrip inline `r-sandbox.html` otomatis memperbarui hash CSP saat server start.
 - Rute yang mengubah sandi/peran/status pengguna wajib memanggil `cabutSemuaSesi(id)`.

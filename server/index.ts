@@ -19,6 +19,7 @@ import { GagalError, bacaJson, ipKlien, teks } from './util.ts';
 import { akun } from './routes/akun.ts';
 import { admin, hashToken } from './routes/admin.ts';
 import { apiMaster } from './routes/master.ts';
+import { jalankanPemulihanAdmin } from './pemulihan.ts';
 import { TANTANGAN } from '../shared/kurikulum/index.ts';
 
 const app = new Hono<Env>();
@@ -268,6 +269,8 @@ if (fs.existsSync(DIST)) {
   const indexHtml = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
   app.get('*', (c) => (path.extname(c.req.path) ? c.text('Tidak ditemukan', 404) : c.html(indexHtml)));
 }
+
+await jalankanPemulihanAdmin().catch((e) => console.error('[pemulihan] gagal:', e));
 
 const PORT = Number(process.env.PORT || 3000);
 serve({ fetch: app.fetch, port: PORT, hostname: '0.0.0.0' }, () => {
