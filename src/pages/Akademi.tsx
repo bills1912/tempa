@@ -6,7 +6,7 @@ import { useBelajar } from '../lib/belajar';
 import { KURSUS, pelajaranKursus, type Kursus, type Pelajaran } from '../../shared/akademi/index.ts';
 import type { Progres } from '../../shared/progres.ts';
 import { JudulHalaman, bertahap, cx, muncul, pegas } from '../components/ui';
-import { PEMERAN } from '../akademi/umum';
+import { AvatarPemeran, PEMERAN } from '../akademi/umum';
 
 export const statusPelajaran = (p: Progres, l: Pelajaran) => {
   const x = p.akademi[l.id];
@@ -61,11 +61,11 @@ function KartuKursus({ k, progres }: { k: Kursus; progres: Progres }) {
         </div>
       </motion.div>
 
-      <motion.div variants={muncul} className="mt-5 flex flex-wrap gap-3">
+      <motion.div variants={muncul} className="mt-5 grid grid-cols-1 gap-3 min-[480px]:grid-cols-3">
         {(['ratna', 'dika', 'kamu'] as const).map((s) => (
-          <div key={s} className="flex items-center gap-3 rounded-2xl bg-permukaan px-4 py-2.5 shadow-lembut ring-1 ring-stone-200/70">
-            <span className={cx('grid size-10 place-items-center rounded-xl text-xl ring-2', PEMERAN[s].warna)}>{PEMERAN[s].emoji}</span>
-            <div><div className="text-sm font-bold text-stone-800">{PEMERAN[s].nama}</div><div className="text-xs text-stone-500">{PEMERAN[s].peran}</div></div>
+          <div key={s} className="flex min-w-0 items-center gap-3 rounded-2xl bg-permukaan p-3 shadow-lembut ring-1 ring-stone-200/70 min-[480px]:flex-col min-[480px]:text-center lg:flex-row lg:text-left">
+            <AvatarPemeran siapa={s} className="size-12 sm:size-14" />
+            <div className="min-w-0"><div className="truncate text-sm font-bold text-stone-800">{PEMERAN[s].nama}</div><div className="text-xs text-stone-500">{PEMERAN[s].peran}</div></div>
           </div>
         ))}
       </motion.div>

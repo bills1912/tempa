@@ -57,7 +57,7 @@ export function LangkahCerita({ data, selesai, tandai }: PropsLangkah<'cerita'>)
   const dialog = (
     <div>
       {data.judul && <JudulLangkah ikon={<BookMarked className="size-4" />} label="Cerita" judul={data.judul} />}
-      <div className={cx('space-y-3.5', data.panggung && 'gulir-gelap max-h-[min(66vh,640px)] overflow-y-auto pr-1')}>
+      <div className={cx('space-y-3.5', data.panggung && 'gulir-gelap -mx-1 max-h-[min(66vh,640px)] overflow-y-auto px-1.5 py-1')}>
         {terlihat.map((u, i) => <Gelembung key={i} siapa={u.siapa} teks={u.teks} baru={i === n - 1 && !selesai} />)}
         <div ref={bawah} />
       </div>

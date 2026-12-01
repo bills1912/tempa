@@ -128,10 +128,10 @@ function BilahAtas({ bukaLaci }: { bukaLaci: () => void }) {
         {status === 'menyimpan' ? <><Loader2 className="size-3.5 animate-spin" /> Menyimpan…</> : status === 'gagal' ? <><CloudOff className="size-3.5 text-rose-500" /> Belum tersinkron</> : <><CloudCheck className="size-3.5 text-emerald-500" /> Tersimpan</>}
       </motion.span>
       <motion.button layout whileTap={{ scale: 0.95 }} transition={pegas} onClick={() => (fokus.mulai ? fokus.matikan() : fokus.nyalakan())}
-        className={cx('relative flex h-10 items-center gap-2 overflow-hidden rounded-full px-4 text-sm font-bold', fokus.mulai ? 'bg-stone-900 text-permukaan' : 'border border-stone-200 bg-permukaan text-stone-700 hover:border-stone-300')}>
+        className={cx('relative flex h-10 shrink-0 items-center gap-2 overflow-hidden rounded-full px-3 text-sm font-bold sm:px-4', fokus.mulai ? 'bg-stone-900 text-permukaan' : 'border border-stone-200 bg-permukaan text-stone-700 hover:border-stone-300')}>
         {fokus.mulai && <motion.span className="absolute inset-y-0 left-0 bg-aksen-500/30" animate={{ width: `${Math.min(100, (detik / target) * 100)}%` }} />}
         <Timer className={cx('relative size-4', fokus.mulai !== null && 'text-aksen-300')} />
-        <span className="relative angka">{fokus.mulai ? `${String(Math.floor(detik / 60)).padStart(2, '0')}:${String(detik % 60).padStart(2, '0')} / ${progres.pengingat.durasi}m` : 'Mulai sesi fokus'}</span>
+        <span className="relative angka whitespace-nowrap">{fokus.mulai ? `${String(Math.floor(detik / 60)).padStart(2, '0')}:${String(detik % 60).padStart(2, '0')}` : <><span className="sm:hidden">Fokus</span><span className="hidden sm:inline">Mulai sesi fokus</span></>}{fokus.mulai && <span className="hidden sm:inline"> / {progres.pengingat.durasi}m</span>}</span>
       </motion.button>
       <PemilihTampilan />
     </header>

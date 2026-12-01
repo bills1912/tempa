@@ -65,10 +65,10 @@ export function Pelajaran() {
     <div>
       {/* kepala pelajaran */}
       <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3">
-        <Link to="/akademi" className="flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-sm font-semibold text-stone-500 hover:bg-stone-100 hover:text-stone-800"><ArrowLeft className="size-4" /> Akademi</Link>
-        <div className="min-w-0 flex-1">
-          <div className="text-xs font-bold uppercase tracking-wider text-aksen-600">Bab {info.bab + 1} · Pelajaran {info.urut} — {info.kursus.bab[info.bab].judul}</div>
-          <h1 className="truncate font-judul text-[24px] font-extrabold tracking-tight text-stone-900 sm:text-[28px]">{p.judul}</h1>
+        <Link to="/akademi" className="-ml-2 flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-sm font-semibold text-stone-500 hover:bg-stone-100 hover:text-stone-800"><ArrowLeft className="size-4" /> Akademi</Link>
+        <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-aksen-600 sm:text-xs">Bab {info.bab + 1} · Pelajaran {info.urut} — {info.kursus.bab[info.bab].judul}</div>
+          <h1 className="text-balance font-judul text-[22px] font-extrabold leading-tight tracking-tight text-stone-900 sm:truncate sm:text-[28px]">{p.judul}</h1>
         </div>
         {selesaiPelajaran && <span className="flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700"><CheckCircle2 className="size-3.5" /> Sudah selesai</span>}
       </div>

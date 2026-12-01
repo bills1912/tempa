@@ -70,6 +70,16 @@ export const PEMERAN: Record<Pemeran, { nama: string; peran: string; emoji: stri
   narator: { nama: '', peran: '', emoji: '📖', warna: 'bg-stone-100 ring-stone-300' },
 };
 
+/** Avatar 3D pemeran (grafis Canva di /img/pemeran). */
+export function AvatarPemeran({ siapa, className }: { siapa: Pemeran; className?: string }) {
+  const p = PEMERAN[siapa];
+  return (
+    <span className={cx('relative block shrink-0 overflow-hidden rounded-2xl bg-stone-100 ring-2 ring-offset-2 ring-offset-[var(--permukaan)]', p.warna, className)} title={p.nama ? `${p.nama} — ${p.peran}` : undefined}>
+      <img src={`/img/pemeran/${siapa}.webp`} alt={p.nama || 'Narator'} width={96} height={96} loading="lazy" decoding="async" className="size-full object-cover" draggable={false} />
+    </span>
+  );
+}
+
 export function Gelembung({ siapa, teks, baru }: { siapa: Pemeran; teks: string; baru?: boolean }) {
   const p = PEMERAN[siapa];
   if (siapa === 'narator') return (
@@ -80,8 +90,10 @@ export function Gelembung({ siapa, teks, baru }: { siapa: Pemeran; teks: string;
   const kanan = siapa === 'kamu';
   return (
     <motion.div initial={baru ? { opacity: 0, y: 12, scale: 0.97 } : false} animate={{ opacity: 1, y: 0, scale: 1 }} transition={pegas} className={cx('flex items-end gap-2.5', kanan && 'flex-row-reverse')}>
-      <motion.span initial={baru ? { rotate: -20, scale: 0.6 } : false} animate={{ rotate: 0, scale: 1 }} transition={pegas} className={cx('grid size-10 shrink-0 place-items-center rounded-2xl text-xl ring-2', p.warna)} title={`${p.nama} — ${p.peran}`}>{p.emoji}</motion.span>
-      <div className={cx('max-w-[88%] rounded-[20px] px-4 py-3 text-[15px] shadow-lembut', kanan ? 'rounded-br-md bg-aksen-600 text-white [&_strong]:text-white [&_.kode-inline]:bg-white/20 [&_.kode-inline]:text-white' : 'rounded-bl-md bg-permukaan text-stone-700 ring-1 ring-stone-200/70')}>
+      <motion.span initial={baru ? { scale: 0.6, opacity: 0 } : false} animate={{ scale: 1, opacity: 1 }} transition={pegas} className="shrink-0">
+        <AvatarPemeran siapa={siapa} className="size-9 sm:size-11" />
+      </motion.span>
+      <div className={cx('min-w-0 max-w-[calc(100%-3rem)] rounded-[20px] sm:max-w-[85%] px-4 py-3 text-[15px] shadow-lembut', kanan ? 'rounded-br-md bg-aksen-600 text-white [&_strong]:text-white [&_.kode-inline]:bg-white/20 [&_.kode-inline]:text-white' : 'rounded-bl-md bg-permukaan text-stone-700 ring-1 ring-stone-200/70')}>
         {!kanan && <div className="mb-0.5 text-[11px] font-bold uppercase tracking-wider text-stone-400">{p.nama}</div>}
         <TeksAkademi teks={teks} />
       </div>
