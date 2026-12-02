@@ -110,6 +110,24 @@ export function PenyediaBelajar({ idPengguna, children, beritahu }: { idPengguna
     if (lama > 3000) beritahu(`Sesi fokus dilanjutkan (dijeda ${lama >= 60_000 ? menit(lama) + ' menit' : Math.round(lama / 1000) + ' detik'}).`);
   }, [setSesi, beritahu]);
 
+  // Konfirmasi "niat keluar": kursor meninggalkan halaman ke arah bilah tab/alamat browser (desktop).
+  // Browser tidak mengizinkan situs menahan perpindahan tab, jadi konfirmasi muncul SEBELUM kursor sampai di tab.
+  const [tanyaPindah, setTanyaPindah] = useState(false);
+  const izinPindah = useRef(0);
+  useEffect(() => {
+    const keluar = (e: MouseEvent) => {
+      if (!sesiRef.current || sesiRef.current.jedaSejak || e.relatedTarget || e.clientY > 8) return;
+      if (Date.now() < izinPindah.current) return;
+      setTanyaPindah(true);
+    };
+    // memilih "pindah" lalu ternyata tetap di Tempa: lanjutkan lagi begitu kursor kembali ke halaman
+    const masuk = () => { if (document.visibilityState === 'visible' && document.hasFocus()) lanjutkan(); };
+    document.documentElement.addEventListener('mouseleave', keluar);
+    document.documentElement.addEventListener('mouseenter', masuk);
+    return () => { document.documentElement.removeEventListener('mouseleave', keluar); document.documentElement.removeEventListener('mouseenter', masuk); };
+  }, [lanjutkan]);
+  useEffect(() => { if (!sesi) setTanyaPindah(false); }, [sesi]);
+
   // Jeda otomatis saat pindah tab/aplikasi atau halaman ditutup; lanjut otomatis saat kembali.
   useEffect(() => {
     const cekTampil = () => {
@@ -216,6 +234,19 @@ export function PenyediaBelajar({ idPengguna, children, beritahu }: { idPengguna
       fokus: { mulai: sesi?.mulai ?? null, dijeda: Boolean(sesi?.jedaSejak), berjalan, nyalakan: () => setSesi({ mulai: Date.now(), jedaTotal: 0, jedaSejak: null }), matikan: () => setSesi(null) },
     }}>
       {children}
+      {tanyaPindah && sesi && (
+        <div className="fixed inset-0 z-[90] grid place-items-start justify-center bg-black/35 px-4 pt-24 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="judul-pindah">
+          <div className="w-full max-w-md rounded-3xl bg-permukaan p-6 shadow-2xl ring-1 ring-stone-200">
+            <div className="text-xs font-bold uppercase tracking-wider text-aksen-600">Sesi fokus berjalan</div>
+            <h2 id="judul-pindah" className="mt-1 text-xl font-extrabold text-stone-900">Yakin ingin pindah tab?</h2>
+            <p className="mt-2 text-sm leading-relaxed text-stone-600">Kamu sedang dalam sesi fokus. Kalau pindah tab atau aplikasi, waktu fokus akan <b>dijeda</b> dan otomatis lanjut saat kamu kembali ke Tempa.</p>
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+              <button autoFocus onClick={() => setTanyaPindah(false)} className="rounded-xl bg-gradient-to-b from-aksen-500 to-aksen-600 px-4 py-2.5 text-sm font-bold text-white shadow-aksen">Tetap fokus</button>
+              <button onClick={() => { izinPindah.current = Date.now() + 60_000; setTanyaPindah(false); jeda(); }} className="rounded-xl border border-stone-200 bg-permukaan px-4 py-2.5 text-sm font-bold text-stone-600 hover:bg-stone-50">Ya, pindah (jeda sesi)</button>
+            </div>
+          </div>
+        </div>
+      )}
     </BelajarCtx.Provider>
   );
 }
