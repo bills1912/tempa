@@ -1,8 +1,9 @@
 /** Halaman Akademi: daftar kursus bercerita & peta bab/pelajaran dengan progres. */
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
-import { ArrowRight, BookOpenCheck, CheckCircle2, Clock, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpenCheck, CheckCircle2, ClipboardCheck, Clock, Sparkles } from 'lucide-react';
 import { useBelajar } from '../lib/belajar';
+import { JENIS_SOAL, bacaSkorUji } from '../lib/uji';
 import { KURSUS, pelajaranKursus, type Kursus, type Pelajaran } from '../../shared/akademi/index.ts';
 import type { Progres } from '../../shared/progres.ts';
 import { JudulHalaman, bertahap, cx, muncul, pegas } from '../components/ui';
@@ -45,7 +46,7 @@ function KartuKursus({ k, progres }: { k: Kursus; progres: Progres }) {
           <p className="mt-1 text-[15px] font-semibold text-aksen-200">{k.sub}</p>
           <p className="mt-4 text-[15px] leading-relaxed text-stone-300">{k.deskripsi}</p>
           <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-stone-200">
-            {[`${semua.length} pelajaran`, `${k.bab.length} bab`, `±${Math.round(menit / 60)} jam`, `${semua.reduce((s, l) => s + l.langkah.filter((x) => x.jenis === 'latihan').length, 0)} latihan kode`, `${semua.reduce((s, l) => s + l.langkah.filter((x) => x.jenis === 'walkthrough').length, 0)} walkthrough`].map((t) => <span key={t} className="rounded-full border border-white/20 px-2.5 py-0.5">{t}</span>)}
+            {[`${semua.filter((l) => !l.uji).length} pelajaran`, `${semua.filter((l) => l.uji).length} uji bab`, `${k.bab.length} bab`, `±${Math.round(menit / 60)} jam`, `${semua.reduce((s, l) => s + l.langkah.filter((x) => x.jenis === 'latihan').length, 0)} latihan kode`, `${semua.reduce((s, l) => s + l.langkah.filter((x) => x.jenis === 'walkthrough').length, 0)} walkthrough`].map((t) => <span key={t} className="rounded-full border border-white/20 px-2.5 py-0.5">{t}</span>)}
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-5">
             <Link to={`/akademi/${lanjut.id}`}>
@@ -80,16 +81,18 @@ function KartuKursus({ k, progres }: { k: Kursus; progres: Progres }) {
             </div>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {b.pelajaran.map((l) => {
-                nomor++;
+                if (!l.uji) nomor++;
                 const st = statusPelajaran(progres, l);
+                const skorUji = l.uji ? bacaSkorUji(l.id) : null;
+                const jumlahSoal = l.langkah.filter((x) => JENIS_SOAL.has(x.jenis)).length;
                 const berikut = l.id === lanjut.id && !st.selesai;
                 return (
                   <Link key={l.id} to={`/akademi/${l.id}`}>
                     <motion.div whileHover={{ y: -4, boxShadow: '0 18px 40px -18px rgb(41 24 12 / 0.35)' }} whileTap={{ scale: 0.98 }} transition={pegas}
-                      className={cx('relative h-full overflow-hidden rounded-3xl border bg-permukaan p-5', st.selesai ? 'border-emerald-300' : berikut ? 'border-aksen-400 ring-2 ring-aksen-200' : 'border-stone-200/80')}>
+                      className={cx('relative h-full overflow-hidden rounded-3xl border p-5', l.uji ? 'border-dashed bg-gradient-to-br from-amber-50 to-permukaan' : 'bg-permukaan', st.selesai ? 'border-emerald-300' : berikut ? 'border-aksen-400 ring-2 ring-aksen-200' : l.uji ? 'border-amber-300' : 'border-stone-200/80')}>
                       <div className="flex items-start gap-3.5">
                         <span className={cx('grid size-11 shrink-0 place-items-center rounded-2xl font-judul text-lg font-extrabold', st.selesai ? 'bg-emerald-500 text-white' : berikut ? 'bg-aksen-600 text-white' : 'bg-stone-100 text-stone-500')}>
-                          {st.selesai ? <CheckCircle2 className="size-5" /> : nomor}
+                          {st.selesai ? <CheckCircle2 className="size-5" /> : l.uji ? <ClipboardCheck className="size-5" /> : nomor}
                         </span>
                         <div className="min-w-0 flex-1">
                           <div className="font-bold leading-snug text-stone-900">{l.judul}</div>
@@ -98,7 +101,8 @@ function KartuKursus({ k, progres }: { k: Kursus; progres: Progres }) {
                       </div>
                       <div className="mt-4 flex items-center gap-3 text-[11px] font-semibold text-stone-400">
                         <span className="flex items-center gap-1"><Clock className="size-3" />{l.menit} mnt</span>
-                        <span className="flex items-center gap-1"><BookOpenCheck className="size-3" />{l.langkah.length} langkah</span>
+                        <span className="flex items-center gap-1"><BookOpenCheck className="size-3" />{l.uji ? `${jumlahSoal} soal` : `${l.langkah.length} langkah`}</span>
+                        {skorUji && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800 angka">Skor {skorUji.skor}/{skorUji.total}</span>}
                         {berikut && <span className="ml-auto rounded-full bg-aksen-100 px-2 py-0.5 text-aksen-700">Berikutnya</span>}
                         {st.selesai && <span className="ml-auto rounded-full bg-emerald-100 px-2 py-0.5 text-emerald-700">Selesai</span>}
                       </div>

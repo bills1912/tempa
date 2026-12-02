@@ -51,6 +51,8 @@ export type Pelajaran = {
   ringkas: string;
   menit: number;
   langkah: Langkah[];
+  /** Uji Bab: set soal di akhir bab, skor = benar pada percobaan pertama. */
+  uji?: boolean;
 };
 export type Bab = { judul: string; sub: string; pelajaran: Pelajaran[] };
 export type Kursus = {

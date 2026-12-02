@@ -2,9 +2,9 @@
 import type { Pelajaran } from './tipe.ts';
 import { PG, QG, WILAYAH } from './rdf-6.ts';
 
-const PX = `${PG}
+export const PX = `${PG}
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .`;
-const QX = `${QG}
+export const QX = `${QG}
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>`;
 
 /** Jejak (footprint) satu ubin citra. */
@@ -12,7 +12,7 @@ const tapak = (x1: number, y1: number, x2: number, y2: number) =>
   `geo:hasGeometry [ geo:asWKT "POLYGON((${x1} ${y1}, ${x2} ${y1}, ${x2} ${y2}, ${x1} ${y2}, ${x1} ${y1}))"^^geo:wktLiteral ]`;
 
 /** Katalog citra (meniru metadata STAC: platform, waktu akuisisi, tutupan awan, jejak). */
-const KATALOG = `${PX}
+export const KATALOG = `${PX}
 
 ex:S2A_20251105 a ex:Citra ; ex:platform "Sentinel-2A" ; ex:sensor "MSI" ; ex:resolusiM 10 ;
     ex:tanggal "2025-11-05"^^xsd:date ; ex:tutupanAwan 64.2 ; ${tapak(99.55, 1.35, 99.70, 1.46)} .
@@ -35,7 +35,7 @@ const obs = (id: string, kebun: string, tgl: string, citra: string, nilai: numbe
   `ex:${id} a sosa:Observation ; sosa:hasFeatureOfInterest ex:${kebun} ; sosa:observedProperty ex:NDVI ;
     sosa:resultTime "${tgl}"^^xsd:date ; sosa:hasSimpleResult ${nilai.toFixed(2)} ; prov:wasDerivedFrom ex:${citra} .`;
 const NDVI_DATA: [string, number, number][] = [['Tono', 0.78, 0.41], ['Agus', 0.72, 0.70], ['Sari', 0.75, 0.39], ['Rini', 0.81, 0.79], ['Wati', 0.69, 0.46]];
-const OBSERVASI = `${PX}
+export const OBSERVASI = `${PX}
 @prefix sosa: <http://www.w3.org/ns/sosa/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 
@@ -45,7 +45,7 @@ ${obs(`O_${k}_nov`, 'Kebun' + k, '2025-11-25', 'S2A_20251125', b)}`).join('\n')}
 ex:KebunTono ex:komoditas ex:Kopi .  ex:KebunAgus ex:komoditas ex:Sawit .
 ex:KebunSari ex:komoditas ex:Kopi .  ex:KebunRini ex:komoditas ex:Kopi .  ex:KebunWati ex:komoditas ex:Sawit .`;
 
-const QS = `${QX}
+export const QS = `${QX}
 PREFIX sosa: <http://www.w3.org/ns/sosa/>
 PREFIX prov: <http://www.w3.org/ns/prov#>`;
 
@@ -72,7 +72,7 @@ function grid() {
   }
   return baris.join('\n');
 }
-const GRID = `${PX}
+export const GRID = `${PX}
 
 # 48 sel grid 1 km × 1 km hasil klasifikasi citra (2021 vs 2025)
 ${grid()}`;
@@ -351,7 +351,7 @@ const GENANGAN = `ex:Genangan01 a ex:Genangan ;
     prov:wasDerivedFrom ex:S1A_20251128 ;
     geo:hasGeometry [ geo:asWKT "POLYGON((99.605 1.388, 99.650 1.388, 99.650 1.400, 99.605 1.400, 99.605 1.388))"^^geo:wktLiteral ] .`;
 
-const BANJIR_LENGKAP = `${BANJIR}
+export const BANJIR_LENGKAP = `${BANJIR}
 
 ${GENANGAN}`;
 

@@ -6,7 +6,7 @@ import { Q } from './rdf-3.ts';
 const PR = `${P}
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .`;
 
-const SKEMA_DESA = `${PR}
+export const SKEMA_DESA = `${PR}
 
 ex:Petani   rdfs:subClassOf ex:Warga .
 ex:Guru     rdfs:subClassOf ex:Warga .
@@ -213,7 +213,7 @@ ex:Sari a foaf:Person ; foaf:name "Sari Lubis" .`,
 };
 
 /* ---------------------------------------------------------------- */
-const DATA_KOPI = `${PR}
+export const DATA_KOPI = `${PR}
 
 ex:KTMakmur a ex:KelompokTani ; ex:nama "KT Makmur" ; ex:diDesa ex:Sigama .
 ex:KTSejahtera a ex:KelompokTani ; ex:nama "KT Sejahtera" ; ex:diDesa ex:Lontar .

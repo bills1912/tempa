@@ -8,7 +8,7 @@ import { cx } from '../components/ui';
 import { GrafRDF } from './Graf';
 import { Gelembung, KodeSorot, KotakGalat, TeksAkademi, useTurtle, warnai } from './umum';
 
-export type PropsLangkah<J extends Langkah['jenis']> = { data: Extract<Langkah, { jenis: J }>; selesai: boolean; tandai: () => void };
+export type PropsLangkah<J extends Langkah['jenis']> = { data: Extract<Langkah, { jenis: J }>; selesai: boolean; tandai: () => void; /** dipanggil saat jawaban salah (dipakai skor Uji Bab) */ salah?: () => void };
 
 /** Tata letak dua kolom: narasi (kiri) + panggung interaktif besar (kanan). */
 export function DuaKolom({ kiri, kanan, lebarKiri = 'lg:w-[36%]' }: { kiri: ReactNode; kanan: ReactNode; lebarKiri?: string }) {
@@ -138,14 +138,14 @@ export function LangkahMateri({ data, selesai, tandai }: PropsLangkah<'materi'>)
 }
 
 /* ============================== KUIS ============================== */
-export function LangkahKuis({ data, selesai, tandai }: PropsLangkah<'kuis'>) {
+export function LangkahKuis({ data, selesai, tandai, salah: catatSalah }: PropsLangkah<'kuis'>) {
   const [pilih, setPilih] = useState<number | null>(selesai ? data.jawaban : null);
   const [salah, setSalah] = useState<number[]>([]);
   const benar = pilih === data.jawaban;
   const jawab = (i: number) => {
     if (benar) return;
     setPilih(i);
-    if (i === data.jawaban) tandai(); else setSalah((s) => [...s, i]);
+    if (i === data.jawaban) tandai(); else { setSalah((s) => [...s, i]); catatSalah?.(); }
   };
   return (
     <div className="mx-auto max-w-3xl">
@@ -185,7 +185,7 @@ export function LangkahKuis({ data, selesai, tandai }: PropsLangkah<'kuis'>) {
 }
 
 /* ============================== RAKIT TRIPLE ============================== */
-export function LangkahRakit({ data, selesai, tandai }: PropsLangkah<'rakit'>) {
+export function LangkahRakit({ data, selesai, tandai, salah }: PropsLangkah<'rakit'>) {
   const [pilih, setPilih] = useState<[string | null, string | null, string | null]>(selesai ? data.jawaban : [null, null, null]);
   const [status, setStatus] = useState<'diam' | 'benar' | 'salah'>(selesai ? 'benar' : 'diam');
   const lengkap = pilih.every(Boolean);
@@ -195,7 +195,7 @@ export function LangkahRakit({ data, selesai, tandai }: PropsLangkah<'rakit'>) {
   const periksa = () => {
     const ok = pilih.every((x, i) => x === data.jawaban[i]);
     setStatus(ok ? 'benar' : 'salah');
-    if (ok) tandai();
+    if (ok) tandai(); else salah?.();
   };
   const kolom = (judul: string, warna: string, daftar: string[], k: 0 | 1 | 2) => (
     <div>
@@ -248,7 +248,7 @@ export function LangkahRakit({ data, selesai, tandai }: PropsLangkah<'rakit'>) {
 }
 
 /* ============================== ISI CELAH ============================== */
-export function LangkahCelah({ data, selesai, tandai }: PropsLangkah<'celah'>) {
+export function LangkahCelah({ data, selesai, tandai, salah }: PropsLangkah<'celah'>) {
   const jumlah = data.jawaban.length;
   const [isi, setIsi] = useState<(string | null)[]>(selesai ? data.jawaban : Array(jumlah).fill(null));
   const [aktif, setAktif] = useState(0);
@@ -260,7 +260,7 @@ export function LangkahCelah({ data, selesai, tandai }: PropsLangkah<'celah'>) {
     const kosong = b.findIndex((v) => v === null);
     if (kosong >= 0) setAktif(kosong);
   };
-  const periksa = () => { const ok = isi.every((x, i) => x === data.jawaban[i]); setStatus(ok ? 'benar' : 'salah'); if (ok) tandai(); };
+  const periksa = () => { const ok = isi.every((x, i) => x === data.jawaban[i]); setStatus(ok ? 'benar' : 'salah'); if (ok) tandai(); else salah?.(); };
   const bagian = data.kode.split(/(⟦\d+⟧)/g);
   return (
     <DuaKolom lebarKiri="lg:w-[38%]" kiri={

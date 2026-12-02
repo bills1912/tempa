@@ -1,9 +1,10 @@
 /** Pemutar pelajaran Akademi: langkah demi langkah, dengan gerbang interaksi, progres tersinkron, dan perayaan. */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, BookMarked, CheckCircle2, Clapperboard, Compass, Footprints, GraduationCap, Hammer, Lightbulb, Lock, MousePointerClick, Trophy } from 'lucide-react';
 import { useBelajar } from '../lib/belajar';
+import { JENIS_SOAL, simpanSkorUji, type SkorUji } from '../lib/uji';
 import { useRayakan } from '../perayaan/Perayaan';
 import { PELAJARAN, pelajaranKursus, type Langkah } from '../../shared/akademi/index.ts';
 import { Kosong, Tombol, cx, pegas } from '../components/ui';
@@ -32,7 +33,9 @@ export function Pelajaran() {
   const [i, setI] = useState(awal);
   const [arah, setArah] = useState(1);
   const [tamat, setTamat] = useState(false);
-  useEffect(() => { setI(awal()); setTamat(false); window.scrollTo({ top: 0 }); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const salahRef = useRef<Set<number>>(new Set());
+  const [skor, setSkor] = useState<{ kini: number; total: number; terbaik: SkorUji } | null>(null);
+  useEffect(() => { setI(awal()); setTamat(false); salahRef.current = new Set(); setSkor(null); window.scrollTo({ top: 0 }); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const tandai = useCallback((k: number) => {
     tandaiAktif();
@@ -49,6 +52,11 @@ export function Pelajaran() {
   const sudah = i < tercapai;
   const ke = (k: number) => { if (k < 0 || k >= n || k > tercapai) return; setArah(k > i ? 1 : -1); setI(k); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const selesaikan = () => {
+    if (p.uji) {
+      const total = p.langkah.filter((x) => JENIS_SOAL.has(x.jenis)).length;
+      const kini = Math.max(0, total - salahRef.current.size);
+      setSkor({ kini, total, terbaik: simpanSkorUji(id, kini, total) });
+    }
     if (!selesaiPelajaran) {
       ubah((x) => { x.akademi[id] = { l: n, s: Date.now() }; });
       const semua = pelajaranKursus(info.kursus);
@@ -59,7 +67,14 @@ export function Pelajaran() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  if (tamat) return <LayarTamat judul={p.judul} sesudah={info.sesudah} ulang={() => { setTamat(false); setI(0); }} kembali={() => nav('/akademi')} />;
+  const ulang = () => {
+    if (p.uji) { // uji diulang dari nol agar skor percobaan pertama dihitung lagi
+      ubah((x) => { const k = x.akademi[id]; if (k) x.akademi[id] = { ...k, l: 0 }; });
+      salahRef.current = new Set(); setSkor(null);
+    }
+    setTamat(false); setI(0);
+  };
+  if (tamat) return <LayarTamat judul={p.judul} uji={!!p.uji} skor={skor} sesudah={info.sesudah} ulang={ulang} kembali={() => nav('/akademi')} />;
 
   return (
     <div>
@@ -67,7 +82,7 @@ export function Pelajaran() {
       <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3">
         <Link to="/akademi" className="-ml-2 flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-sm font-semibold text-stone-500 hover:bg-stone-100 hover:text-stone-800"><ArrowLeft className="size-4" /> Akademi</Link>
         <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-aksen-600 sm:text-xs">Bab {info.bab + 1} · Pelajaran {info.urut} — {info.kursus.bab[info.bab].judul}</div>
+          <div className="text-[11px] font-bold uppercase tracking-wider text-aksen-600 sm:text-xs">Bab {info.bab + 1} · {p.uji ? 'Uji Bab' : `Pelajaran ${info.urut}`} — {info.kursus.bab[info.bab].judul}</div>
           <h1 className="text-balance font-judul text-[22px] font-extrabold leading-tight tracking-tight text-stone-900 sm:truncate sm:text-[28px]">{p.judul}</h1>
         </div>
         {selesaiPelajaran && <span className="flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700"><CheckCircle2 className="size-3.5" /> Sudah selesai</span>}
@@ -91,7 +106,7 @@ export function Pelajaran() {
       {/* isi langkah */}
       <AnimatePresence mode="wait" custom={arah}>
         <motion.div key={id + ':' + i} custom={arah} initial={{ opacity: 0, x: 40 * arah }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 * arah }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
-          <IsiLangkah l={l} selesai={sudah} tandai={() => tandai(i)} idDraf={`${id}:${i}`} />
+          <IsiLangkah l={l} selesai={sudah} tandai={() => tandai(i)} salah={() => { if (!sudah) salahRef.current.add(i); }} idDraf={`${id}:${i}`} />
         </motion.div>
       </AnimatePresence>
 
@@ -107,33 +122,43 @@ export function Pelajaran() {
             ? <motion.button whileTap={{ scale: 0.96 }} animate={sudah ? { scale: [1, 1.05, 1] } : {}} transition={{ duration: 0.5 }} onClick={() => ke(i + 1)} disabled={!sudah}
                 className="flex h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-aksen-500 to-aksen-600 px-5 text-sm font-bold text-white shadow-aksen disabled:from-stone-300 disabled:to-stone-400 disabled:shadow-none">Lanjut <ArrowRight className="size-4" /></motion.button>
             : <motion.button whileTap={{ scale: 0.96 }} onClick={selesaikan} disabled={!sudah}
-                className="flex h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-600 px-5 text-sm font-bold text-white shadow-lg disabled:from-stone-300 disabled:to-stone-400"><Trophy className="size-4" /> Selesaikan pelajaran</motion.button>}
+                className="flex h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-600 px-5 text-sm font-bold text-white shadow-lg disabled:from-stone-300 disabled:to-stone-400"><Trophy className="size-4" /> {p.uji ? 'Selesaikan uji' : 'Selesaikan pelajaran'}</motion.button>}
         </div>
       </div>
     </div>
   );
 }
 
-function IsiLangkah({ l, selesai, tandai, idDraf }: { l: Langkah; selesai: boolean; tandai: () => void; idDraf: string }) {
+function IsiLangkah({ l, selesai, tandai, salah, idDraf }: { l: Langkah; selesai: boolean; tandai: () => void; salah: () => void; idDraf: string }) {
   switch (l.jenis) {
     case 'cerita': return <LangkahCerita data={l} selesai={selesai} tandai={tandai} />;
     case 'materi': return <LangkahMateri data={l} selesai={selesai} tandai={tandai} />;
     case 'walkthrough': return <LangkahWalkthrough data={l} selesai={selesai} tandai={tandai} />;
-    case 'rakit': return <LangkahRakit data={l} selesai={selesai} tandai={tandai} />;
-    case 'kuis': return <LangkahKuis data={l} selesai={selesai} tandai={tandai} />;
-    case 'celah': return <LangkahCelah data={l} selesai={selesai} tandai={tandai} />;
+    case 'rakit': return <LangkahRakit data={l} selesai={selesai} tandai={tandai} salah={salah} />;
+    case 'kuis': return <LangkahKuis data={l} selesai={selesai} tandai={tandai} salah={salah} />;
+    case 'celah': return <LangkahCelah data={l} selesai={selesai} tandai={tandai} salah={salah} />;
     case 'jelajah': return <LangkahJelajah data={l} selesai={selesai} tandai={tandai} />;
     case 'latihan': return <LangkahLatihan data={l} selesai={selesai} tandai={tandai} idDraf={idDraf} />;
   }
 }
 
-function LayarTamat({ judul, sesudah, ulang, kembali }: { judul: string; sesudah?: { id: string; judul: string; ringkas: string }; ulang: () => void; kembali: () => void }) {
+function LayarTamat({ judul, uji, skor, sesudah, ulang, kembali }: { judul: string; uji: boolean; skor: { kini: number; total: number; terbaik: SkorUji } | null; sesudah?: { id: string; judul: string; ringkas: string }; ulang: () => void; kembali: () => void }) {
+  const persen = skor ? Math.round((skor.kini / skor.total) * 100) : 0;
   return (
     <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={pegas} className="mx-auto max-w-2xl py-10 text-center">
       <motion.div initial={{ rotate: -20, scale: 0.4 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.1 }}
         className="mx-auto grid size-24 place-items-center rounded-[28px] bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-lg"><Trophy className="size-11" /></motion.div>
-      <h1 className="mt-6 font-judul text-[32px] font-extrabold tracking-tight text-stone-900">Pelajaran selesai!</h1>
+      <h1 className="mt-6 font-judul text-[32px] font-extrabold tracking-tight text-stone-900">{uji ? 'Uji bab selesai!' : 'Pelajaran selesai!'}</h1>
       <p className="mt-2 text-[15px] text-stone-500">Kamu menuntaskan <b className="text-stone-800">{judul}</b>. Progresmu tersimpan, dan setiap langkah bisa diulang kapan saja.</p>
+      {uji && skor && (
+        <div className="mx-auto mt-6 max-w-md rounded-3xl bg-permukaan p-5 ring-1 ring-stone-200/80">
+          <div className="text-xs font-bold uppercase tracking-wider text-stone-400">Benar pada percobaan pertama</div>
+          <div className="mt-1 font-judul text-4xl font-extrabold text-stone-900 angka">{skor.kini}<span className="text-xl text-stone-400">/{skor.total}</span></div>
+          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-stone-100"><motion.div initial={{ width: 0 }} animate={{ width: `${persen}%` }} transition={{ duration: 0.8, ease: 'easeOut' }} className={cx('h-full rounded-full', persen >= 80 ? 'bg-emerald-500' : persen >= 60 ? 'bg-amber-500' : 'bg-rose-500')} /></div>
+          <p className="mt-3 text-sm text-stone-600">{persen >= 80 ? 'Konsep bab ini sudah matang. Mantap!' : persen >= 60 ? 'Sudah cukup baik. Ulangi soal yang keliru agar makin melekat.' : 'Coba baca ulang pelajaran bab ini, lalu ulangi uji untuk memperbaiki skor.'}</p>
+          <p className="mt-1 text-xs text-stone-400 angka">Skor terbaik: {skor.terbaik.skor}/{skor.terbaik.total}</p>
+        </div>
+      )}
       {sesudah ? (
         <Link to={`/akademi/${sesudah.id}`} className="mt-8 block">
           <motion.div whileHover={{ y: -4 }} transition={pegas} className="permukaan-gelap rounded-3xl bg-arang-900 p-6 text-left text-white shadow-melayang">
@@ -145,7 +170,7 @@ function LayarTamat({ judul, sesudah, ulang, kembali }: { judul: string; sesudah
         </Link>
       ) : <div className="mt-8 rounded-3xl bg-aksen-50 p-6 text-aksen-900 ring-1 ring-aksen-200">🎓 Ini pelajaran terakhir kursus. Luar biasa!</div>}
       <div className="mt-5 flex justify-center gap-3">
-        <button onClick={ulang} className="rounded-xl border border-stone-200 bg-permukaan px-4 py-2.5 text-sm font-bold text-stone-600">Ulangi pelajaran</button>
+        <button onClick={ulang} className="rounded-xl border border-stone-200 bg-permukaan px-4 py-2.5 text-sm font-bold text-stone-600">{uji ? 'Ulangi uji' : 'Ulangi pelajaran'}</button>
         <button onClick={kembali} className="rounded-xl border border-stone-200 bg-permukaan px-4 py-2.5 text-sm font-bold text-stone-600">Ke daftar kursus</button>
       </div>
     </motion.div>

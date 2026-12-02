@@ -7,6 +7,7 @@ import RDF4 from './rdf-4.ts';
 import RDF5 from './rdf-5.ts';
 import RDF6 from './rdf-6.ts';
 import RDF7 from './rdf-7.ts';
+import { UJI_BAB } from './uji.ts';
 
 export type { Kursus, Pelajaran, Langkah, Bab, Pemeran, Ucapan } from './tipe.ts';
 
@@ -39,6 +40,9 @@ export const KURSUS: Kursus[] = [
     ],
   },
 ];
+
+// Setiap bab ditutup satu Uji Bab (≥10 soal) untuk mematangkan konsep.
+KURSUS[0].bab.forEach((b, i) => { if (UJI_BAB[i]) b.pelajaran.push(UJI_BAB[i]); });
 
 export type InfoPelajaran = { kursus: Kursus; bab: number; urut: number; pelajaran: Pelajaran; sebelum?: Pelajaran; sesudah?: Pelajaran };
 
