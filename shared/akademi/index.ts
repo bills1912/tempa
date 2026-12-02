@@ -5,6 +5,8 @@ import RDF2 from './rdf-2.ts';
 import RDF3 from './rdf-3.ts';
 import RDF4 from './rdf-4.ts';
 import RDF5 from './rdf-5.ts';
+import RDF6 from './rdf-6.ts';
+import RDF7 from './rdf-7.ts';
 
 export type { Kursus, Pelajaran, Langkah, Bab, Pemeran, Ucapan } from './tipe.ts';
 
@@ -13,13 +15,15 @@ const [L05, L06, L07, L08] = RDF2;
 const [L09, L10, L11, L12, L13] = RDF3;
 const [L14, L15, L16, L17] = RDF4;
 const [L18, L19, L20, L21] = RDF5;
+const [L22, L23, L24] = RDF6;
+const [L25, L26, L27, L28] = RDF7;
 
 export const KURSUS: Kursus[] = [
   {
     id: 'graph-rdf',
     judul: 'Graph Database: RDF dari Nol',
     sub: 'Triple, Turtle, SPARQL, dan knowledge graph',
-    deskripsi: 'Belajar graph database dari nol lewat kisah Pustaka Lontar: dari menggambar hubungan di papan tulis, menulis data Turtle, bertanya dengan SPARQL, sampai membangun knowledge graph kopi desa.',
+    deskripsi: 'Belajar graph database dari nol lewat kisah Pustaka Lontar: dari menggambar hubungan di papan tulis, menulis data Turtle, bertanya dengan SPARQL, kueri spasial GeoSPARQL dan citra satelit, sampai membangun knowledge graph kopi desa dan peringatan banjir.',
     warna: 'from-aksen-500 to-violet-600',
     pemeran: {},
     bab: [
@@ -29,6 +33,8 @@ export const KURSUS: Kursus[] = [
       { judul: 'Bertanya dengan SPARQL', sub: 'SELECT, join, FILTER, OPTIONAL, urutan', pelajaran: [L09, L10, L11, L12, L13] },
       { judul: 'SPARQL tingkat lanjut', sub: 'Agregat, UNION, property path, pembaruan', pelajaran: [L14, L15, L16, L17] },
       { judul: 'Skema & ontologi', sub: 'RDFS, inferensi, kosakata bersama', pelajaran: [L18, L19] },
+      { judul: 'Graf spasial dengan GeoSPARQL', sub: 'Geometri WKT, jarak, wilayah, statistik spasial', pelajaran: [L22, L23, L24] },
+      { judul: 'Citra satelit & big data', sub: 'Katalog citra, observasi NDVI, skala besar, peringatan banjir', pelajaran: [L25, L26, L27, L28] },
       { judul: 'Proyek & langkah berikutnya', sub: 'Knowledge graph nyata, RDF vs property graph', pelajaran: [L20, L21] },
     ],
   },

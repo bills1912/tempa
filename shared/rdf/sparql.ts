@@ -7,6 +7,7 @@
  * ORDER BY, LIMIT, OFFSET, serta pembaruan INSERT DATA / DELETE DATA / DELETE-INSERT … WHERE.
  */
 import { tokenisasi, type Token } from './lexer.ts';
+import { GEOF, jarak, luas, satuan, sfIntersects, sfWithin, uraiWKT, type Geometri } from './geo.ts';
 import {
   Graf, GalatRDF, RDF_LANGSTRING, RDF_TYPE, XSD, XSD_STRING, blank, iri, kunciTerm, lit, literalAngka, nilaiAngka, samaTerm, tampilTerm,
   type IRI, type Literal, type Term, type Triple,
@@ -381,6 +382,18 @@ class Parser {
     if (t.j === 'pname') {
       this.maju();
       const x = this.pname(t);
+      if (this.punc('(') && x.t === 'iri' && x.v.startsWith(GEOF)) { // fungsi GeoSPARQL, mis. geof:distance(?a, ?b, uom:metre)
+        this.maju();
+        const args: Ekspr[] = [];
+        while (!this.punc(')')) {
+          args.push(this.ekspresi());
+          if (this.punc(',')) this.maju(); else if (!this.punc(')')) throw this.galat('Pisahkan argumen fungsi dengan koma ","');
+        }
+        this.maju();
+        const nama = x.v.slice(GEOF.length);
+        if (!['distance', 'area', 'sfWithin', 'sfContains', 'sfIntersects', 'sfDisjoint'].includes(nama)) throw this.galat(`Fungsi geof:${nama} belum didukung (ada: distance, area, sfWithin, sfContains, sfIntersects, sfDisjoint)`, t);
+        return { k: 'fn', f: 'GEOF:' + nama, args };
+      }
       if (this.punc('(')) { // fungsi cast seperti xsd:integer(?x)
         this.maju(); const a = this.ekspresi(); this.harap(')', 'Kurung ")" kurang');
         return { k: 'fn', f: 'CAST', args: [a, { k: 'term', x }] };
@@ -814,6 +827,21 @@ class Evaluator {
       case 'YEAR': case 'MONTH': case 'DAY': {
         const m = /^(-?\d{4})-(\d{2})-(\d{2})/.exec(s(0)); if (!m) throw new GalatTipe();
         return lit(String(parseInt(m[f === 'YEAR' ? 1 : f === 'MONTH' ? 2 : 3], 10)), XSD + 'integer');
+      }
+      case 'GEOF:distance': case 'GEOF:area': case 'GEOF:sfWithin': case 'GEOF:sfContains': case 'GEOF:sfIntersects': case 'GEOF:sfDisjoint': {
+        const geo = (k: number): Geometri => { const x = ev(k); if (x.t !== 'lit') throw new GalatTipe(); try { return uraiWKT(x.v); } catch { throw new GalatTipe(); } };
+        const uom = (k: number) => { if (!args[k]) return undefined; const x = ev(k); if (x.t !== 'iri') throw new GalatTipe(); return x.v; };
+        const bulat = (n: number) => num(Math.round(n * 1000) / 1000, true);
+        try {
+          switch (f) {
+            case 'GEOF:distance': return bulat(jarak(geo(0), geo(1)) * satuan(uom(2), 1));
+            case 'GEOF:area': return bulat(luas(geo(0)) * satuan(uom(1), 2));
+            case 'GEOF:sfWithin': return bool(sfWithin(geo(0), geo(1)));
+            case 'GEOF:sfContains': return bool(sfWithin(geo(1), geo(0)));
+            case 'GEOF:sfIntersects': return bool(sfIntersects(geo(0), geo(1)));
+            default: return bool(!sfIntersects(geo(0), geo(1)));
+          }
+        } catch (e) { if (e instanceof GalatTipe) throw e; throw new GalatTipe(); }
       }
       case 'CAST': {
         const x = ev(0), dt = (ev(1) as IRI).v;
