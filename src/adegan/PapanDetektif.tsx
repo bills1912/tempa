@@ -2,6 +2,7 @@
  * Papan investigasi 3D (Detektif bab 3–4).
  * - transfer: rekening sebagai simpul, uang mengalir di busur; setelah query, rekening di hasil menyala merah.
  * - rantai: peta lokasi dengan pin; setelah query, benang merah mengikuti baris hasil & peti bergerak di sepanjangnya.
+ * - jaringan (saga Benang Merah, SPARQL): simpul dari hasil kueri disematkan di papan, kolom 1 → kolom 2 dihubungkan benang merah.
  */
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -46,10 +47,10 @@ export default function PapanDetektif({ mode, tahap, lulus, denyut, hasil }: { m
   const baris = hasil?.table?.values ?? [];
   return (
     <Panggung hdri="apartment" kamera={[0, 1.3, 3.9]} target={[0, 1.1, -0.6]} label={`Adegan 3D papan investigasi: ${mode}`}
-      hud={<><HudTahap judul={mode === 'transfer' ? 'Analisis transfer' : 'Jejak peti P-17'} tahap={tahap} lulus={lulus} />{hasil?.table && <HudPojok>{baris.length} baris hasil query</HudPojok>}</>}>
+      hud={<><HudTahap judul={mode === 'transfer' ? 'Analisis transfer' : mode === 'jaringan' ? 'Benang merah koperasi' : 'Jejak peti P-17'} tahap={tahap} lulus={lulus} />{hasil?.table && <HudPojok>{baris.length} baris hasil query</HudPojok>}</>}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[8, 5]} /><meshStandardMaterial {...teksturKayu(w.gelap ? '#3a2e26' : '#b89572', [5, 3])} roughness={0.6} /></mesh>
       <Papan />
-      {mode === 'transfer' ? <Transfer sel={sel} denyut={dRef} p={tahap.filter((t) => t.ok).length / tahap.length} /> : <Rantai baris={baris} />}
+      {mode === 'transfer' ? <Transfer sel={sel} denyut={dRef} p={tahap.filter((t) => t.ok).length / tahap.length} /> : mode === 'jaringan' ? <Jaringan baris={baris} lulus={lulus} p={tahap.filter((t) => t.ok).length / tahap.length} /> : <Rantai baris={baris} />}
       <Konfeti picu={pesta} asal={[0, 2, 0.4]} warna={['#ef4444', '#facc15', w.aksen, '#f8fafc']} />
     </Panggung>
   );
@@ -102,6 +103,47 @@ function Rantai({ baris }: { baris: unknown[][] }) {
       {Object.entries(LOKASI).map(([n, [x, y]]) => <Kartu key={n} x={x} y={y} judul={n.length > 14 ? n.slice(0, 14) + '…' : n} sub={titik.includes(n) ? `langkah ${titik.indexOf(n)}` : undefined} sorot={titik.includes(n)} merah={n === akhir && titik.length > 1} />)}
       {titik.length > 1 && <Line points={titik.map((n) => [LOKASI[n]![0], LOKASI[n]![1] + 0.18, -0.45] as [number, number, number])} color="#dc2626" lineWidth={3} />}
       <group ref={peti}><RoundedBox args={[0.18, 0.13, 0.12]} radius={0.02} castShadow><meshStandardMaterial color="#92400e" /></RoundedBox><Html position={[0, 0.15, 0]} center distanceFactor={4}><span className="pointer-events-none rounded bg-amber-400 px-1 text-[9px] font-black text-stone-900">P-17</span></Html></group>
+    </group>
+  );
+}
+
+/* ---------- jaringan (hasil SPARQL) ---------- */
+/** Nilai sel hasil SPARQL → label kartu: buang tanda kutip literal & prefiks IRI; angka diabaikan. */
+function label(v: unknown): string | null {
+  if (typeof v !== 'string') return null;
+  let t = v.trim();
+  const lit = /^"(.*)"(\^\^.*|@.*)?$/.exec(t);
+  if (lit) t = lit[1]!;
+  else if (/^[\w-]*:[^\s]+$/.test(t)) t = t.slice(t.indexOf(':') + 1);
+  if (!t || /^-?\d+(\.\d+)?$/.test(t)) return null;
+  return t.length > 16 ? t.slice(0, 15) + '…' : t;
+}
+function Jaringan({ baris, lulus, p }: { baris: unknown[][]; lulus: boolean; p: number }) {
+  const { simpul, sisi, kiri } = useMemo(() => {
+    const kiri = new Set<string>(), urut: string[] = [], sisi: [string, string][] = [];
+    for (const r of baris.slice(0, 14)) {
+      const a = label(r[0]), b = label(r[1]);
+      if (a && !urut.includes(a)) urut.push(a);
+      if (a) kiri.add(a);
+      if (b && !urut.includes(b)) urut.push(b);
+      if (a && b) sisi.push([a, b]);
+    }
+    return { simpul: urut.slice(0, 12), sisi, kiri };
+  }, [baris]);
+  // simpul ditata melingkar di papan; sebelum ada hasil, kartu "?" menunggu diisi
+  const posisi = (i: number, n: number): [number, number] => {
+    const sudut = -Math.PI / 2 + (i / Math.max(1, n)) * Math.PI * 2;
+    return [Math.cos(sudut) * 1.55, 1.15 + Math.sin(sudut) * 0.78];
+  };
+  const kosong = simpul.length === 0;
+  const daftar = kosong ? Array.from({ length: Math.max(3, Math.round(3 + p * 3)) }, (_, i) => `?${i}`) : simpul;
+  const peta = new Map(daftar.map((n, i) => [n, posisi(i, daftar.length)] as const));
+  return (
+    <group>
+      <Kartu x={0} y={1.15} judul="KAS KOPERASI" sub="Koperasi Tani Barumun" sorot />
+      {sisi.map(([a, b], i) => { const A = peta.get(a), B = peta.get(b); return A && B ? <Line key={i} points={[[A[0], A[1] + 0.18, -0.45], [B[0], B[1] + 0.18, -0.45]]} color="#dc2626" lineWidth={2.5} /> : null; })}
+      {!kosong && simpul.map((n) => { const [x, y] = peta.get(n)!; return <Line key={'k' + n} points={[[0, 1.33, -0.47], [x, y + 0.18, -0.47]]} color="#7c5a3c" lineWidth={1} dashed dashSize={0.05} gapSize={0.04} />; })}
+      {daftar.map((n) => { const [x, y] = peta.get(n)!; return kosong ? <Kartu key={n} x={x} y={y} judul="?" sub="belum terungkap" /> : <Kartu key={n} x={x} y={y} judul={n} sub={kiri.has(n) ? 'temuan' : undefined} sorot={kiri.has(n)} merah={lulus && kiri.has(n)} />; })}
     </group>
   );
 }

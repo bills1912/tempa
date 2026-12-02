@@ -11,6 +11,7 @@ import PELABUHAN from './cerita-pelabuhan.ts';
 import DETEKTIF from './cerita-detektif.ts';
 import BENTENG from './cerita-benteng.ts';
 import BENGKEL from './cerita-bengkel.ts';
+import GRAF from './cerita-graf.ts';
 
 export const KESULITAN: Record<Kesulitan, { nama: string; singkat: string; sub: string }> = {
   1: { nama: 'Advanced-Easy', singkat: 'A-Easy', sub: 'Lengkapi 1–3 baris kode yang hilang' },
@@ -29,7 +30,8 @@ export const SAGA: Saga[] = [
   { id: 'pelabuhan', judul: 'Pelabuhan Pesisir', tokoh: 'Pak Tigor', peran: 'Syahbandar', ringkas: 'Timbangan ikan, jadwal sandar, lelang subuh, hingga rute antar pulau.' },
   { id: 'detektif', judul: 'Detektif Data: Kasus Gudang 17', tokoh: 'Inspektur Bayu', peran: 'Penyidik', ringkas: 'Pecahkan kasus pencurian dengan SQL: log akses, alibi, transfer, jejak peti.' },
   { id: 'bengkel', judul: 'Bengkel Nusantara', tokoh: 'Pak Hendra', peran: 'Kepala bengkel', ringkas: 'Mobil 3D interaktif: diagnosa mogok, robot ganti busi, irama pengapian, peta ECU.' },
+  { id: 'graf', judul: 'Benang Merah Koperasi', tokoh: 'Kak Sinta', peran: 'Auditor inspektorat', ringkas: 'Graph database untuk investigasi: lingkar kenalan, aliran kas, perusahaan cangkang, dan jejak ATM (SPARQL + GeoSPARQL).' },
   { id: 'benteng', judul: 'Benteng Siber', tokoh: 'Kapten Nara', peran: 'Komandan pertahanan', ringkas: 'JavaScript untuk keamanan: sandi, validasi, rate limit, deteksi penyusup.' },
 ];
 
-export const KISAH: Tantangan[] = [...GUDANG, ...KEDAI, ...SATELIT, ...PELABUHAN, ...DETEKTIF, ...BENTENG, ...BENGKEL];
+export const KISAH: Tantangan[] = [...GUDANG, ...KEDAI, ...SATELIT, ...PELABUHAN, ...DETEKTIF, ...BENTENG, ...BENGKEL, ...GRAF];

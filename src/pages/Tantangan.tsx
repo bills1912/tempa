@@ -14,6 +14,7 @@ import { IkonSaga, latarSaga } from '../components/IkonSaga';
 const Adegan = lazy(() => import('../adegan'));
 import { hitungSkor, statistikTier, type RincianSkor } from '../../shared/progres.ts';
 import { Editor } from '../components/Editor';
+import { DataGraf } from '../components/DataGraf';
 import { ReplaySimulasi, VizHasil } from '../components/Visual';
 import { AngkaNaik, Kosong, Label, LencanaTier, Tab, TeksKaya, Tombol, cx, pegas } from '../components/ui';
 import { persen } from '../lib/format';
@@ -159,6 +160,7 @@ export function Tantangan() {
             </motion.div>
           </AnimatePresence>
         </div>
+        {c.lang === 'sparql' && c.setup && <DataGraf ttl={c.setup} inferensi={c.inferensi} />}
         </div>
 
         <div className="space-y-4">
@@ -177,7 +179,7 @@ export function Tantangan() {
                 className="relative overflow-hidden rounded-3xl p-5 text-white shadow-melayang" style={latarSaga(cerita.kisah)}>
                 <IkonSaga id={cerita.kisah} mengambang className="pointer-events-none absolute -right-2 -top-2 size-24 opacity-80" />
                 <div className="relative flex items-center gap-2 pr-20 text-sm font-bold text-white/85">Bab {cerita.bab} selesai!<span className="ml-auto"><Bintang n={bintang(rincian?.skor, poinMaks(c))} besar /></span></div>
-                <p className="relative mt-2 pr-16 text-[15px] leading-relaxed">{cerita.penutup}</p>
+                <p className="relative mt-2 pr-16 text-[15px] leading-relaxed">{cerita.penutup.split(/\n\s*\n/).map((p, i) => <span key={i} className="mb-2 block last:mb-0">{p}</span>)}</p>
                 {babBerikut ? (
                   <Link to={`/tantangan/${babBerikut.id}`}><motion.span whileHover={{ x: 4 }} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white/20 px-4 py-2 text-sm font-bold backdrop-blur">Lanjut Bab {babBerikut.cerita!.bab}: {babBerikut.title} <ArrowRight className="size-4" /></motion.span></Link>
                 ) : <p className="mt-3 text-sm font-bold">🎉 Saga {saga?.judul} tamat!</p>}
@@ -253,7 +255,7 @@ function PanelCerita({ c }: { c: DataTantangan }) {
           <div className="mt-1.5 space-y-2">
             {paragraf.map((p, i) => (
               <motion.p key={i} initial={{ opacity: 0, y: 6, filter: 'blur(3px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: 0.15 + i * 0.35, duration: 0.45 }}
-                className="rounded-2xl rounded-tl-md bg-stone-100 px-4 py-2.5 text-[15px] leading-relaxed text-stone-700">{p}</motion.p>
+                className="rounded-2xl rounded-tl-md bg-stone-100 px-4 py-2.5 text-[15px] leading-relaxed text-stone-700"><TeksKaya teks={p} /></motion.p>
             ))}
           </div>
         </div>
@@ -267,6 +269,7 @@ function PanelCerita({ c }: { c: DataTantangan }) {
           ))}
         </ol>
         {c.lang === 'sql' && <p className="mt-3 text-xs text-stone-500">Hasil query-mu dibandingkan dengan hasil query referensi (kolom & baris).</p>}
+        {c.lang === 'sparql' && <p className="mt-3 text-xs text-stone-500">Hasil kueri SPARQL-mu dibandingkan dengan hasil kueri referensi (jumlah kolom, isi baris{/\bORDER\s+BY\b/i.test(c.ref) ? ', dan urutan' : ''}). Nama variabel bebas.</p>}
       </motion.div>
     </div>
   );

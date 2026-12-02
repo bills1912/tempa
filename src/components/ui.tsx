@@ -189,8 +189,10 @@ export function Kosong({ ikon, judul, teks, aksi }: { ikon: ReactNode; judul: st
 
 /** Teks kurikulum: [[kode]] menjadi kode inline (React escape otomatis — aman dari XSS). */
 export function TeksKaya({ teks }: { teks: string }) {
-  const bagian = teks.split(/(\[\[.+?\]\])/g);
-  return <>{bagian.map((b, i) => (b.startsWith('[[') && b.endsWith(']]') ? <code key={i} className="kode-inline">{b.slice(2, -2)}</code> : <span key={i}>{b}</span>))}</>;
+  // [[kode]] → kode sebaris, **tebal** → huruf tebal
+  const bagian = teks.split(/(\[\[.+?\]\]|\*\*[^*]+\*\*)/g);
+  return <>{bagian.map((b, i) => (b.startsWith('[[') && b.endsWith(']]') ? <code key={i} className="kode-inline">{b.slice(2, -2)}</code>
+    : b.startsWith('**') && b.endsWith('**') && b.length > 4 ? <b key={i} className="font-bold text-stone-900">{b.slice(2, -2)}</b> : <span key={i}>{b}</span>))}</>;
 }
 
 /** Wadah halaman dengan animasi masuk + daftar anak yang muncul bertahap. */

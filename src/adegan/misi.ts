@@ -37,6 +37,12 @@ export const ADEGAN_MISI: Record<string, KonfigAdegan> = {
   // ---------- Detektif (papan) ----------
   'dd-3-transfer': { diorama: 'papan-detektif', mode: 'transfer', judul: 'Analisis transfer', tahap: [['CTE (WITH)', /\bWITH\b/i], ['COUNT(*) OVER', /COUNT\(\*\)\s+OVER/i], ['Jendela 3600 detik', /3600/], ['Saring ≥ 3', />=\s*3/], ['MIN per rekening', /\bMIN\(/i]] },
   'dd-4-rantai': { diorama: 'papan-detektif', mode: 'rantai', judul: 'Jejak peti', tahap: [['WITH RECURSIVE', /WITH\s+RECURSIVE/i], ['UNION ALL', /UNION\s+ALL/i], ['Sambung dari = ke', /\.dari\s*=\s*\w+\.ke|\.ke\s*=\s*\w+\.dari/i], ['Waktu maju', /\.waktu\s*>\s*\w+\.waktu|\.waktu\s*<\s*\w+\.waktu/i]] },
+  // ---------- Benang Merah Koperasi (SPARQL) ----------
+  'bm-1-pengurus': { diorama: 'papan-detektif', mode: 'jaringan', judul: 'Pengurus koperasi', tahap: [['Pola anggota', /a\s+ex:Anggota/], ['Ambil nama', /ex:nama\s+\?\w+/], ['Ambil jabatan', /ex:jabatan\s+\?\w+/]] },
+  'bm-2-lingkar': { diorama: 'papan-detektif', mode: 'jaringan', judul: 'Lingkar kenalan', tahap: [['Mulai dari Marlina', /ex:Marlina\s+ex:kenal/], ['Property path +', /ex:kenal\s*[+*]/], ['Tanpa duplikat', /SELECT\s+DISTINCT/i]] },
+  'bm-3-aliran': { diorama: 'papan-detektif', mode: 'jaringan', judul: 'Aliran kas', tahap: [['Join penerima', /ex:ke\s+\?(\w+)[\s\S]*\?\1\s+ex:nama/], ['SUM per penerima', /SUM\s*\(/i], ['GROUP BY', /GROUP\s+BY/i], ['HAVING > 20 juta', /HAVING[\s\S]*20000000/i]] },
+  'bm-4-cangkang': { diorama: 'papan-detektif', mode: 'jaringan', judul: 'Pemilik akhir', tahap: [['Perusahaan penerima kas', /ex:KasKoperasi/], ['dimilikiOleh+', /dimilikiOleh\s*[+*]/], ['Ujung = anggota', /a\s+ex:Anggota/], ['Urut total', /ORDER\s+BY\s+DESC/i]] },
+  'bm-5-atm': { diorama: 'papan-detektif', mode: 'jaringan', judul: 'Jejak ATM', tahap: [['Pemilik akhir', /dimilikiOleh\s*[+*]/], ['Penarikan ATM', /a\s+ex:Penarikan/], ['Jarak GeoSPARQL', /geof:distance/], ['Batas 1,5 km', /<\s*1500/], ['Rentang Oktober', /2026-10-01/]] },
   // ---------- Benteng Siber ----------
   'bs-1-caesar': { diorama: 'benteng', mode: 'caesar', judul: 'Mesin sandi', tahap: [['Modulo 26', /%\s*26/], ['Aman n negatif (+26)', /\+\s*26\s*\)\s*%\s*26/], ['Kembalikan huruf', /String\.fromCharCode/]] },
   'bs-2-sandi': { diorama: 'benteng', mode: 'gerbang', judul: '8 gembok gerbang', tahap: [['panjang < 12', /length\s*<\s*12/], ['huruf besar', /\[A-Z\]/], ['huruf kecil', /\[a-z\]/], ['angka', /\\d|\[0-9\]/], ['simbol', /\[\^A-Za-z0-9/], ['nama pengguna', /includes\(\s*nama/], ['berulang 3×', /\(\.\)\\1\\1/], ['sandi umum', /UMUM\.includes/]] },
@@ -62,7 +68,7 @@ export function tanpaKomentar(kode: string, lang: string): string {
     }
     if (c === '"' || c === "'" || (c === '`' && lang === 'javascript')) { kutip = c; out += c; i++; continue; }
     const awal = (s: string) => kode.startsWith(s, i);
-    if ((lang === 'python' && c === '#') || (lang === 'javascript' && awal('//')) || (lang === 'sql' && awal('--'))) {
+    if (((lang === 'python' || lang === 'sparql') && c === '#') || (lang === 'javascript' && awal('//')) || (lang === 'sql' && awal('--'))) {
       while (i < n && kode[i] !== '\n') i++;
       continue;
     }

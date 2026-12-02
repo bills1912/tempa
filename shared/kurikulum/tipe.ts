@@ -1,6 +1,6 @@
 /** Tipe data kurikulum — dipakai bersama oleh server (validasi) dan tampilan. */
-export type Bahasa = 'python' | 'javascript' | 'r' | 'sql';
-export type Jalur = 'fondasi' | 'data' | 'ml' | 'dl' | 'cv' | 'pr' | 'ai' | 'sim';
+export type Bahasa = 'python' | 'javascript' | 'r' | 'sql' | 'sparql';
+export type Jalur = 'fondasi' | 'data' | 'ml' | 'dl' | 'cv' | 'pr' | 'ai' | 'sim' | 'graf';
 export type Tier = 1 | 2 | 3 | 4 | 5;
 
 export type Tantangan = {
@@ -24,8 +24,10 @@ export type Tantangan = {
   viz?: 'boxes' | 'points' | 'grid';
   /** Level simulasi Autopilot (1–5) */
   sim?: number;
-  /** SQL */
+  /** SQL: skrip pembuatan tabel. SPARQL: data graf dalam Turtle. */
   setup?: string;
+  /** SPARQL: aktifkan inferensi RDFS pada data */
+  inferensi?: boolean;
   sqlChecks?: { name: string; re: string }[];
   /** Mode Cerita (modul game/soal cerita, terpisah dari kurikulum bertier) */
   mode?: 'cerita';

@@ -1,13 +1,14 @@
 /** Daftar lengkap tantangan + metadata tier/jalur/bahasa. Tambah tantangan baru di python.ts / lainnya.ts. */
 import PYTHON from './python.ts';
 import LAINNYA, { PLACEMENT } from './lainnya.ts';
+import GRAF from './graf.ts';
 import { KISAH, SAGA, KESULITAN } from './cerita.ts';
 import type { Bahasa, Jalur, Kesulitan, Tantangan, Tier } from './tipe.ts';
 
 export type { Bahasa, Jalur, Tantangan, Tier, Soal, Kesulitan, Cerita, GayaKisah, Adegan } from './tipe.ts';
 export { KISAH, SAGA, KESULITAN };
 
-export const TANTANGAN: Tantangan[] = [...PYTHON, ...LAINNYA];
+export const TANTANGAN: Tantangan[] = [...PYTHON, ...LAINNYA, ...GRAF];
 export const SOAL_PENEMPATAN = PLACEMENT;
 /** Semua tantangan, termasuk Mode Cerita (KISAH). Mode Cerita TIDAK ikut rating/sertifikasi tier. */
 export const PER_ID = new Map([...TANTANGAN, ...KISAH].map((c) => [c.id, c]));
@@ -37,7 +38,8 @@ export const JALUR: Record<Jalur, string> = {
   pr: 'Pattern recognition',
   ai: 'AI engineering',
   sim: 'Simulasi & kontrol',
+  graf: 'Graph database & KG',
 };
 
-export const BAHASA: Record<Bahasa, string> = { python: 'Python', javascript: 'JavaScript', r: 'R', sql: 'SQL' };
+export const BAHASA: Record<Bahasa, string> = { python: 'Python', javascript: 'JavaScript', r: 'R', sql: 'SQL', sparql: 'SPARQL' };
 export const DAFTAR_TIER: Tier[] = [1, 2, 3, 4, 5];

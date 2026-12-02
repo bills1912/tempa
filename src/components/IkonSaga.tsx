@@ -15,9 +15,10 @@ const POLA: Record<string, string> = {
   satelit: 'repeating-radial-gradient(circle at 92% 8%, transparent 0 22px, rgb(255 255 255 / 0.10) 22px 23px)',
   pelabuhan: 'repeating-radial-gradient(ellipse at 50% 140%, transparent 0 14px, rgb(255 255 255 / 0.09) 14px 15px)',
   detektif: 'linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px) 0 0 / 18px 18px, linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px) 0 0 / 18px 18px',
+  graf: 'radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.12) 2px, transparent 3px) 0 0 / 34px 34px, radial-gradient(circle at 70% 70%, rgb(255 255 255 / 0.09) 2px, transparent 3px) 0 0 / 34px 34px',
   benteng: 'conic-gradient(from 30deg at 50% 50%, rgb(255 255 255 / 0.07) 0 60deg, transparent 60deg 120deg) 0 0 / 22px 22px',
 };
-const ARAH: Record<string, string> = { gudang: '135deg', kedai: '160deg', satelit: '120deg', pelabuhan: '180deg', detektif: '145deg', benteng: '110deg' };
+const ARAH: Record<string, string> = { gudang: '135deg', kedai: '160deg', satelit: '120deg', pelabuhan: '180deg', detektif: '145deg', benteng: '110deg', graf: '150deg' };
 
 /** Latar kartu saga mengikuti tema aktif. */
 export function latarSaga(id: string): CSSProperties {

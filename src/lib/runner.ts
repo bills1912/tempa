@@ -3,6 +3,7 @@
  * - Python (Pyodide), SQL (SQLite WASM): worker persisten di /runner (CSP sendiri, tanpa akses API).
  * - JavaScript & simulasi: worker baru per eksekusi, dihentikan paksa saat timeout.
  * - R (webR): iframe sandbox ber-origin opaque (/r-sandbox.html).
+ * - SPARQL: worker modul berisi mesin RDF milik Tempa (tanpa eksekusi kode), dihentikan saat timeout.
  */
 import type { Tantangan } from '../../shared/kurikulum/index.ts';
 import type { HasilTes } from '../../shared/progres.ts';
@@ -110,6 +111,10 @@ export async function jalankan(c: Tantangan, kode: string): Promise<HasilJalan> 
   } else if (c.lang === 'javascript') {
     const w = new Worker('/runner/js-worker.js');
     h = await jalankanDi(w, { type: 'run', code: kode, tests: c.tests }, 12000, () => {});
+    w.terminate();
+  } else if (c.lang === 'sparql') {
+    const w = new Worker(new URL('./sparqlWorker.ts', import.meta.url), { type: 'module' });
+    h = await jalankanDi(w, { type: 'run', code: kode, setup: c.setup ?? '', ref: c.ref, checks: c.sqlChecks ?? [], inferensi: c.inferensi }, 10000, () => {});
     w.terminate();
   } else if (c.lang === 'r') {
     h = await jalankanR(kode, c.tests ?? '', termuat.r ? 45000 : 240000);
