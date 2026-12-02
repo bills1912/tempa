@@ -64,7 +64,7 @@ export function Pelajaran() {
       rayakan({ jenis: 'lulus', judul: habis ? `Kursus selesai: ${info.kursus.judul}` : p.judul });
     }
     setTamat(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
   const ulang = () => {

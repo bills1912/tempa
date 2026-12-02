@@ -1,6 +1,7 @@
 /** Tata letak utama: menu samping (bisa diringkas), bilah atas, sesi fokus, dan pencarian cepat (Ctrl+K). */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useKunciGulir } from '../lib/kunciGulir';
+import { useGulirRute } from '../lib/gulirRute';
 import { NavLink, useLocation, useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { BellRinging, BookOpenText, ChartLineUp, Compass, GearSix, GraduationCap, House, Medal, UsersThree } from '@phosphor-icons/react';
@@ -34,6 +35,7 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
   const [cari, setCari] = useState(false);
   const lokasi = useLocation();
   useEffect(() => setLaci(false), [lokasi.pathname]);
+  useGulirRute();
   useKunciGulir(laci);
   useEffect(() => {
     const h = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setCari((v) => !v); } };
