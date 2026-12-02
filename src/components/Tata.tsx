@@ -118,8 +118,8 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
 
 function BilahAtas({ bukaLaci }: { bukaLaci: () => void }) {
   const { fokus, status, progres } = useBelajar();
-  const kini = useDetik(Boolean(fokus.mulai));
-  const detik = fokus.mulai ? Math.floor((kini - fokus.mulai) / 1000) : 0;
+  useDetik(Boolean(fokus.mulai) && !fokus.dijeda); // hanya pemicu render tiap detik
+  const detik = fokus.mulai ? Math.floor(fokus.berjalan(Date.now()) / 1000) : 0;
   const target = progres.pengingat.durasi * 60;
   return (
     <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-stone-200/60 bg-kanvas/80 px-4 py-3 backdrop-blur sm:px-6 lg:px-10">
@@ -129,7 +129,8 @@ function BilahAtas({ bukaLaci }: { bukaLaci: () => void }) {
       <motion.span key={status} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="hidden items-center gap-1.5 text-xs font-semibold text-stone-400 sm:flex">
         {status === 'menyimpan' ? <><Loader2 className="size-3.5 animate-spin" /> Menyimpan…</> : status === 'gagal' ? <><CloudOff className="size-3.5 text-rose-500" /> Belum tersinkron</> : <><CloudCheck className="size-3.5 text-emerald-500" /> Tersimpan</>}
       </motion.span>
-      <motion.button layout whileTap={{ scale: 0.95 }} transition={pegas} onClick={() => (fokus.mulai ? fokus.matikan() : fokus.nyalakan())}
+      <motion.button layout whileTap={{ scale: 0.95 }} transition={pegas} onClick={() => { if (!fokus.mulai) fokus.nyalakan(); else if (window.confirm('Akhiri sesi fokus sekarang?')) fokus.matikan(); }}
+        title={fokus.mulai ? 'Sesi fokus berjalan: dijeda otomatis saat kamu pindah tab/aplikasi, lanjut saat kembali. Klik untuk mengakhiri.' : 'Mulai sesi fokus'}
         className={cx('relative flex h-10 shrink-0 items-center gap-2 overflow-hidden rounded-full px-3 text-sm font-bold sm:px-4', fokus.mulai ? 'bg-stone-900 text-permukaan' : 'border border-stone-200 bg-permukaan text-stone-700 hover:border-stone-300')}>
         {fokus.mulai && <motion.span className="absolute inset-y-0 left-0 bg-aksen-500/30" animate={{ width: `${Math.min(100, (detik / target) * 100)}%` }} />}
         <Timer className={cx('relative size-4', fokus.mulai !== null && 'text-aksen-300')} />

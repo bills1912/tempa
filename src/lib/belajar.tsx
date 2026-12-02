@@ -11,13 +11,34 @@ type Ctx = {
   status: 'tersimpan' | 'menyimpan' | 'gagal';
   ubah: (fn: (p: Progres) => void) => void;
   ganti: (p: Progres) => void;
-  fokus: { mulai: number | null; nyalakan: () => void; matikan: () => void };
+  fokus: {
+    /** waktu mulai sesi (null = tidak ada sesi) */
+    mulai: number | null;
+    /** sedang dijeda karena tab/aplikasi lain sedang dibuka */
+    dijeda: boolean;
+    /** durasi fokus bersih (ms) pada waktu `kini`, jeda tidak dihitung */
+    berjalan: (kini: number) => number;
+    nyalakan: () => void;
+    matikan: () => void;
+  };
   tandaiAktif: () => void;
 };
 const BelajarCtx = createContext<Ctx>(null!);
 export const useBelajar = () => useContext(BelajarCtx);
 
 const kunciLokal = (id: number) => `tempa:progres:${id}`;
+
+/** Sesi fokus disimpan lokal agar bertahan saat halaman dimuat ulang. */
+type SesiFokus = { mulai: number; jedaTotal: number; jedaSejak: number | null };
+const kunciFokus = (id: number) => `tempa:fokus:${id}`;
+const bacaFokus = (id: number): SesiFokus | null => {
+  try {
+    const v = JSON.parse(localStorage.getItem(kunciFokus(id)) ?? 'null');
+    return v && typeof v.mulai === 'number' && typeof v.jedaTotal === 'number' ? { mulai: v.mulai, jedaTotal: v.jedaTotal, jedaSejak: typeof v.jedaSejak === 'number' ? v.jedaSejak : null } : null;
+  } catch { return null; }
+};
+const simpanFokus = (id: number, s: SesiFokus | null) => { try { if (s) localStorage.setItem(kunciFokus(id), JSON.stringify(s)); else localStorage.removeItem(kunciFokus(id)); } catch { /* */ } };
+const menit = (ms: number) => Math.max(1, Math.round(ms / 60_000));
 const bacaLokal = (id: number) => { try { return bersihkan(JSON.parse(localStorage.getItem(kunciLokal(id)) ?? 'null')); } catch { return progresKosong(); } };
 const simpanLokal = (id: number, p: Progres) => { try { localStorage.setItem(kunciLokal(id), JSON.stringify(p)); } catch { /* penuh */ } };
 
@@ -68,7 +89,93 @@ export function PenyediaBelajar({ idPengguna, children, beritahu }: { idPengguna
   const ganti = useCallback((p: Progres) => ubah((x) => Object.assign(x, p)), [ubah]);
 
   /* ---------- Sesi fokus & pelacak menit ---------- */
-  const [mulaiFokus, setMulaiFokus] = useState<number | null>(null);
+  const [sesi, setSesiState] = useState<SesiFokus | null>(() => bacaFokus(idPengguna));
+  const sesiRef = useRef(sesi);
+  const setSesi = useCallback((s: SesiFokus | null) => { sesiRef.current = s; setSesiState(s); simpanFokus(idPengguna, s); }, [idPengguna]);
+  const mulaiFokus = sesi && !sesi.jedaSejak ? sesi.mulai : null; // untuk pelacak menit: hanya saat berjalan
+  const berjalan = useCallback((kini: number) => {
+    const s = sesiRef.current;
+    if (!s) return 0;
+    return Math.max(0, (s.jedaSejak ?? kini) - s.mulai - s.jedaTotal);
+  }, []);
+  const jeda = useCallback(() => {
+    const s = sesiRef.current;
+    if (s && !s.jedaSejak) setSesi({ ...s, jedaSejak: Date.now() });
+  }, [setSesi]);
+  const lanjutkan = useCallback(() => {
+    const s = sesiRef.current;
+    if (!s?.jedaSejak) return;
+    const lama = Date.now() - s.jedaSejak;
+    setSesi({ ...s, jedaTotal: s.jedaTotal + lama, jedaSejak: null });
+    if (lama > 3000) beritahu(`Sesi fokus dilanjutkan (dijeda ${lama >= 60_000 ? menit(lama) + ' menit' : Math.round(lama / 1000) + ' detik'}).`);
+  }, [setSesi, beritahu]);
+
+  // Jeda otomatis saat pindah tab/aplikasi atau halaman ditutup; lanjut otomatis saat kembali.
+  useEffect(() => {
+    const cekTampil = () => {
+      if (!sesiRef.current) return;
+      const tampil = document.visibilityState === 'visible' && document.hasFocus();
+      if (tampil) lanjutkan(); else jeda();
+    };
+    const blur = () => {
+      // fokus berpindah ke iframe milik halaman ini (mis. sandbox R) bukan berarti pindah aplikasi
+      window.setTimeout(() => { if (document.activeElement?.tagName === 'IFRAME' && document.visibilityState === 'visible') return; cekTampil(); }, 0);
+    };
+    const tinggal = (e: BeforeUnloadEvent) => {
+      if (!sesiRef.current) return;
+      jeda();
+      // minta konfirmasi browser saat menutup/memuat ulang/meninggalkan Tempa di tengah sesi
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    // Konfirmasi sebelum membuka tab/halaman lain dari dalam Tempa selama sesi fokus
+    const klikTautan = (e: MouseEvent) => {
+      if (!sesiRef.current || e.defaultPrevented) return;
+      const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!a) return;
+      const tabBaru = a.target === '_blank' || e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1;
+      let luar = false;
+      try { luar = new URL(a.href, location.href).origin !== location.origin; } catch { /* */ }
+      if (!tabBaru && !luar) return;
+      if (!window.confirm('Kamu sedang dalam sesi fokus.\n\nYakin ingin membuka tab/halaman lain? Waktu fokus akan dijeda selama kamu pergi dan lanjut otomatis saat kembali ke Tempa.')) {
+        e.preventDefault(); e.stopPropagation();
+      }
+    };
+    document.addEventListener('click', klikTautan, true);
+    document.addEventListener('auxclick', klikTautan, true);
+    document.addEventListener('visibilitychange', cekTampil);
+    window.addEventListener('focus', cekTampil);
+    window.addEventListener('blur', blur);
+    window.addEventListener('pagehide', jeda);
+    window.addEventListener('pageshow', cekTampil);
+    window.addEventListener('beforeunload', tinggal);
+    cekTampil(); // setelah muat ulang: sesi yang terjeda langsung dilanjutkan bila halaman tampil
+    return () => {
+      document.removeEventListener('click', klikTautan, true);
+      document.removeEventListener('auxclick', klikTautan, true);
+      document.removeEventListener('visibilitychange', cekTampil);
+      window.removeEventListener('focus', cekTampil);
+      window.removeEventListener('blur', blur);
+      window.removeEventListener('pagehide', jeda);
+      window.removeEventListener('pageshow', cekTampil);
+      window.removeEventListener('beforeunload', tinggal);
+    };
+  }, [jeda, lanjutkan]);
+
+  // Selesai otomatis saat target durasi tercapai
+  useEffect(() => {
+    if (!sesi || sesi.jedaSejak) return;
+    const sisa = ref.current.pengingat.durasi * 60_000 - berjalan(Date.now());
+    const id = window.setTimeout(() => {
+      setSesi(null);
+      beritahu(`Sesi fokus ${ref.current.pengingat.durasi} menit selesai. Kerja bagus! 🎉`);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification('Tempa — sesi fokus selesai', { body: 'Saatnya istirahat sejenak.', icon: '/img/icon-192.png', tag: 'tempa-fokus' }); } catch { /* */ }
+      }
+    }, Math.max(0, sisa));
+    return () => clearTimeout(id);
+  }, [sesi, berjalan, setSesi, beritahu, progres.pengingat.durasi]);
+
   const aktifTerakhir = useRef(0);
   const tandaiAktif = useCallback(() => { aktifTerakhir.current = Date.now(); }, []);
   useEffect(() => {
@@ -100,13 +207,13 @@ export function PenyediaBelajar({ idPengguna, children, beritahu }: { idPengguna
 
   useEffect(() => {
     const prm = new URLSearchParams(location.search);
-    if (prm.get('mulai') === '1') { setMulaiFokus(Date.now()); history.replaceState(null, '', location.pathname); }
+    if (prm.get('mulai') === '1') { if (!sesiRef.current) setSesi({ mulai: Date.now(), jedaTotal: 0, jedaSejak: null }); history.replaceState(null, '', location.pathname); }
   }, []);
 
   return (
     <BelajarCtx.Provider value={{
       progres, siap, status, ubah, ganti, tandaiAktif,
-      fokus: { mulai: mulaiFokus, nyalakan: () => setMulaiFokus(Date.now()), matikan: () => setMulaiFokus(null) },
+      fokus: { mulai: sesi?.mulai ?? null, dijeda: Boolean(sesi?.jedaSejak), berjalan, nyalakan: () => setSesi({ mulai: Date.now(), jedaTotal: 0, jedaSejak: null }), matikan: () => setSesi(null) },
     }}>
       {children}
     </BelajarCtx.Provider>
