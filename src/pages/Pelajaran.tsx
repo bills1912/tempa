@@ -94,9 +94,9 @@ export function Pelajaran() {
           return (
             <button key={k} onClick={() => ke(k)} disabled={!bisa} title={`${k + 1}. ${NAMA[x.jenis]}${'judul' in x && x.judul ? ' — ' + x.judul : ''}`}
               className={cx('group relative h-9 min-w-0 flex-1 overflow-hidden rounded-xl transition-colors', k === i ? 'bg-aksen-600 text-white shadow-aksen' : k < tercapai ? 'bg-aksen-100 text-aksen-700 hover:bg-aksen-200' : bisa ? 'bg-stone-200 text-stone-600' : 'bg-stone-100 text-stone-300')}>
-              <span className="flex h-full items-center justify-center gap-1.5 text-xs font-bold">
-                {!bisa ? <Lock className="size-3" /> : k < tercapai && k !== i ? <CheckCircle2 className="size-3.5" /> : <Ik className="size-3.5" />}
-                <span className="hidden truncate xl:inline">{NAMA[x.jenis]}</span>
+              <span className="flex h-full min-w-0 items-center justify-center gap-1.5 px-2.5 text-xs font-bold">
+                {!bisa ? <Lock className="size-3 shrink-0" /> : k < tercapai && k !== i ? <CheckCircle2 className="size-3.5 shrink-0" /> : <Ik className="size-3.5 shrink-0" />}
+                <span className="hidden min-w-0 truncate xl:inline">{NAMA[x.jenis]}</span>
               </span>
             </button>
           );
