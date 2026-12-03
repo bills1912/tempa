@@ -10,7 +10,7 @@ import { useRayakan } from '../perayaan/Perayaan';
 import { GAYA } from '../perayaan/konfigurasi';
 import { bersihkan, gabungkan, progresKosong, type GayaPerayaan } from '../../shared/progres.ts';
 import type { Pengguna, Sesi } from '../lib/types';
-import { Avatar, JudulHalaman, Kolom, Label, Masukan, Pilihan, Saklar, Segmen, Tab, Tombol, cx, pegas } from '../components/ui';
+import { Avatar, JudulHalaman, Kolom, Label, Masukan, MasukanSandi, Pilihan, Saklar, Segmen, Tab, Tombol, cx, pegas } from '../components/ui';
 import { relatif, waktu } from '../lib/format';
 import { PanelTampilan } from '../components/PemilihTampilan';
 
@@ -58,8 +58,8 @@ function Akun({ pengguna }: { pengguna: Pengguna }) {
         {pengguna.lewat ? <p className="mt-6 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">Sesi ini dibuka dari Master Admin. Kata sandi dan verifikasi 2 langkah hanya bisa diubah oleh pemilik akun.</p> : (
         <form className="mt-6 space-y-3" onSubmit={(e) => { e.preventDefault(); ganti.mutate(); }}>
           <h3 className="flex items-center gap-2 font-bold"><KeyRound className="size-4 text-aksen-500" /> Ganti kata sandi</h3>
-          <Kolom label="Kata sandi lama"><Masukan type="password" autoComplete="current-password" value={sandi.lama} onChange={(e) => setSandi({ ...sandi, lama: e.target.value })} required /></Kolom>
-          <Kolom label="Kata sandi baru" petunjuk={`Minimal ${pengguna.peran === 'admin' ? 12 : 8} karakter.`}><Masukan type="password" autoComplete="new-password" value={sandi.baru} onChange={(e) => setSandi({ ...sandi, baru: e.target.value })} required /></Kolom>
+          <Kolom label="Kata sandi lama"><MasukanSandi autoComplete="current-password" value={sandi.lama} onChange={(e) => setSandi({ ...sandi, lama: e.target.value })} required /></Kolom>
+          <Kolom label="Kata sandi baru" petunjuk={`Minimal ${pengguna.peran === 'admin' ? 12 : 8} karakter.`}><MasukanSandi autoComplete="new-password" value={sandi.baru} onChange={(e) => setSandi({ ...sandi, baru: e.target.value })} required /></Kolom>
           <Tombol type="submit" memuat={ganti.isPending}>Simpan sandi baru</Tombol>
         </form>)}
       </div>
@@ -68,7 +68,7 @@ function Akun({ pengguna }: { pengguna: Pengguna }) {
         <p className="mt-1 text-sm text-stone-500">Kode 6 angka dari Google/Microsoft Authenticator setiap kali masuk. Sangat disarankan untuk admin.</p>
         {pengguna.totp_aktif ? (
           <div className="mt-4 space-y-3"><Label warna="hijau">Aktif</Label>
-            <div className="flex gap-2"><Masukan type="password" autoComplete="current-password" placeholder="Kata sandi untuk mematikan" value={sandiMati} onChange={(e) => setSandiMati(e.target.value)} />
+            <div className="flex gap-2"><MasukanSandi autoComplete="current-password" placeholder="Kata sandi untuk mematikan" value={sandiMati} onChange={(e) => setSandiMati(e.target.value)} />
             <Tombol varian="kedua" disabled={!sandiMati} onClick={async () => { try { await api.post('/akun/2fa/matikan', { sandi: sandiMati }); setSandiMati(''); beritahu('info', 'Verifikasi 2 langkah dimatikan.'); qc.invalidateQueries({ queryKey: ['saya'] }); } catch (e) { beritahu('galat', (e as Error).message); } }}>Matikan</Tombol></div></div>
         ) : qr ? (
           <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="mt-4 flex flex-wrap items-start gap-4">

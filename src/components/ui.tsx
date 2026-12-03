@@ -6,7 +6,7 @@ import { forwardRef, useEffect, useRef, useState, type ButtonHTMLAttributes, typ
 import { useKunciGulir } from '../lib/kunciGulir';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useTransform, type HTMLMotionProps } from 'motion/react';
-import { Check, ChevronDown, Loader2, X } from 'lucide-react';
+import { Check, ChevronDown, Eye, EyeOff, Loader2, X } from 'lucide-react';
 import { inisial, warnaAvatar } from '../lib/format';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
@@ -56,6 +56,21 @@ export function Kolom({ label, wajib, petunjuk, galat, children, className }: { 
 }
 export const Masukan = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Masukan({ className, ...p }, ref) {
   return <input ref={ref} className={cx('input', className)} {...p} />;
+});
+
+/** Isian kata sandi dengan tombol tampil/sembunyikan. */
+export const MasukanSandi = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>>(function MasukanSandi({ className, ...p }, ref) {
+  const [lihat, setLihat] = useState(false);
+  return (
+    <div className="relative min-w-0 flex-1">
+      <input ref={ref} type={lihat ? 'text' : 'password'} className={cx('input pr-11', className)} {...p} />
+      <button type="button" onClick={() => setLihat((v) => !v)} aria-pressed={lihat}
+        className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
+        aria-label={lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'} title={lihat ? 'Sembunyikan' : 'Tampilkan'}>
+        {lihat ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+      </button>
+    </div>
+  );
 });
 
 /** Pilihan bersebelahan dengan indikator yang meluncur (layoutId). */
