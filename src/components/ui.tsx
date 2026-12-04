@@ -244,8 +244,8 @@ export function Pilihan<T extends string>({ nilai, ubah, opsi, disabled, kecil, 
     if (!r) return;
     const tinggi = Math.min(280, opsi.length * 44 + 12);
     const atas = window.innerHeight - r.bottom < tinggi + 12 && r.top > tinggi + 12;
-    const lebar = Math.max(r.width, 220);
-    setPos({ left: Math.min(r.left, window.innerWidth - lebar - 8), top: atas ? r.top - 6 : r.bottom + 6, width: lebar, atas });
+    const lebar = Math.min(Math.max(r.width, 220), window.innerWidth - 16);
+    setPos({ left: Math.max(8, Math.min(r.left, window.innerWidth - lebar - 8)), top: atas ? r.top - 6 : r.bottom + 6, width: lebar, atas });
   };
   const bukaDaftar = () => { if (disabled) return; hitungPosisi(); setSorot(Math.max(0, opsi.findIndex((o) => o.nilai === nilai))); setBuka(true); };
   const pilih = (v: T) => { ubah(v); setBuka(false); tombol.current?.focus(); };

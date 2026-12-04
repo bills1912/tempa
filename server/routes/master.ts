@@ -81,7 +81,7 @@ apiMaster.get('/master/info', (c) => c.json({
   jumlahSatker: 0, jumlahPengguna: n("SELECT COUNT(*) n FROM pengguna WHERE status = 'aktif'"),
   aktivitasTerakhir: (db.prepare("SELECT MAX(waktu) w FROM log_masuk WHERE hasil LIKE 'berhasil%'").get() as { w: string | null }).w,
   caraBuatPengguna: 'undangan', multiSatker: false,
-  fitur: ['statistik', 'log-masuk', 'sesi', 'pengaturan', 'sso-pengguna', 'batal-undangan', 'progres'],
+  fitur: ['statistik', 'log-masuk', 'sesi', 'pengaturan', 'sso-pengguna', 'batal-undangan', 'progres', 'hapus-pengguna'],
 }));
 
 /* ---------- Ringkasan (kartu angka) ---------- */
@@ -164,6 +164,19 @@ apiMaster.patch('/master/pengguna/:id', async (c) => {
   if (sandiBaru || peran !== u.peran || status !== 'aktif') cabutSemuaSesi(id);
   catat(u.username, `tindakan Master Admin: ${[peran !== u.peran ? `peran ${u.peran} → ${peran}` : '', status !== u.status ? `status ${u.status} → ${status}` : '', sandiBaru ? 'kata sandi direset' : ''].filter(Boolean).join(', ') || 'tanpa perubahan'}`);
   return c.json({ ok: true, passwordSementara: sandiBaru });
+});
+
+/** Hapus akun permanen. Sesi & progres ikut terhapus (ON DELETE CASCADE); undangan buatannya tetap ada tanpa pembuat.
+ *  Master Admin wajib mengirim username sebagai konfirmasi. */
+apiMaster.post('/master/pengguna/:id/hapus', (c) => {
+  const id = Number(c.req.param('id'));
+  const b = isi(c);
+  const u = db.prepare('SELECT id, username FROM pengguna WHERE id = ?').get(id) as { id: number; username: string } | undefined;
+  if (!u) throw new GagalError('Pengguna tidak ditemukan.', 404);
+  if (String(b.konfirmasi ?? '').trim().toLowerCase() !== u.username.toLowerCase()) throw new GagalError('Konfirmasi username tidak cocok.');
+  db.prepare('DELETE FROM pengguna WHERE id = ?').run(id);
+  catat(u.username, 'tindakan Master Admin: akun dihapus permanen');
+  return c.json({ ok: true });
 });
 
 /* ---------- Pengaturan aplikasi (formulir dibangun otomatis di Master Admin) ---------- */
