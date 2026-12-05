@@ -175,7 +175,7 @@ export function Jendela({ buka, tutup, judul, children, lebar = 'max-w-lg' }: { 
   return (
     <AnimatePresence>
       {buka && (
-        <motion.div className="fixed inset-0 z-[70] grid place-items-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <motion.div className="fixed inset-0 z-[70] grid place-items-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: 'none' }}>
           <div className="absolute inset-0 bg-arang-900/40 backdrop-blur-[3px]" onClick={tutup} />
           <motion.div role="dialog" aria-modal="true" initial={{ scale: 0.92, y: 16 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.96, opacity: 0 }} transition={pegas}
             className={cx('relative max-h-[90vh] w-full overflow-y-auto rounded-3xl bg-permukaan p-6 shadow-melayang', lebar)}>

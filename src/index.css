@@ -355,3 +355,7 @@ h1, h2, .font-judul { font-family: var(--font-judul); font-optical-sizing: auto;
 .cm-editor { height: 100%; font-size: 14px; }
 .cm-editor.cm-focused { outline: none; }
 .cm-scroller { font-family: var(--font-mono) !important; line-height: 1.65 !important; }
+
+/* Wadah yang digulir menyamping (tabel, tab, kode) tidak boleh ikut "menangkap" gulir vertikal.
+   Tanpa ini, selisih 1px tinggi isi membuat roda mouse/geser jari di atas tabel tidak menggulir halaman. */
+.overflow-x-auto { overflow-y: hidden; }

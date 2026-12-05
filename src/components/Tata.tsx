@@ -37,6 +37,15 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
   useEffect(() => setLaci(false), [lokasi.pathname]);
   useGulirRute();
   useKunciGulir(laci);
+  // Laci tertutup sendiri bila layar melebar ke ukuran desktop atau Escape ditekan (gulir tidak tertinggal terkunci)
+  useEffect(() => {
+    if (!laci) return;
+    const lebar = window.matchMedia('(min-width: 1024px)');
+    const cek = () => { if (lebar.matches) setLaci(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setLaci(false); };
+    cek(); lebar.addEventListener('change', cek); window.addEventListener('keydown', esc);
+    return () => { lebar.removeEventListener('change', cek); window.removeEventListener('keydown', esc); };
+  }, [laci]);
   useEffect(() => {
     const h = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setCari((v) => !v); } };
     window.addEventListener('keydown', h);
@@ -92,7 +101,7 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
 
       <AnimatePresence>
         {laci && (
-          <motion.div className="fixed inset-0 z-50 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div className="fixed inset-0 z-50 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: 'none' }}>
             <div className="absolute inset-0 bg-arang-900/30" onClick={() => setLaci(false)} />
             <motion.aside initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }} transition={pegas} className="absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto overscroll-contain bg-kanvas shadow-melayang">{isi(false)}</motion.aside>
           </motion.div>
@@ -154,7 +163,7 @@ function CariCepat({ buka, tutup }: { buka: boolean; tutup: () => void }) {
   return (
     <AnimatePresence>
       {buka && (
-        <motion.div className="fixed inset-0 z-[65] flex items-start justify-center p-4 pt-[12vh]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <motion.div className="fixed inset-0 z-[65] flex items-start justify-center p-4 pt-[12vh]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: 'none' }}>
           <div className="absolute inset-0 bg-arang-900/40 backdrop-blur-[3px]" onClick={tutup} />
           <motion.div initial={{ y: -20, scale: 0.97 }} animate={{ y: 0, scale: 1 }} exit={{ y: -10, opacity: 0 }} transition={pegas} className="relative w-full max-w-xl overflow-hidden rounded-3xl bg-permukaan shadow-melayang">
             <div className="flex items-center gap-3 border-b border-stone-100 px-5">
