@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { db, ambilPengaturan, kunciRahasia, transaksi, DATA_DIR } from './db.ts';
+import { kendali } from './fitur.ts';
 import {
   bacaSesi, bersihkanSesi, buatSesi, cabutSesi, cocokSandi, cocokSandiTiruan, hapusCookie, hashSandi,
   penggunaDariSesi, samaPersis, wajibLogin, type Env,
@@ -127,6 +128,8 @@ app.get('/api/auth/saya', (c) => {
   const perluSetup = jumlahPengguna() === 0;
   return c.json({
     pengguna: penggunaDariSesi(c), perluSetup, perluKodeSetup: perluSetup && Boolean(SETUP_TOKEN),
+    // fitur yang dimatikan dari Master Admin untuk akun ini → menunya disembunyikan
+    fiturNonaktif: (() => { const p = penggunaDariSesi(c); return p ? kendali.nonaktif({ peran: p.peran, penggunaId: p.id }) : []; })(),
     modePendaftaran: ambilPengaturan().mode_pendaftaran, turnstile: turnstileAktif() ? KUNCI_SITUS : null,
   });
 });
@@ -258,6 +261,13 @@ app.post('/api/auth/keluar', (c) => {
 /* API Master Admin (tanda tangan HMAC) & login sekali klik — sebelum wajibLogin */
 app.route('/api', apiMaster);
 app.use('/api/*', wajibLogin);
+/* Kendali fitur dari Master Admin (per peran / pengguna) */
+app.use('/api/*', async (c, next) => {
+  const p = c.get('pengguna');
+  const tolak = kendali.periksa(c.req.method, c.req.path, { peran: p.peran, penggunaId: p.id });
+  if (tolak) return c.json(tolak, 403);
+  await next();
+});
 app.route('/api', akun);
 app.route('/api', admin);
 app.all('/api/*', (c) => c.json({ pesan: 'Alamat API tidak ditemukan.' }, 404));

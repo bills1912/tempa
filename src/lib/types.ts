@@ -6,5 +6,7 @@ export type InfoSaya = {
   perluKodeSetup: boolean;
   modePendaftaran: 'undangan' | 'persetujuan' | 'terbuka';
   turnstile: string | null;
+  /** kode fitur yang dimatikan dari Master Admin untuk akun ini */
+  fiturNonaktif?: string[];
 };
 export type Sesi = { id: string; nama?: string; username?: string; perangkat: string; ip: string | null; masuk: string; terakhir_aktif: string; ini: boolean };

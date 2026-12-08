@@ -8,7 +8,7 @@ import { BellRinging, BookOpenText, ChartLineUp, Compass, GearSix, GraduationCap
 import { ChevronsLeft, CloudCheck, CloudOff, CornerDownLeft, Loader2, LogOut, Menu, Search, Timer, X } from 'lucide-react';
 import { api } from '../lib/api';
 import { useBelajar } from '../lib/belajar';
-import { useDetik } from '../lib/hooks';
+import { useDetik, useFitur } from '../lib/hooks';
 import type { Pengguna } from '../lib/types';
 import { BAHASA, JALUR, KESULITAN, KISAH, TANTANGAN } from '../../shared/kurikulum/index.ts';
 import { Avatar, LencanaTier, cx, pegas } from './ui';
@@ -18,17 +18,18 @@ import { JamDunia } from './JamDunia';
 import { PemilihTampilan } from './PemilihTampilan';
 
 export function Tata({ pengguna, children }: { pengguna: Pengguna; children: ReactNode }) {
+  const fitur = useFitur();
   const MENU = useMemo(() => [
     { ke: '/', label: 'Beranda', ikon: House },
-    { ke: '/peta', label: 'Peta Skill', ikon: Compass },
-    { ke: '/akademi', label: 'Akademi', ikon: GraduationCap },
-    { ke: '/penempatan', label: 'Tes Penempatan', ikon: Medal },
-    { ke: '/skor', label: 'Skor & Riwayat', ikon: ChartLineUp },
-    { ke: '/pengingat', label: 'Pengingat', ikon: BellRinging },
-    ...(pengguna.peran !== 'pelajar' ? [{ ke: '/tim', label: 'Tim', ikon: UsersThree }] : []),
+    { ke: '/peta', label: 'Peta Skill', ikon: Compass, fitur: 'peta' },
+    { ke: '/akademi', label: 'Akademi', ikon: GraduationCap, fitur: 'akademi' },
+    { ke: '/penempatan', label: 'Tes Penempatan', ikon: Medal, fitur: 'penempatan' },
+    { ke: '/skor', label: 'Skor & Riwayat', ikon: ChartLineUp, fitur: 'skor' },
+    { ke: '/pengingat', label: 'Pengingat', ikon: BellRinging, fitur: 'pengingat' },
+    ...(pengguna.peran !== 'pelajar' ? [{ ke: '/tim', label: 'Tim', ikon: UsersThree, fitur: 'tim' }] : []),
     { ke: '/pengaturan', label: 'Pengaturan', ikon: GearSix },
     { ke: '/panduan', label: 'Panduan', ikon: BookOpenText },
-  ], [pengguna.peran]);
+  ].filter((m) => fitur(m.fitur)), [pengguna.peran, fitur]);
   const [laci, setLaci] = useState(false);
   const [ringkas, setRingkas] = useState(() => { try { return localStorage.getItem('tempa-menu-ringkas') === '1'; } catch { return false; } });
   const ubahRingkas = (v: boolean) => { setRingkas(v); try { localStorage.setItem('tempa-menu-ringkas', v ? '1' : '0'); } catch { /* */ } };

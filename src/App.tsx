@@ -1,7 +1,7 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { Link, Route, Routes } from 'react-router';
-import { Compass } from 'lucide-react';
-import { useSaya } from './lib/hooks';
+import { Compass, Lock } from 'lucide-react';
+import { useFitur, useSaya } from './lib/hooks';
 import { PenyediaBelajar, useBelajar } from './lib/belajar';
 import { useUmpan } from './components/umpan';
 import { PenyediaPerayaan } from './perayaan/Perayaan';
@@ -39,6 +39,14 @@ export default function App() {
   );
 }
 
+/** Halaman fitur yang dimatikan dari Master Admin → pesan, bukan halaman kosong/galat */
+function Fitur({ kode, children }: { kode: string; children: ReactNode }) {
+  const aktif = useFitur();
+  if (aktif(kode)) return <>{children}</>;
+  return <Kosong ikon={<Lock className="size-7" />} judul="Fitur ini sedang dinonaktifkan" teks="Pengelola aplikasi menonaktifkan fitur ini untuk akun Anda. Hubungi admin bila Anda memerlukannya."
+    aksi={<Link to="/"><Tombol>Kembali ke Beranda</Tombol></Link>} />;
+}
+
 function Isi({ pengguna }: { pengguna: Pengguna }) {
   const { progres } = useBelajar();
   return (
@@ -47,15 +55,15 @@ function Isi({ pengguna }: { pengguna: Pengguna }) {
         <Suspense fallback={<div className="grid h-64 place-items-center"><Logo className="size-10" animate={{ rotate: [0, -14, 0] }} transition={{ repeat: Infinity, duration: 0.9 }} /></div>}>
         <Routes>
           <Route path="/" element={<Beranda pengguna={pengguna} />} />
-          <Route path="/peta" element={<Peta />} />
-          <Route path="/tantangan/:id" element={<Tantangan />} />
-          <Route path="/akademi" element={<Akademi />} />
-          <Route path="/akademi/:id" element={<Pelajaran />} />
-          <Route path="/penempatan" element={<Penempatan />} />
-          <Route path="/skor" element={<Skor />} />
-          <Route path="/pengingat" element={<Pengingat />} />
+          <Route path="/peta" element={<Fitur kode="peta"><Peta /></Fitur>} />
+          <Route path="/tantangan/:id" element={<Fitur kode="peta"><Tantangan /></Fitur>} />
+          <Route path="/akademi" element={<Fitur kode="akademi"><Akademi /></Fitur>} />
+          <Route path="/akademi/:id" element={<Fitur kode="akademi"><Pelajaran /></Fitur>} />
+          <Route path="/penempatan" element={<Fitur kode="penempatan"><Penempatan /></Fitur>} />
+          <Route path="/skor" element={<Fitur kode="skor"><Skor /></Fitur>} />
+          <Route path="/pengingat" element={<Fitur kode="pengingat"><Pengingat /></Fitur>} />
           <Route path="/pengaturan" element={<Pengaturan pengguna={pengguna} />} />
-          {pengguna.peran !== 'pelajar' && <Route path="/tim" element={<Tim />} />}
+          {pengguna.peran !== 'pelajar' && <Route path="/tim" element={<Fitur kode="tim"><Tim /></Fitur>} />}
           <Route path="/panduan" element={<Panduan />} />
           <Route path="*" element={<Kosong ikon={<Compass className="size-7" />} judul="Halaman tidak ditemukan" aksi={<Link to="/"><Tombol>Kembali ke Beranda</Tombol></Link>} />} />
         </Routes>

@@ -22,6 +22,7 @@ import { bersihkan, ringkasan } from '../../shared/progres.ts';
 import { SESI_BERLAKU, batasWaktu, perangkat } from './akun.ts';
 import { hashToken } from './admin.ts';
 import { GagalError } from '../util.ts';
+import { kendali } from '../fitur.ts';
 
 const RAHASIA = (process.env.MASTER_API_SECRET ?? '').trim();
 const sha = (b: string | Buffer) => crypto.createHash('sha256').update(b).digest('hex');
@@ -81,8 +82,18 @@ apiMaster.get('/master/info', (c) => c.json({
   jumlahSatker: 0, jumlahPengguna: n("SELECT COUNT(*) n FROM pengguna WHERE status = 'aktif'"),
   aktivitasTerakhir: (db.prepare("SELECT MAX(waktu) w FROM log_masuk WHERE hasil LIKE 'berhasil%'").get() as { w: string | null }).w,
   caraBuatPengguna: 'undangan', multiSatker: false,
-  fitur: ['statistik', 'log-masuk', 'sesi', 'pengaturan', 'sso-pengguna', 'batal-undangan', 'progres', 'hapus-pengguna'],
+  fitur: ['statistik', 'log-masuk', 'sesi', 'pengaturan', 'sso-pengguna', 'batal-undangan', 'progres', 'hapus-pengguna', 'kendali-fitur'],
 }));
+
+/* ---------- Kendali fitur (aktif/nonaktif per peran atau pengguna) ---------- */
+apiMaster.get('/master/kendali-fitur', (c) => c.json({
+  ...kendali.untukMaster([{ kode: 'admin', nama: 'Admin' }, { kode: 'mentor', nama: 'Mentor' }, { kode: 'pelajar', nama: 'Pelajar' }]),
+  catatan: 'Beranda, Pengaturan akun, dan Panduan selalu aktif.',
+}));
+apiMaster.patch('/master/kendali-fitur', (c) => {
+  try { kendali.simpan(isi(c), PERAN); } catch (e) { throw new GagalError((e as Error).message); }
+  return c.json({ ok: true });
+});
 
 /* ---------- Ringkasan (kartu angka) ---------- */
 apiMaster.get('/master/statistik', (c) => {

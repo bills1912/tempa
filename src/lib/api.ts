@@ -17,6 +17,8 @@ async function minta<T>(metode: string, url: string, isi?: unknown): Promise<T> 
   if (!r.ok) {
     const pesan = data && typeof data === 'object' && 'pesan' in data && typeof data.pesan === 'string' ? data.pesan : `Gagal (HTTP ${r.status})`;
     if (r.status === 401 && !url.startsWith('/auth/')) queryClient.invalidateQueries({ queryKey: ['saya'] });
+    // fitur baru saja dimatikan dari Master Admin → muat ulang daftar fitur agar menunya ikut tersembunyi
+    if (r.status === 403 && data && typeof data === 'object' && 'kode' in data && data.kode === 'FITUR_NONAKTIF') queryClient.invalidateQueries({ queryKey: ['saya'] });
     throw new ApiError(pesan, r.status);
   }
   return data as T;

@@ -1,6 +1,7 @@
 /** Pengaturan: akun & keamanan, perayaan, data progres, dan (admin) pengguna, undangan, keamanan. */
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useFitur } from '../lib/hooks';
 import { AnimatePresence, motion } from 'motion/react';
 import { Copy, Download, KeyRound, Laptop, Link2, LogOut, PartyPopper, Play, ShieldCheck, Trash2, Upload, UserCheck, Volume2 } from 'lucide-react';
 import { api } from '../lib/api';
@@ -19,12 +20,17 @@ type TabNama = 'akun' | 'tampilan' | 'perayaan' | 'data' | 'pengguna' | 'undanga
 export function Pengaturan({ pengguna }: { pengguna: Pengguna }) {
   const [tab, setTab] = useState<TabNama>('akun');
   const admin = pengguna.peran === 'admin';
+  const fitur = useFitur();
   return (
     <div>
       <JudulHalaman judul="Pengaturan" sub="Akun, keamanan, tampilan, animasi perayaan, dan data progres." />
       <div className="mb-6"><Tab id="tab-pengaturan" nilai={tab} ubah={setTab} opsi={[
         { nilai: 'akun', label: 'Akun & keamanan' }, { nilai: 'tampilan', label: 'Tampilan' }, { nilai: 'perayaan', label: 'Perayaan' }, { nilai: 'data', label: 'Data progres' },
-        ...(admin ? [{ nilai: 'pengguna' as const, label: 'Pengguna' }, { nilai: 'undangan' as const, label: 'Undangan & pendaftaran' }, { nilai: 'keamanan' as const, label: 'Log keamanan' }] : []),
+        ...(admin ? [
+          ...(fitur('kelola_pengguna') ? [{ nilai: 'pengguna' as const, label: 'Pengguna' }] : []),
+          ...(fitur('undangan') ? [{ nilai: 'undangan' as const, label: 'Undangan & pendaftaran' }] : []),
+          ...(fitur('log_keamanan') ? [{ nilai: 'keamanan' as const, label: 'Log keamanan' }] : []),
+        ] : []),
       ]} /></div>
       <AnimatePresence mode="wait">
         <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>

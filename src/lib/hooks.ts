@@ -4,6 +4,11 @@ import { api } from './api';
 import type { InfoSaya } from './types';
 
 export const useSaya = () => useQuery({ queryKey: ['saya'], queryFn: () => api.get<InfoSaya>('/auth/saya'), staleTime: 60_000 });
+/** fitur(kode) → false bila fitur itu dimatikan dari Master Admin untuk akun ini */
+export function useFitur() {
+  const mati = useSaya().data?.fiturNonaktif ?? [];
+  return (kode?: string) => !kode || !mati.includes(kode);
+}
 
 /** Nilai yang ikut berubah tiap detik (untuk jam / timer). */
 export function useDetik(aktif = true) {
