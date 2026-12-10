@@ -82,7 +82,7 @@ apiMaster.get('/master/info', (c) => c.json({
   jumlahSatker: 0, jumlahPengguna: n("SELECT COUNT(*) n FROM pengguna WHERE status = 'aktif'"),
   aktivitasTerakhir: (db.prepare("SELECT MAX(waktu) w FROM log_masuk WHERE hasil LIKE 'berhasil%'").get() as { w: string | null }).w,
   caraBuatPengguna: 'undangan', multiSatker: false,
-  fitur: ['statistik', 'log-masuk', 'sesi', 'pengaturan', 'sso-pengguna', 'batal-undangan', 'progres', 'hapus-pengguna', 'kendali-fitur'],
+  fitur: ['statistik', 'log-masuk', 'sesi', 'pengaturan', 'sso-pengguna', 'batal-undangan', 'progres', 'hapus-pengguna', 'kendali-fitur', 'kelola-undangan'],
 }));
 
 /* ---------- Kendali fitur (aktif/nonaktif per peran atau pengguna) ---------- */
@@ -151,6 +151,24 @@ apiMaster.post('/master/undangan/batal', (c) => {
   if (!r.changes) throw new GagalError('Undangan tidak ditemukan atau sudah dipakai.', 404);
   catat('master-admin', 'tindakan Master Admin: batalkan undangan');
   return c.json({ ok: true });
+});
+
+/* Kelola undangan yang belum dipakai: hapus permanen, atau buat tautan baru (tautan hanya disimpan sebagai hash,
+   jadi tautan lama tidak bisa ditampilkan lagi — yang baru menggantikannya dan masa berlaku diperpanjang 72 jam). */
+apiMaster.post('/master/undangan/hapus', (c) => {
+  const id = Math.abs(Number(isi(c).id));
+  const r = db.prepare('DELETE FROM undangan WHERE id = ? AND dipakai IS NULL').run(id);
+  if (!r.changes) throw new GagalError('Undangan tidak ditemukan atau sudah dipakai.', 404);
+  catat('master-admin', 'tindakan Master Admin: hapus undangan');
+  return c.json({ ok: true });
+});
+apiMaster.post('/master/undangan/tautan', (c) => {
+  const id = Math.abs(Number(isi(c).id));
+  const token = crypto.randomBytes(24).toString('base64url');
+  const r = db.prepare("UPDATE undangan SET hash_token = ?, dibatalkan = NULL, kedaluwarsa = datetime('now','localtime','+72 hours') WHERE id = ? AND dipakai IS NULL").run(hashToken(token), id);
+  if (!r.changes) throw new GagalError('Undangan tidak ditemukan atau sudah dipakai.', 404);
+  catat('master-admin', 'tindakan Master Admin: buat ulang tautan undangan');
+  return c.json({ tautanUndangan: `${asal(c)}/?undangan=${token}`, berlakuJam: 72 });
 });
 
 /** Ubah peran / status / setujui / reset kata sandi. */
