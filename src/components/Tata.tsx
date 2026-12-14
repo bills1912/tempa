@@ -92,7 +92,9 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
 
   return (
     <div className="min-h-dvh lg:flex">
-      <motion.aside animate={{ width: ringkas ? 88 : 264 }} transition={pegas} className="sticky top-0 z-40 hidden h-dvh shrink-0 border-r border-stone-200/70 bg-kanvas/80 backdrop-blur lg:block">
+      {/* fixed + pengganjal (bukan sticky): saat jendela terbuka body dikunci position:fixed, elemen sticky ikut terangkat */}
+      <motion.div aria-hidden animate={{ width: ringkas ? 88 : 264 }} transition={pegas} className="hidden shrink-0 lg:block" />
+      <motion.aside animate={{ width: ringkas ? 88 : 264 }} transition={pegas} className="fixed inset-y-0 left-0 z-40 hidden h-dvh border-r border-stone-200/70 bg-kanvas/80 backdrop-blur lg:block">
         {isi(ringkas)}
         <button onClick={() => ubahRingkas(!ringkas)} aria-label={ringkas ? 'Lebarkan menu' : 'Ringkas menu'}
           className="absolute -right-3 top-8 z-10 grid size-6 place-items-center rounded-full border border-stone-200 bg-permukaan text-stone-500 shadow-sm transition hover:text-stone-800">
