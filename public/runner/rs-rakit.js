@@ -11,6 +11,23 @@ mod tempa {
         (a - b).abs() <= 1e-6 * (1.0 + b.abs())
     }
 
+    fn pesan_panic(e: Box<dyn std::any::Any + Send>) -> String {
+        if let Some(s) = e.downcast_ref::<String>() {
+            s.clone()
+        } else if let Some(s) = e.downcast_ref::<&str>() {
+            s.to_string()
+        } else {
+            String::from("panic")
+        }
+    }
+
+    pub fn mulai(f: fn()) {
+        panic::set_hook(Box::new(|_| {}));
+        if let Err(e) = panic::catch_unwind(f) {
+            println!("\u{1}TEMPA\u{1}PANIC\u{1}{}", pesan_panic(e).replace('\n', " | "));
+        }
+    }
+
     pub fn jalankan(daftar: &[(&str, fn())]) {
         panic::set_hook(Box::new(|_| {}));
         for (nama, f) in daftar {
@@ -34,7 +51,9 @@ mod tempa {
 macro_rules! tes {
     ($($nama:literal => $badan:block)*) => {
         fn main() {
+            tempa::mulai(__tempa_main);
             tempa::jalankan(&[$(($nama, { fn f() $badan f } as fn())),*]);
+            println!("\u{1}TEMPA\u{1}SELESAI");
         }
     };
 }
@@ -48,22 +67,52 @@ macro_rules! tes {
   }
 
   function rakit(kode, tes) {
+    const adaMain = /\bfn\s+main\s*\(/.test(tanpaKomentar(kode));
     const bersih = kode.replace(/\r\n?/g, '\n').replace(/\bfn\s+main\s*\(/g, 'fn __main_pengguna(');
     const nUser = bersih.split('\n').length;
-    return { program: KEPALA + bersih + '\n' + HARNESS + '\n' + tes + '\n', offset: 1, nUser };
+    const panggil = adaMain ? 'fn __tempa_main() { let _ = __main_pengguna(); }' : 'fn __tempa_main() {}';
+    const blokTes = tes && tes.trim() ? tes : 'tes! {}';
+    return { program: KEPALA + bersih + '\n' + HARNESS + '\n' + panggil + '\n' + blokTes + '\n', offset: 1, nUser, adaMain };
+  }
+
+  const PETUNJUK = [
+    [/expected item, found (keyword `(let|if|for|while|loop|match|return)`|`println`|`print`|`\w+!`)|expected item after attributes|macro expansion ignores/,
+      'Pernyataan seperti `let`, `println!`, `if`, atau `for` hanya boleh ditulis di DALAM fungsi. Bungkus kodemu dengan `fn main() { ... }` (Tempa akan menjalankannya dan menampilkan keluarannya), atau tulis di dalam fungsi latihan.'],
+    [/cannot assign twice to immutable variable/, 'Variabel dibuat dengan `let` tanpa `mut`, jadi nilainya tidak boleh diubah. Tulis `let mut nama = ...;` bila memang perlu diubah.'],
+    [/cannot find value `[^`]+` in this scope/, 'Nama variabel tidak dikenal di tempat ini. Cek ejaannya (huruf besar/kecil berbeda), pastikan sudah dibuat dengan `let` SEBELUM dipakai, dan ingat variabel hanya hidup di dalam blok `{ }` tempat ia dibuat.'],
+    [/cannot find function `[^`]+`/, 'Fungsi dengan nama itu belum ada. Cek ejaannya, atau pastikan fungsinya sudah kamu tulis.'],
+    [/E0308|mismatched types/, 'Tipe tidak cocok. Rust tidak mengubah tipe otomatis: gunakan `as` (misalnya `x as f64`), tulis angka desimal sebagai `1.0`, dan jangan beri titik koma pada baris terakhir fungsi yang mengembalikan nilai.'],
+    [/E0382|use of moved value|borrow of moved value/, 'Nilai sudah dipindahkan (move) ke variabel/fungsi lain. Pinjam dengan `&nilai`, atau buat salinan dengan `.clone()`.'],
+    [/E0502|E0499|cannot borrow `[^`]+` as mutable/, 'Aturan peminjaman dilanggar: pada satu waktu boleh banyak peminjam baca (`&`) ATAU satu peminjam ubah (`&mut`), tidak keduanya.'],
+    [/E0596/, 'Untuk mengubah nilai lewat referensi, variabelnya harus `mut` dan referensinya `&mut`.'],
+    [/E0425/, 'Nama tidak ditemukan di cakupan ini. Variabel yang dibuat di dalam `{ }` tidak terlihat di luar blok tersebut.'],
+    [/unterminated double quote string/, 'Ada tanda kutip `"` yang belum ditutup.'],
+    [/this file contains an unclosed delimiter|unexpected closing delimiter/, 'Kurung `{ }`, `( )`, atau `[ ]` tidak berpasangan. Periksa setiap kurung buka punya kurung tutup.'],
+    [/expected `;`/, 'Kurang titik koma `;` di akhir pernyataan.'],
+  ];
+
+  function petunjuk(stderr) {
+    const teks = String(stderr || '');
+    const hasil = [];
+    for (const [pola, saran] of PETUNJUK) if (pola.test(teks) && !hasil.includes(saran)) hasil.push(saran);
+    return hasil.slice(0, 3);
   }
 
   function bacaTes(stdout) {
     const tests = [];
     const sisa = [];
+    let selesai = false;
+    let panikMain = null;
     for (const baris of String(stdout || '').split('\n')) {
       const i = baris.indexOf('\u0001TEMPA\u0001');
       if (i < 0) { sisa.push(baris); continue; }
       if (i > 0) sisa.push(baris.slice(0, i));
       const [status, name, msg] = baris.slice(i + 7).split('\u0001');
+      if (status === 'SELESAI') { selesai = true; continue; }
+      if (status === 'PANIC') { panikMain = name || 'panic'; continue; }
       tests.push(status === 'OK' ? { name, ok: true } : { name, ok: false, msg: (msg || 'gagal').slice(0, 400) });
     }
-    return { tests, stdout: sisa.join('\n').replace(/\n+$/, '') };
+    return { tests, stdout: sisa.join('\n').replace(/\n+$/, ''), selesai, panikMain };
   }
 
   function petakanBaris(teks, offset, nUser) {
@@ -109,7 +158,7 @@ macro_rules! tes {
     return 0;
   }
 
-  const api = { KEPALA, HARNESS, tanpaKomentar, rakit, bacaTes, petakanBaris, bersihkanStderr, bacaLint, bandingFormat };
+  const api = { KEPALA, HARNESS, tanpaKomentar, rakit, petunjuk, bacaTes, petakanBaris, bersihkanStderr, bacaLint, bandingFormat };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else akar.rakitRust = api;
 })(typeof self !== 'undefined' ? self : globalThis);

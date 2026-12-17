@@ -31,10 +31,11 @@ self.onmessage = async (ev) => {
     return;
   }
 
-  const { program, offset, nUser } = R.rakit(m.code, m.tests);
+  const contoh = m.contoh === true;
+  const { program, offset, nUser } = R.rakit(m.code, contoh ? '' : m.tests);
   const eksekusi = kirim('/execute', { channel: 'stable', mode: 'debug', edition: EDISI, crateType: 'bin', tests: false, backtrace: false, code: program });
-  const clippy = cobaOpsional(kirim('/clippy', { channel: 'stable', edition: EDISI, crateType: 'bin', code: program }));
-  const format = cobaOpsional(kirim('/format', { channel: 'stable', edition: EDISI, code: m.code }));
+  const clippy = contoh ? null : cobaOpsional(kirim('/clippy', { channel: 'stable', edition: EDISI, crateType: 'bin', code: program }));
+  const format = contoh ? null : cobaOpsional(kirim('/format', { channel: 'stable', edition: EDISI, code: m.code }));
 
   let hasil;
   try {
@@ -44,18 +45,28 @@ self.onmessage = async (ev) => {
     return;
   }
 
-  const { tests, stdout } = R.bacaTes(hasil.stdout);
+  const baca = R.bacaTes(hasil.stdout);
+  const { tests, selesai: tuntas, panikMain } = baca;
+  let stdout = baca.stdout;
   let error = null;
-  if (!tests.length) {
+  if (panikMain) {
+    const catatan = 'fn main berhenti karena panic: ' + panikMain;
+    if (contoh) error = catatan;
+    else stdout = (stdout ? stdout + '\n' : '') + '⚠ ' + catatan;
+  }
+  if (!tests.length && !tuntas) {
     const pesan = R.bersihkanStderr(hasil.stderr, offset, nUser);
+    const saran = R.petunjuk(hasil.stderr);
+    const awalan = saran.length ? 'Petunjuk:\n' + saran.map((x) => '• ' + x).join('\n') + '\n\n' : '';
     error = /error(\[E\d+\])?:/.test(pesan)
-      ? 'Kompilasi gagal. Baca pesan compiler dari atas: nomor baris menunjuk kodemu.\n\n' + pesan
+      ? 'Kompilasi gagal. ' + awalan + 'Pesan compiler (baca dari atas; nomor baris menunjuk kodemu):\n\n' + pesan
       : /timed out|killed|time limit/i.test(hasil.stderr + hasil.exitDetail)
         ? 'Waktu habis: program berjalan terlalu lama (cek loop yang tidak berhenti).'
         : 'Program berhenti sebelum tes selesai.\n\n' + pesan;
   }
 
   const lint = [];
+  if (contoh) { selesai({ tests, stdout, error, lint }); return; }
   const [c, f] = await Promise.all([clippy, format]);
   if (c && typeof c.stderr === 'string') lint.push(...R.bacaLint(c.stderr, offset, nUser));
   let rapi;

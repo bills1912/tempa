@@ -404,8 +404,30 @@ for x in (Hitung { n: 0 }) {
 }`, 'Setiap panggilan `next` mengembalikan elemen berikutnya, atau None bila habis. Mencetak 1, 2, 3. `type Item` adalah *associated type*: jenis elemen yang dihasilkan.'),
       h('Iterator tak hingga'),
       p('Iterator boleh tidak pernah mengembalikan None, misalnya deret Fibonacci atau `(1..)`. Aman, karena iterator lazy: elemen dihitung hanya saat diminta. Hentikan dengan `take(n)` atau `take_while(syarat)`.'),
-      kode('Rangkaian di atas iterator buatan sendiri', R`let lima_pertama: Vec<u64> = fibonacci().take(5).collect();
-let jumlah_kecil: u64 = fibonacci().take_while(|&x| x < 100).sum();`),
+      kode('Rangkaian di atas iterator buatan sendiri', R`struct Kelipatan {
+    k: u64,
+    n: u64,
+}
+
+impl Iterator for Kelipatan {
+    type Item = u64;
+
+    fn next(&mut self) -> Option<u64> {
+        self.n += self.k;
+        Some(self.n)
+    }
+}
+
+fn kelipatan(k: u64) -> Kelipatan {
+    Kelipatan { k, n: 0 }
+}
+
+fn main() {
+    let lima_pertama: Vec<u64> = kelipatan(7).take(5).collect();
+    let jumlah_kecil: u64 = kelipatan(7).take_while(|&x| x < 50).sum();
+    let genap: Vec<u64> = kelipatan(3).filter(|x| x % 2 == 0).take(3).collect();
+    println!("{:?} {jumlah_kecil} {:?}", lima_pertama, genap);
+}`),
       info('Begitu `next` ada, lebih dari 70 metode adaptor (map, filter, zip, enumerate, step_by, chain, rev untuk DoubleEndedIterator, dll.) langsung tersedia. Inilah kekuatan *default method* pada trait.'),
       gaya(['rs_multiple_of'], 'Untuk cek genap pada u64, Clippy menyarankan `is_multiple_of(2)`.'),
       ...ringkasan('`impl Iterator for T { type Item = ...; fn next(&mut self) -> Option<Item> }`.', 'Iterator tak hingga + `take`/`take_while`.', 'Semua adaptor standar otomatis tersedia.'),
@@ -540,7 +562,11 @@ mod tests {
       p('Tempa memakai makro `tes!` buatan sendiri yang bekerja seperti `#[test]`: setiap blok dijalankan terpisah dan panic-nya ditangkap. Di proyekmu sendiri, tetap gunakan `#[test]` dan `cargo test`.'),
       h('Strategi memburu bug'),
       langkah('Baca **nama tes** dan **pesan gagal**: `left` (hasilmu) vs `right` (harapan).', 'Cari input paling kecil yang membuat gagal (data genap? tahun 2000? huruf é?).', 'Telusuri kode dengan input itu di kepala atau dengan `println!`/`dbg!`.', 'Perbaiki, jalankan semua tes lagi, pastikan tidak ada yang rusak.'),
-      kode('dbg! untuk menelusuri', R`let tengah = dbg!(v.len() / 2);`, '`dbg!` mencetak file, baris, ekspresi, dan nilainya ke stderr, lalu mengembalikan nilai itu. Hapus sebelum commit.'),
+      kode('dbg! untuk menelusuri', R`fn main() {
+    let v = vec![4.0, 1.0, 3.0];
+    let tengah = dbg!(v.len() / 2);
+    println!("indeks tengah {tengah}, nilainya {}", v[tengah]);
+}`, '`dbg!` mencetak file, baris, ekspresi, dan nilainya ke stderr, lalu mengembalikan nilai itu. Hapus sebelum commit.'),
       awas("Memotong string dengan `&teks[..n]` memotong per **byte**. Bila byte ke-n berada di tengah huruf multi-byte (é, ñ, emoji), program panic: *byte index is not a char boundary*."),
       gaya(['rs_multiple_of', 'rs_manual_range'], 'Gunakan `is_multiple_of` untuk cek habis dibagi dan `contains` untuk rentang bulan.'),
       ...ringkasan('`#[cfg(test)] mod tests` + `#[test]` + `cargo test`.', 'Pesan `left`/`right` menunjukkan selisih hasil dan harapan.', 'Cari kasus tepi: kosong, genap/ganjil, batas, Unicode.'),
@@ -643,7 +669,18 @@ fn potong(teks: &str, n: usize) -> String {
       p('Pada notasi biasa (infiks) `3 + 4 * 2` kita butuh aturan prioritas dan kurung. Pada postfix, operator ditulis setelah operandnya: `3 4 2 * +`. Tidak perlu kurung dan prioritas, cukup satu stack.'),
       langkah('Baca token dari kiri ke kanan.', 'Bila angka: dorong (push) ke stack.', 'Bila operator: ambil (pop) dua elemen teratas. Yang pertama diambil adalah operand **kanan**, yang kedua operand **kiri**. Gabungkan, lalu push hasilnya.', 'Di akhir, stack harus berisi tepat satu elemen: itulah seluruh ekspresi.'),
       tabel(['Token', 'Stack setelahnya'], ['3', '[3]'], ['4', '[3, 4]'], ['2', '[3, 4, 2]'], ['*', '[3, (4*2)]'], ['+', '[(3+(4*2))]']),
-      kode('ok_or: Option menjadi Result', R`let kanan = tumpukan.pop().ok_or(format!("operand kurang untuk {c}"))?;`, '`pop` mengembalikan Option. `ok_or(err)` mengubah None menjadi `Err(err)` sehingga bisa langsung diteruskan dengan `?`.'),
+      kode('ok_or: Option menjadi Result', R`fn ambil_dua(tumpukan: &mut Vec<f64>, c: char) -> Result<(f64, f64), String> {
+    let kanan = tumpukan.pop().ok_or(format!("operand kurang untuk {c}"))?;
+    let kiri = tumpukan.pop().ok_or_else(|| format!("operand kurang untuk {c}"))?;
+    Ok((kiri, kanan))
+}
+
+fn main() {
+    let mut a = vec![3.0, 4.0];
+    println!("{:?}", ambil_dua(&mut a, '+'));
+    let mut b = vec![1.0];
+    println!("{:?}", ambil_dua(&mut b, '*'));
+}`, '`pop` mengembalikan Option. `ok_or(err)` mengubah None menjadi `Err(err)` sehingga bisa langsung diteruskan dengan `?`. `ok_or_else(|| ...)` sama, tetapi pesan galat baru dibuat bila memang dibutuhkan (lebih hemat bila membuat pesannya mahal).'),
       info('Banyak mesin virtual (JVM, WebAssembly, EVM) bekerja dengan stack persis seperti ini.'),
       gaya(['rs_rustfmt', 'rs_nama_tipe'], 'Rapikan dengan rustfmt; nama varian UpperCamelCase.'),
       ...ringkasan('Vec sebagai stack: push/pop.', 'Operand kanan diambil lebih dulu.', '`ok_or` + `?` untuk Option yang harus ada.', 'Validasi akhir: tepat satu simpul tersisa.'),

@@ -1,10 +1,13 @@
 /** Renderer materi Modul Belajar: paragraf, subjudul, poin, blok kode Python bersorot, perbandingan PEP 8, tabel, catatan. */
-import type { ReactNode } from 'react';
+import { Suspense, lazy, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { AlertTriangle, Check, ExternalLink, Info, X } from 'lucide-react';
+import { AlertTriangle, Check, ExternalLink, Info, Play, X } from 'lucide-react';
 import type { BlokMateri } from '../../shared/kurikulum/tipe.ts';
 import { SEMUA_ATURAN, labelAturan, type Aturan } from '../../shared/modul/pep8.ts';
 import { TeksKaya, cx } from './ui';
+import { bisaDicoba, programContoh } from '../../shared/modul/rust-contoh.ts';
+
+const ContohRust = lazy(() => import('./ContohRust'));
 
 const KATA = 'False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield';
 const POLA_PY = new RegExp(String.raw`("""[\s\S]*?"""|'''[\s\S]*?'''|[rbfRBF]{0,2}"(?:[^"\\\n]|\\.)*"|[rbfRBF]{0,2}'(?:[^'\\\n]|\\.)*')|(#[^\n]*)|(@[\w.]+)|\b(${KATA})\b|\b(print|len|range|sum|min|max|abs|round|sorted|zip|enumerate|isinstance|float|int|str|list|dict|set|tuple|self)\b|\b(\d+(?:\.\d+)?(?:e-?\d+)?)\b|(\b[A-Za-z_]\w*(?=\())`, 'g');
@@ -78,17 +81,31 @@ export function KartuAturan({ a }: { a: Aturan }) {
   );
 }
 
+function BlokKode({ b, bahasa }: { b: Extract<BlokMateri, { t: 'kode' }>; bahasa?: string }) {
+  const [buka, setBuka] = useState(false);
+  const bisa = bahasa === 'rust' && bisaDicoba(b);
+  return (
+    <div>
+      <div className="relative">
+        <KodePython kode={b.kode} judul={b.judul} bahasa={bahasa} />
+        {bisa && !buka && (
+          <button type="button" onClick={() => setBuka(true)} className="absolute right-2 top-1.5 inline-flex items-center gap-1 rounded-lg bg-aksen-600 px-2.5 py-1 text-xs font-bold text-white shadow hover:bg-aksen-700">
+            <Play className="size-3.5" /> Jalankan
+          </button>
+        )}
+      </div>
+      {b.catatan && <p className="mt-1.5 px-1 text-[13px] text-stone-500"><TeksKaya teks={b.catatan} /></p>}
+      {buka && <Suspense fallback={<div className="mt-2 text-xs text-stone-500">Memuat editor…</div>}><ContohRust awal={programContoh(b)} tutup={() => setBuka(false)} /></Suspense>}
+    </div>
+  );
+}
+
 function Blok({ b, bahasa }: { b: BlokMateri; bahasa?: string }) {
   switch (b.t) {
     case 'h': return <h3 className="pt-1 text-base font-extrabold text-stone-900">{b.teks}</h3>;
     case 'p': return <p><TeksKaya teks={b.teks} /></p>;
     case 'poin': return <ul className="space-y-1.5">{b.item.map((x, i) => <li key={i} className="flex gap-2.5"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-aksen-500" /><span><TeksKaya teks={x} /></span></li>)}</ul>;
-    case 'kode': return (
-      <div>
-        <KodePython kode={b.kode} judul={b.judul} bahasa={bahasa} />
-        {b.catatan && <p className="mt-1.5 px-1 text-[13px] text-stone-500"><TeksKaya teks={b.catatan} /></p>}
-      </div>
-    );
+    case 'kode': return <BlokKode b={b} bahasa={bahasa} />;
     case 'pep8': return (
       <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3.5">
         <div className="mb-1.5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-emerald-700"><span className="rounded-md bg-emerald-600 px-1.5 py-0.5 text-[10px] text-white">{bahasa === 'rust' ? 'Gaya Rust' : 'PEP 8'}</span> Gaya penulisan</div>

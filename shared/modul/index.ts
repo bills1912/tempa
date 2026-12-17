@@ -16,6 +16,11 @@ import { RS_LANJUT } from './rust-6.ts';
 import { RS_KONKURENSI } from './rust-7.ts';
 import { RS_DATA } from './rust-8.ts';
 import { RS_WEB } from './rust-9.ts';
+import { MATERI_2 } from './rust-materi-2.ts';
+import { MATERI_3 } from './rust-materi-3.ts';
+import { MATERI_4 } from './rust-materi-4.ts';
+
+const MATERI_RUST: Record<string, Tantangan['materi']> = { ...MATERI_2, ...MATERI_3, ...MATERI_4 };
 
 export { LEVEL, ringkasLevel, type Level, type Modul, type Soal };
 
@@ -23,6 +28,7 @@ export const MODUL: Modul[] = [PY_PEMULA, PY_NUMPY, PY_PANDAS, PY_EDA, PY_SKLEAR
 
 for (const m of MODUL) {
   for (const p of m.pelajaran) {
+    if (MATERI_RUST[p.id]) p.materi = MATERI_RUST[p.id];
     const x = PENJELASAN[p.id];
     if (!x) continue;
     p.materi = [...x.awal, ...(p.materi ?? []), ...(x.akhir ?? [])];

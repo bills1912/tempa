@@ -144,3 +144,11 @@ export const pesanMemuat = (lang: string) => ({
   sql: 'Memuat SQLite WASM',
   rust: 'Mengompilasi di Rust Playground (play.rust-lang.org), biasanya 3–10 detik',
 } as Record<string, string>)[lang];
+
+/** Menjalankan contoh Rust dari materi (program utuh, tanpa tes, tanpa Clippy/rustfmt). */
+export async function jalankanContohRust(kode: string): Promise<HasilJalan> {
+  const w = new Worker('/runner/rs-worker.js');
+  const h = await jalankanDi(w, { type: 'run', code: kode, tests: '', contoh: true }, 60000, () => {});
+  w.terminate();
+  return h;
+}

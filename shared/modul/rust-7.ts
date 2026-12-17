@@ -36,17 +36,35 @@ export const RS_KONKURENSI = modul({
 let h = thread::spawn(|| {
     (1..=100u64).sum::<u64>()
 });
-let hasil = h.join().unwrap();`, '`spawn` menjalankan closure di thread baru dan langsung kembali. `join` menunggu thread selesai dan mengembalikan `Result` berisi nilai kembaliannya.'),
+let hasil = h.join().unwrap();
+println!("jumlah 1..100 = {hasil}");`, '`spawn` menjalankan closure di thread baru dan langsung kembali. `join` menunggu thread selesai dan mengembalikan `Result` berisi nilai kembaliannya.'),
       h('move: memindahkan data ke thread'),
-      kode('Ditolak tanpa move', R`let v = vec![1, 2, 3];
-let h = thread::spawn(move || v.len());`, 'Tanpa `move`, closure meminjam `v`, padahal thread mungkin masih berjalan setelah fungsi pembuatnya selesai dan `v` sudah dibuang. Compiler menolak dengan saran menambahkan `move`.'),
+      kode('Ditolak: thread meminjam tanpa move', R`use std::thread;
+
+fn main() {
+    let v = vec![1, 2, 3];
+    let h = thread::spawn(|| v.len());
+    println!("{}", h.join().unwrap());
+}`, 'Tanpa `move`, closure meminjam `v`, padahal thread mungkin masih berjalan setelah fungsi pembuatnya selesai dan `v` sudah dibuang. Compiler menolak (E0373) dengan saran menambahkan `move`.'),
+      kode('Diperbaiki dengan move', R`use std::thread;
+
+fn main() {
+    let v = vec![1, 2, 3];
+    let h = thread::spawn(move || v.len());
+    println!("panjang di thread: {}", h.join().unwrap());
+}`, 'Sekarang `v` dimiliki closure (dan thread). Setelah baris spawn, `v` tidak bisa dipakai lagi di thread utama.'),
       h('Scoped thread: meminjam dengan aman'),
-      kode('thread::scope', R`let data = vec![1u64, 2, 3, 4, 5, 6];
-let total: u64 = thread::scope(|s| {
-    let kiri = s.spawn(|| data[..3].iter().sum::<u64>());
-    let kanan = s.spawn(|| data[3..].iter().sum::<u64>());
-    kiri.join().unwrap() + kanan.join().unwrap()
-});`, 'Semua thread di dalam scope dijamin selesai sebelum `scope` kembali, sehingga mereka boleh meminjam `data` tanpa `move` dan tanpa Arc.'),
+      kode('thread::scope', R`use std::thread;
+
+fn main() {
+    let data = vec![1u64, 2, 3, 4, 5, 6];
+    let total: u64 = thread::scope(|s| {
+        let kiri = s.spawn(|| data[..3].iter().sum::<u64>());
+        let kanan = s.spawn(|| data[3..].iter().sum::<u64>());
+        kiri.join().unwrap() + kanan.join().unwrap()
+    });
+    println!("total {total}, data masih bisa dipakai: {:?}", data);
+}`, 'Semua thread di dalam scope dijamin selesai sebelum `scope` kembali, sehingga mereka boleh meminjam `data` tanpa `move` dan tanpa Arc.'),
       tabel(['', '`thread::spawn`', '`thread::scope`'], ['Boleh meminjam data lokal', 'tidak (butuh move / Arc)', 'ya'], ['Thread bisa hidup lebih lama', 'ya', 'tidak, selesai di akhir scope'], ['Cocok untuk', 'pekerja latar belakang', 'membagi komputasi paralel']),
       info('`n.div_ceil(k)` membagi lalu membulatkan ke atas: 10.div_ceil(3) = 4. Berguna untuk menghitung ukuran potongan agar semua data tercakup.'),
       awas('Thread punya biaya pembuatan. Untuk data kecil, versi berurutan sering lebih cepat. Paralelkan pekerjaan yang benar-benar berat dan ukur hasilnya.'),
@@ -135,14 +153,20 @@ thread::spawn(move || {
 for x in rx {
     println!("terima {x}");
 }`, '`tx` (*transmitter*) dipindahkan ke thread. Saat thread selesai, `tx` dibuang, sehingga `for x in rx` tahu tidak akan ada pesan lagi dan berhenti.'),
-      kode('Banyak pengirim', R`let (tx, rx) = mpsc::channel();
-for id in 0..3 {
-    let tx = tx.clone();
-    thread::spawn(move || tx.send(id * 10).unwrap());
-}
-drop(tx);
-let mut semua: Vec<i32> = rx.iter().collect();
-semua.sort();`, 'Setiap pekerja mendapat clone Sender sendiri. `drop(tx)` membuang Sender asli; tanpa itu, penerima menunggu selamanya karena Sender asli masih hidup.'),
+      kode('Banyak pengirim', R`use std::sync::mpsc;
+use std::thread;
+
+fn main() {
+    let (tx, rx) = mpsc::channel();
+    for id in 0..3 {
+        let tx = tx.clone();
+        thread::spawn(move || tx.send(id * 10).unwrap());
+    }
+    drop(tx);
+    let mut semua: Vec<i32> = rx.iter().collect();
+    semua.sort();
+    println!("{:?}", semua);
+}`, 'Setiap pekerja mendapat clone Sender sendiri. `drop(tx)` membuang Sender asli; tanpa itu, penerima menunggu selamanya karena Sender asli masih hidup.'),
       awas('Urutan kedatangan pesan dari banyak thread **tidak terjamin**. Sertakan indeks atau ID di dalam pesan bila urutan penting, lalu urutkan di penerima.'),
       tabel(['Metode', 'Perilaku'], ['`tx.send(v)`', 'kirim; Err bila penerima sudah dibuang'], ['`rx.recv()`', 'tunggu satu pesan; Err bila semua Sender dibuang'], ['`rx.try_recv()`', 'tidak menunggu; Err bila kosong'], ['`rx.recv_timeout(d)`', 'tunggu paling lama d'], ['`mpsc::sync_channel(n)`', 'channel berkapasitas n; pengirim menunggu bila penuh (*backpressure*)']),
       info('Untuk berbagi Vec dokumen ke banyak pekerja tanpa menyalin, bungkus dengan `Arc` (dibahas di pelajaran berikutnya) atau pakai `thread::scope` sehingga pekerja cukup meminjam.'),
@@ -255,9 +279,17 @@ println!("{}", *total.lock().unwrap());`, '`Arc` (Atomic Rc) memberi banyak pemi
       p('Pola **map-reduce**: setiap thread menghitung di HashMap miliknya sendiri (tanpa kunci), lalu thread utama menggabungkan hasilnya. Tidak ada perebutan kunci, dan kodenya mudah diuji. Untuk data besar, pola ini biasanya lebih cepat.'),
       tabel(['Tipe', 'Kegunaan'], ['`Mutex<T>`', 'satu pemegang pada satu waktu'], ['`RwLock<T>`', 'banyak pembaca atau satu penulis'], ['`AtomicUsize`, `AtomicBool`', 'angka/bool tanpa kunci'], ['`OnceLock<T>`', 'inisialisasi sekali, dibaca banyak thread'], ['`Condvar`', 'menunggu sinyal dari thread lain']),
       awas('`lock()` mengembalikan Err bila thread lain panic saat memegang kunci (*poisoned*). Di contoh ini `unwrap()` cukup; di produksi tentukan kebijakannya.'),
-      kode('Jebakan: guard sementara di akhir fungsi', R`fn ambil(total: Arc<Mutex<u32>>) -> u32 {
+      kode('Perbaikan: guard sementara di akhir fungsi', R`use std::sync::{Arc, Mutex};
+
+fn ambil(total: Arc<Mutex<u32>>) -> u32 {
     let hasil = *total.lock().unwrap();
     hasil
+}
+
+fn main() {
+    let t = Arc::new(Mutex::new(41));
+    *t.lock().unwrap() += 1;
+    println!("{}", ambil(t));
 }`, 'Menulis `*total.lock().unwrap()` langsung sebagai ekspresi terakhir bisa ditolak (E0597): MutexGuard sementara baru dibuang setelah variabel lokal `total`. Simpan dulu ke variabel, seperti saran compiler.'),
       info('`Send`: tipe aman **dipindahkan** ke thread lain. `Sync`: tipe aman **dipakai bersama** (lewat `&T`) oleh banyak thread. Rc tidak Send, RefCell tidak Sync. Compiler menolak kode yang melanggarnya, inilah sebabnya data race mustahil di Rust aman.'),
       ...ringkasan('`Arc<Mutex<T>>` untuk data bersama yang diubah.', 'MutexGuard melepas kunci otomatis; jaga scope tetap pendek.', 'Hitung lokal lalu gabungkan sering lebih cepat.'),
@@ -522,7 +554,30 @@ fn nama_provinsi(kode: u32) -> Option<&'static str> {
       h('Ringkasan yang bisa digabung'),
       p('Rata-rata dua potongan **tidak** bisa dirata-ratakan begitu saja (bila ukurannya berbeda hasilnya salah). Tetapi (n, jumlah, min, maks) bisa digabung dengan aturan sederhana, dan rata-rata dihitung di akhir. Struktur dengan nilai "kosong" dan operasi "gabung" yang asosiatif disebut *monoid*; inilah dasar MapReduce, Spark, dan agregasi paralel di Polars.'),
       tabel(['Field', 'Kosong', 'Gabung a + b'], ['n', '0', 'a.n + b.n'], ['jumlah', '0', 'a.jumlah + b.jumlah'], ['min', '+∞', 'min(a.min, b.min)'], ['maks', '−∞', 'max(a.maks, b.maks)']),
-      kode('Gabung berantai dengan fold', R`let total = bagian.into_iter().fold(Ringkasan::kosong(), Ringkasan::gabung);`, 'Nama fungsi `Ringkasan::gabung` bisa dioper langsung sebagai closure karena tanda tangannya `fn(Ringkasan, Ringkasan) -> Ringkasan`.'),
+      kode('Gabung berantai dengan fold', R`#[derive(Debug, Clone, Copy)]
+struct Hitung {
+    n: usize,
+    jumlah: i64,
+}
+
+impl Hitung {
+    fn kosong() -> Self {
+        Hitung { n: 0, jumlah: 0 }
+    }
+
+    fn gabung(self, lain: Hitung) -> Hitung {
+        Hitung {
+            n: self.n + lain.n,
+            jumlah: self.jumlah + lain.jumlah,
+        }
+    }
+}
+
+fn main() {
+    let bagian = vec![Hitung { n: 2, jumlah: 10 }, Hitung { n: 3, jumlah: 5 }];
+    let total = bagian.into_iter().fold(Hitung::kosong(), Hitung::gabung);
+    println!("{:?}", total);
+}`, 'Nama fungsi `Ringkasan::gabung` bisa dioper langsung sebagai closure karena tanda tangannya `fn(Ringkasan, Ringkasan) -> Ringkasan`.'),
       info('Di proyek nyata, crate `rayon` melakukan hal yang sama hanya dengan mengganti `iter()` menjadi `par_iter()`: `data.par_iter().copied().fold(...).reduce(...)`.'),
       awas('Penjumlahan desimal di urutan berbeda bisa menghasilkan selisih sangat kecil (pembulatan floating point). Bandingkan jumlah dengan toleransi, bukan `==` mutlak.'),
       ...ringkasan('Desain ringkasan yang bisa digabung.', 'Versi berurutan sebagai acuan kebenaran.', 'Paralel = potong → ringkas → gabung.'),

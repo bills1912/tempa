@@ -23,3 +23,7 @@ export const contoh = (...baris: [string, string][]): BlokMateri => ({ t: 'tabel
 export const tujuan = (...item: string[]): BlokMateri[] => [h('Yang akan kamu kuasai'), poin(...item)];
 export const ringkasan = (...item: string[]): BlokMateri[] => [h('Ringkasan'), poin(...item)];
 export const gaya = (aturan: string[], teks: string, buruk?: string, baik?: string): BlokMateri => ({ t: 'pep8', aturan, teks, buruk, baik });
+/** Blok teks bukan kode yang bisa dijalankan (keluaran terminal, pesan compiler, teks HTTP, struktur folder). */
+export const teks = (judul: string, isi: string, catatan?: string): BlokMateri => ({ t: 'kode', judul, kode: isi, catatan, coba: false });
+/** Contoh yang dijalankan apa adanya, tanpa dibungkus fn main (misalnya untuk menunjukkan error di tingkat atas file). */
+export const kodeMentah = (judul: string, isi: string, catatan?: string): BlokMateri => ({ t: 'kode', judul, kode: isi, catatan, mentah: true });

@@ -48,7 +48,7 @@ export type BlokMateri =
   | { t: 'h'; teks: string }
   | { t: 'p'; teks: string }
   | { t: 'poin'; item: string[] }
-  | { t: 'kode'; kode: string; judul?: string; catatan?: string }
+  | { t: 'kode'; kode: string; judul?: string; catatan?: string; coba?: boolean; mentah?: boolean }
   | { t: 'pep8'; teks: string; aturan?: string[]; buruk?: string; baik?: string }
   | { t: 'tabel'; kolom: string[]; baris: string[][] }
   | { t: 'info'; teks: string }

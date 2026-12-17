@@ -1,5 +1,5 @@
 /** Modul Belajar Rust — Level 5 (Industri), modul 9: Rust untuk pengembangan web. */
-import { R, awas, contoh, gaya, h, info, kode, langkah, p, poin, ringkasan, tabel, tujuan } from './penjelasan/bantu.ts';
+import { R, awas, contoh, gaya, h, info, kode, langkah, p, poin, ringkasan, tabel, teks, tujuan } from './penjelasan/bantu.ts';
 import { modul } from './tipe.ts';
 
 export const RS_WEB = modul({
@@ -30,7 +30,7 @@ export const RS_WEB = modul({
     materi: [
       ...tujuan('Memahami struktur pesan HTTP/1.1.', 'Mem-parse teks dengan `split_once`, `lines`, `split_whitespace`.', 'Menormalkan data masukan (huruf kecil, trim).', 'Mengembalikan error yang jelas untuk masukan rusak.'),
       h('Seperti apa permintaan HTTP?'),
-      kode('Teks yang diterima server', R`POST /barang?sumber=web HTTP/1.1
+      teks('Teks yang diterima server', R`POST /barang?sumber=web HTTP/1.1
 Host: toko.local
 Content-Type: application/json
 Content-Length: 31
@@ -165,22 +165,42 @@ fn parse(mentah: &str) -> Result<Permintaan, String> {
     materi: [
       ...tujuan('Mencocokkan tuple dan slice dengan `match`.', 'Membedakan 400, 404, dan 405.', 'Membaca parameter query dengan nilai bawaan dan validasi.'),
       h('Slice pattern'),
-      kode('match atas potongan jalur', R`let seg: Vec<&str> = jalur.split('/').filter(|s| !s.is_empty()).collect();
-match (metode, seg.as_slice()) {
-    ("GET", ["barang"]) => "daftar",
-    ("GET", ["barang", id]) => "satu barang",
-    (_, ["barang", ..]) => "metode salah",
-    _ => "tidak ditemukan",
+      kode('match atas potongan jalur', R`fn rute(metode: &str, jalur: &str) -> String {
+    let seg: Vec<&str> = jalur.split('/').filter(|s| !s.is_empty()).collect();
+    match (metode, seg.as_slice()) {
+        ("GET", ["barang"]) => String::from("daftar"),
+        ("GET", ["barang", id]) => format!("satu barang, id {id}"),
+        (_, ["barang", ..]) => String::from("metode salah"),
+        _ => String::from("tidak ditemukan"),
+    }
+}
+
+fn main() {
+    for (m, j) in [("GET", "/barang"), ("GET", "/barang/7/"), ("PUT", "/barang"), ("GET", "/x")] {
+        println!("{m} {j} -> {}", rute(m, j));
+    }
 }`, '`["barang", id]` cocok bila slice tepat dua elemen dan yang pertama `"barang"`; elemen kedua diikat ke `id`. `..` cocok dengan sisa elemen berapa pun. Urutan cabang penting: yang spesifik di atas.'),
       tabel(['Status', 'Arti', 'Contoh'], ['400 Bad Request', 'permintaan salah bentuk', '`/barang/abc`'], ['404 Not Found', 'sumber daya tidak ada', '`/pelanggan`'], ['405 Method Not Allowed', 'metode tidak didukung di jalur itu', '`PUT /barang`']),
       kode('Padanan di axum', R`let app = Router::new()
     .route("/barang", get(daftar).post(buat))
     .route("/barang/{id}", get(ambil).delete(hapus))
     .route("/sehat", get(sehat));`, 'axum membangun tabel rute yang sama, otomatis membalas 404/405, dan `Path(id): Path<u32>` membalas 400 bila id bukan angka. (Tidak dijalankan di Tempa.)'),
-      kode('Query dengan nilai bawaan', R`let page: usize = match q.get("page") {
-    Some(v) => v.parse().map_err(|_| "tidak valid")?,
-    None => 1,
-};`),
+      kode('Query dengan nilai bawaan', R`use std::collections::HashMap;
+
+fn ambil_page(q: &HashMap<&str, &str>) -> Result<usize, String> {
+    let page: usize = match q.get("page") {
+        Some(v) => v.parse().map_err(|_| String::from("tidak valid"))?,
+        None => 1,
+    };
+    Ok(page)
+}
+
+fn main() {
+    let kosong = HashMap::new();
+    let ada = HashMap::from([("page", "3")]);
+    let rusak = HashMap::from([("page", "tiga")]);
+    println!("{:?} {:?} {:?}", ambil_page(&kosong), ambil_page(&ada), ambil_page(&rusak));
+}`),
       gaya(['rs_manual_range'], 'Cek rentang dengan `(1..=100).contains(&per)`.'),
       ...ringkasan('`match (metode, seg.as_slice())` adalah router mini.', 'Cabang spesifik di atas, tangkapan umum di bawah.', '400 vs 404 vs 405.', 'Query: bawaan + validasi.'),
     ],
@@ -281,22 +301,33 @@ tes! {
     materi: [
       ...tujuan('Memakai builder pattern dengan metode yang mengambil `self`.', 'Mengembalikan `&\'static str` dari match.', 'Menghitung Content-Length dalam byte.'),
       h('Respons HTTP'),
-      kode('Teks yang dikirim server', R`HTTP/1.1 201 Created
+      teks('Teks yang dikirim server', R`HTTP/1.1 201 Created
 Content-Type: application/json
 Content-Length: 39
 
 {"id":1,"nama":"Kopi","harga":50000}`),
       h('Builder pattern'),
-      kode('Metode yang mengambil dan mengembalikan self', R`impl Respons {
-    fn header(mut self, k: &str, v: &str) -> Self {
-        self.header.push((k.to_string(), v.to_string()));
+      kode('Metode yang mengambil dan mengembalikan self', R`#[derive(Debug)]
+struct Kartu {
+    judul: String,
+    baris: Vec<String>,
+}
+
+impl Kartu {
+    fn baru(judul: &str) -> Self {
+        Kartu { judul: judul.to_string(), baris: Vec::new() }
+    }
+
+    fn baris(mut self, isi: &str) -> Self {
+        self.baris.push(isi.to_string());
         self
     }
 }
 
-let r = Respons::baru(200)
-    .header("Cache-Control", "no-store")
-    .body("halo");`, 'Karena setiap metode memindahkan `self` dan mengembalikannya, panggilan bisa dirangkai. Pola ini dipakai di mana-mana: `reqwest::Client::builder()`, `Command::new("ls").arg("-l")`, `Router::new().route(...)`.'),
+fn main() {
+    let k = Kartu::baru("Pesanan").baris("Kopi x2").baris("Teh x1");
+    println!("{:?}", k);
+}`, 'Contoh builder dengan tipe lain agar tidak membocorkan latihan. Karena setiap metode memindahkan `self` dan mengembalikannya, panggilan bisa dirangkai. Pola ini dipakai di mana-mana: `reqwest::Client::builder()`, `Command::new("ls").arg("-l")`, `Router::new().route(...)`.'),
       awas('Content-Length adalah jumlah **byte**, bukan karakter. Untuk `"Kopi Gayo é"`, `len()` = 12, `chars().count()` = 11. Nilai yang salah membuat klien memotong body atau menunggu selamanya.'),
       kode('Padanan di axum', R`async fn buat() -> impl IntoResponse {
     (StatusCode::CREATED, [("cache-control", "no-store")], Json(barang))
@@ -407,8 +438,15 @@ struct Barang {
     harga: u64,
 }
 
-let b: Barang = serde_json::from_str(r#"{"id":1,"nama":"Kopi","harga":50000}"#)?;
-let teks = serde_json::to_string(&b)?;`, '`from_str` memeriksa tipe: harga negatif atau berupa teks langsung ditolak dengan pesan yang menyebut baris dan kolomnya. `r#"..."#` adalah *raw string*, sehingga tanda kutip tidak perlu di-escape.'),
+fn main() -> Result<(), serde_json::Error> {
+    let b: Barang = serde_json::from_str(r#"{"id":1,"nama":"Kopi","harga":50000}"#)?;
+    println!("{:?}", b);
+    let teks = serde_json::to_string(&b)?;
+    println!("{teks}");
+    let salah = serde_json::from_str::<Barang>(r#"{"id":1,"nama":"Kopi","harga":-5}"#);
+    println!("{:?}", salah.map_err(|e| e.to_string()));
+    Ok(())
+}`, '`from_str` memeriksa tipe: harga negatif atau berupa teks langsung ditolak dengan pesan yang menyebut baris dan kolomnya. `r#"..."#` adalah *raw string*, sehingga tanda kutip tidak perlu di-escape.'),
       h('Struct masukan vs keluaran'),
       p('Klien tidak boleh menentukan `id`; server yang memberikannya. Karena itu masukan POST memakai struct `BarangBaru` (tanpa id), sedangkan respons memakai `Barang`. Pemisahan ini juga mencegah klien menyusupkan field yang tidak seharusnya (*mass assignment*).'),
       tabel(['Atribut serde', 'Efek'], ['`#[serde(default)]`', 'field boleh tidak ada; pakai Default'], ['`#[serde(rename = "namaBarang")]`', 'nama kunci JSON berbeda'], ['`#[serde(rename_all = "camelCase")]`', 'semua field camelCase'], ['`#[serde(skip_serializing_if = "Option::is_none")]`', 'lewati None saat menulis'], ['`#[serde(deny_unknown_fields)]`', 'tolak kunci yang tidak dikenal']),
@@ -514,12 +552,41 @@ tes! {
       ...tujuan('Merancang state aplikasi web yang aman diakses paralel.', 'Membagikan state dengan `Arc` ke banyak thread.', 'Menjaga operasi "baca-ubah-tulis" tetap atomik dalam satu kunci.'),
       h('Kenapa perlu Mutex di server web?'),
       p('Server asinkron seperti axum di atas tokio menjalankan handler di banyak thread. Bila dua permintaan POST datang bersamaan dan keduanya membaca `berikut = 5`, keduanya bisa memberi id 5. Mutex memastikan "ambil id, naikkan, simpan barang" terjadi sebagai satu langkah tak terpotong.'),
-      kode('Satu kunci untuk satu operasi utuh', R`fn tambah(&self, nama: &str) -> u32 {
-    let mut d = self.isi.lock().unwrap();
-    let id = d.berikut;
-    d.berikut += 1;
-    d.barang.insert(id, nama.to_string());
-    id
+      kode('Satu kunci untuk satu operasi utuh', R`use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex};
+use std::thread;
+
+struct Data {
+    barang: BTreeMap<u32, String>,
+    berikut: u32,
+}
+
+struct Toko {
+    isi: Mutex<Data>,
+}
+
+impl Toko {
+    fn tambah(&self, nama: &str) -> u32 {
+        let mut d = self.isi.lock().unwrap();
+        let id = d.berikut;
+        d.berikut += 1;
+        d.barang.insert(id, nama.to_string());
+        id
+    }
+}
+
+fn main() {
+    let toko = Arc::new(Toko { isi: Mutex::new(Data { barang: BTreeMap::new(), berikut: 1 }) });
+    let pekerja: Vec<_> = (0..4)
+        .map(|i| {
+            let t = Arc::clone(&toko);
+            thread::spawn(move || t.tambah(&format!("barang-{i}")))
+        })
+        .collect();
+    for p in pekerja {
+        p.join().unwrap();
+    }
+    println!("{:?}", toko.isi.lock().unwrap().barang.keys().collect::<Vec<_>>());
 }`, 'Kunci dipegang sepanjang fungsi dan dilepas otomatis di akhir. Jangan mengunci dua kali terpisah untuk membaca lalu menulis: di antara keduanya thread lain bisa menyelinap (*race condition* logis).'),
       kode('Padanan di axum', R`#[derive(Clone)]
 struct AppState {
@@ -684,7 +751,7 @@ impl Toko {
       ...tujuan('Menyusun aplikasi web utuh dari komponen yang sudah dibuat.', 'Memetakan setiap kondisi ke status HTTP yang tepat.', 'Menguji API secara end-to-end lewat teks permintaan/respons.'),
       h('Alur satu permintaan'),
       tabel(['Tahap', 'Gagal →'], ['parse teks HTTP', '400 + pesan parser'], ['cocokkan rute', '400 id / 404 / 405'], ['baca & validasi JSON (POST)', '400 + pesan validasi'], ['akses state', '404 barang tidak ditemukan'], ['bangun respons', '200 / 201 / 204']),
-      kode('Kerangka', R`fn tangani(toko: &Toko, mentah: &str) -> String {
+      teks('Kerangka', R`fn tangani(toko: &Toko, mentah: &str) -> String {
     let p = match parse(mentah) {
         Ok(p) => p,
         Err(e) => return galat(400, &e),

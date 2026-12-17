@@ -1,5 +1,5 @@
 /** Modul Belajar Rust — Level 2 (Dasar), modul 4: koleksi, iterator & closure. */
-import { R, awas, contoh, gaya, h, info, kode, langkah, p, ringkasan, tabel, tujuan } from './penjelasan/bantu.ts';
+import { R, awas, contoh, h, langkah, p } from './penjelasan/bantu.ts';
 import { modul } from './tipe.ts';
 
 export const RS_KOLEKSI = modul({
@@ -27,47 +27,7 @@ export const RS_KOLEKSI = modul({
     kasus: 'Data pengukuran harian tidak diketahui jumlahnya di awal. Vec adalah koleksi paling sering dipakai di Rust: kamu akan menghitung statistik, menambah data unik, membuang nilai tidak valid, dan mengurutkan.',
     brief: ['`statistik(v: &[f64]) -> Option<(f64, f64, f64)>`: (minimum, maksimum, rata-rata); None bila kosong.', '`tambah_unik(v: &mut Vec<i32>, x: i32) -> bool`: tambahkan x bila belum ada; kembalikan true bila ditambahkan.', '`buang_negatif(v: &mut Vec<i32>)`: hapus semua nilai negatif (di tempat).', '`urut_turun(v: &mut [i32])`: urutkan dari besar ke kecil.'],
     hints: ['[[let mut kecil = f64::INFINITY;]] atau [[v.iter().copied().fold(f64::INFINITY, f64::min)]]', '[[if v.contains(&x) { return false; } v.push(x); true]]', '[[v.retain(|&x| x >= 0)]]', '[[v.sort_unstable_by(|a, b| b.cmp(a))]] atau sort lalu reverse'],
-    materi: [
-      ...tujuan('Membuat Vec dengan `Vec::new()` dan `vec![]`.', 'Menambah, mengakses, dan menghapus elemen dengan aman.', 'Memakai metode penting: `push`, `pop`, `get`, `contains`, `retain`, `sort`, `dedup`, `len`, `is_empty`.', 'Memahami kapan memakai `&[T]` dan kapan `&mut Vec<T>`.'),
-      h('Vec = array yang bisa membesar'),
-      p('Array `[T; N]` panjangnya tetap. `Vec<T>` (vektor) bisa bertambah dan berkurang saat program berjalan. Datanya disimpan di *heap* (memori dinamis), dan Vec otomatis memesan ruang lebih besar saat penuh.'),
-      kode('Dasar Vec', R`let mut nilai: Vec<i32> = Vec::new();
-nilai.push(80);
-nilai.push(95);
-let lain = vec![70, 60, 90];
-let terakhir = nilai.pop();
-let kedua = lain.get(1);
-let salah = lain.get(10);`, '`pop` dan `get` mengembalikan Option: `terakhir` = `Some(95)`, `kedua` = `Some(&60)`, `salah` = `None`. Indeks langsung `lain[10]` akan panic.'),
-      tabel(['Metode', 'Fungsi'], ['`push(x)` / `pop()`', 'tambah / ambil di ujung'], ['`insert(i, x)` / `remove(i)`', 'sisip / hapus di posisi i (menggeser elemen lain)'], ['`contains(&x)`', 'ada atau tidak'], ['`retain(|x| syarat)`', 'simpan hanya yang memenuhi syarat'], ['`sort()` / `sort_unstable()`', 'urutkan naik (unstable lebih cepat)'], ['`sort_by(|a, b| ...)`', 'urutkan dengan pembanding sendiri'], ['`dedup()`', 'buang duplikat berurutan (urutkan dulu)'], ['`extend(iter)`', 'tambah banyak sekaligus'], ['`with_capacity(n)`', 'pesan ruang di awal bila jumlah sudah diperkirakan']),
-      h('Iterasi tiga cara'),
-      kode('iter, iter_mut, into_iter', R`for x in &v {
-    println!("{x}");
-}
-for x in &mut v {
-    *x += 1;
-}
-for x in v {
-    println!("{x}");
-}`, '`&v` meminjam (v tetap bisa dipakai), `&mut v` meminjam untuk mengubah, `v` saja memindahkan kepemilikan sehingga v habis setelah loop.'),
-      h('Mengurutkan'),
-      kode('Naik, turun, dan f64', R`v.sort();
-v.sort_by(|a, b| b.cmp(a));
-let mut desimal = vec![2.5, 1.0, 3.2];
-desimal.sort_by(|a, b| a.total_cmp(b));`, '`cmp` membandingkan dua nilai dan memberi `Ordering` (Less, Equal, Greater). Menukar `a` dan `b` membalik urutan. f64 tidak punya `sort()` karena NaN; pakai `total_cmp`.'),
-      info('Fungsi yang **membaca** Vec sebaiknya menerima `&[T]`. Fungsi yang **mengubah isi** tetapi tidak panjangnya cukup `&mut [T]` (seperti `urut_turun`). Hanya fungsi yang menambah/menghapus elemen yang perlu `&mut Vec<T>`.'),
-      gaya(['rs_ptr_arg', 'rs_len_zero'], 'Gunakan `&[T]` untuk parameter yang dibaca, dan `is_empty()` untuk cek kosong.', R`fn rata(v: &Vec<f64>) -> f64 {
-    if v.len() == 0 {
-        return 0.0;
-    }
-    v.iter().sum::<f64>() / v.len() as f64
-}`, R`fn rata(v: &[f64]) -> f64 {
-    if v.is_empty() {
-        return 0.0;
-    }
-    v.iter().sum::<f64>() / v.len() as f64
-}`),
-      ...ringkasan('`Vec<T>`: `Vec::new()`, `vec![...]`, `push`, `pop`, `get`.', '`retain` untuk menyaring di tempat, `sort_by` untuk urutan kustom.', 'Parameter: `&[T]` membaca, `&mut [T]` mengubah isi, `&mut Vec<T>` mengubah panjang.'),
-    ],
+    materi: [],
     panduan: [
       h('Fungsi 1: statistik'),
       contoh(['`[3.0, 1.0, 5.0, 3.0]`', '`Some((1.0, 5.0, 3.0))`'], ['`[]`', '`None`']),
@@ -142,31 +102,7 @@ fn urut_turun(v: &mut [i32]) {
     kasus: 'Menghitung frekuensi kata dalam isian bebas, menjumlahkan penduduk per kecamatan dari banyak baris data desa, dan menemukan kata yang paling sering muncul. Tiga tugas klasik yang diselesaikan dengan HashMap.',
     brief: ['`frekuensi(teks: &str) -> HashMap<String, usize>`: hitung kata (huruf kecil, dipisah spasi).', '`total_per_kecamatan(data: &[(&str, u32)]) -> HashMap<String, u32>`.', '`terbanyak(f: &HashMap<String, usize>) -> Option<(String, usize)>`: kata dengan hitungan tertinggi; bila seri, kata yang paling awal secara alfabet.'],
     hints: ['[[use std::collections::HashMap;]]', '[[*peta.entry(kata.to_lowercase()).or_insert(0) += 1;]]', 'Bandingkan dengan tuple: hitungan lebih besar, atau sama tetapi kata lebih kecil.'],
-    materi: [
-      ...tujuan('Mengimpor dan membuat HashMap.', 'Menyisipkan, membaca, dan memperbarui nilai.', 'Memakai Entry API (`entry`, `or_insert`, `or_default`).', 'Memahami bahwa urutan HashMap tidak terjamin.'),
-      h('HashMap = kamus'),
-      p('HashMap menyimpan pasangan kunci → nilai dengan pencarian sangat cepat, tidak peduli berapa banyak isinya. Mirip dict di Python. Kuncinya harus bisa di-hash dan dibandingkan (String, angka, char, tuple dari tipe-tipe itu).'),
-      kode('Dasar HashMap', R`use std::collections::HashMap;
-
-let mut penduduk: HashMap<String, u32> = HashMap::new();
-penduduk.insert(String::from("Sibolga Kota"), 15_000);
-penduduk.insert(String::from("Sibolga Utara"), 21_000);
-if let Some(n) = penduduk.get("Sibolga Kota") {
-    println!("{n}");
-}
-for (kec, n) in &penduduk {
-    println!("{kec}: {n}");
-}`, '`get` menerima `&str` walaupun kuncinya String, dan mengembalikan `Option<&u32>`. `insert` menimpa nilai lama bila kunci sudah ada.'),
-      h('Entry API: memperbarui dengan elegan'),
-      kode('Menghitung dan menjumlahkan', R`let mut hitung: HashMap<String, usize> = HashMap::new();
-for kata in "kopi sawit kopi".split_whitespace() {
-    *hitung.entry(kata.to_string()).or_insert(0) += 1;
-}`, '`entry(k)` menunjuk slot untuk kunci k. `or_insert(0)` mengisi 0 bila belum ada, lalu mengembalikan `&mut usize`. `*... += 1` menambah nilai di dalamnya. Hasil: kopi → 2, sawit → 1.'),
-      tabel(['Kebutuhan', 'Cara'], ['tambah / timpa', '`insert(k, v)`'], ['baca', '`get(&k)` → Option'], ['ada?', '`contains_key(&k)`'], ['hapus', '`remove(&k)`'], ['perbarui atau buat', '`entry(k).or_insert(v)`'], ['nilai bawaan tipe', '`entry(k).or_default()`'], ['kumpulkan dari iterator pasangan', '`iter.collect::<HashMap<_, _>>()`']),
-      awas('Urutan saat menelusuri HashMap acak dan bisa berbeda setiap kali program dijalankan. Jangan menguji hasil berdasarkan urutan iterasi. Bila butuh urutan, kumpulkan ke Vec lalu urutkan, atau pakai BTreeMap.'),
-      gaya(['rs_needless_borrow'], 'Clippy memperingatkan `&` yang tidak perlu, misalnya `get(&kunci)` saat `kunci` sudah berupa `&str`.'),
-      ...ringkasan('`HashMap<K, V>` untuk pencarian cepat kunci → nilai.', '`entry(k).or_insert(0)` pola wajib untuk menghitung/menjumlahkan.', 'Urutan HashMap tidak terjamin.'),
-    ],
+    materi: [],
     panduan: [
       h('Fungsi 1: frekuensi'),
       contoh(['`"Kopi sawit KOPI karet kopi"`', '`{"kopi": 3, "sawit": 1, "karet": 1}`']),
@@ -245,36 +181,7 @@ fn terbanyak(f: &HashMap<String, usize>) -> Option<(String, usize)> {
     brief: ['`kuadrat_genap(v: &[i32]) -> Vec<i32>`: kuadrat dari setiap bilangan genap.', '`ada_negatif(v: &[i32]) -> bool`.', '`semua_lulus(nilai: &[u32], batas: u32) -> bool`.', '`nama_besar(nama: &[&str]) -> Vec<String>`: semua nama dalam huruf besar.', '`total_panjang(nama: &[&str]) -> usize`: jumlah karakter semua nama.', 'Kerjakan semuanya dengan rantai iterator, tanpa `for`.'],
     hints: ['[[v.iter().filter(|&&x| x % 2 == 0).map(|&x| x * x).collect()]]', '[[v.iter().any(|&x| x < 0)]]', '[[nama.iter().map(|n| n.to_uppercase()).collect()]]'],
     forbid: ['for '],
-    materi: [
-      ...tujuan('Memahami closure: fungsi kecil tanpa nama.', 'Membuat iterator dari koleksi dengan `iter()`.', 'Merangkai adaptor (`map`, `filter`) dan konsumen (`collect`, `sum`, `count`, `any`, `all`).', 'Memahami sifat *lazy* iterator.'),
-      h('Closure'),
-      kode('Fungsi vs closure', R`fn kali_dua(x: i32) -> i32 {
-    x * 2
-}
-
-let kali_dua_c = |x: i32| x * 2;
-let tambah = |a, b| a + b;
-println!("{} {}", kali_dua_c(4), tambah(1, 2));`, 'Closure ditulis `|parameter| ekspresi`. Tipe parameter biasanya bisa ditebak compiler. Badan panjang memakai kurung kurawal: `|x| { ...; hasil }`.'),
-      h('Rantai iterator'),
-      kode('Dari data ke hasil', R`let nilai = vec![55, 80, 92, 40, 77];
-let lulus: Vec<u32> = nilai
-    .iter()
-    .filter(|&&n| n >= 70)
-    .map(|&n| n + 5)
-    .collect();`, 'Dibaca dari atas ke bawah: telusuri nilai, simpan yang ≥ 70, tambah 5, kumpulkan menjadi Vec. Hasil: `[85, 97, 82]`.'),
-      tabel(['Jenis', 'Metode', 'Arti'], ['Adaptor (lazy)', '`map(f)`', 'ubah setiap elemen'], ['', '`filter(f)`', 'simpan yang memenuhi syarat'], ['', '`filter_map(f)`', 'ubah dan buang yang None sekaligus'], ['', '`take(n)` / `skip(n)`', 'ambil / lewati n elemen'], ['Konsumen', '`collect()`', 'kumpulkan ke koleksi'], ['', '`sum()` / `count()`', 'jumlah / banyaknya'], ['', '`any(f)` / `all(f)`', 'adakah satu / semuakah'], ['', '`find(f)`', 'elemen pertama yang cocok (Option)'], ['', '`min()` / `max()`', 'nilai terkecil / terbesar (Option)']),
-      h('Kenapa ada &&?'),
-      p('`v.iter()` menghasilkan referensi `&i32`. `filter` memberi closure-nya referensi ke elemen itu, jadi `&&i32`. Pola `|&&n|` membongkar keduanya sehingga `n` bertipe `i32`. Alternatif: `|n| **n >= 70` atau `|n| n >= &&70`. Bila bingung, tulis saja `.copied()` setelah `iter()` agar elemennya menjadi `i32` biasa.'),
-      kode('Lebih sederhana dengan copied', R`let total: i32 = v.iter().copied().filter(|n| n % 2 == 0).sum();`),
-      info('Iterator bersifat *lazy*: `v.iter().map(...)` belum melakukan apa pun sampai ada konsumen. Compiler Rust mengoptimalkan rantai iterator sehingga kecepatannya setara loop manual ("zero-cost abstraction").'),
-      gaya(['rs_needless_range_loop'], 'Rantai iterator lebih idiomatis daripada loop berindeks yang mengisi Vec penampung.', R`let mut hasil = Vec::new();
-for i in 0..v.len() {
-    if v[i] > 0 {
-        hasil.push(v[i] * 2);
-    }
-}`, R`let hasil: Vec<i32> = v.iter().filter(|&&x| x > 0).map(|&x| x * 2).collect();`),
-      ...ringkasan('Closure: `|x| ekspresi`.', '`iter()` → adaptor (`map`, `filter`) → konsumen (`collect`, `sum`, `any`).', 'Iterator lazy dan tanpa biaya tambahan.', '`.copied()` menghilangkan lapisan referensi untuk tipe Copy.'),
-    ],
+    materi: [],
     panduan: [
       p('Latihan ini **melarang** kata kunci `for` agar kamu berlatih rantai iterator.'),
       h('Fungsi 1: kuadrat_genap'),
@@ -348,28 +255,7 @@ fn total_panjang(nama: &[&str]) -> usize {
     kasus: 'Deret harga harian perlu diubah menjadi perubahan harian, diringkas per minggu, dicari hari puncaknya, dipasangkan dengan nama hari, dan dikalikan berantai untuk indeks pertumbuhan. Semua tanpa indeks manual.',
     brief: ['`perubahan(v: &[f64]) -> Vec<f64>`: selisih setiap elemen dengan sebelumnya (panjang n − 1).', '`rata_per_kelompok(v: &[f64], n: usize) -> Vec<f64>`: rata-rata setiap kelompok berisi n elemen (kelompok terakhir boleh lebih pendek).', '`indeks_puncak(v: &[f64]) -> Option<usize>`: posisi nilai terbesar (yang pertama bila seri).', '`pasangkan(hari: &[&str], nilai: &[u32]) -> Vec<String>`: `"Senin=10"`, berhenti di list yang lebih pendek.', '`pertumbuhan(rasio: &[f64]) -> f64`: hasil kali semua rasio (1.0 bila kosong), dengan `fold`.'],
     hints: ['[[v.windows(2).map(|w| w[1] - w[0]).collect()]]', '[[v.chunks(n).map(|c| c.iter().sum::<f64>() / c.len() as f64).collect()]]', '[[v.iter().enumerate().max_by(|a, b| a.1.total_cmp(b.1).then(b.0.cmp(&a.0))).map(|(i, _)| i)]]', '[[rasio.iter().fold(1.0, |acc, r| acc * r)]]'],
-    materi: [
-      ...tujuan('Memakai `enumerate`, `zip`, `windows`, `chunks`, `fold`, `rev`.', 'Mencari maksimum pada f64 dengan `max_by` + `total_cmp`.', 'Memilih adaptor yang tepat untuk pola data deret.'),
-      h('Peta adaptor untuk data deret'),
-      tabel(['Adaptor', 'Contoh atas [1, 2, 3, 4, 5]', 'Kegunaan'], ['`enumerate()`', '(0,1), (1,2), …', 'butuh posisi'], ['`zip(lain)`', 'pasangan dengan list lain', 'menggabungkan dua deret'], ['`windows(2)`', '[1,2], [2,3], [3,4], [4,5]', 'selisih, rata-rata bergerak'], ['`chunks(2)`', '[1,2], [3,4], [5]', 'agregasi per kelompok'], ['`rev()`', '5, 4, 3, 2, 1', 'urutan terbalik'], ['`step_by(2)`', '1, 3, 5', 'lompat'], ['`fold(awal, f)`', 'akumulasi bebas', 'hasil kali, string gabungan, dll.']),
-      kode('windows untuk rata-rata bergerak 3 hari', R`let suhu = [28.0, 30.0, 29.0, 31.0, 33.0];
-let bergerak: Vec<f64> = suhu
-    .windows(3)
-    .map(|w| w.iter().sum::<f64>() / 3.0)
-    .collect();`, 'Hasil 3 angka: rata-rata hari 1–3, 2–4, 3–5.'),
-      kode('fold: akumulator serbaguna', R`let total = [2, 3, 4].iter().fold(0, |acc, x| acc + x);
-let kalimat = ["a", "b", "c"].iter().fold(String::new(), |mut s, x| {
-    s.push_str(x);
-    s
-});`, '`fold(nilai_awal, |akumulator, elemen| akumulator_baru)`. `sum` dan `product` sebenarnya fold khusus.'),
-      h('Maksimum pada f64'),
-      p('`max()` membutuhkan trait `Ord`, yang tidak dimiliki f64 karena NaN tidak bisa dibandingkan. Gunakan `max_by(|a, b| a.total_cmp(b))`. Untuk mendapatkan **posisi**, gabungkan dengan `enumerate()` lalu ambil indeksnya.'),
-      awas('`max_by` mengembalikan elemen **terakhir** bila ada beberapa nilai maksimum yang sama. Untuk mendapat yang pertama, tambahkan kriteria seri: `.then(b.0.cmp(&a.0))` (indeks lebih kecil dianggap lebih besar).'),
-      gaya(['rs_needless_range_loop'], 'Pasangan indeks berurutan lebih aman dengan `windows` daripada `v[i + 1] - v[i]` yang rawan indeks di luar batas.', R`for i in 0..v.len() - 1 {
-    hasil.push(v[i + 1] - v[i]);
-}`, R`let hasil: Vec<f64> = v.windows(2).map(|w| w[1] - w[0]).collect();`),
-      ...ringkasan('`windows` tumpang tindih, `chunks` tidak.', '`zip` memasangkan dua iterator, berhenti di yang terpendek.', '`fold` untuk akumulasi apa pun.', 'f64: `total_cmp` untuk membandingkan.'),
-    ],
+    materi: [],
     panduan: [
       h('Fungsi 1: perubahan'),
       contoh(['`[100.0, 110.0, 105.0]`', '`[10.0, -5.0]`'], ['`[5.0]`', '`[]`']),
@@ -453,32 +339,7 @@ fn pertumbuhan(rasio: &[f64]) -> f64 {
     kasus: 'Kamu membangun pustaka kecil pengolah data: fungsi yang menerima "aturan" dari pemanggil (closure), fungsi yang membuat aturan baru, dan pengurutan berdasarkan kunci yang ditentukan pengguna.',
     brief: ['`terapkan<F: Fn(i32) -> i32>(v: &[i32], f: F) -> Vec<i32>`: terapkan f ke setiap elemen.', '`buat_pengali(k: i32) -> impl Fn(i32) -> i32`: closure yang mengalikan dengan k.', '`hitung_jika(v: &[i32], syarat: impl Fn(i32) -> bool) -> usize`.', '`urut_menurut_panjang(v: &mut [String])`: urutkan dari yang terpendek (jumlah karakter); bila sama, alfabet.', '`ambang_dinamis(v: &[f64]) -> impl Fn(f64) -> bool + use<>`: closure yang bernilai true bila nilai di atas rata-rata v (closure memiliki rata-ratanya sendiri dengan `move`).'],
     hints: ['[[v.iter().map(|&x| f(x)).collect()]]', '[[move |x| x * k]]', '[[v.sort_by(|a, b| a.chars().count().cmp(&b.chars().count()).then(a.cmp(b)))]]', '[[let rata = ...; move |x| x > rata]]'],
-    materi: [
-      ...tujuan('Menerima closure sebagai parameter dengan generik `F: Fn(...)` atau `impl Fn(...)`.', 'Mengembalikan closure dengan `impl Fn` dan kata kunci `move`.', 'Mengenal tiga trait closure: Fn, FnMut, FnOnce.', 'Mengurutkan dengan pembanding bertingkat (`then`).'),
-      h('Closure sebagai parameter'),
-      kode('Fungsi tingkat tinggi', R`fn terapkan_dua_kali<F: Fn(i32) -> i32>(x: i32, f: F) -> i32 {
-    f(f(x))
-}
-
-let tambah_tiga = |x| x + 3;
-println!("{}", terapkan_dua_kali(10, tambah_tiga));`, 'Hasil 16. `F: Fn(i32) -> i32` artinya "F adalah tipe apa pun yang bisa dipanggil dengan i32 dan menghasilkan i32". Setiap closure punya tipe unik, sehingga parameter closure ditulis dengan generik.'),
-      p('Penulisan setara yang lebih ringkas: `fn terapkan_dua_kali(x: i32, f: impl Fn(i32) -> i32) -> i32`.'),
-      h('Menangkap lingkungan dan move'),
-      kode('Closure yang mengingat k', R`fn buat_penambah(k: i32) -> impl Fn(i32) -> i32 {
-    move |x| x + k
-}
-
-let tambah_lima = buat_penambah(5);
-println!("{}", tambah_lima(10));`, 'Tanpa `move`, closure mencoba meminjam `k`, padahal `k` hilang saat fungsi selesai. `move` memindahkan (atau menyalin, untuk tipe Copy) k ke dalam closure.'),
-      h('Fn, FnMut, FnOnce'),
-      tabel(['Trait', 'Closure boleh…', 'Contoh'], ['`Fn`', 'hanya membaca variabel tangkapan; bisa dipanggil berkali-kali', '`|x| x + k`'], ['`FnMut`', 'mengubah variabel tangkapan', '`|x| { total += x; }`'], ['`FnOnce`', 'memindahkan tangkapan keluar; hanya sekali dipanggil', '`move || nama` (mengembalikan String miliknya)']),
-      info('Pada Rust edisi 2024, tipe `impl Trait` yang dikembalikan otomatis dianggap bisa meminjam semua parameter. Tambahan `+ use<>` menyatakan "closure ini tidak meminjam apa pun dari parameter" sehingga pemanggil bebas memakai datanya lagi. Pada edisi 2021 yang dipakai Tempa, penulisan itu juga diterima.'),
-      h('Pengurutan bertingkat'),
-      kode('then pada Ordering', R`nama.sort_by(|a, b| a.len().cmp(&b.len()).then(a.cmp(b)));
-nama.sort_by_key(|s| s.len());`, '`then` dipakai bila kriteria pertama seri. `sort_by_key` lebih ringkas bila cukup satu kunci.'),
-      gaya(['rs_nama_fungsi'], 'Parameter generik closure lazimnya ditulis `F`, `G`; nama fungsi tingkat tinggi tetap snake_case.'),
-      ...ringkasan('Parameter closure: `F: Fn(A) -> B` atau `impl Fn(A) -> B`.', 'Mengembalikan closure: `impl Fn(...)` + `move`.', 'Fn (baca) ⊂ FnMut (ubah) ⊂ FnOnce (sekali pakai).', '`cmp(...).then(...)` untuk urutan bertingkat.'),
-    ],
+    materi: [],
     panduan: [
       h('Fungsi 1: terapkan'),
       contoh(['`terapkan(&[1, 2, 3], |x| x * 10)`', '`[10, 20, 30]`']),
@@ -564,31 +425,7 @@ fn ambang_dinamis(v: &[f64]) -> impl Fn(f64) -> bool + use<> {
     kasus: 'Mencari kode wilayah unik dalam urutan, komoditas yang ditanam di dua desa sekaligus, dan histogram umur yang terurut. Pilihan koleksi yang tepat membuat kodenya pendek dan hasilnya stabil.',
     brief: ['`unik_terurut(v: &[i32]) -> Vec<i32>`: nilai unik, urut naik (pakai BTreeSet).', '`irisan(a: &[&str], b: &[&str]) -> Vec<String>`: kata yang ada di kedua list, unik, urut alfabet.', '`histogram(umur: &[u32], lebar: u32) -> BTreeMap<u32, usize>`: kelompokkan umur ke batas bawah kelompok (misalnya lebar 10: 34 → 30), hitung jumlahnya.'],
     hints: ['[[v.iter().copied().collect::<BTreeSet<_>>().into_iter().collect()]]', '[[let sa: HashSet<&str> = a.iter().copied().collect();]] lalu [[intersection]]', '[[*peta.entry(u / lebar * lebar).or_insert(0) += 1;]]'],
-    materi: [
-      ...tujuan('Memilih koleksi yang tepat dari pustaka standar.', 'Memakai HashSet/BTreeSet untuk nilai unik dan operasi himpunan.', 'Memakai BTreeMap bila kunci perlu terurut.'),
-      h('Peta koleksi standar'),
-      tabel(['Koleksi', 'Unik?', 'Terurut?', 'Pakai bila'], ['`Vec<T>`', 'tidak', 'urutan sisip', 'daftar biasa, akses per indeks'], ['`VecDeque<T>`', 'tidak', 'urutan sisip', 'antrean, tambah/ambil di dua ujung'], ['`HashMap<K, V>`', 'kunci unik', 'tidak', 'pencarian cepat'], ['`BTreeMap<K, V>`', 'kunci unik', 'kunci terurut', 'laporan berurutan, rentang kunci'], ['`HashSet<T>`', 'ya', 'tidak', 'cek keanggotaan cepat'], ['`BTreeSet<T>`', 'ya', 'terurut', 'nilai unik yang perlu terurut'], ['`BinaryHeap<T>`', 'tidak', 'maks di atas', 'antrean prioritas']),
-      h('Operasi himpunan'),
-      kode('Irisan, gabungan, selisih', R`use std::collections::HashSet;
-
-let desa_a: HashSet<&str> = ["kopi", "karet", "padi"].into_iter().collect();
-let desa_b: HashSet<&str> = ["padi", "kopi", "jagung"].into_iter().collect();
-let keduanya: Vec<&&str> = desa_a.intersection(&desa_b).collect();
-let semua = desa_a.union(&desa_b).count();
-let hanya_a: HashSet<_> = desa_a.difference(&desa_b).collect();`),
-      h('BTreeMap: kunci selalu terurut'),
-      kode('Laporan terurut', R`use std::collections::BTreeMap;
-
-let mut per_tahun = BTreeMap::new();
-per_tahun.insert(2026, 15);
-per_tahun.insert(2024, 9);
-per_tahun.insert(2025, 12);
-for (tahun, n) in &per_tahun {
-    println!("{tahun}: {n}");
-}`, 'Dicetak 2024, 2025, 2026 berurutan, berapa kali pun dijalankan. BTreeMap sedikit lebih lambat dari HashMap untuk data besar, tetapi hasilnya deterministik.'),
-      info('`collect()` bisa membuat set/map dari iterator: `v.iter().copied().collect::<BTreeSet<_>>()`. Begitu juga sebaliknya, `set.into_iter().collect::<Vec<_>>()`.'),
-      ...ringkasan('Set untuk nilai unik; BTree untuk terurut.', '`intersection`, `union`, `difference` untuk operasi himpunan.', 'BTreeMap + entry API = histogram terurut.'),
-    ],
+    materi: [],
     panduan: [
       h('Fungsi 1: unik_terurut'),
       contoh(['`[5, 1, 5, 3, 1]`', '`[1, 3, 5]`']),
@@ -653,26 +490,7 @@ fn histogram(umur: &[u32], lebar: u32) -> BTreeMap<u32, usize> {
     kasus: 'Kamu menerima ekspor data desa berupa teks CSV: kecamatan, desa, jumlah RT, jumlah penduduk. Parse setiap baris menjadi struct dengan validasi, laporkan nomor baris yang rusak, lalu buat rekap penduduk per kecamatan yang terurut.',
     brief: ['Struct `Desa { kecamatan: String, desa: String, rt: u32, penduduk: u32 }` (derive Debug, PartialEq).', '`parse_baris(baris: &str) -> Result<Desa, String>`: harus tepat 4 kolom dipisah koma (spasi tepi tiap kolom dibuang). Error: `"jumlah kolom salah"` atau `"angka tidak valid: <isi>"`.', '`parse_semua(teks: &str) -> Result<Vec<Desa>, String>`: lewati baris pertama (header) dan baris kosong; error diberi nomor baris (1 = header): `"baris 3: jumlah kolom salah"`.', '`rekap(data: &[Desa]) -> Vec<(String, u32)>`: total penduduk per kecamatan, urut total turun lalu nama naik.'],
     hints: ['[[let kolom: Vec<&str> = baris.split(\',\').map(str::trim).collect();]]', '[[let angka = |s: &str| s.parse::<u32>().map_err(|_| format!("angka tidak valid: {s}"));]]', '[[for (i, b) in teks.lines().enumerate().skip(1)]] lalu [[map_err(|e| format!("baris {}: {e}", i + 1))?]]', 'Agregasi dengan HashMap, lalu [[into_iter().collect::<Vec<_>>()]] dan [[sort_by]].'],
-    materi: [
-      ...tujuan('Menggabungkan struct, Result, `?`, iterator, HashMap, dan pengurutan bertingkat dalam satu alur data nyata.', 'Menulis pesan error yang bisa ditindaklanjuti (menyebut nomor baris dan isi yang salah).'),
-      h('Alur kerja'),
-      langkah('**Parse satu baris** menjadi struct, dengan validasi jumlah kolom dan angka.', '**Parse seluruh teks**: lewati header dan baris kosong, beri nomor baris pada setiap error.', '**Agregasi** per kecamatan dengan HashMap.', '**Urutkan** hasil untuk laporan: total terbesar di atas, nama sebagai penentu seri.'),
-      kode('Contoh masukan', R`kecamatan,desa,rt,penduduk
-Sibolga Kota, Pasar Baru, 12, 3400
-Sibolga Utara, Angin Nauli, 9, 2800
-Sibolga Kota, Kota Baringin, 10, 2950`),
-      h('Membuat pesan error bertingkat'),
-      p('`parse_baris` tidak tahu nomor barisnya. `parse_semua` yang tahu, sehingga ia "membungkus" error dari `parse_baris` dengan `map_err(|e| format!("baris {n}: {e}"))` sebelum `?`. Pola ini sangat umum: setiap lapisan menambah konteks.'),
-      kode('lines + enumerate + skip', R`for (i, b) in teks.lines().enumerate().skip(1) {
-    if b.trim().is_empty() {
-        continue;
-    }
-    let desa = parse_baris(b).map_err(|e| format!("baris {}: {e}", i + 1))?;
-}`, '`enumerate` mulai dari 0, sehingga nomor baris manusia = `i + 1`. `skip(1)` melewati header.'),
-      info('`str::trim` bisa dioper langsung ke `map` karena ia fungsi yang menerima `&str`. Ini disebut *point-free style*: `.map(str::trim)` sama dengan `.map(|s| s.trim())`.'),
-      gaya(['rs_single_char', 'rs_rustfmt'], 'Pemisah satu karakter ditulis sebagai char (`\',\'`). Jalankan rustfmt sebelum mengumpulkan.'),
-      ...ringkasan('Struct + Result untuk parsing yang aman.', 'Tambah konteks error di lapisan yang tahu konteksnya.', 'HashMap untuk agregasi, lalu Vec + `sort_by` untuk laporan terurut.'),
-    ],
+    materi: [],
     panduan: [
       h('Bagian 1: parse_baris'),
       contoh(['`" Sibolga Kota, Pasar Baru, 12, 3400 "`', '`Ok(Desa { kecamatan: "Sibolga Kota", desa: "Pasar Baru", rt: 12, penduduk: 3400 })`'], ['`"A,B,12"`', '`Err("jumlah kolom salah")`'], ['`"A,B,dua,5"`', '`Err("angka tidak valid: dua")`']),
