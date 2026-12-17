@@ -2,7 +2,7 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, ArrowRight, Check, Lightbulb, Lock, Play, RotateCcw, Terminal, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, Lightbulb, Lock, Play, RotateCcw, Terminal, X } from 'lucide-react';
 import { useBelajar } from '../lib/belajar';
 import { jalankan, panaskan, pesanMemuat, termuat, type HasilJalan } from '../lib/runner';
 import { useUmpan } from '../components/umpan';
@@ -92,6 +92,8 @@ export function Tantangan() {
   const lulusSemua = !!rincian && rincian.n > 0 && rincian.p === rincian.n;
   const mdl = c.mode === 'modul' && c.modul ? MODUL_PER_ID.get(c.modul.id) : undefined;
   const berikut = mdl ? pelajaranBerikut(c.id) : undefined;
+  const modeBaca = !!mdl && tab === 'materi';
+  const keLatihan = () => { setTab('tugas'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const kembali = cerita ? { ke: '/peta?mode=cerita', label: 'Mode Cerita' } : mdl ? { ke: `/modul?bahasa=${c.lang}`, label: 'Modul Belajar' } : { ke: '/peta', label: 'Peta skill' };
 
   return (
@@ -115,14 +117,14 @@ export function Tantangan() {
         </div>
       </div>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[0.9fr_1.1fr]">
+      <div className={modeBaca ? 'w-full' : 'grid items-start gap-6 xl:grid-cols-[0.9fr_1.1fr]'}>
         <div className="min-w-0 space-y-4">
         {c.mode === 'cerita' && (
           <Suspense fallback={<div className="kartu grid h-[300px] place-items-center text-sm text-stone-400">Menyiapkan adegan 3D…</div>}>
             <Adegan jenis={c.adegan} lang={c.lang} kode={kode} hasil={hasil} lulus={lulusSemua || (!hasil && denyut === 0 && (terbaik?.s ?? 0) >= poinMaks(c))} denyut={denyut} idMisi={c.id} />
           </Suspense>
         )}
-        <div className="kartu p-5">
+        <div className={cx('kartu', modeBaca ? 'p-5 sm:p-8' : 'p-5')}>
           <Tab id="tab-tantangan" nilai={tab} ubah={setTab} opsi={[
             ...(mdl ? [{ nilai: 'materi' as const, label: 'Materi' }] : []),
             { nilai: 'tugas', label: cerita ? 'Cerita & misi' : mdl ? 'Latihan' : 'Tugas' },
@@ -132,10 +134,14 @@ export function Tantangan() {
             { nilai: 'solusi', label: 'Solusi' },
           ]} />
           <AnimatePresence mode="wait">
-            <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }} className="pt-4 text-[15px] leading-relaxed text-stone-700">
+            <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }} className={cx('pt-4 leading-relaxed text-stone-700', modeBaca ? 'mx-auto max-w-4xl text-[16px]' : 'text-[15px]')}>
               {tab === 'materi' && c.materi && (<>
+                <p className="mb-6 flex items-center gap-2 rounded-2xl bg-stone-50 px-4 py-2.5 text-sm text-stone-500"><BookOpen className="size-4 shrink-0 text-aksen-500" />Mode baca: fokus pada materi. Editor kode dan instruksi latihan muncul di tab <b className="text-stone-700">Latihan</b>.</p>
                 <Materi blok={c.materi} />
-                <div className="mt-5 flex justify-end"><Tombol varian="lembut" ikon={<ArrowRight className="size-4" />} onClick={() => setTab('tugas')}>Lanjut ke latihan</Tombol></div>
+                <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-aksen-100 bg-aksen-50/60 p-4">
+                  <div><div className="font-bold text-stone-900">Selesai membaca?</div><div className="text-sm text-stone-600">Lanjutkan ke latihan untuk mempraktikkan materi ini.</div></div>
+                  <Tombol ikon={<ArrowRight className="size-4" />} onClick={keLatihan}>Lanjut ke latihan</Tombol>
+                </div>
               </>)}
               {tab === 'tugas' && cerita && <PanelCerita c={c} />}
               {tab === 'tugas' && !cerita && (<>
@@ -184,7 +190,7 @@ export function Tantangan() {
         {c.lang === 'sparql' && c.setup && <DataGraf ttl={c.setup} inferensi={c.inferensi} />}
         </div>
 
-        <div className="space-y-4">
+        {!modeBaca && <div className="space-y-4">
           <Editor nilai={kode} ubah={ubahKode} bahasa={c.lang} jalankan={jalankanTes} />
           <div className="flex flex-wrap items-center gap-3">
             <Tombol besar memuat={proses} onClick={jalankanTes} ikon={<Play className="size-4" />}>Jalankan tes</Tombol>
@@ -217,7 +223,7 @@ export function Tantangan() {
             )}
           </AnimatePresence>
           {hasil && <Hasil hasil={hasil} rincian={rincian} maks={poinMaks(c)} />}
-        </div>
+        </div>}
       </div>
       {mdl ? (
         <p className="mt-8 text-center text-xs text-stone-400">{berikut ? <>Pelajaran berikutnya: <Link to={`/modul/${berikut.id}`} className="font-semibold text-aksen-600">{berikut.title}</Link> · </> : null}<Link to={kembali.ke} className="font-semibold text-aksen-600">Semua modul {BAHASA[c.lang]}</Link></p>
