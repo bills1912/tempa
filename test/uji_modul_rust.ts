@@ -18,15 +18,30 @@ const saring = process.argv[2];
 let gagal = 0;
 const catat = (id: string, pesan: string) => { gagal++; console.log('GAGAL', id, '\n  ' + pesan.slice(0, 1500).replace(/\n/g, '\n  ')); };
 
+const CARGO = '[package]\nname = "coba"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\nserde = { version = "1", features = ["derive"] }\nserde_json = "1"\n';
+
 function jalankan(id: string, kode: string, tes: string, label: string) {
   const dir = path.join(akar, id + '-' + label);
   fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
   const { program, offset, nUser } = R.rakit(kode, tes);
   fs.writeFileSync(path.join(dir, 'src/main.rs'), program);
-  const k = spawnSync('clippy-driver', ['--edition', '2021', 'src/main.rs', '-o', 'bin'], { cwd: dir, encoding: 'utf8' });
+  const pakaiCrate = /\bserde(_json)?\b/.test(kode + tes);
+  let k;
+  let bin = './bin';
+  if (pakaiCrate) {
+    fs.writeFileSync(path.join(dir, 'Cargo.toml'), CARGO);
+    k = spawnSync('cargo', ['clippy', '-q', '--message-format', 'human', '--target-dir', path.join(akar, 'target')], { cwd: dir, encoding: 'utf8' });
+    if (k.status === 0) {
+      const b = spawnSync('cargo', ['build', '-q', '--target-dir', path.join(akar, 'target')], { cwd: dir, encoding: 'utf8' });
+      if (b.status !== 0) k = b;
+    }
+    bin = path.join(akar, 'target/debug/coba');
+  } else {
+    k = spawnSync('clippy-driver', ['--edition', '2021', 'src/main.rs', '-o', 'bin'], { cwd: dir, encoding: 'utf8' });
+  }
   if (k.status !== 0) return { kompilasi: false, stderr: R.bersihkanStderr(k.stderr, offset, nUser), lint: [], tests: [] };
   const lint = R.bacaLint(k.stderr, offset, nUser);
-  const j = spawnSync('./bin', [], { cwd: dir, encoding: 'utf8', timeout: 15000 });
+  const j = spawnSync(bin, [], { cwd: dir, encoding: 'utf8', timeout: 15000 });
   const { tests } = R.bacaTes(j.stdout);
   return { kompilasi: true, stderr: '', lint, tests };
 }
