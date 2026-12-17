@@ -25,9 +25,12 @@ import { DALAM_3 } from './rust-dalam-3.ts';
 import { DALAM_4 } from './rust-dalam-4.ts';
 import { DALAM_5 } from './rust-dalam-5.ts';
 import { DALAM_6 } from './rust-dalam-6.ts';
+import { DALAM_7 } from './rust-dalam-7.ts';
+import { DALAM_8 } from './rust-dalam-8.ts';
+import { DALAM_9 } from './rust-dalam-9.ts';
 
 /** Penjelasan mendalam tambahan: disisipkan sebelum Ringkasan pelajaran. */
-const DALAM_RUST: Record<string, Tantangan['materi']> = { ...DALAM_1, ...DALAM_2, ...DALAM_3, ...DALAM_4, ...DALAM_5, ...DALAM_6 };
+const DALAM_RUST: Record<string, Tantangan['materi']> = { ...DALAM_1, ...DALAM_2, ...DALAM_3, ...DALAM_4, ...DALAM_5, ...DALAM_6, ...DALAM_7, ...DALAM_8, ...DALAM_9 };
 
 const MATERI_RUST: Record<string, Tantangan['materi']> = { ...MATERI_2, ...MATERI_3, ...MATERI_4 };
 
