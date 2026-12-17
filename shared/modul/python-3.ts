@@ -1,5 +1,6 @@
 /** Modul Belajar Python — Level 3 (Menengah): Exploratory Data Analysis menyeluruh. */
 import { modul } from './tipe.ts';
+import { TAMBAH_EDA } from './latihan-3.ts';
 
 const R = String.raw;
 const LINT = R`
@@ -99,7 +100,7 @@ latih_bersih = cap(latih, batas)
 uji_bersih = cap(uji, batas)`, catatan: 'Sama seperti imputasi: statistik (kuartil) diambil dari latih saja.' },
       { t: 'kode', judul: 'Kenapa mask seluruh DataFrame berbahaya', kode: R`atas = q3 + 1.5 * iqr
 df.mask(df > atas, atas, axis=1)`, catatan: 'Bila `atas` hanya berisi sebagian kolom, perbandingan `df > atas` menyelaraskan label dan kolom lain bisa berubah menjadi NaN atau ikut terkena. Bekerjalah eksplisit per kolom.' },
-      { t: 'pep8', teks: 'Nama yang menjelaskan isi lebih baik daripada singkatan samar. `batas_atas` lebih jelas daripada `max_val`, terutama bila `max` juga nama fungsi bawaan.', buruk: 'max_val = Q3 + (1.5 * IQR)', baik: 'batas_atas = q3 + 1.5 * iqr' },
+      { t: 'pep8', aturan: ['nama_bawaan', 'nama_fungsi'], teks: 'Nama yang menjelaskan isi lebih baik daripada singkatan samar. `batas_atas` lebih jelas daripada `max_val`, terutama bila `max` juga nama fungsi bawaan.', buruk: 'max_val = Q3 + (1.5 * IQR)', baik: 'batas_atas = q3 + 1.5 * iqr' },
     ],
     starter: R`import pandas as pd
 
@@ -307,7 +308,7 @@ print("citra tanpa fitur:", (~ada_fitur).sum())
 print("fitur tanpa citra:", (~fitur["filename"].isin(citra["filename"])).sum())` },
       { t: 'kode', judul: 'Banyak statistik sekaligus', kode: R`agg = gabung.groupby("geocode")[kolom_fitur].agg(["mean", "std"])
 agg.columns = [f"{a}_{b}" for a, b in agg.columns]`, catatan: 'Ratakan MultiIndex kolom hasil `agg` dengan list comprehension.' },
-      { t: 'pep8', teks: 'Jangan menulis pernyataan tanpa efek seperti `avg_features.drop(columns=["filename"])` tanpa menyimpan hasilnya. pandas mengembalikan objek baru, jadi baris itu tidak melakukan apa-apa. Simpan hasilnya atau rangkai (chain).', buruk: R`df.drop(columns=["filename"])
+      { t: 'pep8', aturan: ['hasil_dibuang'], teks: 'Jangan menulis pernyataan tanpa efek seperti `avg_features.drop(columns=["filename"])` tanpa menyimpan hasilnya. pandas mengembalikan objek baru, jadi baris itu tidak melakukan apa-apa. Simpan hasilnya atau rangkai (chain).', buruk: R`df.drop(columns=["filename"])
 df = df.groupby("geocode").mean()`, baik: 'df = df.drop(columns="filename").groupby("geocode").mean()' },
     ],
     starter: R`import pandas as pd
@@ -357,4 +358,5 @@ def _():
     assert close(h.loc[0, "f0"], fitur.loc[0:3, "f0"].mean())
 ` + LINT,
   },
+  ...TAMBAH_EDA,
 ]);

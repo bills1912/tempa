@@ -1,5 +1,6 @@
 /** Modul Belajar Python — Level 1 (Pemula): fondasi bahasa dan kebiasaan PEP 8. */
 import { modul } from './tipe.ts';
+import { TAMBAH_FONDASI } from './latihan-1.ts';
 
 const R = String.raw;
 const LINT = R`
@@ -27,7 +28,7 @@ catatan = None
 print(type(umur), type(tinggi_cm))
 print(f"{nama} berumur {umur} tahun, tinggi {tinggi_cm:.1f} cm")
 print(f"{0.4567:.1%}")`, catatan: 'Format spec setelah titik dua: `.1f` = 1 desimal, `.1%` = persen, `,` = pemisah ribuan.' },
-      { t: 'pep8', teks: 'Nama variabel & fungsi memakai **snake_case** huruf kecil. Konstanta tingkat modul memakai HURUF_BESAR. Hindari nama satu huruf kecuali di rumus matematika (`x`, `y`, `X`).', buruk: R`NamaResponden = "Budi"
+      { t: 'pep8', aturan: ['nama_fungsi', 'konstanta', 'nama_dihindari'], teks: 'Nama variabel & fungsi memakai **snake_case** huruf kecil. Konstanta tingkat modul memakai HURUF_BESAR. Hindari nama satu huruf kecuali di rumus matematika (`x`, `y`, `X`).', buruk: R`NamaResponden = "Budi"
 def HitungUmur(TahunLahir): ...`, baik: R`nama_responden = "Budi"
 BATAS_LANSIA = 65
 
@@ -84,7 +85,7 @@ unik = {k.lower() for k in ["Kopi", "kopi", "Sawit"]}`, catatan: 'Comprehension 
       { t: 'kode', judul: 'Menghitung frekuensi', kode: R`from collections import Counter
 
 Counter(["kopi", "sawit", "kopi"]).most_common(1)`, catatan: '`Counter` dari modul standar `collections` adalah cara idiomatis. Di latihan ini tulis versi manual agar paham `dict.get`.' },
-      { t: 'pep8', teks: 'Satu spasi setelah koma, tanpa spasi di dalam kurung. Comprehension yang terlalu panjang (> 88 kolom) sebaiknya dipecah atau diubah jadi loop biasa demi keterbacaan.', buruk: 'hasil=[ x*2 for x in data if x>0 ]', baik: 'hasil = [x * 2 for x in data if x > 0]' },
+      { t: 'pep8', aturan: ['spasi_kurung', 'panjang'], teks: 'Satu spasi setelah koma, tanpa spasi di dalam kurung. Comprehension yang terlalu panjang (> 88 kolom) sebaiknya dipecah atau diubah jadi loop biasa demi keterbacaan.', buruk: 'hasil=[ x*2 for x in data if x>0 ]', baik: 'hasil = [x * 2 for x in data if x > 0]' },
     ],
     starter: R`def hitung_frekuensi(daftar):
     pass
@@ -157,7 +158,7 @@ def _():
     """
     rentang = maksimum - minimum
     return [(v - minimum) / rentang for v in nilai]`, catatan: 'Format docstring NumPy/Google lazim di pustaka data science dan bisa dibaca Sphinx.' },
-      { t: 'pep8', teks: '**Jangan pakai list/dict sebagai nilai default** (aturan B006). Default dievaluasi sekali saat fungsi didefinisikan, sehingga list yang sama dipakai bersama di setiap pemanggilan.', buruk: R`def tambah(x, data=[]):
+      { t: 'pep8', aturan: ['default_mutable'], teks: '**Jangan pakai list/dict sebagai nilai default** (aturan B006). Default dievaluasi sekali saat fungsi didefinisikan, sehingga list yang sama dipakai bersama di setiap pemanggilan.', buruk: R`def tambah(x, data=[]):
     data.append(x)
     return data`, baik: R`def tambah(x, data=None):
     if data is None:
@@ -226,7 +227,7 @@ def _():
         return None
     else:
         return round(hasil, 2)`, catatan: '`else` hanya berjalan bila tidak ada exception; `finally` selalu berjalan (cocok untuk menutup file/koneksi).' },
-      { t: 'pep8', teks: 'Jangan memakai bare `except:` (E722) karena akan ikut menangkap `KeyboardInterrupt` dan menyembunyikan bug. Sebut jenis exception-nya.', buruk: R`try:
+      { t: 'pep8', aturan: ['bare_except'], teks: 'Jangan memakai bare `except:` (E722) karena akan ikut menangkap `KeyboardInterrupt` dan menyembunyikan bug. Sebut jenis exception-nya.', buruk: R`try:
     x = float(s)
 except:
     x = None`, baik: R`try:
@@ -273,4 +274,5 @@ def _():
     assert not any(c["code"] == "E722" for c in lint())
 ` + LINT,
   },
+  ...TAMBAH_FONDASI,
 ]);

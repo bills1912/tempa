@@ -37,6 +37,8 @@ export type Tantangan = {
   adegan?: Adegan;
   /** Modul Belajar: materi yang dibaca sebelum latihan */
   materi?: BlokMateri[];
+  /** Modul Belajar: panduan langkah demi langkah di tab Latihan */
+  panduan?: BlokMateri[];
   /** Modul Belajar: letak pelajaran (id modul & urutan di dalamnya) */
   modul?: { id: string; urut: number };
 };
@@ -47,9 +49,11 @@ export type BlokMateri =
   | { t: 'p'; teks: string }
   | { t: 'poin'; item: string[] }
   | { t: 'kode'; kode: string; judul?: string; catatan?: string }
-  | { t: 'pep8'; teks: string; buruk?: string; baik?: string }
+  | { t: 'pep8'; teks: string; aturan?: string[]; buruk?: string; baik?: string }
   | { t: 'tabel'; kolom: string[]; baris: string[][] }
-  | { t: 'info'; teks: string };
+  | { t: 'info'; teks: string }
+  | { t: 'langkah'; item: string[] }
+  | { t: 'awas'; teks: string };
 
 export type Adegan = 'bengkel-diagnosa' | 'bengkel-busi' | 'bengkel-pengapian' | 'bengkel-ecu' | 'detektif-lineup';
 

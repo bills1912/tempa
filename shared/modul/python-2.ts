@@ -1,5 +1,6 @@
 /** Modul Belajar Python — Level 2 (Dasar): NumPy dan pandas. */
 import { modul } from './tipe.ts';
+import { TAMBAH_NUMPY, TAMBAH_PANDAS } from './latihan-2.ts';
 
 const R = String.raw;
 const LINT = R`
@@ -35,7 +36,7 @@ print(np.arange(0, 1, 0.25), np.linspace(0, 1, 5))
 grid = np.zeros((3, 4))
 acak = np.random.default_rng(42).normal(size=(2, 3))`, catatan: 'Gunakan `np.random.default_rng(seed)` (API generator baru), bukan `np.random.seed`.' },
       { t: 'tabel', kolom: ['Fungsi', 'Kegunaan'], baris: [['`np.asarray`', 'ubah list → array tanpa menyalin bila sudah array'], ['`.reshape(-1, 1)`', 'ubah vektor jadi kolom (sering untuk scikit-learn)'], ['`np.where(c, a, b)`', 'pilih nilai bersyarat secara vektor'], ['`np.clip(x, lo, hi)`', 'potong nilai ke rentang'], ['`np.nanmean`', 'rata-rata mengabaikan NaN']] },
-      { t: 'pep8', teks: 'Konvensi import: `import numpy as np`, `import pandas as pd`. Satu import per baris (E401), dan hapus import yang tidak dipakai (F401).', buruk: 'import numpy, pandas', baik: R`import numpy as np
+      { t: 'pep8', aturan: ['alias_impor', 'impor_terpisah', 'impor_tak_terpakai'], teks: 'Konvensi import: `import numpy as np`, `import pandas as pd`. Satu import per baris (E401), dan hapus import yang tidak dipakai (F401).', buruk: 'import numpy, pandas', baik: R`import numpy as np
 import pandas as pd` },
     ],
     starter: R`import numpy as np
@@ -209,6 +210,7 @@ def _():
     assert knn_prediksi(X, y, uji, k=5).tolist() == [0, 1, 1]
 ` + TANPA_LOOP('jarak_euclid') + LINT,
   },
+  ...TAMBAH_NUMPY,
 ]);
 
 export const PY_PANDAS = modul({ id: 'py-pandas', bahasa: 'python', level: 2, track: 'data', judul: 'pandas: mengolah tabel', ringkas: 'Seleksi & filter, groupby dengan named aggregation, merge, dan penanganan missing value tanpa kebocoran data.' }, [
@@ -227,7 +229,7 @@ df.loc[df["kg"] > 90, ["desa", "kg"]]
 df.query("kg > 90 and desa == 'A'")
 df.sort_values("kg", ascending=False).head(2)
 df.assign(ton=df["kg"] / 1000)`, catatan: '`assign` dan method chaining menghindari perubahan DataFrame asli tanpa sengaja.' },
-      { t: 'pep8', teks: 'Method chaining panjang dibungkus kurung dan dipecah per baris, sehingga tidak perlu backslash dan tetap ≤ 88 kolom.', buruk: 'hasil = df[df.kg > 0].sort_values("kg", ascending=False).groupby("desa").head(2).reset_index(drop=True)', baik: R`hasil = (
+      { t: 'pep8', aturan: ['panjang', 'lanjutan'], teks: 'Method chaining panjang dibungkus kurung dan dipecah per baris, sehingga tidak perlu backslash dan tetap ≤ 88 kolom.', buruk: 'hasil = df[df.kg > 0].sort_values("kg", ascending=False).groupby("desa").head(2).reset_index(drop=True)', baik: R`hasil = (
     df[df["kg"] > 0]
     .sort_values("kg", ascending=False)
     .groupby("desa")
@@ -413,4 +415,5 @@ def _():
     assert b["Glukosa"].tolist() == [120.0, 200.0] and not a[kol].isna().any().any()
 ` + LINT,
   },
+  ...TAMBAH_PANDAS,
 ]);

@@ -1,8 +1,10 @@
 /** Modul Belajar: materi + latihan bertes per bahasa, berjenjang Pemula sampai Industri. */
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { motion } from 'motion/react';
-import { ArrowRight, BookOpen, CheckCircle2, Circle, Clock, Hammer } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Circle, Clock, Hammer, ScrollText } from 'lucide-react';
+import { ATURAN } from '../../shared/modul/pep8.ts';
+import { KartuAturan } from '../components/Materi';
 import { useBelajar } from '../lib/belajar';
 import { BAHASA, type Bahasa, type Tantangan } from '../../shared/kurikulum/index.ts';
 import { LEVEL, MODUL_PER_BAHASA, POIN_MODUL, type Level, type Modul as DataModul } from '../../shared/modul/index.ts';
@@ -88,6 +90,8 @@ export function Modul() {
             </div>
           </motion.div>
 
+          {bahasa === 'python' && <motion.div variants={muncul}><KamusPep8 /></motion.div>}
+
           <motion.div variants={muncul} className="gulir-tipis mb-6 flex gap-2 overflow-x-auto pb-1">
             <ChipLevel aktif={!levelDipilih} onClick={() => atur('level', null)}>Semua level</ChipLevel>
             {LEVELS.map((l) => (
@@ -153,6 +157,38 @@ function KartuModul({ m, progres }: { m: DataModul; progres: Progres }) {
           );
         })}
       </ol>
+    </div>
+  );
+}
+
+const urutNomor = (n?: string) => (n ?? '99').split('.').map((x) => x.padStart(3, '0')).join('.');
+
+function KamusPep8() {
+  const [buka, setBuka] = useState(false);
+  const daftar = Object.values(ATURAN);
+  const pep = daftar.filter((a) => a.sumber === 'PEP 8').sort((a, b) => urutNomor(a.nomor).localeCompare(urutNomor(b.nomor)));
+  const lain = daftar.filter((a) => a.sumber !== 'PEP 8');
+  return (
+    <div className="kartu mb-6 overflow-hidden">
+      <button type="button" onClick={() => setBuka(!buka)} aria-expanded={buka} className="flex w-full items-center gap-3 p-4 text-left">
+        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-600"><ScrollText className="size-5" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-extrabold text-stone-900">Kamus aturan PEP 8</span>
+          <span className="block text-sm text-stone-500">{pep.length} aturan PEP 8 + {lain.length} aturan linter/konvensi yang dipakai di materi dan pemeriksa lint. Nomor § = urutan bagian di daftar isi PEP 8.</span>
+        </span>
+        <ChevronDown className={cx('size-5 shrink-0 text-stone-400 transition-transform', buka && 'rotate-180')} />
+      </button>
+      <AnimatePresence initial={false}>
+        {buka && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+            <div className="space-y-2 border-t border-stone-100 p-4">
+              {pep.map((a, i) => <KartuAturan key={i} a={a} />)}
+              <div className="pt-2 text-xs font-bold uppercase tracking-wide text-stone-400">Di luar teks PEP 8 (linter & konvensi)</div>
+              {lain.map((a, i) => <KartuAturan key={i} a={a} />)}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

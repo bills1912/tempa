@@ -6,10 +6,20 @@ import { PY_NUMPY, PY_PANDAS } from './python-2.ts';
 import { PY_EDA } from './python-3.ts';
 import { PY_SKLEARN } from './python-4.ts';
 import { PY_DARI_NOL, PY_INDUSTRI } from './python-5.ts';
+import { PENJELASAN } from './penjelasan/index.ts';
 
 export { LEVEL, type Level, type Modul };
 
 export const MODUL: Modul[] = [PY_PEMULA, PY_NUMPY, PY_PANDAS, PY_EDA, PY_SKLEARN, PY_DARI_NOL, PY_INDUSTRI];
+
+for (const m of MODUL) {
+  for (const p of m.pelajaran) {
+    const x = PENJELASAN[p.id];
+    if (!x) continue;
+    p.materi = [...x.awal, ...(p.materi ?? []), ...(x.akhir ?? [])];
+    p.panduan = x.panduan;
+  }
+}
 
 export const MODUL_PER_BAHASA = (b: Bahasa) => MODUL.filter((m) => m.bahasa === b);
 export const PELAJARAN_MODUL: Tantangan[] = MODUL.flatMap((m) => m.pelajaran);

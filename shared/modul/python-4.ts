@@ -1,5 +1,6 @@
 /** Modul Belajar Python — Level 4 (Mahir): machine learning dengan scikit-learn. */
 import { modul } from './tipe.ts';
+import { TAMBAH_SKLEARN } from './latihan-4.ts';
 
 const R = String.raw;
 const SK = ['numpy', 'pandas', 'scikit-learn'];
@@ -116,7 +117,7 @@ pipa = Pipeline([("prep", prep), ("model", LogisticRegression(max_iter=1000))])
 pipa.fit(X_latih, y_latih)
 pipa.predict(X_uji)` },
       { t: 'info', teks: 'Parameter langkah dalam pipeline diakses dengan `<nama_langkah>__<parameter>`, misalnya `model__C` atau `prep__num__imputer__strategy`. Pola ini dipakai saat tuning di pelajaran berikutnya.' },
-      { t: 'pep8', teks: 'Import dikelompokkan: pustaka standar, pihak ketiga, lalu modul lokal, dengan satu baris kosong di antara kelompok. Urutkan alfabetis dalam kelompok (alat seperti `isort` atau `ruff` bisa melakukannya otomatis).' },
+      { t: 'pep8', aturan: ['impor_urut'], teks: 'Import dikelompokkan: pustaka standar, pihak ketiga, lalu modul lokal, dengan satu baris kosong di antara kelompok. Urutkan alfabetis dalam kelompok (alat seperti `isort` atau `ruff` bisa melakukannya otomatis).' },
     ],
     starter: R`from sklearn.linear_model import LogisticRegression
 
@@ -431,4 +432,5 @@ def _():
     assert m.class_weight == "balanced" and m.predict(X[:10]).mean() >= 0.6
 ` + LINT,
   },
+  ...TAMBAH_SKLEARN,
 ]);

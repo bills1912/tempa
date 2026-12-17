@@ -12,9 +12,11 @@ export const LEVEL: Record<Level, { nama: string; ringkas: string }> = {
 
 export type Modul = { id: string; bahasa: Bahasa; level: Level; judul: string; ringkas: string; pelajaran: Tantangan[] };
 
-type Masukan = Omit<Tantangan, 'lang' | 'mode' | 'tier' | 'modul' | 'konsep' | 'standar'> & { konsep?: string[]; standar?: string[]; materi: BlokMateri[] };
+export type Masukan = Omit<Tantangan, 'lang' | 'mode' | 'tier' | 'modul' | 'konsep' | 'standar'> & { konsep?: string[]; standar?: string[]; materi: BlokMateri[] };
 
 /** Satu modul berisi beberapa pelajaran; setiap pelajaran = materi + latihan bertes. */
+export type Pelajaran = Omit<Masukan, 'track'>;
+
 export function modul(m: { id: string; bahasa: Bahasa; level: Level; track: Jalur; judul: string; ringkas: string }, daftar: Omit<Masukan, 'track'>[]): Modul {
   return {
     id: m.id, bahasa: m.bahasa, level: m.level, judul: m.judul, ringkas: m.ringkas,

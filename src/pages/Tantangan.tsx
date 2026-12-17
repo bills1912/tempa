@@ -17,6 +17,7 @@ import { Editor } from '../components/Editor';
 import { DataGraf } from '../components/DataGraf';
 import { Materi } from '../components/Materi';
 import { LEVEL, MODUL_PER_ID, pelajaranBerikut } from '../../shared/modul/index.ts';
+import { ATURAN_PER_KODE, labelAturan } from '../../shared/modul/pep8.ts';
 import { ReplaySimulasi, VizHasil } from '../components/Visual';
 import { AngkaNaik, Kosong, Label, LencanaTier, Tab, TeksKaya, Tombol, cx, pegas } from '../components/ui';
 import { persen } from '../lib/format';
@@ -141,6 +142,12 @@ export function Tantangan() {
                 <p className="mb-4 rounded-2xl border-l-4 border-aksen-500 bg-aksen-50/70 px-4 py-3 font-medium text-stone-800"><TeksKaya teks={c.kasus} /></p>
                 {c.brief.map((b, i) => <p key={i} className="mb-3"><TeksKaya teks={b} /></p>)}
                 {!!c.forbid?.length && <p className="mt-2 text-xs text-stone-500">Mode from-scratch: import {c.forbid.map((f) => <code key={f} className="kode-inline mr-1">{f}</code>)} akan ditolak.</p>}
+                {!!c.panduan?.length && (
+                  <div className="mt-6 border-t border-stone-100 pt-5">
+                    <h3 className="mb-3 flex items-center gap-2 text-base font-extrabold text-stone-900"><span className="grid size-7 place-items-center rounded-lg bg-aksen-100 text-aksen-700"><Lightbulb className="size-4" /></span>Panduan langkah demi langkah</h3>
+                    <Materi blok={c.panduan} />
+                  </div>
+                )}
               </>)}
               {tab === 'konsep' && <ul className="space-y-2.5">{c.konsep.map((k, i) => <motion.li key={i} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }} className="flex gap-2.5"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-aksen-500" /><span><TeksKaya teks={k} /></span></motion.li>)}</ul>}
               {tab === 'standar' && (<>
@@ -253,7 +260,10 @@ function Hasil({ hasil, rincian, maks }: { hasil: HasilJalan; rincian: RincianSk
       {hasil.error && <motion.pre initial={{ x: -6 }} animate={{ x: [0, -6, 6, -3, 0] }} className="whitespace-pre-wrap break-words rounded-2xl border border-rose-200 bg-rose-50 p-3.5 font-mono text-xs text-rose-800">{hasil.error}</motion.pre>}
       {!!hasil.lint?.length && (
         <div className="kartu p-4"><div className="mb-2 text-sm font-bold text-stone-800">Catatan kualitas kode ({hasil.lint.length})</div>
-          <ul className="space-y-1 font-mono text-xs text-stone-600">{hasil.lint.slice(0, 20).map((l, i) => <li key={i}>L{l.line} <b className="text-aksen-700">{l.code}</b> {l.msg}</li>)}</ul></div>
+          <ul className="space-y-1 font-mono text-xs text-stone-600">{hasil.lint.slice(0, 20).map((l, i) => {
+            const a = ATURAN_PER_KODE[l.code];
+            return <li key={i} className="flex flex-wrap items-center gap-x-1.5">L{l.line} <b className="text-aksen-700">{l.code}</b> {l.msg}{a && <a href={a.url} target="_blank" rel="noreferrer" className="font-sans font-semibold text-emerald-700 hover:underline">· {labelAturan(a)} {a.sumber === 'PEP 8' ? a.bagian.split(' › ').pop() : ''}</a>}</li>;
+          })}</ul></div>
       )}
       {hasil.table && (
         <div className="kartu overflow-x-auto p-2"><table className="w-full text-sm"><thead><tr>{hasil.table.columns.map((k) => <th key={k} className="px-3 py-2 text-left text-xs font-semibold text-stone-500">{k}</th>)}</tr></thead>

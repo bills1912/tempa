@@ -1,5 +1,6 @@
 /** Modul Belajar Python — Level 5 (Industri): model dari nol, deep learning, deteksi objek, kode produksi. */
 import { modul } from './tipe.ts';
+import { TAMBAH_DARI_NOL, TAMBAH_INDUSTRI } from './latihan-5.ts';
 
 const R = String.raw;
 const NP = ['numpy'];
@@ -23,7 +24,7 @@ export const PY_DARI_NOL = modul({ id: 'py-dari-nol', bahasa: 'python', level: 5
       { t: 'p', teks: 'Model linear: ŷ = Xw + b. Loss MSE = rata-rata (ŷ − y)². Gradient descent menggeser parameter ke arah yang menurunkan loss: w ← w − η·∂L/∂w, dengan η = laju belajar (*learning rate*).' },
       { t: 'tabel', kolom: ['Parameter', 'Gradien MSE'], baris: [['w', '(2/n) · Xᵀ (ŷ − y)'], ['b', '(2/n) · Σ (ŷ − y)']] },
       { t: 'poin', item: ['Laju terlalu besar → loss meledak (divergen); terlalu kecil → lambat.', 'Fitur wajib berskala mirip (standardisasi), kalau tidak permukaan loss memanjang dan GD berzig-zag.', 'Varian: stochastic GD (satu sampel), mini-batch GD (sekelompok sampel, standar di deep learning), momentum, Adam.'] },
-      { t: 'pep8', teks: 'Atribut hasil belajar diberi akhiran garis bawah (`coef_`, `w_`) mengikuti konvensi scikit-learn. Nama kelas memakai CapWords (N801), metode memakai snake_case.', buruk: R`class regresi_gd:
+      { t: 'pep8', aturan: ['nama_kelas', 'nama_fungsi', 'atribut_fit'], teks: 'Atribut hasil belajar diberi akhiran garis bawah (`coef_`, `w_`) mengikuti konvensi scikit-learn. Nama kelas memakai CapWords (N801), metode memakai snake_case.', buruk: R`class regresi_gd:
     def Fit(self, X, y):
         self.W = ...`, baik: R`class RegresiLinearGD:
     def fit(self, X, y):
@@ -383,6 +384,7 @@ def _():
     assert not any(isinstance(n, (ast.For, ast.While)) for n in ast.walk(f)), "tanpa loop"
 ` + LINT,
   },
+  ...TAMBAH_DARI_NOL,
 ]);
 
 export const PY_INDUSTRI = modul({ id: 'py-industri', bahasa: 'python', level: 5, track: 'ml', judul: 'Praktik industri: dari debugging hingga proyek utuh', ringkas: 'Bug bentuk tensor, mini-batch, IoU & NMS untuk deteksi objek, kode siap produksi, dan proyek end-to-end dari EDA sampai model.' }, [
@@ -399,7 +401,7 @@ target = y
 print(pred.shape, target.shape)
 loss = ((pred - target) ** 2).mean()`, catatan: 'Biasakan `assert pred.shape == target.shape` atau `pred.squeeze(-1)` sebelum menghitung loss. PyTorch `F.mse_loss` memberi peringatan untuk kasus ini; jangan diabaikan.' },
       { t: 'poin', item: ['Generator (`yield`) menghasilkan batch satu per satu tanpa menyalin seluruh data, sehingga hemat memori untuk dataset besar.', 'Acak urutan setiap epoch agar gradien tidak bias urutan data; untuk deret waktu, acak per **urutan**, bukan per baris.', 'Di PyTorch: `DataLoader(dataset, batch_size=..., shuffle=True)`.'] },
-      { t: 'pep8', teks: 'Pesan error yang baik menjelaskan nilai sebenarnya. Gunakan exception spesifik (`ValueError`, `TypeError`), bukan `Exception` umum atau `assert` untuk validasi masukan di kode produksi (assert bisa dimatikan dengan `python -O`).' },
+      { t: 'pep8', aturan: ['bare_except', 'assert_validasi'], teks: 'Pesan error yang baik menjelaskan nilai sebenarnya. Gunakan exception spesifik (`ValueError`, `TypeError`), bukan `Exception` umum atau `assert` untuk validasi masukan di kode produksi (assert bisa dimatikan dengan `python -O`).' },
     ],
     starter: R`import numpy as np
 
@@ -576,7 +578,7 @@ class Konfigurasi:
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger.info("memuat %d baris dari %s", len(df), jalur)`, catatan: '`basicConfig` dipanggil sekali di titik masuk aplikasi (main/CLI), bukan di modul pustaka.' },
-      { t: 'pep8', teks: 'Konstanta tingkat modul ditulis HURUF_BESAR, kelas CapWords, fungsi & variabel snake_case. Hindari singkatan satu huruf kecuali konvensi matematika (`X`, `y`, `i`).', buruk: R`def Train(c, d, t):
+      { t: 'pep8', aturan: ['konstanta', 'nama_kelas', 'nama_fungsi'], teks: 'Konstanta tingkat modul ditulis HURUF_BESAR, kelas CapWords, fungsi & variabel snake_case. Hindari singkatan satu huruf kecuali konvensi matematika (`X`, `y`, `i`).', buruk: R`def Train(c, d, t):
     TestSize = 0.2`, baik: R`UKURAN_UJI = 0.2
 
 
@@ -806,4 +808,5 @@ def _():
     assert h["fitur_penting"][0] == "num__Glukosa" and len(h["fitur_penting"]) == 3, h["fitur_penting"]
 ` + LINT,
   },
+  ...TAMBAH_INDUSTRI,
 ]);
