@@ -18,6 +18,8 @@ export type HasilJalan = {
   table?: { columns: string[]; values: unknown[][] };
   runs?: SimRun[];
   ms?: number;
+  /** Rust: hasil rustfmt bila format kode belum rapi. */
+  rapi?: string;
 };
 export type SimRun = { seed: number; finished: boolean; crashed: boolean; crashReason: string; time: number; laps: number; lapTimes: number[]; frames: number[][]; obstacles: { x: number; y: number; r: number; phase: number; amp: number; h: number }[] };
 
@@ -116,6 +118,10 @@ export async function jalankan(c: Tantangan, kode: string): Promise<HasilJalan> 
     const w = new Worker(new URL('./sparqlWorker.ts', import.meta.url), { type: 'module' });
     h = await jalankanDi(w, { type: 'run', code: kode, setup: c.setup ?? '', ref: c.ref, checks: c.sqlChecks ?? [], inferensi: c.inferensi }, 10000, () => {});
     w.terminate();
+  } else if (c.lang === 'rust') {
+    const w = new Worker('/runner/rs-worker.js');
+    h = await jalankanDi(w, { type: 'run', code: kode, tests: c.tests ?? '', forbid: c.forbid ?? [] }, 60000, () => {});
+    w.terminate();
   } else if (c.lang === 'r') {
     h = await jalankanR(kode, c.tests ?? '', termuat.r ? 45000 : 240000);
   } else {
@@ -136,4 +142,5 @@ export const pesanMemuat = (lang: string) => ({
   python: 'Memuat Python 3.14 (Pyodide) — sekali per sesi',
   r: 'Memuat R (webR, ±20 MB) — sekali per sesi, bisa 30–90 detik',
   sql: 'Memuat SQLite WASM',
+  rust: 'Mengompilasi di Rust Playground (play.rust-lang.org), biasanya 3–10 detik',
 } as Record<string, string>)[lang];

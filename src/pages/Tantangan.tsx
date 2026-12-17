@@ -2,7 +2,7 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, ArrowRight, BookOpen, Check, Lightbulb, Lock, Play, RotateCcw, Terminal, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, Lightbulb, Lock, Play, RotateCcw, Sparkles, Terminal, X } from 'lucide-react';
 import { useBelajar } from '../lib/belajar';
 import { jalankan, panaskan, pesanMemuat, termuat, type HasilJalan } from '../lib/runner';
 import { useUmpan } from '../components/umpan';
@@ -17,7 +17,7 @@ import { Editor } from '../components/Editor';
 import { DataGraf } from '../components/DataGraf';
 import { Materi } from '../components/Materi';
 import { LEVEL, MODUL_PER_ID, pelajaranBerikut } from '../../shared/modul/index.ts';
-import { ATURAN_PER_KODE, labelAturan } from '../../shared/modul/pep8.ts';
+import { ATURAN_PER_KODE, labelAturan, type Aturan } from '../../shared/modul/pep8.ts';
 import { ReplaySimulasi, VizHasil } from '../components/Visual';
 import { AngkaNaik, Kosong, Label, LencanaTier, Tab, TeksKaya, Tombol, cx, pegas } from '../components/ui';
 import { persen } from '../lib/format';
@@ -104,7 +104,7 @@ export function Tantangan() {
           {cerita && c.kesulitan ? (
             <div className="mb-2 flex flex-wrap items-center gap-2"><LencanaKesulitan k={c.kesulitan} /><Label warna="aksen"><IkonSaga id={cerita.kisah} className="size-4" />{saga?.judul} · Bab {cerita.bab}</Label><Label>{BAHASA[c.lang]}</Label><Label>{GAYA[cerita.gaya].label}</Label><Label>±{c.minutes} menit</Label></div>
           ) : mdl ? (
-            <div className="mb-2 flex flex-wrap items-center gap-2"><Label warna="aksen">Level {mdl.level} · {LEVEL[mdl.level].nama}</Label><Label>{mdl.judul} · {c.modul!.urut}/{mdl.pelajaran.length}</Label><Label>{BAHASA[c.lang]}</Label><Label>±{c.minutes} menit</Label></div>
+            <div className="mb-2 flex flex-wrap items-center gap-2"><Label warna="aksen">Level {mdl.level} · {LEVEL[mdl.level].nama}</Label><Label>{mdl.judul} · {c.modul!.urut}/{mdl.pelajaran.length}</Label>{c.modul?.tugas && <Label warna="biru">Tugas modul</Label>}<Label>{BAHASA[c.lang]}</Label><Label>±{c.minutes} menit</Label></div>
           ) : (
             <div className="mb-2 flex flex-wrap items-center gap-2"><LencanaTier tier={c.tier} /><Label warna="aksen">{BAHASA[c.lang]}</Label><Label>{JALUR[c.track]}</Label><Label>±{c.minutes} menit</Label></div>
           )}
@@ -137,7 +137,7 @@ export function Tantangan() {
             <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }} className={cx('pt-4 leading-relaxed text-stone-700', modeBaca ? 'mx-auto max-w-4xl text-[16px]' : 'text-[15px]')}>
               {tab === 'materi' && c.materi && (<>
                 <p className="mb-6 flex items-center gap-2 rounded-2xl bg-stone-50 px-4 py-2.5 text-sm text-stone-500"><BookOpen className="size-4 shrink-0 text-aksen-500" />Mode baca: fokus pada materi. Editor kode dan instruksi latihan muncul di tab <b className="text-stone-700">Latihan</b>.</p>
-                <Materi blok={c.materi} />
+                <Materi blok={c.materi} bahasa={c.lang} />
                 <div className="mt-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-aksen-100 bg-aksen-50/60 p-4">
                   <div><div className="font-bold text-stone-900">Selesai membaca?</div><div className="text-sm text-stone-600">Lanjutkan ke latihan untuk mempraktikkan materi ini.</div></div>
                   <Tombol ikon={<ArrowRight className="size-4" />} onClick={keLatihan}>Lanjut ke latihan</Tombol>
@@ -147,11 +147,11 @@ export function Tantangan() {
               {tab === 'tugas' && !cerita && (<>
                 <p className="mb-4 rounded-2xl border-l-4 border-aksen-500 bg-aksen-50/70 px-4 py-3 font-medium text-stone-800"><TeksKaya teks={c.kasus} /></p>
                 {c.brief.map((b, i) => <p key={i} className="mb-3"><TeksKaya teks={b} /></p>)}
-                {!!c.forbid?.length && <p className="mt-2 text-xs text-stone-500">Mode from-scratch: import {c.forbid.map((f) => <code key={f} className="kode-inline mr-1">{f}</code>)} akan ditolak.</p>}
+                {!!c.forbid?.length && <p className="mt-2 text-xs text-stone-500">{c.lang === 'rust' ? 'Latihan ini tidak boleh memakai:' : 'Mode from-scratch: import'} {c.forbid.map((f) => <code key={f} className="kode-inline mr-1">{f}</code>)}{c.lang === 'rust' ? '' : ' akan ditolak.'}</p>}
                 {!!c.panduan?.length && (
                   <div className="mt-6 border-t border-stone-100 pt-5">
                     <h3 className="mb-3 flex items-center gap-2 text-base font-extrabold text-stone-900"><span className="grid size-7 place-items-center rounded-lg bg-aksen-100 text-aksen-700"><Lightbulb className="size-4" /></span>Panduan langkah demi langkah</h3>
-                    <Materi blok={c.panduan} />
+                    <Materi blok={c.panduan} bahasa={c.lang} />
                   </div>
                 )}
               </>)}
@@ -222,7 +222,7 @@ export function Tantangan() {
               </motion.div>
             )}
           </AnimatePresence>
-          {hasil && <Hasil hasil={hasil} rincian={rincian} maks={poinMaks(c)} />}
+          {hasil && <Hasil hasil={hasil} rincian={rincian} maks={poinMaks(c)} rapikan={ubahKode} />}
         </div>}
       </div>
       {mdl ? (
@@ -236,7 +236,7 @@ export function Tantangan() {
   );
 }
 
-function Hasil({ hasil, rincian, maks }: { hasil: HasilJalan; rincian: RincianSkor | null; maks: number }) {
+function Hasil({ hasil, rincian, maks, rapikan }: { hasil: HasilJalan; rincian: RincianSkor | null; maks: number; rapikan?: (kode: string) => void }) {
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={pegas} className="space-y-3">
       {rincian && (
@@ -267,9 +267,11 @@ function Hasil({ hasil, rincian, maks }: { hasil: HasilJalan; rincian: RincianSk
       {!!hasil.lint?.length && (
         <div className="kartu p-4"><div className="mb-2 text-sm font-bold text-stone-800">Catatan kualitas kode ({hasil.lint.length})</div>
           <ul className="space-y-1 font-mono text-xs text-stone-600">{hasil.lint.slice(0, 20).map((l, i) => {
-            const a = ATURAN_PER_KODE[l.code];
+            const a = ATURAN_PER_KODE[l.code] ?? (l.code.startsWith('clippy::') ? { url: `https://rust-lang.github.io/rust-clippy/master/index.html#${l.code.slice(8)}`, sumber: 'Clippy', bagian: '' } as Aturan : undefined);
             return <li key={i} className="flex flex-wrap items-center gap-x-1.5">L{l.line} <b className="text-aksen-700">{l.code}</b> {l.msg}{a && <a href={a.url} target="_blank" rel="noreferrer" className="font-sans font-semibold text-emerald-700 hover:underline">· {labelAturan(a)} {a.sumber === 'PEP 8' ? a.bagian.split(' › ').pop() : ''}</a>}</li>;
-          })}</ul></div>
+          })}</ul>
+          {hasil.rapi && rapikan && <div className="mt-3"><Tombol varian="lembut" ikon={<Sparkles className="size-4" />} onClick={() => rapikan(hasil.rapi!)}>Rapikan dengan rustfmt</Tombol></div>}
+        </div>
       )}
       {hasil.table && (
         <div className="kartu overflow-x-auto p-2"><table className="w-full text-sm"><thead><tr>{hasil.table.columns.map((k) => <th key={k} className="px-3 py-2 text-left text-xs font-semibold text-stone-500">{k}</th>)}</tr></thead>
@@ -310,6 +312,7 @@ function PanelCerita({ c }: { c: DataTantangan }) {
           ))}
         </ol>
         {c.lang === 'sql' && <p className="mt-3 text-xs text-stone-500">Hasil query-mu dibandingkan dengan hasil query referensi (kolom & baris).</p>}
+        {c.lang === 'rust' && <p className="mt-3 text-xs text-stone-500">Kode Rust dikompilasi dan dijalankan di <a href="https://play.rust-lang.org" target="_blank" rel="noreferrer" className="font-semibold text-aksen-600">Rust Playground</a> resmi (stable, edisi 2021), lalu diperiksa Clippy dan rustfmt. Jangan menulis data pribadi di kode. Tidak perlu menulis <code className="kode-inline">fn main</code>: Tempa menyediakannya untuk menjalankan tes.</p>}
         {c.lang === 'sparql' && <p className="mt-3 text-xs text-stone-500">Hasil kueri SPARQL-mu dibandingkan dengan hasil kueri referensi (jumlah kolom, isi baris{/\bORDER\s+BY\b/i.test(c.ref) ? ', dan urutan' : ''}). Nama variabel bebas.</p>}
       </motion.div>
     </div>

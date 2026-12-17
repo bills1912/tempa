@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import { Bot, Coins, Flag, Flame, KeyRound, Package, Pause, Play, RotateCcw, Waves, DoorClosed } from 'lucide-react';
 import type { SimRun } from '../lib/runner';
 import { useTampilan, warnaKanvas } from '../lib/tema';
-import { BAHASA, DAFTAR_TIER, TANTANGAN, poinMaks, type Bahasa } from '../../shared/kurikulum/index.ts';
+import { BAHASA, BAHASA_KURIKULUM, DAFTAR_TIER, TANTANGAN, poinMaks } from '../../shared/kurikulum/index.ts';
 import { aktivitasHarian, statistikBahasa, tanggal, type Progres } from '../../shared/progres.ts';
 import { Segmen, cx, pegas } from './ui';
 
@@ -148,7 +148,7 @@ function VizKanvas({ viz }: { viz: unknown }) {
 
 /** Tangga tier per bahasa — anak tangga terisi bertahap dengan animasi pegas. */
 export function TanggaTier({ progres }: { progres: Progres }) {
-  const daftar = Object.keys(BAHASA) as Bahasa[];
+  const daftar = BAHASA_KURIKULUM;
   return (
     <div className="grid grid-cols-4 gap-3">
       {daftar.map((l, kol) => {

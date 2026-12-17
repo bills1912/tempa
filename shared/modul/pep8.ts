@@ -4,7 +4,7 @@
  * kutipan diambil apa adanya dari teks aslinya. Aturan yang bukan PEP 8 diberi sumbernya sendiri.
  */
 export type Aturan = {
-  sumber: 'PEP 8' | 'pyflakes' | 'flake8-bugbear' | 'flake8-builtins' | 'Bandit' | 'pep8-naming' | 'Konvensi';
+  sumber: 'PEP 8' | 'pyflakes' | 'flake8-bugbear' | 'flake8-builtins' | 'Bandit' | 'pep8-naming' | 'Konvensi' | 'Rust Style Guide' | 'Clippy' | 'rustc' | 'rustfmt';
   nomor?: string;
   bagian: string;
   kutipan?: string;
@@ -53,9 +53,42 @@ export const ATURAN: Record<string, Aturan> = {
   hasil_dibuang: { sumber: 'Konvensi', bagian: 'Hasil operasi tidak disimpan', arti: 'Bukan aturan PEP 8. Kebanyakan metode pandas mengembalikan objek baru; memanggilnya tanpa menyimpan hasil tidak mengubah apa pun.', url: 'https://pandas.pydata.org/docs/user_guide/copy_on_write.html' },
 };
 
+const SG = 'https://doc.rust-lang.org/style-guide/';
+const CL = 'https://rust-lang.github.io/rust-clippy/master/index.html#';
+const clippy = (nama: string, bagian: string, arti: string): Aturan => ({ sumber: 'Clippy', bagian, arti, kode: ['clippy::' + nama], url: CL + nama });
+
+/** Gaya penulisan Rust: Rust Style Guide (resmi), lint rustc, dan Clippy. */
+export const ATURAN_RUST: Record<string, Aturan> = {
+  rs_rustfmt: { sumber: 'rustfmt', bagian: 'Format otomatis', arti: 'rustfmt adalah alat resmi yang menerapkan Rust Style Guide secara otomatis. Jalankan `cargo fmt` (atau tombol "Rapikan dengan rustfmt" di Tempa) sebelum commit; di proyek Rust hampir semua tim mewajibkannya.', kode: ['rustfmt'], url: 'https://github.com/rust-lang/rustfmt' },
+  rs_indentasi: { sumber: 'Rust Style Guide', bagian: 'Indentation and line width', kutipan: 'Each level of indentation must be 4 spaces (that is, all indentation outside of string literals and comments must be a multiple of 4).', arti: 'Setiap tingkat indentasi 4 spasi, bukan tab.', url: SG + '#indentation-and-line-width' },
+  rs_lebar: { sumber: 'Rust Style Guide', bagian: 'Indentation and line width', kutipan: 'The maximum width for a line is 100 characters.', arti: 'Satu baris maksimal 100 karakter; rustfmt memecah baris yang lebih panjang.', url: SG + '#indentation-and-line-width' },
+  rs_koma: { sumber: 'Rust Style Guide', bagian: 'Trailing commas', kutipan: 'In comma-separated lists of any kind, use a trailing comma when followed by a newline', arti: 'Bila daftar dipecah ke beberapa baris, beri koma juga setelah elemen terakhir.', url: SG + '#trailing-commas' },
+  rs_baris_kosong: { sumber: 'Rust Style Guide', bagian: 'Blank lines', kutipan: 'Separate items and statements by either zero or one blank lines (i.e., one or two newlines).', arti: 'Antar-item (fungsi, struct) cukup satu baris kosong, tidak lebih. Berbeda dengan Python yang memakai dua.', url: SG + '#blank-lines' },
+  rs_nama_tipe: { sumber: 'Rust Style Guide', bagian: 'Names', kutipan: 'Types shall be `UpperCamelCase`, Enum variants shall be `UpperCamelCase`,', arti: 'Nama struct, enum, trait, dan varian enum memakai UpperCamelCase: `DataResponden`, `StatusDokumen::Selesai`.', kode: ['non_camel_case_types'], url: SG + 'advice.html#names' },
+  rs_nama_fungsi: { sumber: 'Rust Style Guide', bagian: 'Names', kutipan: 'Function and method names shall be `snake_case`, Local variables shall be `snake_case`,', arti: 'Fungsi, metode, variabel, dan field memakai snake_case. Compiler sendiri memberi peringatan `non_snake_case` bila dilanggar.', kode: ['non_snake_case'], url: SG + 'advice.html#names' },
+  rs_konstanta: { sumber: 'Rust Style Guide', bagian: 'Names', kutipan: 'Constants (`const`s and immutable `static`s) shall be `SCREAMING_SNAKE_CASE`.', arti: 'Konstanta ditulis HURUF_BESAR dengan garis bawah: `const BATAS_LANSIA: u32 = 65;`.', kode: ['non_upper_case_globals'], url: SG + 'advice.html#names' },
+  rs_needless_return: clippy('needless_return', 'return yang tidak perlu', 'Di akhir fungsi, tulis ekspresinya saja tanpa `return` dan tanpa titik koma. `return` dipakai untuk keluar lebih awal.'),
+  rs_ptr_arg: clippy('ptr_arg', 'Parameter &String / &Vec', 'Terima `&str` alih-alih `&String`, dan `&[T]` alih-alih `&Vec<T>`. Fungsi jadi bisa menerima lebih banyak jenis masukan tanpa biaya tambahan.'),
+  rs_len_zero: clippy('len_zero', 'Cek kosong dengan len', 'Tulis `v.is_empty()`, bukan `v.len() == 0`.'),
+  rs_needless_range_loop: clippy('needless_range_loop', 'Loop indeks yang tidak perlu', 'Daripada `for i in 0..v.len() { v[i] }`, iterasi langsung: `for x in &v` atau `for (i, x) in v.iter().enumerate()`.'),
+  rs_redundant_clone: clippy('redundant_clone', 'clone yang tidak perlu', '`.clone()` menyalin data di memori. Hapus bila nilai aslinya memang tidak dipakai lagi.'),
+  rs_clone_on_copy: clippy('clone_on_copy', 'clone pada tipe Copy', 'Tipe kecil seperti `i32`, `f64`, `bool`, `char` otomatis tersalin; `.clone()` tidak diperlukan.'),
+  rs_bool_comparison: clippy('bool_comparison', 'Membandingkan dengan true/false', 'Tulis `if aktif`, bukan `if aktif == true`.'),
+  rs_needless_borrow: clippy('needless_borrow', 'Referensi yang tidak perlu', 'Tanda `&` tambahan pada nilai yang sudah berupa referensi tidak diperlukan.'),
+  rs_single_char: clippy('single_char_pattern', 'Pola satu karakter', 'Untuk mencari satu karakter, pakai literal char `\',\'` alih-alih string `","`; lebih cepat.'),
+  rs_manual_range: clippy('manual_range_contains', 'Cek rentang manual', 'Tulis `(15..65).contains(&umur)` alih-alih `umur >= 15 && umur < 65`.'),
+  rs_collapsible_else_if: clippy('collapsible_else_if', 'else { if } bersarang', 'Gabungkan menjadi `else if` agar indentasi tidak bertambah.'),
+  rs_new_without_default: clippy('new_without_default', 'new() tanpa Default', 'Bila struct punya `fn new()` tanpa argumen, implementasikan juga trait `Default`.'),
+  rs_useless_vec: clippy('useless_vec', 'vec! yang tidak perlu', 'Bila data tidak perlu bertambah, pakai array `[1, 2, 3]` alih-alih `vec![1, 2, 3]`.'),
+  rs_multiple_of: clippy('manual_is_multiple_of', 'Cek habis dibagi', 'Untuk bilangan tanpa tanda (`u32`, `u64`, …), tulis `n.is_multiple_of(3)` alih-alih `n % 3 == 0`. Maksudnya lebih jelas dan aman untuk pembagi 0.'),
+  rs_unwrap: { sumber: 'Konvensi', bagian: 'unwrap di kode produksi', arti: '`unwrap()` membuat program panic bila nilainya `None`/`Err`. Boleh di contoh dan tes; di kode produksi tangani dengan `match`, `if let`, `?`, atau `unwrap_or`.', url: 'https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html' },
+};
+
 /** Kode lint (dari hasil runner) → aturan, untuk menautkan catatan kualitas kode ke rujukannya. */
 export const ATURAN_PER_KODE: Record<string, Aturan> = Object.fromEntries(
-  Object.values(ATURAN).flatMap((a) => (a.kode ?? []).map((k) => [k, a] as const)),
+  [...Object.values(ATURAN), ...Object.values(ATURAN_RUST)].flatMap((a) => (a.kode ?? []).map((k) => [k, a] as const)),
 );
 
-export const labelAturan = (a: Aturan) => (a.sumber === 'PEP 8' ? `PEP 8 §${a.nomor}` : a.sumber === 'Konvensi' ? 'Konvensi' : a.sumber);
+export const labelAturan = (a: Aturan) => (a.sumber === 'PEP 8' ? `PEP 8 §${a.nomor}` : a.sumber);
+
+export const SEMUA_ATURAN: Record<string, Aturan> = { ...ATURAN, ...ATURAN_RUST };

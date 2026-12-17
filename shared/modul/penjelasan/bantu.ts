@@ -22,3 +22,4 @@ export const tabel = (kolom: string[], ...baris: string[][]): BlokMateri => ({ t
 export const contoh = (...baris: [string, string][]): BlokMateri => ({ t: 'tabel', kolom: ['Masukan', 'Hasil yang diharapkan'], baris });
 export const tujuan = (...item: string[]): BlokMateri[] => [h('Yang akan kamu kuasai'), poin(...item)];
 export const ringkasan = (...item: string[]): BlokMateri[] => [h('Ringkasan'), poin(...item)];
+export const gaya = (aturan: string[], teks: string, buruk?: string, baik?: string): BlokMateri => ({ t: 'pep8', aturan, teks, buruk, baik });

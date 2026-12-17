@@ -1,5 +1,5 @@
 /** Tipe data kurikulum — dipakai bersama oleh server (validasi) dan tampilan. */
-export type Bahasa = 'python' | 'javascript' | 'r' | 'sql' | 'sparql';
+export type Bahasa = 'python' | 'javascript' | 'r' | 'sql' | 'sparql' | 'rust';
 export type Jalur = 'fondasi' | 'data' | 'ml' | 'dl' | 'cv' | 'pr' | 'ai' | 'sim' | 'graf';
 export type Tier = 1 | 2 | 3 | 4 | 5;
 
@@ -40,7 +40,7 @@ export type Tantangan = {
   /** Modul Belajar: panduan langkah demi langkah di tab Latihan */
   panduan?: BlokMateri[];
   /** Modul Belajar: letak pelajaran (id modul & urutan di dalamnya) */
-  modul?: { id: string; urut: number };
+  modul?: { id: string; urut: number; tugas?: boolean };
 };
 
 /** Blok materi Modul Belajar. Teks mendukung [[kode]] dan **tebal**. */

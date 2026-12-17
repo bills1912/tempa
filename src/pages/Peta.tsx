@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { BookOpen, CheckCircle2, Clock, Layers } from 'lucide-react';
 import { useBelajar } from '../lib/belajar';
-import { BAHASA, DAFTAR_TIER, JALUR, POIN, TANTANGAN, TIER, poinMaks, type Bahasa, type Jalur } from '../../shared/kurikulum/index.ts';
+import { BAHASA, BAHASA_KURIKULUM, DAFTAR_TIER, JALUR, POIN, TANTANGAN, TIER, poinMaks, type Bahasa, type Jalur } from '../../shared/kurikulum/index.ts';
 import { penguasaanJalur } from '../../shared/progres.ts';
 import { JudulHalaman, LencanaTier, Segmen, cx, pegas } from '../components/ui';
 import { PetaCerita } from './PetaCerita';
@@ -45,7 +45,7 @@ function PetaTier() {
     <div>
       <p className="mb-4 text-sm text-stone-500">Hijau = dikuasai (≥ 90%), berwarna = sebagian, garis putus-putus = rekomendasi tier awalmu (Tier {mulai}).</p>
       <div className="mb-6">
-        <Segmen id="peta-bahasa" nilai={bahasa} ubah={setBahasa} opsi={[{ nilai: 'semua', label: 'Semua bahasa' }, ...(Object.keys(BAHASA) as Bahasa[]).map((l) => ({ nilai: l, label: BAHASA[l], jumlah: TANTANGAN.filter((c) => c.lang === l).length }))]} />
+        <Segmen id="peta-bahasa" nilai={bahasa} ubah={setBahasa} opsi={[{ nilai: 'semua', label: 'Semua bahasa' }, ...BAHASA_KURIKULUM.map((l) => ({ nilai: l, label: BAHASA[l], jumlah: TANTANGAN.filter((c) => c.lang === l).length }))]} />
       </div>
       <div className="hidden grid-cols-[12rem_repeat(5,minmax(0,1fr))] gap-3 pb-3 lg:grid">
         <div />

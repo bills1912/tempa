@@ -44,5 +44,7 @@ export const JALUR: Record<Jalur, string> = {
   graf: 'Graph database & KG',
 };
 
-export const BAHASA: Record<Bahasa, string> = { python: 'Python', javascript: 'JavaScript', r: 'R', sql: 'SQL', sparql: 'SPARQL' };
+export const BAHASA: Record<Bahasa, string> = { python: 'Python', javascript: 'JavaScript', r: 'R', sql: 'SQL', sparql: 'SPARQL', rust: 'Rust' };
+/** Bahasa yang punya kurikulum bertier (dipakai statistik, rating, tangga tier). */
+export const BAHASA_KURIKULUM = (Object.keys(BAHASA) as Bahasa[]).filter((l) => TANTANGAN.some((c) => c.lang === l));
 export const DAFTAR_TIER: Tier[] = [1, 2, 3, 4, 5];

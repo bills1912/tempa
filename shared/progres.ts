@@ -134,7 +134,7 @@ export function hitungSkor(c: Tantangan, tes: HasilTes[], jumlahLint: number, pr
   const p = tes.filter((t) => t.ok).length;
   const lulus = n ? p / n : 0;
   const fPetunjuk = Math.max(0.55, 1 - 0.15 * (progres.petunjuk[c.id] ?? 0));
-  const pakaiLint = c.lang === 'python' || (c.lang === 'javascript' && !c.sim);
+  const pakaiLint = c.lang === 'python' || c.lang === 'rust' || (c.lang === 'javascript' && !c.sim);
   const fKualitas = 1 - Math.min(0.2, 0.03 * (pakaiLint ? jumlahLint : 0));
   const fSolusi = progres.solusiDibuka[c.id] ? 0.3 : 1;
   return { n, p, lulus, fPetunjuk, fKualitas, fSolusi, skor: Math.round(poinMaks(c) * lulus * lulus * fPetunjuk * fKualitas * fSolusi) };

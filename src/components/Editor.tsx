@@ -8,6 +8,7 @@ import { StreamLanguage, HighlightStyle, syntaxHighlighting } from '@codemirror/
 import { r } from '@codemirror/legacy-modes/mode/r';
 import { turtle } from '@codemirror/legacy-modes/mode/turtle';
 import { sparql } from '@codemirror/legacy-modes/mode/sparql';
+import { rust } from '@codemirror/legacy-modes/mode/rust';
 import { tags as t } from '@lezer/highlight';
 import type { Bahasa } from '../../shared/kurikulum/index.ts';
 
@@ -31,7 +32,7 @@ const sorot = HighlightStyle.define([
   { tag: [t.propertyName], color: '#e7c6ff' },
   { tag: [t.operator, t.punctuation], color: '#b7bdc8' },
 ]);
-const BAHASA_CM = { python: () => python(), javascript: () => javascript(), sql: () => sql(), r: () => StreamLanguage.define(r), turtle: () => StreamLanguage.define(turtle), sparql: () => StreamLanguage.define(sparql) };
+const BAHASA_CM = { python: () => python(), javascript: () => javascript(), sql: () => sql(), r: () => StreamLanguage.define(r), turtle: () => StreamLanguage.define(turtle), sparql: () => StreamLanguage.define(sparql), rust: () => StreamLanguage.define(rust) };
 export type BahasaEditor = Bahasa | 'turtle' | 'sparql';
 
 export function Editor({ nilai, ubah, bahasa, jalankan, tinggi }: { nilai: string; ubah: (v: string) => void; bahasa: BahasaEditor; jalankan: () => void; tinggi?: string }) {
@@ -42,7 +43,7 @@ export function Editor({ nilai, ubah, bahasa, jalankan, tinggi }: { nilai: strin
   return (
     <div className={`${tinggi ?? 'h-[min(62vh,580px)] min-h-[340px]'} overflow-hidden rounded-[20px] shadow-melayang ring-1 ring-arang-800`}>
       <CodeMirror value={nilai} onChange={ubah} extensions={ekstensi} theme="none" height="100%" className="gulir-gelap h-full"
-        basicSetup={{ tabSize: bahasa === 'python' ? 4 : 2, foldGutter: false, highlightActiveLine: true, autocompletion: true, bracketMatching: true, closeBrackets: true }}
+        basicSetup={{ tabSize: bahasa === 'python' || bahasa === 'rust' ? 4 : 2, foldGutter: false, highlightActiveLine: true, autocompletion: true, bracketMatching: true, closeBrackets: true }}
         aria-label="Editor kode" />
     </div>
   );

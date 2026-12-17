@@ -3,11 +3,29 @@ import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { AlertTriangle, Check, ExternalLink, Info, X } from 'lucide-react';
 import type { BlokMateri } from '../../shared/kurikulum/tipe.ts';
-import { ATURAN, labelAturan, type Aturan } from '../../shared/modul/pep8.ts';
+import { SEMUA_ATURAN, labelAturan, type Aturan } from '../../shared/modul/pep8.ts';
 import { TeksKaya, cx } from './ui';
 
 const KATA = 'False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield';
 const POLA_PY = new RegExp(String.raw`("""[\s\S]*?"""|'''[\s\S]*?'''|[rbfRBF]{0,2}"(?:[^"\\\n]|\\.)*"|[rbfRBF]{0,2}'(?:[^'\\\n]|\\.)*')|(#[^\n]*)|(@[\w.]+)|\b(${KATA})\b|\b(print|len|range|sum|min|max|abs|round|sorted|zip|enumerate|isinstance|float|int|str|list|dict|set|tuple|self)\b|\b(\d+(?:\.\d+)?(?:e-?\d+)?)\b|(\b[A-Za-z_]\w*(?=\())`, 'g');
+
+const KATA_RS = 'as|async|await|break|const|continue|crate|dyn|else|enum|extern|false|fn|for|if|impl|in|let|loop|match|mod|move|mut|pub|ref|return|self|Self|static|struct|super|trait|true|type|unsafe|use|where|while';
+const POLA_RS = new RegExp(String.raw`("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)')|(\/\/[^\n]*)|(#!?\[[^\]]*\])|\b(${KATA_RS})\b|('[a-z_]\w*\b)|\b(\w+!)|\b(\d[\d_]*(?:\.\d+)?(?:[eE]-?\d+)?(?:[iuf](?:8|16|32|64|128|size))?)\b|\b([A-Z]\w*)\b|(\b[a-z_]\w*(?=\())`, 'g');
+
+function warnaiRs(baris: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  let akhir = 0, k = 0;
+  for (const m of baris.matchAll(POLA_RS)) {
+    if (m.index! > akhir) out.push(baris.slice(akhir, m.index));
+    const [teks, str, kom, atr, kata, umur, makro, angka, tipe, fungsi] = m;
+    const kelas = str ? 'text-[#a7d98a]' : kom ? 'italic text-[#7b8394]' : atr ? 'text-[#e7c6ff]' : kata ? 'font-semibold text-[var(--a-300)]'
+      : umur ? 'text-[#f9a8d4]' : makro ? 'text-[#7cc7ff]' : angka ? 'text-[#f7c873]' : tipe ? 'text-[#ffd08a]' : fungsi ? 'text-[#93e1d8]' : '';
+    out.push(<span key={k++} className={kelas}>{teks}</span>);
+    akhir = m.index! + teks.length;
+  }
+  if (akhir < baris.length) out.push(baris.slice(akhir));
+  return out;
+}
 
 function warnaiPy(baris: string): ReactNode[] {
   const out: ReactNode[] = [];
@@ -24,7 +42,7 @@ function warnaiPy(baris: string): ReactNode[] {
   return out;
 }
 
-export function KodePython({ kode, judul, className }: { kode: string; judul?: string; className?: string }) {
+export function KodePython({ kode, judul, className, bahasa }: { kode: string; judul?: string; className?: string; bahasa?: string }) {
   const baris = kode.replace(/\n$/, '').split('\n');
   return (
     <div className={cx('permukaan-gelap overflow-hidden rounded-2xl bg-arang-900 ring-1 ring-arang-800', className)}>
@@ -33,7 +51,7 @@ export function KodePython({ kode, judul, className }: { kode: string; judul?: s
         {baris.map((b, i) => (
           <div key={i} className="flex pr-4">
             <span className="w-9 shrink-0 select-none pr-3 text-right text-[#5b6372]">{i + 1}</span>
-            <span className="whitespace-pre">{b ? warnaiPy(b) : ' '}</span>
+            <span className="whitespace-pre">{b ? (bahasa === 'rust' ? warnaiRs(b) : warnaiPy(b)) : ' '}</span>
           </div>
         ))}
       </div>
@@ -60,26 +78,26 @@ export function KartuAturan({ a }: { a: Aturan }) {
   );
 }
 
-function Blok({ b }: { b: BlokMateri }) {
+function Blok({ b, bahasa }: { b: BlokMateri; bahasa?: string }) {
   switch (b.t) {
     case 'h': return <h3 className="pt-1 text-base font-extrabold text-stone-900">{b.teks}</h3>;
     case 'p': return <p><TeksKaya teks={b.teks} /></p>;
     case 'poin': return <ul className="space-y-1.5">{b.item.map((x, i) => <li key={i} className="flex gap-2.5"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-aksen-500" /><span><TeksKaya teks={x} /></span></li>)}</ul>;
     case 'kode': return (
       <div>
-        <KodePython kode={b.kode} judul={b.judul} />
+        <KodePython kode={b.kode} judul={b.judul} bahasa={bahasa} />
         {b.catatan && <p className="mt-1.5 px-1 text-[13px] text-stone-500"><TeksKaya teks={b.catatan} /></p>}
       </div>
     );
     case 'pep8': return (
       <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3.5">
-        <div className="mb-1.5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-emerald-700"><span className="rounded-md bg-emerald-600 px-1.5 py-0.5 text-[10px] text-white">PEP 8</span> Gaya penulisan</div>
+        <div className="mb-1.5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-emerald-700"><span className="rounded-md bg-emerald-600 px-1.5 py-0.5 text-[10px] text-white">{bahasa === 'rust' ? 'Gaya Rust' : 'PEP 8'}</span> Gaya penulisan</div>
         <p className="text-[14px]"><TeksKaya teks={b.teks} /></p>
-        {!!b.aturan?.length && <div className="mt-3 space-y-2">{b.aturan.map((id) => ATURAN[id] && <KartuAturan key={id} a={ATURAN[id]} />)}</div>}
+        {!!b.aturan?.length && <div className="mt-3 space-y-2">{b.aturan.map((id) => SEMUA_ATURAN[id] && <KartuAturan key={id} a={SEMUA_ATURAN[id]} />)}</div>}
         {(b.buruk || b.baik) && (
           <div className="mt-3 grid gap-2 lg:grid-cols-2">
-            {b.buruk && <div><div className="mb-1 flex items-center gap-1 text-xs font-bold text-rose-600"><X className="size-3.5" /> Hindari</div><KodePython kode={b.buruk} className="ring-rose-400/40" /></div>}
-            {b.baik && <div><div className="mb-1 flex items-center gap-1 text-xs font-bold text-emerald-700"><Check className="size-3.5" /> Lebih baik</div><KodePython kode={b.baik} className="ring-emerald-400/40" /></div>}
+            {b.buruk && <div><div className="mb-1 flex items-center gap-1 text-xs font-bold text-rose-600"><X className="size-3.5" /> Hindari</div><KodePython kode={b.buruk} className="ring-rose-400/40" bahasa={bahasa} /></div>}
+            {b.baik && <div><div className="mb-1 flex items-center gap-1 text-xs font-bold text-emerald-700"><Check className="size-3.5" /> Lebih baik</div><KodePython kode={b.baik} className="ring-emerald-400/40" bahasa={bahasa} /></div>}
           </div>
         )}
       </div>
@@ -102,11 +120,11 @@ function Blok({ b }: { b: BlokMateri }) {
   }
 }
 
-export function Materi({ blok }: { blok: BlokMateri[] }) {
+export function Materi({ blok, bahasa }: { blok: BlokMateri[]; bahasa?: string }) {
   return (
     <div className="space-y-4">
       {blok.map((b, i) => (
-        <motion.div key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.04, 0.3) }}><Blok b={b} /></motion.div>
+        <motion.div key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.04, 0.3) }}><Blok b={b} bahasa={bahasa} /></motion.div>
       ))}
     </div>
   );

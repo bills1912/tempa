@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { motion } from 'motion/react';
 import { Flame, Search, Users } from 'lucide-react';
 import { api } from '../lib/api';
-import { BAHASA, type Bahasa } from '../../shared/kurikulum/index.ts';
+import { BAHASA, BAHASA_KURIKULUM, type Bahasa } from '../../shared/kurikulum/index.ts';
 import { AngkaNaik, Avatar, JudulHalaman, Kosong, Label, Masukan, bertahap, muncul } from '../components/ui';
 import { fmt, relatif } from '../lib/format';
 
@@ -27,7 +27,7 @@ export function Tim() {
         <motion.div variants={bertahap(0.04)} initial="hidden" animate="show" className="kartu overflow-x-auto">
           <table className="w-full text-sm">
             <thead><tr className="text-left text-xs text-stone-500"><th className="px-5 py-3 font-semibold">#</th><th className="px-3 py-3 font-semibold">Anggota</th><th className="px-3 py-3 text-right font-semibold">Rating</th><th className="px-3 py-3 text-right font-semibold">Dikuasai</th>
-              {(Object.keys(BAHASA) as Bahasa[]).map((l) => <th key={l} className="px-3 py-3 text-right font-semibold">{BAHASA[l]}</th>)}<th className="px-3 py-3 text-right font-semibold">7 hari</th><th className="px-5 py-3 font-semibold">Terakhir</th></tr></thead>
+              {BAHASA_KURIKULUM.map((l) => <th key={l} className="px-3 py-3 text-right font-semibold">{BAHASA[l]}</th>)}<th className="px-3 py-3 text-right font-semibold">7 hari</th><th className="px-5 py-3 font-semibold">Terakhir</th></tr></thead>
             <tbody>
               {data.map((a, i) => (
                 <motion.tr key={a.id} variants={muncul} className="border-t border-stone-100 hover:bg-aksen-50/40">
@@ -35,7 +35,7 @@ export function Tim() {
                   <td className="px-3 py-3"><div className="flex items-center gap-3"><Avatar nama={a.nama} /><div><div className="font-semibold">{a.nama}</div><div className="text-xs text-stone-400">@{a.username} · {a.peran}</div></div></div></td>
                   <td className="px-3 py-3 text-right font-extrabold text-aksen-600 angka">{fmt(a.rating)}</td>
                   <td className="px-3 py-3 text-right angka">{a.dikuasai}/{a.total}</td>
-                  {(Object.keys(BAHASA) as Bahasa[]).map((l) => <td key={l} className="px-3 py-3 text-right angka">{a.bahasa[l]}%</td>)}
+                  {BAHASA_KURIKULUM.map((l) => <td key={l} className="px-3 py-3 text-right angka">{a.bahasa[l]}%</td>)}
                   <td className="px-3 py-3 text-right angka">{a.menit7}m {a.beruntun > 1 && <Label warna="aksen"><Flame className="size-3" />{a.beruntun}</Label>}</td>
                   <td className="whitespace-nowrap px-5 py-3 text-xs text-stone-500">{relatif(a.terakhir)}</td>
                 </motion.tr>

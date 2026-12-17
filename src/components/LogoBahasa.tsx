@@ -1,5 +1,5 @@
 /** Logo resmi bahasa pemrograman (ikon CC0 dari Simple Icons). */
-import { siJavascript, siPython, siR, siSemanticweb, siSqlite } from 'simple-icons';
+import { siJavascript, siPython, siR, siRust, siSemanticweb, siSqlite } from 'simple-icons';
 import type { Bahasa } from '../../shared/kurikulum/tipe.ts';
 import { cx } from './ui';
 
@@ -9,6 +9,7 @@ const IKON: Record<Bahasa, { path: string; hex: string; teks: string }> = {
   r: { path: siR.path, hex: '#276DC3', teks: '#ffffff' },
   sql: { path: siSqlite.path, hex: '#003B57', teks: '#9fd8ff' },
   sparql: { path: siSemanticweb.path, hex: '#005A9C', teks: '#ffffff' },
+  rust: { path: siRust.path, hex: '#CE422B', teks: '#ffffff' },
 };
 
 export const warnaBahasa = (b: Bahasa) => IKON[b].hex;

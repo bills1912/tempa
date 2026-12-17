@@ -10,19 +10,39 @@ export const LEVEL: Record<Level, { nama: string; ringkas: string }> = {
   5: { nama: 'Industri', ringkas: 'Model dari nol, deep learning, deteksi objek, dan kode produksi.' },
 };
 
-export type Modul = { id: string; bahasa: Bahasa; level: Level; judul: string; ringkas: string; pelajaran: Tantangan[] };
+/** Ringkasan level khusus bahasa (bawaan: Python di LEVEL). */
+export const LEVEL_BAHASA: Partial<Record<Bahasa, Record<Level, string>>> = {
+  rust: {
+    1: 'Sintaks, variabel, tipe, fungsi, kontrol alur, ownership & borrowing.',
+    2: 'Struct, enum, pattern matching, Option/Result, koleksi & iterator.',
+    3: 'Trait, generik, error handling rapi, lifetime, smart pointer, modul.',
+    4: 'Konkurensi aman: thread, channel, Arc/Mutex, dan performa.',
+    5: 'Penerapan: Rust untuk data science dan pengembangan web.',
+  },
+};
+export const ringkasLevel = (b: Bahasa, l: Level) => LEVEL_BAHASA[b]?.[l] ?? LEVEL[l].ringkas;
 
-export type Masukan = Omit<Tantangan, 'lang' | 'mode' | 'tier' | 'modul' | 'konsep' | 'standar'> & { konsep?: string[]; standar?: string[]; materi: BlokMateri[] };
+/** Soal pilihan ganda untuk Ujian Modul. */
+export type Soal = { tanya: string; kode?: string; opsi: string[]; jawab: number; alasan: string };
+
+export type Modul = { id: string; bahasa: Bahasa; level: Level; judul: string; ringkas: string; pelajaran: Tantangan[]; ujian?: Soal[] };
+
+export type Masukan = Omit<Tantangan, 'lang' | 'mode' | 'tier' | 'modul' | 'konsep' | 'standar'> & { konsep?: string[]; standar?: string[]; materi: BlokMateri[]; tugas?: boolean };
 
 /** Satu modul berisi beberapa pelajaran; setiap pelajaran = materi + latihan bertes. */
 export type Pelajaran = Omit<Masukan, 'track'>;
 
-export function modul(m: { id: string; bahasa: Bahasa; level: Level; track: Jalur; judul: string; ringkas: string }, daftar: Omit<Masukan, 'track'>[]): Modul {
+const STANDAR: Partial<Record<Bahasa, string[]>> = {
+  python: ['Semua tes lulus', 'Nol catatan PEP 8 (lint)'],
+  rust: ['Semua tes lulus', 'Nol peringatan Clippy & compiler', 'Format sesuai rustfmt'],
+};
+
+export function modul(m: { id: string; bahasa: Bahasa; level: Level; track: Jalur; judul: string; ringkas: string; ujian?: Soal[] }, daftar: Omit<Masukan, 'track'>[]): Modul {
   return {
-    id: m.id, bahasa: m.bahasa, level: m.level, judul: m.judul, ringkas: m.ringkas,
-    pelajaran: daftar.map((p, i) => ({
-      konsep: [], standar: ['Semua tes lulus', 'Nol catatan PEP 8 (lint)'], ...p,
-      lang: m.bahasa, track: m.track, tier: m.level, mode: 'modul' as const, modul: { id: m.id, urut: i + 1 },
+    id: m.id, bahasa: m.bahasa, level: m.level, judul: m.judul, ringkas: m.ringkas, ujian: m.ujian,
+    pelajaran: daftar.map(({ tugas, ...p }, i) => ({
+      konsep: [], standar: STANDAR[m.bahasa] ?? ['Semua tes lulus'], ...p,
+      lang: m.bahasa, track: m.track, tier: m.level, mode: 'modul' as const, modul: { id: m.id, urut: i + 1, tugas },
     })),
   };
 }

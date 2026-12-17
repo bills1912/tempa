@@ -49,6 +49,7 @@ const CSP_WORKER: Record<string, string> = {
   '/runner/sim-worker.js': "default-src 'none'; script-src 'self' 'unsafe-eval'; connect-src 'none'",
   '/runner/py-worker.js': `default-src 'none'; script-src ${JSD} 'unsafe-eval' 'wasm-unsafe-eval'; connect-src ${JSD}`,
   '/runner/sql-worker.js': `default-src 'none'; script-src ${JSD} 'wasm-unsafe-eval'; connect-src ${JSD}`,
+  '/runner/rs-worker.js': "default-src 'none'; script-src 'self'; connect-src https://play.rust-lang.org",
 };
 let cspSandboxR = "default-src 'none'";
 const fileSandbox = path.join(DIST, 'r-sandbox.html');

@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { motion } from 'motion/react';
 import { Award, CheckCircle2 } from 'lucide-react';
 import { useBelajar } from '../lib/belajar';
-import { BAHASA, DAFTAR_TIER, PER_ID, POIN, TIER, type Bahasa } from '../../shared/kurikulum/index.ts';
+import { BAHASA, BAHASA_KURIKULUM, DAFTAR_TIER, PER_ID, POIN, TIER } from '../../shared/kurikulum/index.ts';
 import { ratingTempa, statistikBahasa, statistikTier } from '../../shared/progres.ts';
 import { AngkaNaik, Bilah, JudulHalaman, LencanaTier, bertahap, cx, muncul } from '../components/ui';
 import { fmt, waktu } from '../lib/format';
@@ -17,7 +17,7 @@ export function Skor() {
         <motion.div variants={muncul} className="kartu p-6">
           <h2 className="mb-4 text-lg font-extrabold">Per bahasa</h2>
           <div className="space-y-4">
-            {(Object.keys(BAHASA) as Bahasa[]).map((l) => {
+            {BAHASA_KURIKULUM.map((l) => {
               const s = statistikBahasa(progres, l);
               return (
                 <div key={l}>

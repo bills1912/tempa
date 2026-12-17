@@ -1,16 +1,20 @@
 /** Daftar Modul Belajar per bahasa. Python lengkap Pemula–Industri; bahasa lain menyusul. */
 import type { Bahasa, Tantangan } from '../kurikulum/tipe.ts';
-import { LEVEL, type Level, type Modul } from './tipe.ts';
+import { LEVEL, ringkasLevel, type Level, type Modul, type Soal } from './tipe.ts';
 import { PY_PEMULA } from './python-1.ts';
 import { PY_NUMPY, PY_PANDAS } from './python-2.ts';
 import { PY_EDA } from './python-3.ts';
 import { PY_SKLEARN } from './python-4.ts';
 import { PY_DARI_NOL, PY_INDUSTRI } from './python-5.ts';
 import { PENJELASAN } from './penjelasan/index.ts';
+import { RS_FONDASI } from './rust-1.ts';
+import { RS_KEPEMILIKAN } from './rust-2.ts';
+import { RS_TIPE } from './rust-3.ts';
+import { RS_KOLEKSI } from './rust-4.ts';
 
-export { LEVEL, type Level, type Modul };
+export { LEVEL, ringkasLevel, type Level, type Modul, type Soal };
 
-export const MODUL: Modul[] = [PY_PEMULA, PY_NUMPY, PY_PANDAS, PY_EDA, PY_SKLEARN, PY_DARI_NOL, PY_INDUSTRI];
+export const MODUL: Modul[] = [PY_PEMULA, PY_NUMPY, PY_PANDAS, PY_EDA, PY_SKLEARN, PY_DARI_NOL, PY_INDUSTRI, RS_FONDASI, RS_KEPEMILIKAN, RS_TIPE, RS_KOLEKSI];
 
 for (const m of MODUL) {
   for (const p of m.pelajaran) {

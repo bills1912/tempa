@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowRight, CalendarCheck, Flame, GraduationCap, Medal, Target, Timer } from 'lucide-react';
 import { KURSUS, pelajaranKursus } from '../../shared/akademi/index.ts';
 import { useBelajar } from '../lib/belajar';
-import { BAHASA, JALUR, TANTANGAN, TIER, poinMaks, type Bahasa } from '../../shared/kurikulum/index.ts';
+import { BAHASA, BAHASA_KURIKULUM, JALUR, TANTANGAN, TIER, poinMaks } from '../../shared/kurikulum/index.ts';
 import { hariBeruntun, menitMingguIni, ratingTempa, rekomendasi, statistikBahasa, statistikTier, sudahDikuasai } from '../../shared/progres.ts';
 import { AngkaNaik, Bilah, Kartu, LencanaTier, bertahap, muncul, pegas } from '../components/ui';
 import { KalenderAktivitas, TanggaTier } from '../components/Visual';
@@ -92,7 +92,7 @@ export function Beranda({ pengguna }: { pengguna: Pengguna }) {
           <h2 className="text-lg font-extrabold text-stone-900">Penguasaan per bahasa</h2>
           <p className="mt-0.5 text-xs text-stone-500">Arsiran = bagian yang "berkarat" karena lama tidak latihan (kebugaran meluruh setengah tiap 30 hari).</p>
           <div className="mt-5 space-y-4">
-            {(Object.keys(BAHASA) as Bahasa[]).map((l) => {
+            {BAHASA_KURIKULUM.map((l) => {
               const s = statistikBahasa(progres, l);
               return (
                 <div key={l} className="grid grid-cols-[7rem_1fr_3rem] items-center gap-3 text-sm">
