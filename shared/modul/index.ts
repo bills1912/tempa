@@ -19,6 +19,10 @@ import { RS_WEB } from './rust-9.ts';
 import { MATERI_2 } from './rust-materi-2.ts';
 import { MATERI_3 } from './rust-materi-3.ts';
 import { MATERI_4 } from './rust-materi-4.ts';
+import { DALAM_1 } from './rust-dalam-1.ts';
+
+/** Penjelasan mendalam tambahan: disisipkan sebelum Ringkasan pelajaran. */
+const DALAM_RUST: Record<string, Tantangan['materi']> = { ...DALAM_1 };
 
 const MATERI_RUST: Record<string, Tantangan['materi']> = { ...MATERI_2, ...MATERI_3, ...MATERI_4 };
 
@@ -29,6 +33,11 @@ export const MODUL: Modul[] = [PY_PEMULA, PY_NUMPY, PY_PANDAS, PY_EDA, PY_SKLEAR
 for (const m of MODUL) {
   for (const p of m.pelajaran) {
     if (MATERI_RUST[p.id]) p.materi = MATERI_RUST[p.id];
+    const dalam = DALAM_RUST[p.id];
+    if (dalam?.length && p.materi) {
+      const i = p.materi.findLastIndex((b) => b.t === 'h' && b.teks === 'Ringkasan');
+      p.materi = i < 0 ? [...p.materi, ...dalam] : [...p.materi.slice(0, i), ...dalam, ...p.materi.slice(i)];
+    }
     const x = PENJELASAN[p.id];
     if (!x) continue;
     p.materi = [...x.awal, ...(p.materi ?? []), ...(x.akhir ?? [])];

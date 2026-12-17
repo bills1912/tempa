@@ -6,7 +6,7 @@ export function tanpaKomentar(kode: string): string {
     .replace(/"(?:\\.|[^"\\])*"/g, '""');
 }
 
-const AWAL_ITEM = /^(?:pub(?:\([^)]*\))?\s+)?(?:fn|struct|enum|impl|trait|use|const|static|mod|type|macro_rules!|#!?\[|extern|unsafe\s+impl)\b|^#!?\[/;
+const AWAL_ITEM = /^(?:pub(?:\([^)]*\))?\s+)?(?:fn|struct|enum|impl|trait|use|const|static|mod|type|macro_rules!|thread_local!|#!?\[|extern|unsafe\s+impl)\b|^#!?\[/;
 
 /** Ubah potongan contoh materi menjadi program utuh: item (fn, struct, use, ...) tetap di luar,
  *  pernyataan dibungkus ke dalam fn main. Bila sudah ada fn main, dibiarkan apa adanya. */
