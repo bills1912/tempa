@@ -11,10 +11,12 @@ import { RS_FONDASI } from './rust-1.ts';
 import { RS_KEPEMILIKAN } from './rust-2.ts';
 import { RS_TIPE } from './rust-3.ts';
 import { RS_KOLEKSI } from './rust-4.ts';
+import { RS_TRAIT } from './rust-5.ts';
+import { RS_LANJUT } from './rust-6.ts';
 
 export { LEVEL, ringkasLevel, type Level, type Modul, type Soal };
 
-export const MODUL: Modul[] = [PY_PEMULA, PY_NUMPY, PY_PANDAS, PY_EDA, PY_SKLEARN, PY_DARI_NOL, PY_INDUSTRI, RS_FONDASI, RS_KEPEMILIKAN, RS_TIPE, RS_KOLEKSI];
+export const MODUL: Modul[] = [PY_PEMULA, PY_NUMPY, PY_PANDAS, PY_EDA, PY_SKLEARN, PY_DARI_NOL, PY_INDUSTRI, RS_FONDASI, RS_KEPEMILIKAN, RS_TIPE, RS_KOLEKSI, RS_TRAIT, RS_LANJUT];
 
 for (const m of MODUL) {
   for (const p of m.pelajaran) {
