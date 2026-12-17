@@ -73,7 +73,7 @@ export function Skor() {
                   return (
                     <motion.tr key={`${a.id}${a.t}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: Math.min(0.4, k * 0.02) }} className="border-t border-stone-100 first:border-t-0 hover:bg-aksen-50/40">
                       <td className="whitespace-nowrap px-6 py-2.5 text-stone-500">{waktu(a.t)}</td>
-                      <td className="px-3 py-2.5"><Link to={`/tantangan/${c.id}`} className="font-semibold text-stone-800 hover:text-aksen-700">{c.title}</Link> <span className="text-xs text-stone-400">{BAHASA[c.lang]}{c.mode === 'cerita' ? ' · Mode Cerita' : ''}</span></td>
+                      <td className="px-3 py-2.5"><Link to={c.mode === 'modul' ? `/modul/${c.id}` : `/tantangan/${c.id}`} className="font-semibold text-stone-800 hover:text-aksen-700">{c.title}</Link> <span className="text-xs text-stone-400">{BAHASA[c.lang]}{c.mode === 'cerita' ? ' · Mode Cerita' : c.mode === 'modul' ? ' · Modul Belajar' : ''}</span></td>
                       <td className="px-3 py-2.5 text-right angka">{a.p === a.n ? <CheckCircle2 className="inline size-4 text-emerald-500" /> : `${a.p}/${a.n}`}</td>
                       <td className="px-6 py-2.5 text-right font-bold angka">{a.s}</td>
                     </motion.tr>

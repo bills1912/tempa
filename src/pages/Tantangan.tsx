@@ -15,11 +15,13 @@ const Adegan = lazy(() => import('../adegan'));
 import { hitungSkor, statistikTier, type RincianSkor } from '../../shared/progres.ts';
 import { Editor } from '../components/Editor';
 import { DataGraf } from '../components/DataGraf';
+import { Materi } from '../components/Materi';
+import { LEVEL, MODUL_PER_ID, pelajaranBerikut } from '../../shared/modul/index.ts';
 import { ReplaySimulasi, VizHasil } from '../components/Visual';
 import { AngkaNaik, Kosong, Label, LencanaTier, Tab, TeksKaya, Tombol, cx, pegas } from '../components/ui';
 import { persen } from '../lib/format';
 
-type TabNama = 'tugas' | 'konsep' | 'standar' | 'petunjuk' | 'solusi';
+type TabNama = 'materi' | 'tugas' | 'konsep' | 'standar' | 'petunjuk' | 'solusi';
 const kunciDraf = (id: string) => `tempa:draf:${id}`;
 
 export function Tantangan() {
@@ -42,7 +44,7 @@ export function Tantangan() {
     if (!c) return;
     let draf: string | null = null;
     try { draf = localStorage.getItem(kunciDraf(c.id)); } catch { /* */ }
-    setKode(draf ?? c.starter); setHasil(null); setRincian(null); setTab('tugas'); setStatus('');
+    setKode(draf ?? c.starter); setHasil(null); setRincian(null); setTab(c.mode === 'modul' ? 'materi' : 'tugas'); setStatus('');
     panaskan(c.lang);
   }, [c]);
 
@@ -76,7 +78,7 @@ export function Tantangan() {
     if (lulusPenuh && (pertamaLulus || naik)) rayakan({ jenis: 'lulus', judul: c.title, skor: r.skor, maks: poinMaks(c), tier: c.tier });
     else if (naik && r.skor > 0 && progres.perayaan.rekor) rayakan({ jenis: 'rekor', judul: c.title, skor: r.skor, sebelumnya: sebelum?.s ?? 0 });
     else if (!naik && lulusPenuh) beritahu('sukses', 'Semua tes lulus — skor terbaikmu tetap.');
-    if (c.mode !== 'cerita' && !tierSebelum && statistikTier(setelah, c.tier).sertifikat) rayakan({ jenis: 'tier', judul: c.title, tier: c.tier });
+    if (c.mode !== 'cerita' && c.mode !== 'modul' && !tierSebelum && statistikTier(setelah, c.tier).sertifikat) rayakan({ jenis: 'tier', judul: c.title, tier: c.tier });
   }, [c, proses, progres, ubah, rayakan, beritahu]);
 
   if (!c) return <Kosong ikon={<X className="size-7" />} judul="Tantangan tidak ditemukan" aksi={<Link to="/peta"><Tombol>Ke peta skill</Tombol></Link>} />;
@@ -87,14 +89,19 @@ export function Tantangan() {
   const saga = cerita ? SAGA.find((s) => s.id === cerita.kisah) : undefined;
   const babBerikut = cerita ? KISAH.filter((k) => k.cerita?.kisah === cerita.kisah && k.cerita.bab > cerita.bab).sort((a, b) => a.cerita!.bab - b.cerita!.bab)[0] : undefined;
   const lulusSemua = !!rincian && rincian.n > 0 && rincian.p === rincian.n;
+  const mdl = c.mode === 'modul' && c.modul ? MODUL_PER_ID.get(c.modul.id) : undefined;
+  const berikut = mdl ? pelajaranBerikut(c.id) : undefined;
+  const kembali = cerita ? { ke: '/peta?mode=cerita', label: 'Mode Cerita' } : mdl ? { ke: `/modul?bahasa=${c.lang}`, label: 'Modul Belajar' } : { ke: '/peta', label: 'Peta skill' };
 
   return (
     <div>
-      <Link to={cerita ? '/peta?mode=cerita' : '/peta'} className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-stone-500 hover:text-stone-800"><ArrowLeft className="size-4" /> {cerita ? 'Mode Cerita' : 'Peta skill'}</Link>
+      <Link to={kembali.ke} className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-stone-500 hover:text-stone-800"><ArrowLeft className="size-4" /> {kembali.label}</Link>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           {cerita && c.kesulitan ? (
             <div className="mb-2 flex flex-wrap items-center gap-2"><LencanaKesulitan k={c.kesulitan} /><Label warna="aksen"><IkonSaga id={cerita.kisah} className="size-4" />{saga?.judul} · Bab {cerita.bab}</Label><Label>{BAHASA[c.lang]}</Label><Label>{GAYA[cerita.gaya].label}</Label><Label>±{c.minutes} menit</Label></div>
+          ) : mdl ? (
+            <div className="mb-2 flex flex-wrap items-center gap-2"><Label warna="aksen">Level {mdl.level} · {LEVEL[mdl.level].nama}</Label><Label>{mdl.judul} · {c.modul!.urut}/{mdl.pelajaran.length}</Label><Label>{BAHASA[c.lang]}</Label><Label>±{c.minutes} menit</Label></div>
           ) : (
             <div className="mb-2 flex flex-wrap items-center gap-2"><LencanaTier tier={c.tier} /><Label warna="aksen">{BAHASA[c.lang]}</Label><Label>{JALUR[c.track]}</Label><Label>±{c.minutes} menit</Label></div>
           )}
@@ -116,12 +123,19 @@ export function Tantangan() {
         )}
         <div className="kartu p-5">
           <Tab id="tab-tantangan" nilai={tab} ubah={setTab} opsi={[
-            { nilai: 'tugas', label: cerita ? 'Cerita & misi' : 'Tugas' }, { nilai: 'konsep', label: cerita ? 'Konsep' : 'Konsep terkini' }, { nilai: 'standar', label: cerita ? 'Kriteria' : 'Standar industri' },
+            ...(mdl ? [{ nilai: 'materi' as const, label: 'Materi' }] : []),
+            { nilai: 'tugas', label: cerita ? 'Cerita & misi' : mdl ? 'Latihan' : 'Tugas' },
+            ...(c.konsep.length ? [{ nilai: 'konsep' as const, label: cerita ? 'Konsep' : 'Konsep terkini' }] : []),
+            { nilai: 'standar', label: cerita ? 'Kriteria' : mdl ? 'Kriteria' : 'Standar industri' },
             { nilai: 'petunjuk', label: <span className="flex items-center gap-1">Petunjuk {petunjuk > 0 && <span className="rounded bg-amber-100 px-1 text-[10px] text-amber-800">{petunjuk}</span>}</span> },
             { nilai: 'solusi', label: 'Solusi' },
           ]} />
           <AnimatePresence mode="wait">
             <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }} className="pt-4 text-[15px] leading-relaxed text-stone-700">
+              {tab === 'materi' && c.materi && (<>
+                <Materi blok={c.materi} />
+                <div className="mt-5 flex justify-end"><Tombol varian="lembut" ikon={<ArrowRight className="size-4" />} onClick={() => setTab('tugas')}>Lanjut ke latihan</Tombol></div>
+              </>)}
               {tab === 'tugas' && cerita && <PanelCerita c={c} />}
               {tab === 'tugas' && !cerita && (<>
                 <p className="mb-4 rounded-2xl border-l-4 border-aksen-500 bg-aksen-50/70 px-4 py-3 font-medium text-stone-800"><TeksKaya teks={c.kasus} /></p>
@@ -186,10 +200,21 @@ export function Tantangan() {
               </motion.div>
             )}
           </AnimatePresence>
+          <AnimatePresence>
+            {mdl && lulusSemua && (
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={pegas} className="kartu flex flex-wrap items-center gap-3 border-emerald-200 bg-emerald-50/60 p-4">
+                <span className="grid size-10 place-items-center rounded-2xl bg-emerald-500 text-white"><Check className="size-5" strokeWidth={3} /></span>
+                <div className="min-w-0 flex-1"><div className="font-bold text-stone-900">Pelajaran selesai!</div><div className="text-sm text-stone-600">{berikut ? <>Berikutnya: {berikut.title}</> : 'Kamu menuntaskan seluruh jalur modul bahasa ini.'}</div></div>
+                {berikut ? <Link to={`/modul/${berikut.id}`}><Tombol ikon={<ArrowRight className="size-4" />}>Lanjut</Tombol></Link> : <Link to={kembali.ke}><Tombol varian="kedua">Kembali ke modul</Tombol></Link>}
+              </motion.div>
+            )}
+          </AnimatePresence>
           {hasil && <Hasil hasil={hasil} rincian={rincian} maks={poinMaks(c)} />}
         </div>
       </div>
-      {cerita ? (
+      {mdl ? (
+        <p className="mt-8 text-center text-xs text-stone-400">{berikut ? <>Pelajaran berikutnya: <Link to={`/modul/${berikut.id}`} className="font-semibold text-aksen-600">{berikut.title}</Link> · </> : null}<Link to={kembali.ke} className="font-semibold text-aksen-600">Semua modul {BAHASA[c.lang]}</Link></p>
+      ) : cerita ? (
         <p className="mt-8 text-center text-xs text-stone-400">{babBerikut ? <>Bab berikutnya: <Link to={`/tantangan/${babBerikut.id}`} className="font-semibold text-aksen-600">{babBerikut.title}</Link> · </> : null}<Link to="/peta?mode=cerita" className="font-semibold text-aksen-600">Semua saga Mode Cerita</Link></p>
       ) : (
         <p className="mt-8 text-center text-xs text-stone-400">Tier lain: {DAFTAR_TIER.map((t) => `T${t}`).join(' · ')} — lihat <Link to="/peta" className="font-semibold text-aksen-600">Peta skill</Link></p>

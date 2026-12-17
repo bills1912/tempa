@@ -4,13 +4,14 @@ import { useKunciGulir } from '../lib/kunciGulir';
 import { useGulirRute } from '../lib/gulirRute';
 import { NavLink, useLocation, useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { BellRinging, BookOpenText, ChartLineUp, Compass, GearSix, GraduationCap, House, Medal, UsersThree } from '@phosphor-icons/react';
+import { BellRinging, BookOpenText, Books, ChartLineUp, Compass, GearSix, GraduationCap, House, Medal, UsersThree } from '@phosphor-icons/react';
 import { ChevronsLeft, CloudCheck, CloudOff, CornerDownLeft, Loader2, LogOut, Menu, Search, Timer, X } from 'lucide-react';
 import { api } from '../lib/api';
 import { useBelajar } from '../lib/belajar';
 import { useDetik, useFitur } from '../lib/hooks';
 import type { Pengguna } from '../lib/types';
 import { BAHASA, JALUR, KESULITAN, KISAH, TANTANGAN } from '../../shared/kurikulum/index.ts';
+import { LEVEL, PELAJARAN_MODUL } from '../../shared/modul/index.ts';
 import { Avatar, LencanaTier, cx, pegas } from './ui';
 import { Kredit } from './Kredit';
 import { Logo } from './Logo';
@@ -22,6 +23,7 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
   const MENU = useMemo(() => [
     { ke: '/', label: 'Beranda', ikon: House },
     { ke: '/peta', label: 'Peta Skill', ikon: Compass, fitur: 'peta' },
+    { ke: '/modul', label: 'Modul Belajar', ikon: Books, fitur: 'modul' },
     { ke: '/akademi', label: 'Akademi', ikon: GraduationCap, fitur: 'akademi' },
     { ke: '/penempatan', label: 'Tes Penempatan', ikon: Medal, fitur: 'penempatan' },
     { ke: '/skor', label: 'Skor & Riwayat', ikon: ChartLineUp, fitur: 'skor' },
@@ -157,12 +159,13 @@ function CariCepat({ buka, tutup }: { buka: boolean; tutup: () => void }) {
   const [q, setQ] = useState('');
   const [pilih, setPilih] = useState(0);
   const nav = useNavigate();
+  const fitur = useFitur();
   const hasil = useMemo(() => {
     const k = q.trim().toLowerCase();
-    return [...TANTANGAN, ...KISAH].filter((c) => !k || [c.title, c.kasus, BAHASA[c.lang], JALUR[c.track], c.mode === 'cerita' ? `cerita ${KESULITAN[c.kesulitan!].nama}` : `t${c.tier}`].join(' ').toLowerCase().includes(k)).slice(0, 8);
-  }, [q]);
+    return [...TANTANGAN, ...KISAH, ...(fitur('modul') ? PELAJARAN_MODUL : [])].filter((c) => !k || [c.title, c.kasus, BAHASA[c.lang], JALUR[c.track], c.mode === 'cerita' ? `cerita ${KESULITAN[c.kesulitan!].nama}` : c.mode === 'modul' ? `modul ${LEVEL[c.tier].nama}` : `t${c.tier}`].join(' ').toLowerCase().includes(k)).slice(0, 8);
+  }, [q, fitur]);
   useEffect(() => { if (buka) { setQ(''); setPilih(0); } }, [buka]);
-  const pergi = (id: string) => { tutup(); nav(`/tantangan/${id}`); };
+  const pergi = (id: string) => { tutup(); nav(PELAJARAN_MODUL.some((p) => p.id === id) ? `/modul/${id}` : `/tantangan/${id}`); };
   return (
     <AnimatePresence>
       {buka && (
@@ -186,7 +189,7 @@ function CariCepat({ buka, tutup }: { buka: boolean; tutup: () => void }) {
                   <button onMouseEnter={() => setPilih(i)} onClick={() => pergi(c.id)} className="relative flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left">
                     {pilih === i && <motion.span layoutId="cari-pilih" transition={pegas} className="absolute inset-0 rounded-2xl bg-aksen-50" />}
                     <LencanaTier tier={c.tier} className="relative" />
-                    <span className="relative min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-stone-800">{c.title}</span><span className="block text-xs text-stone-400">{BAHASA[c.lang]} · {c.mode === 'cerita' ? `Mode Cerita · ${KESULITAN[c.kesulitan!].nama}` : JALUR[c.track]}</span></span>
+                    <span className="relative min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-stone-800">{c.title}</span><span className="block text-xs text-stone-400">{BAHASA[c.lang]} · {c.mode === 'cerita' ? `Mode Cerita · ${KESULITAN[c.kesulitan!].nama}` : c.mode === 'modul' ? `Modul · Level ${c.tier} ${LEVEL[c.tier].nama}` : JALUR[c.track]}</span></span>
                     {pilih === i && <CornerDownLeft className="relative size-4 text-aksen-500" />}
                   </button>
                 </li>

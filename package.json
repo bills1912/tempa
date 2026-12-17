@@ -1,6 +1,6 @@
 {
   "name": "tempa",
-  "version": "2.8.2",
+  "version": "2.9.0",
   "private": true,
   "type": "module",
   "description": "Tempa — bengkel skill coding from scratch bertier untuk Data Science, ML, CV, dan AI Engineering",
@@ -15,7 +15,8 @@
     "start": "node --experimental-strip-types --disable-warning=ExperimentalWarning server/index.ts",
     "typecheck": "tsc -b",
     "test:akademi": "node --experimental-strip-types --disable-warning=ExperimentalWarning test/uji_akademi.ts",
-    "test:graf": "node --experimental-strip-types --disable-warning=ExperimentalWarning test/uji_graf.ts"
+    "test:graf": "node --experimental-strip-types --disable-warning=ExperimentalWarning test/uji_graf.ts",
+    "test:modul": "node --experimental-strip-types --disable-warning=ExperimentalWarning test/ekspor_modul.ts && python3 test/uji_modul.py"
   },
   "author": "Bill Van Ricardo Zalukhu (https://github.com/bills1912)",
   "license": "SEE LICENSE IN LICENSE",
@@ -49,6 +50,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.3",
+    "simple-icons": "^16.41.0",
     "three": "^0.187.0"
   },
   "devDependencies": {

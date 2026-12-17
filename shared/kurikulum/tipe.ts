@@ -29,13 +29,27 @@ export type Tantangan = {
   /** SPARQL: aktifkan inferensi RDFS pada data */
   inferensi?: boolean;
   sqlChecks?: { name: string; re: string }[];
-  /** Mode Cerita (modul game/soal cerita, terpisah dari kurikulum bertier) */
-  mode?: 'cerita';
+  /** Mode Cerita (soal cerita) atau Modul Belajar (materi + latihan berjenjang) — keduanya di luar kurikulum bertier */
+  mode?: 'cerita' | 'modul';
   kesulitan?: Kesulitan;
   cerita?: Cerita;
   /** Adegan 3D interaktif di atas panel misi (lihat src/adegan/) */
   adegan?: Adegan;
+  /** Modul Belajar: materi yang dibaca sebelum latihan */
+  materi?: BlokMateri[];
+  /** Modul Belajar: letak pelajaran (id modul & urutan di dalamnya) */
+  modul?: { id: string; urut: number };
 };
+
+/** Blok materi Modul Belajar. Teks mendukung [[kode]] dan **tebal**. */
+export type BlokMateri =
+  | { t: 'h'; teks: string }
+  | { t: 'p'; teks: string }
+  | { t: 'poin'; item: string[] }
+  | { t: 'kode'; kode: string; judul?: string; catatan?: string }
+  | { t: 'pep8'; teks: string; buruk?: string; baik?: string }
+  | { t: 'tabel'; kolom: string[]; baris: string[][] }
+  | { t: 'info'; teks: string };
 
 export type Adegan = 'bengkel-diagnosa' | 'bengkel-busi' | 'bengkel-pengapian' | 'bengkel-ecu' | 'detektif-lineup';
 

@@ -20,6 +20,7 @@ const Pengaturan = lazy(() => import('./pages/Pengaturan').then((m) => ({ defaul
 const Tim = lazy(() => import('./pages/Tim').then((m) => ({ default: m.Tim })));
 import { Panduan } from './pages/Panduan';
 const Akademi = lazy(() => import('./pages/Akademi').then((m) => ({ default: m.Akademi })));
+const Modul = lazy(() => import('./pages/Modul').then((m) => ({ default: m.Modul })));
 const Pelajaran = lazy(() => import('./pages/Pelajaran').then((m) => ({ default: m.Pelajaran })));
 
 export default function App() {
@@ -57,6 +58,8 @@ function Isi({ pengguna }: { pengguna: Pengguna }) {
           <Route path="/" element={<Beranda pengguna={pengguna} />} />
           <Route path="/peta" element={<Fitur kode="peta"><Peta /></Fitur>} />
           <Route path="/tantangan/:id" element={<Fitur kode="peta"><Tantangan /></Fitur>} />
+          <Route path="/modul" element={<Fitur kode="modul"><Modul /></Fitur>} />
+          <Route path="/modul/:id" element={<Fitur kode="modul"><Tantangan /></Fitur>} />
           <Route path="/akademi" element={<Fitur kode="akademi"><Akademi /></Fitur>} />
           <Route path="/akademi/:id" element={<Fitur kode="akademi"><Pelajaran /></Fitur>} />
           <Route path="/penempatan" element={<Fitur kode="penempatan"><Penempatan /></Fitur>} />

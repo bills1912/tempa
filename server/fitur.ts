@@ -9,6 +9,7 @@ import { buatKendali, type DefFitur } from './kendaliFitur.ts';
 
 const KATALOG: DefFitur[] = [
   { grup: 'Belajar', kode: 'peta', nama: 'Peta Skill & tantangan', keterangan: 'Menu Peta Skill dan halaman tantangan coding.' },
+  { grup: 'Belajar', kode: 'modul', nama: 'Modul Belajar', keterangan: 'Jalur materi + latihan per bahasa, Pemula sampai Industri.' },
   { grup: 'Belajar', kode: 'akademi', nama: 'Akademi', keterangan: 'Pelajaran bertahap sebelum tantangan.' },
   { grup: 'Belajar', kode: 'penempatan', nama: 'Tes Penempatan' },
   { grup: 'Belajar', kode: 'skor', nama: 'Skor & Riwayat' },

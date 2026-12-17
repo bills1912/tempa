@@ -1,0 +1,86 @@
+/** Renderer materi Modul Belajar: paragraf, subjudul, poin, blok kode Python bersorot, perbandingan PEP 8, tabel, catatan. */
+import type { ReactNode } from 'react';
+import { motion } from 'motion/react';
+import { Check, Info, X } from 'lucide-react';
+import type { BlokMateri } from '../../shared/kurikulum/tipe.ts';
+import { TeksKaya, cx } from './ui';
+
+const KATA = 'False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield';
+const POLA_PY = new RegExp(String.raw`("""[\s\S]*?"""|'''[\s\S]*?'''|[rbfRBF]{0,2}"(?:[^"\\\n]|\\.)*"|[rbfRBF]{0,2}'(?:[^'\\\n]|\\.)*')|(#[^\n]*)|(@[\w.]+)|\b(${KATA})\b|\b(print|len|range|sum|min|max|abs|round|sorted|zip|enumerate|isinstance|float|int|str|list|dict|set|tuple|self)\b|\b(\d+(?:\.\d+)?(?:e-?\d+)?)\b|(\b[A-Za-z_]\w*(?=\())`, 'g');
+
+function warnaiPy(baris: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  let akhir = 0, k = 0;
+  for (const m of baris.matchAll(POLA_PY)) {
+    if (m.index! > akhir) out.push(baris.slice(akhir, m.index));
+    const [teks, str, kom, dek, kata, bawaan, angka, fungsi] = m;
+    const kelas = str ? 'text-[#a7d98a]' : kom ? 'italic text-[#7b8394]' : dek ? 'text-[#e7c6ff]' : kata ? 'font-semibold text-[var(--a-300)]'
+      : bawaan ? 'text-[#7cc7ff]' : angka ? 'text-[#f7c873]' : fungsi ? 'text-[#ffd08a]' : '';
+    out.push(<span key={k++} className={kelas}>{teks}</span>);
+    akhir = m.index! + teks.length;
+  }
+  if (akhir < baris.length) out.push(baris.slice(akhir));
+  return out;
+}
+
+export function KodePython({ kode, judul, className }: { kode: string; judul?: string; className?: string }) {
+  const baris = kode.replace(/\n$/, '').split('\n');
+  return (
+    <div className={cx('permukaan-gelap overflow-hidden rounded-2xl bg-arang-900 ring-1 ring-arang-800', className)}>
+      {judul && <div className="border-b border-white/10 px-4 py-2 text-xs font-semibold text-stone-400">{judul}</div>}
+      <div className="gulir-gelap overflow-x-auto py-3 font-mono text-[13px] leading-[1.7] text-[#eef0f4]">
+        {baris.map((b, i) => (
+          <div key={i} className="flex pr-4">
+            <span className="w-9 shrink-0 select-none pr-3 text-right text-[#5b6372]">{i + 1}</span>
+            <span className="whitespace-pre">{b ? warnaiPy(b) : ' '}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Blok({ b }: { b: BlokMateri }) {
+  switch (b.t) {
+    case 'h': return <h3 className="pt-1 text-base font-extrabold text-stone-900">{b.teks}</h3>;
+    case 'p': return <p><TeksKaya teks={b.teks} /></p>;
+    case 'poin': return <ul className="space-y-1.5">{b.item.map((x, i) => <li key={i} className="flex gap-2.5"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-aksen-500" /><span><TeksKaya teks={x} /></span></li>)}</ul>;
+    case 'kode': return (
+      <div>
+        <KodePython kode={b.kode} judul={b.judul} />
+        {b.catatan && <p className="mt-1.5 px-1 text-[13px] text-stone-500"><TeksKaya teks={b.catatan} /></p>}
+      </div>
+    );
+    case 'pep8': return (
+      <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3.5">
+        <div className="mb-1.5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-emerald-700"><span className="rounded-md bg-emerald-600 px-1.5 py-0.5 text-[10px] text-white">PEP 8</span> Gaya penulisan</div>
+        <p className="text-[14px]"><TeksKaya teks={b.teks} /></p>
+        {(b.buruk || b.baik) && (
+          <div className="mt-3 grid gap-2 lg:grid-cols-2">
+            {b.buruk && <div><div className="mb-1 flex items-center gap-1 text-xs font-bold text-rose-600"><X className="size-3.5" /> Hindari</div><KodePython kode={b.buruk} className="ring-rose-400/40" /></div>}
+            {b.baik && <div><div className="mb-1 flex items-center gap-1 text-xs font-bold text-emerald-700"><Check className="size-3.5" /> Lebih baik</div><KodePython kode={b.baik} className="ring-emerald-400/40" /></div>}
+          </div>
+        )}
+      </div>
+    );
+    case 'tabel': return (
+      <div className="overflow-x-auto rounded-2xl border border-stone-200">
+        <table className="w-full text-left text-[13.5px]">
+          <thead className="bg-stone-100/80"><tr>{b.kolom.map((k) => <th key={k} className="px-3 py-2 font-bold text-stone-600">{k}</th>)}</tr></thead>
+          <tbody>{b.baris.map((r, i) => <tr key={i} className="border-t border-stone-100">{r.map((c, j) => <td key={j} className="px-3 py-2 align-top text-stone-700"><TeksKaya teks={c} /></td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    );
+    case 'info': return <div className="flex gap-2.5 rounded-2xl bg-sky-50 p-3.5 text-[14px] text-sky-950"><Info className="mt-0.5 size-4 shrink-0 text-sky-600" /><span><TeksKaya teks={b.teks} /></span></div>;
+  }
+}
+
+export function Materi({ blok }: { blok: BlokMateri[] }) {
+  return (
+    <div className="space-y-4">
+      {blok.map((b, i) => (
+        <motion.div key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.04, 0.3) }}><Blok b={b} /></motion.div>
+      ))}
+    </div>
+  );
+}
