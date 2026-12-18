@@ -47,7 +47,7 @@ export function konsep(kode: string): Set<string> {
   const hasil = new Set<string>();
   const didefinisikan = new Set<string>();
   for (const m of k.matchAll(/\b(?:struct|enum|trait|type)\s+([A-Z]\w*)/g)) didefinisikan.add(m[1]);
-  for (const m of k.matchAll(/\b(?:fn)\s+(\w+)/g)) didefinisikan.add(m[1]);
+  for (const m of k.matchAll(/\b(?:fn|mod)\s+(\w+)/g)) didefinisikan.add(m[1]);
   for (const m of k.matchAll(/\b(?:const|static)\s+(?:mut\s+)?([A-Z_][A-Z0-9_]*)/g)) didefinisikan.add(m[1]);
   for (const m of k.matchAll(/\benum\s+\w+[^{]*\{([^}]*)\}/g)) for (const v of m[1].matchAll(/\b([A-Z]\w*)/g)) didefinisikan.add(v[1]);
   for (const kk of KATA_KUNCI) if (new RegExp(`\\b${kk}\\b`).test(k)) hasil.add(kk);
