@@ -34,5 +34,5 @@ Prinsip:
 ## Level 3–5 (menyusul)
 - R11 trait/generic/error/module, R12 lifetime/smart pointer/testing, R13 concurrency, R14 data science, R15 web
 
-Status: modul lama (rust-1.ts … rust-9.ts) dipakai sebagai sumber teks; yang terdaftar di `MODUL` hanya yang sudah dikonversi
+Status: Level 1 (R1–R5) sudah format baru: rust-l1-langkah, rust-l1-fungsi, rust-l1-kondisi, rust-l1-ulang, rust-l1-data. Modul lama rust-2.ts (ownership) dipindah ke Level 2 sementara menunggu konversi.
 plus modul lama Level 2+ yang belum dikonversi.

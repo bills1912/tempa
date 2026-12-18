@@ -13,8 +13,8 @@ export const LEVEL: Record<Level, { nama: string; ringkas: string }> = {
 /** Ringkasan level khusus bahasa (bawaan: Python di LEVEL). */
 export const LEVEL_BAHASA: Partial<Record<Bahasa, Record<Level, string>>> = {
   rust: {
-    1: 'Sintaks, variabel, tipe, fungsi, kontrol alur, ownership & borrowing.',
-    2: 'Struct, enum, pattern matching, Option/Result, koleksi & iterator.',
+    1: 'Benar-benar dari nol: output, variable, angka, function, kondisi, perulangan, tuple, array, dan teks.',
+    2: 'Ownership & borrowing, struct, enum, pattern matching, Option/Result, koleksi & iterator.',
     3: 'Trait, generik, error handling rapi, lifetime, smart pointer, modul.',
     4: 'Konkurensi aman: thread, channel, Arc/Mutex, dan performa.',
     5: 'Penerapan: Rust untuk data science dan pengembangan web.',
