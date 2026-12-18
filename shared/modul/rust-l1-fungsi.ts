@@ -153,7 +153,8 @@ fn main() {
     cetak_judul();
     println!("1. Ani");
     println!("2. Budi");
-}`,
+}
+`,
     ref: R`fn cetak_judul() {
     println!("DAFTAR HADIR");
 }
@@ -282,7 +283,8 @@ fn main() {
 fn main() {
     cetak_stok("Kertas", "25");
     cetak_stok("Tinta");
-}`,
+}
+`,
     ref: R`fn cetak_stok(barang: &str, jumlah: u32) {
     println!("Stok {barang}: {jumlah}");
 }
