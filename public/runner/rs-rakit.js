@@ -66,6 +66,67 @@ macro_rules! tes {
       .replace(/"(?:\\.|[^"\\])*"/g, '""');
   }
 
+  /** Buang komentar, tetapi pertahankan isi string (untuk pola wajib). */
+  function buangKomentar(kode) {
+    let out = '';
+    let i = 0;
+    const n = kode.length;
+    while (i < n) {
+      const c = kode[i];
+      if (c === '"') {
+        let j = i + 1;
+        while (j < n && kode[j] !== '"') { if (kode[j] === '\\') j++; j++; }
+        out += kode.slice(i, j + 1);
+        i = j + 1;
+      } else if (c === '/' && kode[i + 1] === '/') {
+        while (i < n && kode[i] !== '\n') i++;
+      } else if (c === '/' && kode[i + 1] === '*') {
+        const j = kode.indexOf('*/', i + 2);
+        i = j < 0 ? n : j + 2;
+        out += ' ';
+      } else {
+        out += c;
+        i++;
+      }
+    }
+    return out;
+  }
+
+  const rapikanBaris = (t) => String(t || '').replace(/\r/g, '').split('\n').map((b) => b.replace(/\s+$/, '')).join('\n').replace(/\n+$/, '');
+
+  /** Pemeriksaan tambahan di luar tes: pola wajib pada kode dan keluaran fn main. */
+  function cekTambahan(kode, stdout, opsi) {
+    const hasil = [];
+    const bersih = buangKomentar(kode);
+    for (const w of Array.isArray(opsi.wajib) ? opsi.wajib : []) {
+      let ok = false;
+      try { ok = new RegExp(w.re, 'm').test(bersih); } catch { ok = false; }
+      hasil.push({ name: w.pesan, ok, msg: ok ? '' : 'Belum ditemukan di kodemu. Baca lagi instruksinya.' });
+    }
+    if (typeof opsi.keluaran === 'string') {
+      const nama = 'Output program sama persis dengan yang diminta';
+      if (!/\bfn\s+main\s*\(/.test(tanpaKomentar(kode))) {
+        hasil.push({ name: nama, ok: false, msg: 'Tulis programmu di dalam fn main() { ... } agar Tempa bisa menjalankannya.' });
+      } else {
+        const harap = rapikanBaris(opsi.keluaran).split('\n');
+        const dapat = rapikanBaris(stdout).split('\n');
+        let msg = '';
+        for (let i = 0; i < Math.max(harap.length, dapat.length); i++) {
+          if (harap[i] !== dapat[i]) {
+            msg = harap[i] === undefined
+              ? `Ada baris lebih: baris ${i + 1} tercetak "${dapat[i]}", padahal output seharusnya hanya ${harap.length} baris.`
+              : dapat[i] === undefined
+                ? `Output kurang: baris ${i + 1} seharusnya "${harap[i]}", tetapi programmu berhenti di baris ${dapat.length === 1 && dapat[0] === '' ? 0 : dapat.length}.`
+                : `Baris ${i + 1} berbeda.\n  diharapkan: "${harap[i]}"\n  tercetak  : "${dapat[i]}"`;
+            break;
+          }
+        }
+        hasil.push({ name: nama, ok: !msg, msg });
+      }
+    }
+    return hasil;
+  }
+
   function rakit(kode, tes) {
     const adaMain = /\bfn\s+main\s*\(/.test(tanpaKomentar(kode));
     const bersih = kode.replace(/\r\n?/g, '\n').replace(/\bfn\s+main\s*\(/g, 'fn __main_pengguna(');
@@ -158,7 +219,7 @@ macro_rules! tes {
     return 0;
   }
 
-  const api = { KEPALA, HARNESS, tanpaKomentar, rakit, petunjuk, bacaTes, petakanBaris, bersihkanStderr, bacaLint, bandingFormat };
+  const api = { KEPALA, HARNESS, tanpaKomentar, rakit, petunjuk, buangKomentar, cekTambahan, bacaTes, petakanBaris, bersihkanStderr, bacaLint, bandingFormat };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else akar.rakitRust = api;
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -81,6 +81,7 @@ export const ATURAN_RUST: Record<string, Aturan> = {
   rs_new_without_default: clippy('new_without_default', 'new() tanpa Default', 'Bila struct punya `fn new()` tanpa argumen, implementasikan juga trait `Default`.'),
   rs_useless_vec: clippy('useless_vec', 'vec! yang tidak perlu', 'Bila data tidak perlu bertambah, pakai array `[1, 2, 3]` alih-alih `vec![1, 2, 3]`.'),
   rs_multiple_of: clippy('manual_is_multiple_of', 'Cek habis dibagi', 'Untuk bilangan tanpa tanda (`u32`, `u64`, …), tulis `n.is_multiple_of(3)` alih-alih `n % 3 == 0`. Maksudnya lebih jelas dan aman untuk pembagi 0.'),
+  rs_uninlined: clippy('uninlined_format_args', 'Variable langsung di placeholder', 'Tulis `println!("{nama}")`, bukan `println!("{}", nama)`, bila isinya hanya sebuah variable.'),
   rs_unwrap: { sumber: 'Konvensi', bagian: 'unwrap di kode produksi', arti: '`unwrap()` membuat program panic bila nilainya `None`/`Err`. Boleh di contoh dan tes; di kode produksi tangani dengan `match`, `if let`, `?`, atau `unwrap_or`.', url: 'https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html' },
 };
 

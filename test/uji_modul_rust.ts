@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { MODUL } from '../shared/modul/index.ts';
 import { SEMUA_ATURAN } from '../shared/modul/pep8.ts';
+import { konsep } from './konsep_rust.ts';
 
 await import('../public/runner/rs-rakit.js');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -20,7 +21,9 @@ const catat = (id: string, pesan: string) => { gagal++; console.log('GAGAL', id,
 
 const CARGO = '[package]\nname = "coba"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\nserde = { version = "1", features = ["derive"] }\nserde_json = "1"\n';
 
-function jalankan(id: string, kode: string, tes: string, label: string) {
+type Opsi = { keluaran?: string; wajib?: { re: string; pesan: string }[] };
+
+function jalankan(id: string, kode: string, tes: string, label: string, opsi: Opsi = {}) {
   const dir = path.join(akar, id + '-' + label);
   fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
   const { program, offset, nUser } = R.rakit(kode, tes);
@@ -42,14 +45,25 @@ function jalankan(id: string, kode: string, tes: string, label: string) {
   if (k.status !== 0) return { kompilasi: false, stderr: R.bersihkanStderr(k.stderr, offset, nUser), lint: [], tests: [] };
   const lint = R.bacaLint(k.stderr, offset, nUser);
   const j = spawnSync(bin, [], { cwd: dir, encoding: 'utf8', timeout: 15000 });
-  const { tests } = R.bacaTes(j.stdout);
-  return { kompilasi: true, stderr: '', lint, tests };
+  const baca = R.bacaTes(j.stdout);
+  const tests = [...R.cekTambahan(kode, baca.stdout, opsi), ...baca.tests];
+  return { kompilasi: true, stderr: '', lint, tests, stdout: baca.stdout };
 }
 
+const diajarkan = new Set<string>();
 for (const m of MODUL.filter((x) => x.bahasa === 'rust')) {
+  const materiPerId = new Map((m.materiList ?? []).map((mt) => [mt.id, mt]));
   for (const p of m.pelajaran) {
+    const mt = p.modul?.materi ? materiPerId.get(p.modul.materi.id) : undefined;
+    if (mt && p.modul?.materi?.task === 1) for (const k of mt.ajarkan) diajarkan.add(k);
+    if (mt) {
+      const asing = [...new Set([...konsep(p.ref), ...konsep(p.starter)])].filter((k) => !diajarkan.has(k));
+      if (asing.length) catat(p.id, 'memakai konsep yang belum diajarkan: ' + asing.join('  '));
+      if (m.materiList && mt.task.length !== 5) catat(mt.id, `materi punya ${mt.task.length} task (harus 5)`);
+    }
     if (saring && !p.id.includes(saring)) continue;
-    const ref = jalankan(p.id, p.ref, p.tests ?? '', 'ref');
+    const opsi: Opsi = { keluaran: p.keluaran, wajib: p.wajib };
+    const ref = jalankan(p.id, p.ref, p.tests ?? '', 'ref', opsi);
     if (!ref.kompilasi) { catat(p.id, 'ref gagal kompilasi:\n' + ref.stderr); continue; }
     if (!ref.tests.length || ref.tests.some((t: { ok: boolean }) => !t.ok)) catat(p.id, 'ref gagal tes: ' + JSON.stringify(ref.tests.filter((t: { ok: boolean }) => !t.ok)));
     if (ref.lint.length) catat(p.id, 'ref punya peringatan: ' + JSON.stringify(ref.lint));
@@ -57,7 +71,7 @@ for (const m of MODUL.filter((x) => x.bahasa === 'rust')) {
     fs.writeFileSync(fmtFile, p.ref);
     const f = spawnSync('rustfmt', ['--check', '--edition', '2021', fmtFile], { encoding: 'utf8' });
     if (f.status !== 0) catat(p.id, 'ref belum rapi rustfmt:\n' + f.stdout);
-    const st = jalankan(p.id, p.starter, p.tests ?? '', 'starter');
+    const st = jalankan(p.id, p.starter, p.tests ?? '', 'starter', opsi);
     if (st.kompilasi && st.tests.length && st.tests.every((t: { ok: boolean }) => t.ok)) catat(p.id, 'starter sudah lulus semua tes');
     for (const b of p.materi ?? []) if (b.t === 'pep8') {
       if (!b.aturan?.length) catat(p.id, 'blok gaya tanpa aturan');

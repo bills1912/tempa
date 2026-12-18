@@ -3,7 +3,7 @@ import { R, awas, contoh, h, langkah } from './penjelasan/bantu.ts';
 import { modul } from './tipe.ts';
 
 export const RS_KEPEMILIKAN = modul({
-  id: 'rs-kepemilikan', bahasa: 'rust', level: 1, track: 'fondasi',
+  id: 'rs-kepemilikan', bahasa: 'rust', level: 2, track: 'fondasi',
   judul: 'Ownership & borrowing',
   ringkas: 'Konsep paling khas Rust: String vs &str, ownership dan perpindahan (move), borrowing (&, &mut), slice, dan membaca pesan borrow checker.',
   ujian: [

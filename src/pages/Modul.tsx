@@ -56,7 +56,7 @@ export function Modul() {
               <LogoBahasa bahasa={b} className="relative size-8" />
               <span className="relative">
                 <span className="block text-sm font-bold">{BAHASA[b]}</span>
-                <span className="block text-[11px] font-semibold text-stone-400">{n ? `${n} pelajaran` : 'Segera hadir'}</span>
+                <span className="block text-[11px] font-semibold text-stone-400">{n ? `${n} latihan` : 'Segera hadir'}</span>
               </span>
             </button>
           );
@@ -78,7 +78,7 @@ export function Modul() {
               <LogoBahasa bahasa={bahasa} className="size-16 rounded-2xl" />
               <div className="min-w-0 flex-1">
                 <h2 className="font-judul text-[26px] font-extrabold leading-tight sm:text-[32px]">{JUDUL[bahasa]?.judul ?? BAHASA[bahasa]}</h2>
-                <p className="mt-1 text-sm text-stone-300">{daftar.length} modul · {semua.length} pelajaran · ±{Math.round(semua.reduce((s, c) => s + c.minutes, 0) / 60)} jam {ujianTotal ? ` · ${ujianTotal} soal ujian` : ''} · {JUDUL[bahasa]?.isi}</p>
+                <p className="mt-1 text-sm text-stone-300">{daftar.length} modul · {daftar.reduce((s, m) => s + (m.materiList?.length ?? m.pelajaran.length), 0)} materi · {semua.length} latihan · ±{Math.round(semua.reduce((s, c) => s + c.minutes, 0) / 60)} jam {ujianTotal ? ` · ${ujianTotal} soal ujian` : ''} · {JUDUL[bahasa]?.isi}</p>
               </div>
             </div>
             <div className="relative mt-6 flex flex-wrap items-center gap-5">
@@ -148,7 +148,7 @@ function KartuModul({ m, progres }: { m: DataModul; progres: Progres }) {
         <span className="angka shrink-0 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-bold text-stone-600">{tuntas}/{m.pelajaran.length}</span>
       </div>
       {!!m.ujian?.length && <TombolUjian m={m} />}
-      <ol className="mt-4 space-y-1">
+      {m.materiList ? <DaftarMateri m={m} progres={progres} /> : <ol className="mt-4 space-y-1">
         {m.pelajaran.map((c, i) => {
           const ok = selesai(progres, c);
           const skor = progres.terbaik[c.id]?.s;
@@ -166,8 +166,43 @@ function KartuModul({ m, progres }: { m: DataModul; progres: Progres }) {
             </li>
           );
         })}
-      </ol>
+      </ol>}
     </div>
+  );
+}
+
+function DaftarMateri({ m, progres }: { m: DataModul; progres: Progres }) {
+  const perId = new Map(m.pelajaran.map((c) => [c.id, c]));
+  return (
+    <ol className="mt-4 space-y-2">
+      {m.materiList!.map((mt, i) => {
+        const task = mt.task.map((id) => perId.get(id)!).filter(Boolean);
+        const ok = task.filter((c) => selesai(progres, c)).length;
+        const tugas = task.some((c) => c.modul?.tugas);
+        return (
+          <li key={mt.id} className="rounded-2xl border border-stone-200/80 px-2 py-2">
+            <Link to={`/modul/${task[0].id}`} className="group flex items-center gap-3 rounded-xl px-1 py-1 transition-colors hover:bg-stone-50">
+              {ok === task.length ? <CheckCircle2 className="size-[18px] shrink-0 text-emerald-500" /> : ok ? <Hammer className="size-[18px] shrink-0 text-amber-500" /> : <Circle className="size-[18px] shrink-0 text-stone-300" />}
+              <span className="w-7 shrink-0 text-xs font-bold text-stone-400 angka">{m.level}.{i + 1}</span>
+              <span className="min-w-0 flex-1"><span className={cx('block truncate text-sm font-semibold', ok === task.length ? 'text-stone-500' : 'text-stone-800')}>{mt.judul}</span></span>
+              {tugas && <span className="shrink-0 rounded-md bg-violet-100 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-violet-700">Tugas</span>}
+              <span className="angka shrink-0 text-xs font-semibold text-stone-500">{ok}/{task.length}</span>
+              <ArrowRight className="size-4 shrink-0 text-stone-300 transition-transform group-hover:translate-x-0.5 group-hover:text-aksen-500" />
+            </Link>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-[3.1rem]">
+              <Link to={`/modul/${task[0].id}?tab=materi`} className="inline-flex items-center gap-1 rounded-lg bg-aksen-50 px-2 py-1 text-[11px] font-bold text-aksen-700 hover:bg-aksen-100"><BookOpen className="size-3" />Materi</Link>
+              {task.map((c, k) => (
+                <Link key={c.id} to={`/modul/${c.id}`} title={c.title}
+                  className={cx('angka grid h-6 min-w-7 place-items-center rounded-lg px-1.5 text-[11px] font-bold transition-colors', selesai(progres, c) ? 'bg-emerald-100 text-emerald-700' : progres.terbaik[c.id] ? 'bg-amber-100 text-amber-700' : 'bg-stone-100 text-stone-500 hover:bg-stone-200')}>
+                  Task {k + 1}
+                </Link>
+              ))}
+              <span className="ml-auto hidden items-center gap-1 text-[11px] text-stone-400 sm:inline-flex"><Clock className="size-3" />{mt.menit}m</span>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 

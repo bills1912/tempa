@@ -16,6 +16,7 @@ const saring = process.argv[2];
 const SENGAJA = /^ditolak/i;
 let gagal = 0, jumlah = 0;
 const senyap: string[] = [];
+const sudah = new Set<unknown>();
 
 function kompilasi(kode: string, nama: string) {
   const dir = path.join(akar, nama);
@@ -33,7 +34,9 @@ function kompilasi(kode: string, nama: string) {
 for (const m of MODUL.filter((x) => x.bahasa === 'rust')) {
   for (const p of m.pelajaran as any[]) {
     if (saring && !p.id.includes(saring)) continue;
-    const blok = [...(p.materi ?? []), ...(p.panduan ?? [])];
+    const materi = sudah.has(p.materi) ? [] : (p.materi ?? []);
+    sudah.add(p.materi);
+    const blok = [...materi, ...(p.panduan ?? [])];
     blok.forEach((b: any, i: number) => {
       if (b.t !== 'kode' || !bisaDicoba(b)) return;
       jumlah++;

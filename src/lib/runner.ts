@@ -120,7 +120,7 @@ export async function jalankan(c: Tantangan, kode: string): Promise<HasilJalan> 
     w.terminate();
   } else if (c.lang === 'rust') {
     const w = new Worker('/runner/rs-worker.js');
-    h = await jalankanDi(w, { type: 'run', code: kode, tests: c.tests ?? '', forbid: c.forbid ?? [] }, 60000, () => {});
+    h = await jalankanDi(w, { type: 'run', code: kode, tests: c.tests ?? '', forbid: c.forbid ?? [], keluaran: c.keluaran, wajib: c.wajib ?? [] }, 60000, () => {});
     w.terminate();
   } else if (c.lang === 'r') {
     h = await jalankanR(kode, c.tests ?? '', termuat.r ? 45000 : 240000);

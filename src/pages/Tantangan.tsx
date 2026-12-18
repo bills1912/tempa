@@ -1,6 +1,6 @@
 /** Halaman satu tantangan: tugas, konsep, standar, petunjuk, solusi; editor; hasil tes; replay simulasi; perayaan. */
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, Lightbulb, Lock, Play, RotateCcw, Sparkles, Terminal, X } from 'lucide-react';
 import { useBelajar } from '../lib/belajar';
@@ -27,6 +27,8 @@ const kunciDraf = (id: string) => `tempa:draf:${id}`;
 
 export function Tantangan() {
   const { id = '' } = useParams();
+  const [cari] = useSearchParams();
+  const mintaMateri = cari.get('tab') === 'materi';
   const c = PER_ID.get(id);
   const { progres, ubah, tandaiAktif } = useBelajar();
   const { konfirmasi, beritahu } = useUmpan();
@@ -45,7 +47,7 @@ export function Tantangan() {
     if (!c) return;
     let draf: string | null = null;
     try { draf = localStorage.getItem(kunciDraf(c.id)); } catch { /* */ }
-    setKode(draf ?? c.starter); setHasil(null); setRincian(null); setTab(c.mode === 'modul' ? 'materi' : 'tugas'); setStatus('');
+    setKode(draf ?? c.starter); setHasil(null); setRincian(null); setTab(c.mode === 'modul' && (!c.modul?.materi || c.modul.materi.task === 1 || mintaMateri) ? 'materi' : 'tugas'); setStatus('');
     panaskan(c.lang);
   }, [c]);
 
@@ -104,7 +106,12 @@ export function Tantangan() {
           {cerita && c.kesulitan ? (
             <div className="mb-2 flex flex-wrap items-center gap-2"><LencanaKesulitan k={c.kesulitan} /><Label warna="aksen"><IkonSaga id={cerita.kisah} className="size-4" />{saga?.judul} · Bab {cerita.bab}</Label><Label>{BAHASA[c.lang]}</Label><Label>{GAYA[cerita.gaya].label}</Label><Label>±{c.minutes} menit</Label></div>
           ) : mdl ? (
+            c.modul?.materi ? (<>
+              <div className="mb-2 flex flex-wrap items-center gap-2"><Label warna="aksen">Level {mdl.level} · {LEVEL[mdl.level].nama}</Label><Label>{mdl.judul}</Label><Label>Materi {c.modul.materi.urut}: {c.modul.materi.judul}</Label>{c.modul?.tugas && <Label warna="biru">Tugas modul</Label>}<Label>±{c.minutes} menit</Label></div>
+              <LangkahTask mdl={mdl} c={c} />
+            </>) : (
             <div className="mb-2 flex flex-wrap items-center gap-2"><Label warna="aksen">Level {mdl.level} · {LEVEL[mdl.level].nama}</Label><Label>{mdl.judul} · {c.modul!.urut}/{mdl.pelajaran.length}</Label>{c.modul?.tugas && <Label warna="biru">Tugas modul</Label>}<Label>{BAHASA[c.lang]}</Label><Label>±{c.minutes} menit</Label></div>
+            )
           ) : (
             <div className="mb-2 flex flex-wrap items-center gap-2"><LencanaTier tier={c.tier} /><Label warna="aksen">{BAHASA[c.lang]}</Label><Label>{JALUR[c.track]}</Label><Label>±{c.minutes} menit</Label></div>
           )}
@@ -217,7 +224,7 @@ export function Tantangan() {
             {mdl && lulusSemua && (
               <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={pegas} className="kartu flex flex-wrap items-center gap-3 border-emerald-200 bg-emerald-50/60 p-4">
                 <span className="grid size-10 place-items-center rounded-2xl bg-emerald-500 text-white"><Check className="size-5" strokeWidth={3} /></span>
-                <div className="min-w-0 flex-1"><div className="font-bold text-stone-900">Pelajaran selesai!</div><div className="text-sm text-stone-600">{berikut ? <>Berikutnya: {berikut.title}</> : 'Kamu menuntaskan seluruh jalur modul bahasa ini.'}</div></div>
+                <div className="min-w-0 flex-1"><div className="font-bold text-stone-900">{c.modul?.materi ? `Task ${c.modul.materi.task} selesai!` : 'Pelajaran selesai!'}</div><div className="text-sm text-stone-600">{berikut ? <>Berikutnya: {berikut.modul?.materi && berikut.modul.materi.id !== c.modul?.materi?.id ? `materi baru, ${berikut.modul.materi.judul}` : berikut.title}</> : 'Kamu menuntaskan seluruh jalur modul bahasa ini.'}</div></div>
                 {berikut ? <Link to={`/modul/${berikut.id}`}><Tombol ikon={<ArrowRight className="size-4" />}>Lanjut</Tombol></Link> : <Link to={kembali.ke}><Tombol varian="kedua">Kembali ke modul</Tombol></Link>}
               </motion.div>
             )}
@@ -315,6 +322,27 @@ function PanelCerita({ c }: { c: DataTantangan }) {
         {c.lang === 'rust' && <p className="mt-3 text-xs text-stone-500">Kode Rust dikompilasi dan dijalankan di <a href="https://play.rust-lang.org" target="_blank" rel="noreferrer" className="font-semibold text-aksen-600">Rust Playground</a> resmi (stable, edisi 2021), lalu diperiksa Clippy dan rustfmt. Jangan menulis data pribadi di kode. Tidak perlu menulis <code className="kode-inline">fn main</code>: Tempa menyediakannya untuk menjalankan tes.</p>}
         {c.lang === 'sparql' && <p className="mt-3 text-xs text-stone-500">Hasil kueri SPARQL-mu dibandingkan dengan hasil kueri referensi (jumlah kolom, isi baris{/\bORDER\s+BY\b/i.test(c.ref) ? ', dan urutan' : ''}). Nama variabel bebas.</p>}
       </motion.div>
+    </div>
+  );
+}
+
+function LangkahTask({ mdl, c }: { mdl: { pelajaran: DataTantangan[] }; c: DataTantangan }) {
+  const { progres } = useBelajar();
+  const info = c.modul!.materi!;
+  const task = mdl.pelajaran.filter((x) => x.modul?.materi?.id === info.id);
+  return (
+    <div className="mb-3 flex flex-wrap items-center gap-1.5">
+      {task.map((x, k) => {
+        const t = progres.terbaik[x.id];
+        const skor = t?.s;
+        const ok = !!t && t.n > 0 && t.p === t.n;
+        return (
+          <Link key={x.id} to={`/modul/${x.id}`} title={x.title}
+            className={cx('angka rounded-lg px-2.5 py-1 text-xs font-bold transition-colors', x.id === c.id ? 'bg-aksen-600 text-white' : ok ? 'bg-emerald-100 text-emerald-700' : skor !== undefined ? 'bg-amber-100 text-amber-700' : 'bg-stone-100 text-stone-500 hover:bg-stone-200')}>
+            Task {k + 1}
+          </Link>
+        );
+      })}
     </div>
   );
 }

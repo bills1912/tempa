@@ -65,6 +65,7 @@ self.onmessage = async (ev) => {
         : 'Program berhenti sebelum tes selesai.\n\n' + pesan;
   }
 
+  if (!contoh && !error) tests.unshift(...R.cekTambahan(m.code, baca.stdout, { wajib: m.wajib, keluaran: m.keluaran }));
   const lint = [];
   if (contoh) { selesai({ tests, stdout, error, lint }); return; }
   const [c, f] = await Promise.all([clippy, format]);
