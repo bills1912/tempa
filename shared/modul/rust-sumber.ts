@@ -46,3 +46,16 @@ export function ambil(id: string, ...judul: string[]): BlokMateri[] {
   }
   return hasil;
 }
+
+/** Seluruh isi pelajaran lama (materi + pendalaman) tanpa bagian "Yang akan kamu kuasai" dan "Ringkasan". `kecuali` = judul yang dilewati. */
+export function isi(id: string, ...kecuali: string[]): BlokMateri[] {
+  const blok = sumber(id);
+  const lewati = new Set(['Yang akan kamu kuasai', 'Ringkasan', ...kecuali]);
+  const hasil: BlokMateri[] = [];
+  let buang = false;
+  for (const b of blok) {
+    if (b.t === 'h') buang = lewati.has(b.teks);
+    if (!buang) hasil.push(b);
+  }
+  return hasil;
+}
