@@ -13,6 +13,7 @@ import { RS_L1_KONDISI } from './rust-l1-kondisi.ts';
 import { RS_L1_ULANG } from './rust-l1-ulang.ts';
 import { RS_L1_DATA } from './rust-l1-data.ts';
 import { RS_L2_MILIK } from './rust-l2-milik.ts';
+import { RS_L2_STRUCT } from './rust-l2-struct.ts';
 import { RS_TIPE } from './rust-3.ts';
 import { RS_KOLEKSI } from './rust-4.ts';
 import { RS_TRAIT } from './rust-5.ts';
@@ -40,7 +41,7 @@ const MATERI_RUST: Record<string, Tantangan['materi']> = { ...MATERI_2, ...MATER
 
 export { LEVEL, ringkasLevel, type Level, type Modul, type Soal };
 
-export const MODUL: Modul[] = [PY_PEMULA, PY_NUMPY, PY_PANDAS, PY_EDA, PY_SKLEARN, PY_DARI_NOL, PY_INDUSTRI, RS_L1_LANGKAH, RS_L1_FUNGSI, RS_L1_KONDISI, RS_L1_ULANG, RS_L1_DATA, RS_L2_MILIK, RS_TIPE, RS_KOLEKSI, RS_TRAIT, RS_LANJUT, RS_KONKURENSI, RS_DATA, RS_WEB];
+export const MODUL: Modul[] = [PY_PEMULA, PY_NUMPY, PY_PANDAS, PY_EDA, PY_SKLEARN, PY_DARI_NOL, PY_INDUSTRI, RS_L1_LANGKAH, RS_L1_FUNGSI, RS_L1_KONDISI, RS_L1_ULANG, RS_L1_DATA, RS_L2_MILIK, RS_L2_STRUCT, RS_TIPE, RS_KOLEKSI, RS_TRAIT, RS_LANJUT, RS_KONKURENSI, RS_DATA, RS_WEB];
 
 for (const m of MODUL) {
   for (const p of m.pelajaran) {
