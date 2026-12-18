@@ -5,37 +5,37 @@ import { modul } from './tipe.ts';
 export const RS_WEB = modul({
   id: 'rs-web', bahasa: 'rust', level: 5, track: 'ai',
   judul: 'Rust untuk pengembangan web',
-  ringkas: 'Membangun backend web dari prinsip dasarnya: mem-parse permintaan HTTP, routing dengan slice pattern, membangun respons, JSON dengan serde, state bersama yang aman antar-thread, hingga mini REST API utuh. Setiap pelajaran disandingkan dengan padanannya di framework axum.',
+  ringkas: 'Membangun backend web dari prinsip dasarnya: mem-parse request HTTP, routing dengan slice pattern, membangun response, JSON dengan serde, state bersama yang aman antar-thread, hingga mini REST API utuh. Setiap pelajaran disandingkan dengan padanannya di framework axum.',
   ujian: [
     { tanya: 'Apa yang memisahkan bagian header dan body pada pesan HTTP/1.1?', opsi: ['Satu baris kosong (CRLF CRLF)', 'Tanda titik koma setelah header terakhir', 'Header khusus bernama Body-Start', 'Karakter NUL di akhir header'], jawab: 0, alasan: 'Header diakhiri `\\r\\n\\r\\n`; sisanya body, panjangnya ditentukan Content-Length.' },
     { tanya: 'Mengapa nama header sebaiknya dibandingkan tanpa membedakan huruf besar/kecil?', opsi: ['Spesifikasi HTTP: nama header case-insensitive', 'Karena HashMap Rust tidak bisa menyimpan huruf besar', 'Agar ukuran memori header lebih kecil', 'Karena browser selalu mengirim huruf kapital'], jawab: 0, alasan: '`Content-Type` dan `content-type` adalah header yang sama. Menormalkan ke huruf kecil saat parsing menghindari bug.' },
-    { tanya: 'Pola `["barang", id]` pada `match segmen.as_slice()` disebut…', opsi: ['Slice pattern', 'Closure pattern untuk iterator', 'Makro routing bawaan std', 'Lifetime elision pada slice'], jawab: 0, alasan: 'Slice pattern mencocokkan panjang dan isi slice sekaligus, dan bisa mengikat elemen ke variabel.' },
-    { tanya: 'Kapan server sebaiknya membalas 405, bukan 404?', opsi: ['Jalur ada, metodenya tidak didukung', 'Ketika server sedang terlalu sibuk menerima permintaan', 'Ketika body JSON tidak bisa di-parse', 'Ketika barang dengan id tersebut sudah dihapus'], jawab: 0, alasan: '404 = sumber daya tidak ada; 405 = sumber daya ada tetapi, misalnya, PUT tidak diizinkan.' },
-    { tanya: 'Mengapa Content-Length dihitung dengan `body.len()`, bukan jumlah karakter?', opsi: ['Content-Length dalam byte, dan len() memberi byte', 'Karena chars().count() tidak tersedia untuk String', 'Agar teks beraksen otomatis dibuang dari body', 'Karena HTTP hanya mendukung huruf ASCII'], jawab: 0, alasan: 'String Rust berisi UTF-8; "é" = 2 byte. Panjang yang salah membuat klien memotong atau menunggu body.' },
-    { tanya: 'Metode builder seperti `fn header(mut self, k, v) -> Self` memungkinkan…', opsi: ['Rantai panggilan: `Respons::baru(200).header(..).header(..)`', 'Mengubah respons yang sedang dipinjam immutable', 'Menghindari alokasi String sepenuhnya', 'Mengirim respons ke banyak klien sekaligus'], jawab: 0, alasan: 'Mengambil `self` dan mengembalikannya memungkinkan rantai yang rapi tanpa variabel perantara.' },
-    { tanya: '`#[derive(Serialize, Deserialize)]` dari serde berfungsi untuk…', opsi: ['Membuat kode konversi struct dari/ke JSON', 'Mengenkripsi struct sebelum dikirim lewat jaringan', 'Membuat struct otomatis bisa dibagikan antar-thread', 'Menyimpan struct ke database SQL tanpa kueri'], jawab: 0, alasan: 'Makro derive menulis implementasi trait saat kompilasi; serde_json lalu memakai trait itu.' },
-    { tanya: 'Apa efek `#[serde(default)]` pada sebuah field?', opsi: ['Field boleh tidak ada di JSON', 'Field tidak akan pernah ditulis ke JSON keluaran', 'Field wajib bernilai nol saat deserialisasi', 'Field diubah menjadi Option secara otomatis'], jawab: 0, alasan: 'Bila kunci tidak ada, nilai `Default::default()` (misalnya 0) dipakai, bukan error.' },
-    { tanya: 'Mengapa state bersama server web dibungkus `Mutex` (atau `RwLock`)?', opsi: ['Permintaan ditangani banyak thread bersamaan', 'Agar data otomatis tersimpan ke disk', 'Karena HashMap tidak bisa dipakai tanpa Mutex', 'Agar respons JSON lebih cepat dibuat'], jawab: 0, alasan: 'Server seperti axum/tokio memproses banyak permintaan paralel. Tanpa sinkronisasi, kode tidak bisa dikompilasi.' },
+    { tanya: 'Pattern `["barang", id]` pada `match segmen.as_slice()` disebut…', opsi: ['Slice pattern', 'Closure pattern untuk iterator', 'Macro routing bawaan std', 'Lifetime elision pada slice'], jawab: 0, alasan: 'Slice pattern mencocokkan panjang dan isi slice sekaligus, dan bisa mengikat element ke variable.' },
+    { tanya: 'Kapan server sebaiknya membalas 405, bukan 404?', opsi: ['Path ada, method-nya tidak didukung', 'Ketika server sedang terlalu sibuk menerima request', 'Ketika body JSON tidak bisa di-parse', 'Ketika barang dengan id tersebut sudah dihapus'], jawab: 0, alasan: '404 = sumber daya tidak ada; 405 = sumber daya ada tetapi, misalnya, PUT tidak diizinkan.' },
+    { tanya: 'Mengapa Content-Length dihitung dengan `body.len()`, bukan jumlah karakter?', opsi: ['Content-Length dalam byte, dan len() memberi byte', 'Karena chars().count() tidak tersedia untuk String', 'Agar teks beraksen otomatis dibuang dari body', 'Karena HTTP hanya mendukung huruf ASCII'], jawab: 0, alasan: 'String Rust berisi UTF-8; "é" = 2 byte. Panjang yang salah membuat client memotong atau menunggu body.' },
+    { tanya: 'Method builder seperti `fn header(mut self, k, v) -> Self` memungkinkan…', opsi: ['Rantai panggilan: `Respons::baru(200).header(..).header(..)`', 'Mengubah response yang sedang di-borrow immutable', 'Menghindari allocation String sepenuhnya', 'Mengirim response ke banyak client sekaligus'], jawab: 0, alasan: 'Mengambil `self` dan mengembalikannya memungkinkan rantai yang rapi tanpa variable perantara.' },
+    { tanya: '`#[derive(Serialize, Deserialize)]` dari serde berfungsi untuk…', opsi: ['Membuat kode conversion struct dari/ke JSON', 'Mengenkripsi struct sebelum dikirim lewat jaringan', 'Membuat struct otomatis bisa dibagikan antar-thread', 'Menyimpan struct ke database SQL tanpa kueri'], jawab: 0, alasan: 'Macro derive menulis implementasi trait saat compile time; serde_json lalu memakai trait itu.' },
+    { tanya: 'Apa efek `#[serde(default)]` pada sebuah field?', opsi: ['Field boleh tidak ada di JSON', 'Field tidak akan pernah ditulis ke JSON output', 'Field wajib bernilai nol saat deserialisasi', 'Field diubah menjadi Option secara otomatis'], jawab: 0, alasan: 'Bila kunci tidak ada, nilai `Default::default()` (misalnya 0) dipakai, bukan error.' },
+    { tanya: 'Mengapa state bersama server web dibungkus `Mutex` (atau `RwLock`)?', opsi: ['Request ditangani banyak thread bersamaan', 'Agar data otomatis tersimpan ke disk', 'Karena HashMap tidak bisa dipakai tanpa Mutex', 'Agar response JSON lebih cepat dibuat'], jawab: 0, alasan: 'Server seperti axum/tokio memproses banyak request paralel. Tanpa sinkronisasi, kode tidak bisa di-compile.' },
     { tanya: 'Status yang tepat setelah berhasil membuat sumber daya baru dengan POST adalah…', opsi: ['201 Created', '200 OK dengan body kosong', '204 No Content beserta data baru', '302 Found ke halaman daftar'], jawab: 0, alasan: '201 menandakan sumber daya baru dibuat; body biasanya berisi sumber daya itu (dengan id barunya).' },
-    { tanya: 'Mengapa validasi masukan dilakukan di server walau formulir sudah memvalidasi?', opsi: ['Klien bisa mengirim permintaan apa pun', 'Karena validasi di browser selalu dimatikan', 'Agar server bisa mengubah data tanpa izin pengguna', 'Karena serde tidak bisa mem-parse JSON yang valid'], jawab: 0, alasan: 'Permintaan bisa dibuat dengan curl atau skrip; server adalah batas kepercayaan terakhir.' },
+    { tanya: 'Mengapa validasi input dilakukan di server walau formulir sudah memvalidasi?', opsi: ['Client bisa mengirim request apa pun', 'Karena validasi di browser selalu dimatikan', 'Agar server bisa mengubah data tanpa izin pengguna', 'Karena serde tidak bisa mem-parse JSON yang valid'], jawab: 0, alasan: 'Request bisa dibuat dengan curl atau skrip; server adalah batas kepercayaan terakhir.' },
     { tanya: 'Framework web Rust yang dibangun di atas tokio dan tower, dikembangkan tim tokio, adalah…', opsi: ['axum', 'serde sebagai framework web', 'rayon untuk routing HTTP', 'polars dengan modul server'], jawab: 0, alasan: 'axum, actix-web, dan Rocket adalah framework web Rust yang populer; axum paling sering dipakai untuk proyek baru.' },
   ],
 }, [
   {
     id: 'rs-601-permintaan', minutes: 32,
-    title: 'Anatomi & parsing permintaan HTTP',
-    kasus: 'Sebelum memakai framework, pahami apa yang sebenarnya diterima server: teks HTTP mentah. Tulis parser yang mengubah teks itu menjadi struct Permintaan yang rapi, lengkap dengan query string dan header.',
-    brief: ['Struct `Permintaan { metode: String, jalur: String, query: HashMap<String, String>, header: HashMap<String, String>, body: String }` derive Debug.', '`parse_query(q: &str) -> HashMap<String, String>`: `a=1&b=2`; pasangan tanpa `=` bernilai `""`; bagian kosong diabaikan.', '`parse(mentah: &str) -> Result<Permintaan, String>`: terima `\\r\\n` maupun `\\n`. Baris pertama harus 3 bagian (`"baris permintaan rusak"`); metode GET/POST/PUT/PATCH/DELETE (`"metode tidak dikenal: X"`); header `Nama: nilai` (`"header rusak: <baris>"`), nama disimpan huruf kecil, nilai di-trim; body = setelah baris kosong (boleh tidak ada).'],
+    title: 'Anatomi & parsing request HTTP',
+    kasus: 'Sebelum memakai framework, pahami apa yang sebenarnya diterima server: teks HTTP mentah. Tulis parser yang mengubah teks itu menjadi struct Request yang rapi, lengkap dengan query string dan header.',
+    brief: ['Struct `Permintaan { metode: String, jalur: String, query: HashMap<String, String>, header: HashMap<String, String>, body: String }` derive Debug.', '`parse_query(q: &str) -> HashMap<String, String>`: `a=1&b=2`; pasangan tanpa `=` bernilai `""`; bagian kosong diabaikan.', '`parse(mentah: &str) -> Result<Permintaan, String>`: terima `\\r\\n` maupun `\\n`. Baris pertama harus 3 bagian (`"baris permintaan rusak"`); method GET/POST/PUT/PATCH/DELETE (`"metode tidak dikenal: X"`); header `Nama: nilai` (`"header rusak: <baris>"`), nama disimpan huruf kecil, nilai di-trim; body = setelah baris kosong (boleh tidak ada).'],
     hints: ['[[let teks = mentah.replace("\\r\\n", "\\n"); let (kepala, body) = teks.split_once("\\n\\n").unwrap_or((&teks, ""));]]', '[[let bagian: Vec<&str> = pertama.split_whitespace().collect();]]', '[[let (jalur, q) = target.split_once(\'?\').unwrap_or((target, ""));]]'],
     materi: [
-      ...tujuan('Memahami struktur pesan HTTP/1.1.', 'Mem-parse teks dengan `split_once`, `lines`, `split_whitespace`.', 'Menormalkan data masukan (huruf kecil, trim).', 'Mengembalikan error yang jelas untuk masukan rusak.'),
-      h('Seperti apa permintaan HTTP?'),
+      ...tujuan('Memahami struktur pesan HTTP/1.1.', 'Mem-parse teks dengan `split_once`, `lines`, `split_whitespace`.', 'Menormalkan data input (huruf kecil, trim).', 'Mengembalikan error yang jelas untuk input rusak.'),
+      h('Seperti apa request HTTP?'),
       teks('Teks yang diterima server', R`POST /barang?sumber=web HTTP/1.1
 Host: toko.local
 Content-Type: application/json
 Content-Length: 31
 
-{"nama":"Kopi","harga":50000}`, 'Baris pertama: **metode**, **target** (jalur + query), **versi**. Lalu header `Nama: nilai` per baris. Baris kosong memisahkan header dari **body**. Di jaringan setiap baris diakhiri `\\r\\n`.'),
+{"nama":"Kopi","harga":50000}`, 'Baris pertama: **method**, **target** (path + query), **versi**. Lalu header `Nama: nilai` per baris. Baris kosong memisahkan header dari **body**. Di jaringan setiap baris diakhiri `\\r\\n`.'),
       h('Alat parsing string'),
       tabel(['Metode', 'Contoh', 'Hasil'], ['`split_once(\'?\')`', '`"/a?b=1"`', '`Some(("/a", "b=1"))`'], ['`split_whitespace()`', '`"GET  /  HTTP/1.1"`', 'tiga bagian'], ['`lines()`', 'teks multibaris', 'tiap baris tanpa `\\n`'], ['`to_ascii_lowercase()`', '`"Content-Type"`', '`"content-type"`'], ['`trim()`', '`" json "`', '`"json"`']),
       kode('Padanan di axum', R`async fn buat(
@@ -45,17 +45,17 @@ Content-Length: 31
 ) -> String {
     format!("{} {:?}", body.len(), q.get("sumber"))
 }`, 'Framework mem-parse semuanya untukmu dan memberikan potongan yang diminta lewat *extractor*. Mengetahui apa yang terjadi di baliknya membuatmu bisa men-debug masalah seperti header yang salah atau body yang terpotong. (Tidak dijalankan di Tempa.)'),
-      awas('Parser HTTP sungguhan harus menangani banyak hal lain: percent-encoding (`%20`), header berulang, chunked encoding, batas ukuran agar tidak kehabisan memori. Untuk produksi, selalu pakai pustaka teruji (hyper, httparse).'),
+      awas('Parser HTTP sungguhan harus menangani banyak hal lain: percent-encoding (`%20`), header berulang, chunked encoding, batas ukuran agar tidak kehabisan memori. Untuk produksi, selalu pakai library teruji (hyper, httparse).'),
       gaya(['rs_single_char'], 'Pemisah satu karakter ditulis sebagai `char` (`\'?\'`, `\'&\'`) bukan `"?"`.'),
-      ...ringkasan('HTTP = baris permintaan + header + baris kosong + body.', '`split_once` adalah alat utama parsing.', 'Normalkan nama header ke huruf kecil.', 'Pesan error yang jelas untuk masukan rusak.'),
+      ...ringkasan('HTTP = baris request + header + baris kosong + body.', '`split_once` adalah alat utama parsing.', 'Normalkan nama header ke huruf kecil.', 'Pesan error yang jelas untuk input rusak.'),
     ],
     panduan: [
-      h('Fungsi 1: parse_query'),
+      h('Function 1: parse_query'),
       contoh(['`"kategori=kopi&urut=harga"`', '2 pasangan'], ['`"a=1&&b"`', '`{"a": "1", "b": ""}`'], ['`""`', 'map kosong']),
       langkah("`q.split('&')`, lewati bagian kosong, `split_once('=')` dengan cadangan `(bagian, \"\")`."),
-      h('Fungsi 2: parse'),
-      contoh(['`"GET /barang?kategori=kopi HTTP/1.1\\r\\nHost: x\\r\\n\\r\\n"`', 'metode GET, jalur `/barang`, query kategori=kopi, header host'], ['`"TERBANG / HTTP/1.1\\n\\n"`', '`Err("metode tidak dikenal: TERBANG")`'], ['header `Host x`', '`Err("header rusak: Host x")`']),
-      langkah('Ganti `\\r\\n` menjadi `\\n`, pisahkan kepala dan body.', 'Ambil baris pertama dari `kepala.lines()`, pecah menjadi 3 bagian.', 'Validasi metode dengan `matches!(metode, "GET" | "POST" | ...)`.', 'Pisahkan jalur dan query.', 'Loop sisa baris: `split_once(\':\')`, simpan nama huruf kecil.'),
+      h('Function 2: parse'),
+      contoh(['`"GET /barang?kategori=kopi HTTP/1.1\\r\\nHost: x\\r\\n\\r\\n"`', 'method GET, path `/barang`, query kategori=kopi, header host'], ['`"TERBANG / HTTP/1.1\\n\\n"`', '`Err("metode tidak dikenal: TERBANG")`'], ['header `Host x`', '`Err("header rusak: Host x")`']),
+      langkah('Ganti `\\r\\n` menjadi `\\n`, pisahkan kepala dan body.', 'Ambil baris pertama dari `kepala.lines()`, pecah menjadi 3 bagian.', 'Validasi method dengan `matches!(metode, "GET" | "POST" | ...)`.', 'Pisahkan path dan query.', 'Loop sisa baris: `split_once(\':\')`, simpan nama huruf kecil.'),
     ],
     starter: R`use std::collections::HashMap;
 
@@ -159,13 +159,13 @@ fn parse(mentah: &str) -> Result<Permintaan, String> {
   {
     id: 'rs-602-rute', minutes: 30,
     title: 'Routing dengan slice pattern',
-    kasus: 'Server toko perlu memutuskan kode mana yang menangani setiap permintaan: daftar barang, satu barang berdasarkan id, tambah, hapus, serta cek kesehatan. Jalur yang tidak dikenal harus 404, metode yang salah 405, dan id yang bukan angka 400.',
-    brief: ['Enum `Rute { DaftarBarang, AmbilBarang(u32), BuatBarang, HapusBarang(u32), Sehat }` derive Debug, PartialEq.', '`cocokkan(metode: &str, jalur: &str) -> Result<Rute, u16>`: GET/POST `/barang`, GET/DELETE `/barang/{id}`, GET `/sehat`; id bukan angka → 400; jalur dikenal tetapi metode salah → 405; selain itu 404. Garis miring di awal/akhir diabaikan.', '`halaman(query: &HashMap<String, String>) -> Result<(usize, usize), String>`: `page` (bawaan 1, minimal 1) dan `per` (bawaan 10, 1..=100); selain itu `Err("parameter halaman tidak valid")`.'],
+    kasus: 'Server toko perlu memutuskan kode mana yang menangani setiap request: daftar barang, satu barang berdasarkan id, tambah, hapus, serta cek kesehatan. Path yang tidak dikenal harus 404, method yang salah 405, dan id yang bukan angka 400.',
+    brief: ['Enum `Rute { DaftarBarang, AmbilBarang(u32), BuatBarang, HapusBarang(u32), Sehat }` derive Debug, PartialEq.', '`cocokkan(metode: &str, jalur: &str) -> Result<Rute, u16>`: GET/POST `/barang`, GET/DELETE `/barang/{id}`, GET `/sehat`; id bukan angka → 400; path dikenal tetapi method salah → 405; selain itu 404. Garis miring di awal/akhir diabaikan.', '`halaman(query: &HashMap<String, String>) -> Result<(usize, usize), String>`: `page` (bawaan 1, minimal 1) dan `per` (bawaan 10, 1..=100); selain itu `Err("parameter halaman tidak valid")`.'],
     hints: ["[[let seg: Vec<&str> = jalur.split('/').filter(|s| !s.is_empty()).collect();]]", '[[match (metode, seg.as_slice()) { ("GET", ["barang"]) => Ok(Rute::DaftarBarang), ... }]]', '[[("GET", ["barang", id]) => id.parse().map(Rute::AmbilBarang).map_err(|_| 400)]]'],
     materi: [
-      ...tujuan('Mencocokkan tuple dan slice dengan `match`.', 'Membedakan 400, 404, dan 405.', 'Membaca parameter query dengan nilai bawaan dan validasi.'),
+      ...tujuan('Mencocokkan tuple dan slice dengan `match`.', 'Membedakan 400, 404, dan 405.', 'Membaca parameter query dengan default value dan validasi.'),
       h('Slice pattern'),
-      kode('match atas potongan jalur', R`fn rute(metode: &str, jalur: &str) -> String {
+      kode('match atas potongan path', R`fn rute(metode: &str, jalur: &str) -> String {
     let seg: Vec<&str> = jalur.split('/').filter(|s| !s.is_empty()).collect();
     match (metode, seg.as_slice()) {
         ("GET", ["barang"]) => String::from("daftar"),
@@ -179,13 +179,13 @@ fn main() {
     for (m, j) in [("GET", "/barang"), ("GET", "/barang/7/"), ("PUT", "/barang"), ("GET", "/x")] {
         println!("{m} {j} -> {}", rute(m, j));
     }
-}`, '`["barang", id]` cocok bila slice tepat dua elemen dan yang pertama `"barang"`; elemen kedua diikat ke `id`. `..` cocok dengan sisa elemen berapa pun. Urutan cabang penting: yang spesifik di atas.'),
-      tabel(['Status', 'Arti', 'Contoh'], ['400 Bad Request', 'permintaan salah bentuk', '`/barang/abc`'], ['404 Not Found', 'sumber daya tidak ada', '`/pelanggan`'], ['405 Method Not Allowed', 'metode tidak didukung di jalur itu', '`PUT /barang`']),
+}`, '`["barang", id]` cocok bila slice tepat dua element dan yang pertama `"barang"`; element kedua diikat ke `id`. `..` cocok dengan sisa element berapa pun. Urutan branch penting: yang spesifik di atas.'),
+      tabel(['Status', 'Arti', 'Contoh'], ['400 Bad Request', 'request salah bentuk', '`/barang/abc`'], ['404 Not Found', 'sumber daya tidak ada', '`/pelanggan`'], ['405 Method Not Allowed', 'method tidak didukung di path itu', '`PUT /barang`']),
       kode('Padanan di axum', R`let app = Router::new()
     .route("/barang", get(daftar).post(buat))
     .route("/barang/{id}", get(ambil).delete(hapus))
-    .route("/sehat", get(sehat));`, 'axum membangun tabel rute yang sama, otomatis membalas 404/405, dan `Path(id): Path<u32>` membalas 400 bila id bukan angka. (Tidak dijalankan di Tempa.)'),
-      kode('Query dengan nilai bawaan', R`use std::collections::HashMap;
+    .route("/sehat", get(sehat));`, 'axum membangun tabel route yang sama, otomatis membalas 404/405, dan `Path(id): Path<u32>` membalas 400 bila id bukan angka. (Tidak dijalankan di Tempa.)'),
+      kode('Query dengan default value', R`use std::collections::HashMap;
 
 fn ambil_page(q: &HashMap<&str, &str>) -> Result<usize, String> {
     let page: usize = match q.get("page") {
@@ -201,14 +201,14 @@ fn main() {
     let rusak = HashMap::from([("page", "tiga")]);
     println!("{:?} {:?} {:?}", ambil_page(&kosong), ambil_page(&ada), ambil_page(&rusak));
 }`),
-      gaya(['rs_manual_range'], 'Cek rentang dengan `(1..=100).contains(&per)`.'),
-      ...ringkasan('`match (metode, seg.as_slice())` adalah router mini.', 'Cabang spesifik di atas, tangkapan umum di bawah.', '400 vs 404 vs 405.', 'Query: bawaan + validasi.'),
+      gaya(['rs_manual_range'], 'Cek range dengan `(1..=100).contains(&per)`.'),
+      ...ringkasan('`match (metode, seg.as_slice())` adalah router mini.', 'Branch spesifik di atas, tangkapan umum di bawah.', '400 vs 404 vs 405.', 'Query: bawaan + validasi.'),
     ],
     panduan: [
-      h('Fungsi 1: cocokkan'),
+      h('Function 1: cocokkan'),
       contoh(['`("GET", "/barang/42/")`', '`Ok(AmbilBarang(42))`'], ['`("GET", "/barang/abc")`', '`Err(400)`'], ['`("PUT", "/barang")`', '`Err(405)`'], ['`("GET", "/pelanggan")`', '`Err(404)`']),
-      langkah('Pecah jalur menjadi segmen tanpa string kosong.', 'Tulis cabang sukses lebih dulu.', 'Lalu cabang 405 untuk bentuk jalur yang dikenal: `(_, ["barang"]) | (_, ["barang", _]) | (_, ["sehat"])`.', 'Terakhir `_ => Err(404)`.'),
-      h('Fungsi 2: halaman'),
+      langkah('Pecah path menjadi segmen tanpa string kosong.', 'Tulis branch sukses lebih dulu.', 'Lalu branch 405 untuk bentuk path yang dikenal: `(_, ["barang"]) | (_, ["barang", _]) | (_, ["sehat"])`.', 'Terakhir `_ => Err(404)`.'),
+      h('Function 2: halaman'),
       contoh(['query kosong', '`Ok((1, 10))`'], ['`page=3&per=50`', '`Ok((3, 50))`'], ['`per=500`', '`Err(...)`'], ['`page=0`', '`Err(...)`']),
     ],
     starter: R`use std::collections::HashMap;
@@ -294,20 +294,20 @@ tes! {
   },
   {
     id: 'rs-603-respons', minutes: 28,
-    title: 'Membangun respons HTTP (builder pattern)',
-    kasus: 'Setiap handler harus mengembalikan respons yang benar: baris status dengan teks yang tepat, header, Content-Length dalam byte, lalu body. Buat tipe Respons dengan builder agar handler mudah ditulis dan sulit salah.',
+    title: 'Membangun response HTTP (builder pattern)',
+    kasus: 'Setiap handler harus mengembalikan response yang benar: baris status dengan teks yang tepat, header, Content-Length dalam byte, lalu body. Buat type Response dengan builder agar handler mudah ditulis dan sulit salah.',
     brief: ['`teks_status(kode: u16) -> &\'static str`: 200 OK, 201 Created, 204 No Content, 400 Bad Request, 404 Not Found, 405 Method Not Allowed, 500 Internal Server Error, lainnya "Unknown".', 'Struct `Respons { status: u16, header: Vec<(String, String)>, body: String }`.', '`Respons::baru(status)`, builder `fn header(self, k: &str, v: &str) -> Self`, `fn body(self, b: &str) -> Self`, dan `Respons::json(status, body)` (menambahkan `Content-Type: application/json`).', '`fn ke_http(&self) -> String`: `HTTP/1.1 {kode} {teks}\\r\\n`, header sesuai urutan, `Content-Length: {byte}\\r\\n`, baris kosong, body.'],
     hints: ['[[fn header(mut self, k: &str, v: &str) -> Self { self.header.push((k.to_string(), v.to_string())); self }]]', '[[for (k, v) in &self.header { s.push_str(&format!("{k}: {v}\\r\\n")); }]]', 'Content-Length: [[self.body.len()]]'],
     materi: [
-      ...tujuan('Memakai builder pattern dengan metode yang mengambil `self`.', 'Mengembalikan `&\'static str` dari match.', 'Menghitung Content-Length dalam byte.'),
-      h('Respons HTTP'),
+      ...tujuan('Memakai builder pattern dengan method yang mengambil `self`.', 'Mengembalikan `&\'static str` dari match.', 'Menghitung Content-Length dalam byte.'),
+      h('Response HTTP'),
       teks('Teks yang dikirim server', R`HTTP/1.1 201 Created
 Content-Type: application/json
 Content-Length: 39
 
 {"id":1,"nama":"Kopi","harga":50000}`),
       h('Builder pattern'),
-      kode('Metode yang mengambil dan mengembalikan self', R`#[derive(Debug)]
+      kode('Method yang mengambil dan mengembalikan self', R`#[derive(Debug)]
 struct Kartu {
     judul: String,
     baris: Vec<String>,
@@ -327,13 +327,13 @@ impl Kartu {
 fn main() {
     let k = Kartu::baru("Pesanan").baris("Kopi x2").baris("Teh x1");
     println!("{:?}", k);
-}`, 'Contoh builder dengan tipe lain agar tidak membocorkan latihan. Karena setiap metode memindahkan `self` dan mengembalikannya, panggilan bisa dirangkai. Pola ini dipakai di mana-mana: `reqwest::Client::builder()`, `Command::new("ls").arg("-l")`, `Router::new().route(...)`.'),
-      awas('Content-Length adalah jumlah **byte**, bukan karakter. Untuk `"Kopi Gayo é"`, `len()` = 12, `chars().count()` = 11. Nilai yang salah membuat klien memotong body atau menunggu selamanya.'),
+}`, 'Contoh builder dengan type lain agar tidak membocorkan latihan. Karena setiap method me-move `self` dan mengembalikannya, panggilan bisa dirangkai. Pattern ini dipakai di mana-mana: `reqwest::Client::builder()`, `Command::new("ls").arg("-l")`, `Router::new().route(...)`.'),
+      awas('Content-Length adalah jumlah **byte**, bukan karakter. Untuk `"Kopi Gayo é"`, `len()` = 12, `chars().count()` = 11. Nilai yang salah membuat client memotong body atau menunggu selamanya.'),
       kode('Padanan di axum', R`async fn buat() -> impl IntoResponse {
     (StatusCode::CREATED, [("cache-control", "no-store")], Json(barang))
-}`, 'axum menerima tuple (status, header, body) atau tipe apa pun yang mengimplementasikan `IntoResponse`, lalu menghitung Content-Length otomatis. (Tidak dijalankan di Tempa.)'),
-      gaya(['rs_new_without_default'], 'Bila konstruktor tanpa argumen bernama `new`, Clippy menyarankan `Default`. Di sini konstruktor menerima status, jadi tidak berlaku.'),
-      ...ringkasan('Respons = status + header + Content-Length + body.', 'Builder: `fn x(mut self, ..) -> Self`.', 'Content-Length = `body.len()` (byte).'),
+}`, 'axum menerima tuple (status, header, body) atau type apa pun yang mengimplementasikan `IntoResponse`, lalu menghitung Content-Length otomatis. (Tidak dijalankan di Tempa.)'),
+      gaya(['rs_new_without_default'], 'Bila konstruktor tanpa argument bernama `new`, Clippy menyarankan `Default`. Di sini konstruktor menerima status, jadi tidak berlaku.'),
+      ...ringkasan('Response = status + header + Content-Length + body.', 'Builder: `fn x(mut self, ..) -> Self`.', 'Content-Length = `body.len()` (byte).'),
     ],
     panduan: [
       contoh(['`Respons::baru(204).ke_http()`', '`"HTTP/1.1 204 No Content\\r\\nContent-Length: 0\\r\\n\\r\\n"`'], ['`Respons::json(201, "{}")`', 'mengandung `Content-Type: application/json\\r\\n` dan `Content-Length: 2`'], ['body `"é"`', '`Content-Length: 2`']),
@@ -423,7 +423,7 @@ impl Respons {
     brief: ['`#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)] struct Barang { id: u32, nama: String, harga: u64, #[serde(default)] stok: u32 }`.', '`#[derive(Deserialize, Debug)] struct BarangBaru { nama: String, harga: u64, #[serde(default)] stok: u32 }`.', '`baca_barang_baru(json: &str) -> Result<BarangBaru, String>`: error serde → `"JSON tidak valid: <pesan serde>"`; nama (setelah trim) kosong → `"nama wajib diisi"`; harga 0 → `"harga harus lebih dari 0"`. Nama di-trim.', '`ke_json(b: &Barang) -> String`.', '`ringkasan_json(daftar: &[Barang]) -> String`: `{"jumlah":n,"total_nilai":Σ harga×stok}` memakai `serde_json::json!`.'],
     hints: ['[[use serde::{Deserialize, Serialize};]]', '[[let mut b: BarangBaru = serde_json::from_str(json).map_err(|e| format!("JSON tidak valid: {e}"))?;]]', '[[serde_json::json!({ "jumlah": daftar.len(), "total_nilai": total }).to_string()]]'],
     materi: [
-      ...tujuan('Memakai crate serde + serde_json (tersedia di Rust Playground).', 'Derive Serialize/Deserialize dan atribut `#[serde(default)]`.', 'Membedakan struct masukan (tanpa id) dan struct keluaran.', 'Memvalidasi data setelah deserialisasi.'),
+      ...tujuan('Memakai crate serde + serde_json (tersedia di Rust Playground).', 'Derive Serialize/Deserialize dan atribut `#[serde(default)]`.', 'Membedakan struct input (tanpa id) dan struct output.', 'Memvalidasi data setelah deserialisasi.'),
       h('Crate pertama: serde'),
       p('Di proyek Cargo, tambahkan dependensi dengan `cargo add serde --features derive` dan `cargo add serde_json`. Rust Playground sudah menyediakan 100 crate terpopuler termasuk serde, jadi di Tempa cukup `use`.'),
       kode('Cargo.toml', R`[dependencies]
@@ -446,16 +446,16 @@ fn main() -> Result<(), serde_json::Error> {
     let salah = serde_json::from_str::<Barang>(r#"{"id":1,"nama":"Kopi","harga":-5}"#);
     println!("{:?}", salah.map_err(|e| e.to_string()));
     Ok(())
-}`, '`from_str` memeriksa tipe: harga negatif atau berupa teks langsung ditolak dengan pesan yang menyebut baris dan kolomnya. `r#"..."#` adalah *raw string*, sehingga tanda kutip tidak perlu di-escape.'),
-      h('Struct masukan vs keluaran'),
-      p('Klien tidak boleh menentukan `id`; server yang memberikannya. Karena itu masukan POST memakai struct `BarangBaru` (tanpa id), sedangkan respons memakai `Barang`. Pemisahan ini juga mencegah klien menyusupkan field yang tidak seharusnya (*mass assignment*).'),
+}`, '`from_str` memeriksa type: harga negatif atau berupa teks langsung ditolak dengan pesan yang menyebut baris dan kolomnya. `r#"..."#` adalah *raw string*, sehingga tanda kutip tidak perlu di-escape.'),
+      h('Struct input vs output'),
+      p('Client tidak boleh menentukan `id`; server yang memberikannya. Karena itu input POST memakai struct `BarangBaru` (tanpa id), sedangkan response memakai `Barang`. Pemisahan ini juga mencegah client menyusupkan field yang tidak seharusnya (*mass assignment*).'),
       tabel(['Atribut serde', 'Efek'], ['`#[serde(default)]`', 'field boleh tidak ada; pakai Default'], ['`#[serde(rename = "namaBarang")]`', 'nama kunci JSON berbeda'], ['`#[serde(rename_all = "camelCase")]`', 'semua field camelCase'], ['`#[serde(skip_serializing_if = "Option::is_none")]`', 'lewati None saat menulis'], ['`#[serde(deny_unknown_fields)]`', 'tolak kunci yang tidak dikenal']),
       kode('json! untuk JSON ad-hoc', R`let v = serde_json::json!({ "status": "ok", "versi": 2 });
 println!("{v}");`),
-      awas('Lolos deserialisasi ≠ data valid. serde memastikan **tipe** benar (harga adalah angka), tetapi aturan bisnis (harga > 0, nama tidak kosong) tetap tugasmu.'),
-      info('Di axum, extractor `Json<BarangBaru>` memanggil serde untukmu dan otomatis membalas 400/422 bila JSON rusak. Kembalikan `Json(barang)` untuk respons JSON.'),
+      awas('Lolos deserialisasi ≠ data valid. serde memastikan **type** benar (harga adalah angka), tetapi aturan bisnis (harga > 0, nama tidak kosong) tetap tugasmu.'),
+      info('Di axum, extractor `Json<BarangBaru>` memanggil serde untukmu dan otomatis membalas 400/422 bila JSON rusak. Kembalikan `Json(barang)` untuk response JSON.'),
       gaya(['rs_nama_tipe'], 'Nama field mengikuti snake_case Rust; gunakan `rename_all` bila API memakai camelCase.'),
-      ...ringkasan('`derive(Serialize, Deserialize)` + serde_json.', 'Struct masukan terpisah dari struct keluaran.', 'Validasi aturan bisnis setelah deserialisasi.', '`json!` untuk objek ad-hoc.'),
+      ...ringkasan('`derive(Serialize, Deserialize)` + serde_json.', 'Struct input terpisah dari struct output.', 'Validasi aturan bisnis setelah deserialisasi.', '`json!` untuk object ad-hoc.'),
     ],
     panduan: [
       contoh(['`{"nama":" Kopi ","harga":50000}`', '`Ok`, nama `"Kopi"`, stok 0'], ['`{"nama":"Teh"}`', '`Err` diawali `"JSON tidak valid: "`'], ['`{"nama":"  ","harga":1}`', '`Err("nama wajib diisi")`'], ['`ringkasan_json` dua barang', '`{"jumlah":2,"total_nilai":...}`']),
@@ -545,13 +545,13 @@ tes! {
   {
     id: 'rs-605-state', minutes: 32,
     title: 'State bersama: penyimpanan aman antar-thread',
-    kasus: 'Server web menangani banyak permintaan bersamaan di thread berbeda, tetapi semuanya membaca dan mengubah daftar barang yang sama. Bangun penyimpanan dalam memori yang aman dipakai bersama, dengan id yang tidak pernah bentrok.',
-    brief: ['Struct `Barang { id: u32, nama: String, harga: u64, stok: u32 }` derive Debug, Clone, PartialEq.', 'Struct `Toko { isi: Mutex<Data> }` dengan `Data { barang: BTreeMap<u32, Barang>, berikut: u32 }` (id pertama 1).', 'Metode `Toko::baru()`, `tambah(&self, nama: &str, harga: u64, stok: u32) -> Barang`, `semua(&self) -> Vec<Barang>` (urut id), `ambil(&self, id) -> Option<Barang>`, `hapus(&self, id) -> bool`.', '`ubah_stok(&self, id: u32, delta: i64) -> Result<Barang, String>`: error `"barang tidak ditemukan"` atau `"stok tidak cukup"` (stok tidak boleh negatif).', '`impl Default for Toko`.'],
+    kasus: 'Server web menangani banyak request bersamaan di thread berbeda, tetapi semuanya membaca dan mengubah daftar barang yang sama. Bangun penyimpanan dalam memori yang aman dipakai bersama, dengan id yang tidak pernah bentrok.',
+    brief: ['Struct `Barang { id: u32, nama: String, harga: u64, stok: u32 }` derive Debug, Clone, PartialEq.', 'Struct `Toko { isi: Mutex<Data> }` dengan `Data { barang: BTreeMap<u32, Barang>, berikut: u32 }` (id pertama 1).', 'Method `Toko::baru()`, `tambah(&self, nama: &str, harga: u64, stok: u32) -> Barang`, `semua(&self) -> Vec<Barang>` (urut id), `ambil(&self, id) -> Option<Barang>`, `hapus(&self, id) -> bool`.', '`ubah_stok(&self, id: u32, delta: i64) -> Result<Barang, String>`: error `"barang tidak ditemukan"` atau `"stok tidak cukup"` (stok tidak boleh negatif).', '`impl Default for Toko`.'],
     hints: ['[[let mut d = self.isi.lock().unwrap(); let id = d.berikut; d.berikut += 1;]]', '[[let b = d.barang.get_mut(&id).ok_or("barang tidak ditemukan")?;]]', 'Stok baru: [[let baru = b.stok as i64 + delta; if baru < 0 { ... }]] lalu [[b.stok = baru as u32;]]'],
     materi: [
       ...tujuan('Merancang state aplikasi web yang aman diakses paralel.', 'Membagikan state dengan `Arc` ke banyak thread.', 'Menjaga operasi "baca-ubah-tulis" tetap atomik dalam satu kunci.'),
       h('Kenapa perlu Mutex di server web?'),
-      p('Server asinkron seperti axum di atas tokio menjalankan handler di banyak thread. Bila dua permintaan POST datang bersamaan dan keduanya membaca `berikut = 5`, keduanya bisa memberi id 5. Mutex memastikan "ambil id, naikkan, simpan barang" terjadi sebagai satu langkah tak terpotong.'),
+      p('Server asinkron seperti axum di atas tokio menjalankan handler di banyak thread. Bila dua request POST datang bersamaan dan keduanya membaca `berikut = 5`, keduanya bisa memberi id 5. Mutex memastikan "ambil id, naikkan, simpan barang" terjadi sebagai satu langkah tak terpotong.'),
       kode('Satu kunci untuk satu operasi utuh', R`use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -587,7 +587,7 @@ fn main() {
         p.join().unwrap();
     }
     println!("{:?}", toko.isi.lock().unwrap().barang.keys().collect::<Vec<_>>());
-}`, 'Kunci dipegang sepanjang fungsi dan dilepas otomatis di akhir. Jangan mengunci dua kali terpisah untuk membaca lalu menulis: di antara keduanya thread lain bisa menyelinap (*race condition* logis).'),
+}`, 'Kunci dipegang sepanjang function dan dilepas otomatis di akhir. Jangan mengunci dua kali terpisah untuk membaca lalu menulis: di antara keduanya thread lain bisa menyelinap (*race condition* logis).'),
       kode('Padanan di axum', R`#[derive(Clone)]
 struct AppState {
     toko: Arc<Toko>,
@@ -599,14 +599,14 @@ async fn ambil(State(s): State<AppState>, Path(id): Path<u32>) -> Result<Json<Ba
 
 let app = Router::new()
     .route("/barang/{id}", get(ambil))
-    .with_state(AppState { toko: Arc::new(Toko::baru()) });`, 'State dibagikan ke semua handler dengan `Arc`. Tipe Toko-mu bisa dipakai apa adanya. (Tidak dijalankan di Tempa.)'),
+    .with_state(AppState { toko: Arc::new(Toko::baru()) });`, 'State dibagikan ke semua handler dengan `Arc`. Type Toko-mu bisa dipakai apa adanya. (Tidak dijalankan di Tempa.)'),
       awas('Jangan memegang MutexGuard melewati `.await` di kode async (std::sync::Mutex bukan untuk itu). Ambil data, lepas kunci, baru lakukan I/O. Untuk penyimpanan permanen, ganti Toko dengan database (sqlx + PostgreSQL/SQLite).'),
-      gaya(['rs_new_without_default'], 'Clippy `new_without_default`: tipe dengan konstruktor tanpa argumen sebaiknya juga mengimplementasikan Default.'),
-      ...ringkasan('State bersama = `Arc<Toko>` dengan Mutex di dalamnya.', 'Satu operasi utuh dalam satu kunci.', 'Kembalikan salinan (clone) data, bukan referensi ke dalam kunci.'),
+      gaya(['rs_new_without_default'], 'Clippy `new_without_default`: type dengan konstruktor tanpa argument sebaiknya juga mengimplementasikan Default.'),
+      ...ringkasan('State bersama = `Arc<Toko>` dengan Mutex di dalamnya.', 'Satu operasi utuh dalam satu kunci.', 'Kembalikan copy (clone) data, bukan reference ke dalam kunci.'),
     ],
     panduan: [
       contoh(['tambah Kopi lalu Teh', 'id 1 dan 2'], ['hapus 1 lalu tambah lagi', 'id baru 3 (id tidak dipakai ulang)'], ['`ubah_stok(2, -10)` stok 4', '`Err("stok tidak cukup")`'], ['8 thread × 10 tambah', '80 barang, id 1..=80 unik']),
-      langkah('Struct Data dan Toko; `baru()` dengan `berikut: 1`; `Default` memanggil `baru()`.', 'Setiap metode mulai dengan `let mut d = self.isi.lock().unwrap();`.', '`semua`: `d.barang.values().cloned().collect()` (BTreeMap sudah urut id).', '`hapus`: `d.barang.remove(&id).is_some()`.', '`ubah_stok`: `get_mut`, hitung stok baru sebagai i64, validasi, simpan, kembalikan clone.'),
+      langkah('Struct Data dan Toko; `baru()` dengan `berikut: 1`; `Default` memanggil `baru()`.', 'Setiap method mulai dengan `let mut d = self.isi.lock().unwrap();`.', '`semua`: `d.barang.values().cloned().collect()` (BTreeMap sudah urut id).', '`hapus`: `d.barang.remove(&id).is_some()`.', '`ubah_stok`: `get_mut`, hitung stok baru sebagai i64, validasi, simpan, kembalikan clone.'),
     ],
     starter: R`use std::collections::BTreeMap;
 
@@ -744,13 +744,13 @@ impl Toko {
   {
     id: 'rs-606-tugas-api', minutes: 60, tugas: true,
     title: 'Tugas modul: mini REST API toko',
-    kasus: 'Satukan semua pelajaran web: fungsi `tangani` menerima teks permintaan HTTP mentah dan mengembalikan teks respons HTTP lengkap. Parsing, routing, validasi JSON, state, dan kode status harus benar. Inilah inti dari setiap server web, yang biasanya disembunyikan oleh framework.',
-    brief: ['Gunakan `Toko` (Mutex + BTreeMap, id mulai 1) dengan `Barang` yang derive Serialize, dan masukan `BarangBaru` (nama, harga, stok opsional) yang derive Deserialize.', '`tangani(toko: &Toko, mentah: &str) -> String`. Semua respons berisi body JSON dengan `Content-Type: application/json`, kecuali 204 (tanpa header selain Content-Length).', 'Rute: `GET /sehat` → 200 `{"status":"ok"}`; `GET /barang` → 200 array; `GET /barang/{id}` → 200 atau 404; `POST /barang` → 201 barang baru; `DELETE /barang/{id}` → 204 atau 404.', 'Error ditulis `{"error":"<pesan>"}`: permintaan rusak 400 (pesan dari parser), id bukan angka 400 `"id tidak valid"`, 404 `"tidak ditemukan"` (jalur) atau `"barang tidak ditemukan"`, 405 `"metode tidak diizinkan"`, body POST salah 400 (pesan validasi seperti pelajaran serde).'],
+    kasus: 'Satukan semua pelajaran web: function `tangani` menerima teks request HTTP mentah dan mengembalikan teks response HTTP lengkap. Parsing, routing, validasi JSON, state, dan kode status harus benar. Inilah inti dari setiap server web, yang biasanya disembunyikan oleh framework.',
+    brief: ['Gunakan `Toko` (Mutex + BTreeMap, id mulai 1) dengan `Barang` yang derive Serialize, dan input `BarangBaru` (nama, harga, stok opsional) yang derive Deserialize.', '`tangani(toko: &Toko, mentah: &str) -> String`. Semua response berisi body JSON dengan `Content-Type: application/json`, kecuali 204 (tanpa header selain Content-Length).', 'Route: `GET /sehat` → 200 `{"status":"ok"}`; `GET /barang` → 200 array; `GET /barang/{id}` → 200 atau 404; `POST /barang` → 201 barang baru; `DELETE /barang/{id}` → 204 atau 404.', 'Error ditulis `{"error":"<pesan>"}`: request rusak 400 (pesan dari parser), id bukan angka 400 `"id tidak valid"`, 404 `"tidak ditemukan"` (path) atau `"barang tidak ditemukan"`, 405 `"metode tidak diizinkan"`, body POST salah 400 (pesan validasi seperti pelajaran serde).'],
     hints: ['Pisahkan: [[fn parse(..)]], [[fn cocokkan(..)]], [[fn baca_barang_baru(..)]], [[fn respons(status, body) -> String]].', '[[fn galat(status: u16, pesan: &str) -> String { respons(status, &serde_json::json!({ "error": pesan }).to_string()) }]]', '[[match cocokkan(&p.metode, &p.jalur) { Err(400) => galat(400, "id tidak valid"), ... }]]'],
     materi: [
-      ...tujuan('Menyusun aplikasi web utuh dari komponen yang sudah dibuat.', 'Memetakan setiap kondisi ke status HTTP yang tepat.', 'Menguji API secara end-to-end lewat teks permintaan/respons.'),
-      h('Alur satu permintaan'),
-      tabel(['Tahap', 'Gagal →'], ['parse teks HTTP', '400 + pesan parser'], ['cocokkan rute', '400 id / 404 / 405'], ['baca & validasi JSON (POST)', '400 + pesan validasi'], ['akses state', '404 barang tidak ditemukan'], ['bangun respons', '200 / 201 / 204']),
+      ...tujuan('Menyusun aplikasi web utuh dari komponen yang sudah dibuat.', 'Memetakan setiap kondisi ke status HTTP yang tepat.', 'Menguji API secara end-to-end lewat teks request/response.'),
+      h('Alur satu request'),
+      tabel(['Tahap', 'Gagal →'], ['parse teks HTTP', '400 + pesan parser'], ['cocokkan route', '400 id / 404 / 405'], ['baca & validasi JSON (POST)', '400 + pesan validasi'], ['akses state', '404 barang tidak ditemukan'], ['bangun response', '200 / 201 / 204']),
       teks('Kerangka', R`fn tangani(toko: &Toko, mentah: &str) -> String {
     let p = match parse(mentah) {
         Ok(p) => p,
@@ -760,7 +760,7 @@ impl Toko {
         Ok(Rute::Sehat) => respons(200, r#"{"status":"ok"}"#),
         ...
     }
-}`, 'Setiap fungsi kecil sudah teruji di pelajaran sebelumnya; tangani hanya merangkainya. Tes tugas ini mengirim teks HTTP lengkap, persis seperti yang dikirim browser atau curl.'),
+}`, 'Setiap function kecil sudah teruji di pelajaran sebelumnya; tangani hanya merangkainya. Test tugas ini mengirim teks HTTP lengkap, persis seperti yang dikirim browser atau curl.'),
       h('Versi produksi dengan axum'),
       kode('Aplikasi yang sama dengan axum + tokio', R`#[tokio::main]
 async fn main() {
@@ -777,14 +777,14 @@ async fn main() {
 async fn buat(State(toko): State<Arc<Toko>>, Json(b): Json<BarangBaru>) -> (StatusCode, Json<Barang>) {
     (StatusCode::CREATED, Json(toko.tambah(&b.nama, b.harga, b.stok)))
 }`, 'Cargo.toml: `axum`, `tokio = { version = "1", features = ["full"] }`, `serde`, `serde_json`. Untuk deploy ke Railway: dengarkan `0.0.0.0:$PORT`, build dengan `cargo build --release`, gunakan Dockerfile multi-stage agar image kecil. (Tidak dijalankan di Tempa.)'),
-      poin('**sqlx**: kueri SQL yang diperiksa saat kompilasi (PostgreSQL, SQLite).', '**tower-http**: CORS, kompresi, log permintaan, batas ukuran body.', '**tracing**: log terstruktur.', '**utoipa**: dokumentasi OpenAPI otomatis.'),
-      awas('Batasi ukuran body dan jumlah item yang dikembalikan (paginasi). Tanpa batas, satu klien bisa menghabiskan memori server.'),
+      poin('**sqlx**: kueri SQL yang diperiksa saat compile time (PostgreSQL, SQLite).', '**tower-http**: CORS, kompresi, log request, batas ukuran body.', '**tracing**: log terstruktur.', '**utoipa**: dokumentasi OpenAPI otomatis.'),
+      awas('Batasi ukuran body dan jumlah item yang dikembalikan (paginasi). Tanpa batas, satu client bisa menghabiskan memori server.'),
       gaya(['rs_rustfmt'], 'Program besar paling terasa manfaat rustfmt-nya. Rapikan sebelum menyerahkan.'),
-      ...ringkasan('tangani = parse → rute → validasi → state → respons.', 'Setiap kegagalan punya status yang tepat.', 'Framework (axum) mengotomatiskan semua langkah ini.'),
+      ...ringkasan('tangani = parse → route → validasi → state → response.', 'Setiap kegagalan punya status yang tepat.', 'Framework (axum) mengotomatiskan semua langkah ini.'),
     ],
     panduan: [
       contoh(['`GET /sehat`', '`HTTP/1.1 200 OK`, body `{"status":"ok"}`'], ['`POST /barang` body `{"nama":"Kopi","harga":50000}`', '201, body `{"id":1,"nama":"Kopi","harga":50000,"stok":0}`'], ['`DELETE /barang/1`', '`"HTTP/1.1 204 No Content\\r\\nContent-Length: 0\\r\\n\\r\\n"`'], ['`GET /barang/abc`', '400 `{"error":"id tidak valid"}`'], ['`PUT /barang`', '405 `{"error":"metode tidak diizinkan"}`']),
-      langkah('Salin dan sesuaikan parse (cukup metode, jalur, body), cocokkan, teks_status, baca_barang_baru dari pelajaran sebelumnya.', 'Tulis `respons(status, body)` yang membuat teks HTTP dengan Content-Type JSON (atau tanpa header untuk 204).', 'Tulis `galat(status, pesan)` dengan `json!`.', 'Di `tangani`, match semua varian Rute dan semua kode error.', 'Uji manual di `fn main` dengan `println!("{}", tangani(&toko, "GET /sehat HTTP/1.1\\r\\n\\r\\n"))`.'),
+      langkah('Salin dan sesuaikan parse (cukup method, path, body), cocokkan, teks_status, baca_barang_baru dari pelajaran sebelumnya.', 'Tulis `respons(status, body)` yang membuat teks HTTP dengan Content-Type JSON (atau tanpa header untuk 204).', 'Tulis `galat(status, pesan)` dengan `json!`.', 'Di `tangani`, match semua varian Route dan semua kode error.', 'Uji manual di `fn main` dengan `println!("{}", tangani(&toko, "GET /sehat HTTP/1.1\\r\\n\\r\\n"))`.'),
     ],
     starter: R`use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;

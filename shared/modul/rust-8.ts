@@ -5,33 +5,33 @@ import { modul } from './tipe.ts';
 export const RS_DATA = modul({
   id: 'rs-data', bahasa: 'rust', level: 5, track: 'data',
   judul: 'Rust untuk data science',
-  ringkas: 'Menerapkan semua dasar Rust ke pekerjaan data: statistik deskriptif, membaca CSV dengan nilai hilang, agregasi per kelompok, korelasi, regresi linear, operasi matriks, dan klasifikasi KNN, ditutup dengan pipeline lengkap sampai RMSE. Dilengkapi peta ekosistem: Polars, ndarray, linfa.',
+  ringkas: 'Menerapkan semua dasar Rust ke pekerjaan data: descriptive statistics, membaca CSV dengan missing value, agregasi per kelompok, correlation, linear regression, operasi matrix, dan klasifikasi KNN, ditutup dengan pipeline lengkap sampai RMSE. Dilengkapi peta ekosistem: Polars, ndarray, linfa.',
   ujian: [
-    { tanya: 'Mengapa varians sampel dibagi n − 1, bukan n?', opsi: ['Koreksi Bessel', 'Agar hasilnya selalu bilangan bulat', 'Karena indeks Rust dimulai dari nol', 'Agar tidak terjadi pembagian dengan nol'], jawab: 0, alasan: 'Rata-rata sampel sudah "memakai" satu derajat kebebasan, sehingga pembagi n − 1 memberi penduga varians populasi yang tidak bias.' },
-    { tanya: 'Cara yang tepat mengurutkan `Vec<f64>` di Rust adalah…', opsi: ['`v.sort_by(|a, b| a.total_cmp(b))`', '`v.sort()` seperti Vec<i32>', '`v.sort_unstable()` tanpa pembanding', '`v.sort_by_key(|x| x)` agar langsung urut'], jawab: 0, alasan: 'f64 tidak mengimplementasikan Ord karena NaN. `total_cmp` memberi urutan total yang terdefinisi, termasuk untuk NaN.' },
-    { tanya: 'Tipe yang paling jujur untuk sel numerik CSV yang bisa kosong adalah…', opsi: ['`Option<f64>`', '`f64` dengan nilai 0.0 untuk sel kosong', '`String` agar semua sel tetap bisa disimpan', '`f64::NAN` yang disebarkan ke semua perhitungan'], jawab: 0, alasan: 'Option memaksa setiap pemakai memutuskan apa yang dilakukan pada data hilang. Mengisi 0 diam-diam merusak rata-rata.' },
-    { tanya: 'Mengapa BTreeMap sering dipilih untuk hasil agregasi per kelompok?', opsi: ['Kuncinya otomatis terurut', 'Lebih cepat dari HashMap untuk semua operasi', 'HashMap tidak bisa menyimpan String sebagai kunci', 'BTreeMap otomatis menghitung rata-rata'], jawab: 0, alasan: 'Urutan deterministik memudahkan laporan dan pengujian; HashMap urutannya acak.' },
-    { tanya: 'Koefisien korelasi Pearson bernilai −1 berarti…', opsi: ['Hubungan linear negatif sempurna', 'Tidak ada hubungan sama sekali antara dua variabel', 'Data mengandung nilai hilang yang belum diisi', 'Salah satu variabel memiliki varians nol'], jawab: 0, alasan: 'Semua titik berada tepat pada garis dengan kemiringan negatif.' },
-    { tanya: 'Pada regresi linear sederhana, kemiringan b dihitung sebagai…', opsi: ['Kovarians(x, y) / varians(x)', 'Rata-rata y dibagi rata-rata x untuk semua data', 'Selisih y terbesar dan terkecil dibagi jumlah data', 'Korelasi dikali jumlah data dikurangi satu'], jawab: 0, alasan: 'b = Σ(x−x̄)(y−ȳ) / Σ(x−x̄)², lalu a = ȳ − b·x̄.' },
-    { tanya: 'Apa arti R² = 0,9?', opsi: ['90% variasi y dijelaskan model', 'Prediksi model benar tepat 90% dari waktu', 'Kemiringan garis regresi adalah 0,9', 'Galat rata-rata model adalah 10% dari nilai y'], jawab: 0, alasan: 'R² = 1 − SS_res/SS_tot: proporsi variasi yang dijelaskan.' },
-    { tanya: 'Mengapa perkalian matriks sebaiknya mengembalikan `Result`?', opsi: ['Dimensi bisa tidak cocok', 'Karena perkalian floating point selalu bisa overflow', 'Agar compiler bisa memparalelkan perkalian otomatis', 'Karena Vec<f64> tidak bisa dikembalikan langsung'], jawab: 0, alasan: 'A (m×k) hanya bisa dikali B (k×n). Kesalahan dimensi adalah kondisi yang wajar dilaporkan, bukan alasan panic.' },
-    { tanya: 'Menyimpan matriks sebagai satu `Vec<f64>` row-major (bukan `Vec<Vec<f64>>`) menguntungkan karena…', opsi: ['Memori bersebelahan, ramah cache', 'Vec<Vec<f64>> dilarang oleh borrow checker', 'Hanya cara ini yang bisa di-print dengan {:?}', 'Agar bisa diurutkan dengan sort_by'], jawab: 0, alasan: 'Satu alokasi kontigu; elemen (i, j) ada di indeks i·kolom + j. Begitulah ndarray dan NumPy menyimpan data.' },
-    { tanya: 'Pada KNN, apa peran k?', opsi: ['Jumlah tetangga terdekat yang memberi suara', 'Jumlah kelas yang harus diprediksi model', 'Jumlah iterasi pelatihan sampai konvergen', 'Jumlah fitur yang dipakai menghitung jarak'], jawab: 0, alasan: 'KNN tidak "dilatih"; prediksi = mayoritas label dari k titik latih terdekat.' },
-    { tanya: 'RMSE dihitung dengan…', opsi: ['Akar rata-rata kuadrat galat', 'Rata-rata nilai mutlak galat tanpa akar', 'Jumlah galat dibagi jumlah prediksi benar', 'Kuadrat dari rata-rata galat'], jawab: 0, alasan: 'RMSE = √(Σ(y − ŷ)² / n), satuannya sama dengan y.' },
-    { tanya: 'Crate Rust yang setara dengan pandas untuk DataFrame adalah…', opsi: ['polars', 'serde untuk DataFrame bertipe', 'tokio dengan modul dataframe', 'rayon dengan tipe DataFrame'], jawab: 0, alasan: 'Polars ditulis dengan Rust (juga tersedia untuk Python). ndarray ≈ NumPy, linfa ≈ scikit-learn.' },
+    { tanya: 'Mengapa variance sampel dibagi n − 1, bukan n?', opsi: ['Koreksi Bessel', 'Agar hasilnya selalu integer', 'Karena index Rust dimulai dari nol', 'Agar tidak terjadi pembagian dengan nol'], jawab: 0, alasan: 'Rata-rata sampel sudah "memakai" satu derajat kebebasan, sehingga pembagi n − 1 memberi penduga variance populasi yang tidak bias.' },
+    { tanya: 'Cara yang tepat mengurutkan `Vec<f64>` di Rust adalah…', opsi: ['`v.sort_by(|a, b| a.total_cmp(b))`', '`v.sort()` seperti Vec<i32>', '`v.sort_unstable()` tanpa comparator', '`v.sort_by_key(|x| x)` agar langsung urut'], jawab: 0, alasan: 'f64 tidak mengimplementasikan Ord karena NaN. `total_cmp` memberi urutan total yang terdefinisi, termasuk untuk NaN.' },
+    { tanya: 'Type yang paling jujur untuk sel numerik CSV yang bisa kosong adalah…', opsi: ['`Option<f64>`', '`f64` dengan nilai 0.0 untuk sel kosong', '`String` agar semua sel tetap bisa disimpan', '`f64::NAN` yang disebarkan ke semua perhitungan'], jawab: 0, alasan: 'Option memaksa setiap pemakai memutuskan apa yang dilakukan pada data hilang. Mengisi 0 diam-diam merusak rata-rata.' },
+    { tanya: 'Mengapa BTreeMap sering dipilih untuk hasil agregasi per kelompok?', opsi: ['Kuncinya otomatis terurut', 'Lebih cepat dari HashMap untuk semua operasi', 'HashMap tidak bisa menyimpan String sebagai kunci', 'BTreeMap otomatis menghitung rata-rata'], jawab: 0, alasan: 'Urutan deterministik memudahkan laporan dan testing; HashMap urutannya acak.' },
+    { tanya: 'Koefisien correlation Pearson bernilai −1 berarti…', opsi: ['Hubungan linear negatif sempurna', 'Tidak ada hubungan sama sekali antara dua variable', 'Data mengandung missing value yang belum diisi', 'Salah satu variable memiliki variance nol'], jawab: 0, alasan: 'Semua titik berada tepat pada garis dengan kemiringan negatif.' },
+    { tanya: 'Pada linear regression sederhana, kemiringan b dihitung sebagai…', opsi: ['Kovarians(x, y) / variance(x)', 'Rata-rata y dibagi rata-rata x untuk semua data', 'Selisih y terbesar dan terkecil dibagi jumlah data', 'Correlation dikali jumlah data dikurangi satu'], jawab: 0, alasan: 'b = Σ(x−x̄)(y−ȳ) / Σ(x−x̄)², lalu a = ȳ − b·x̄.' },
+    { tanya: 'Apa arti R² = 0,9?', opsi: ['90% variasi y dijelaskan model', 'Prediksi model benar tepat 90% dari waktu', 'Kemiringan garis regression adalah 0,9', 'Error rata-rata model adalah 10% dari nilai y'], jawab: 0, alasan: 'R² = 1 − SS_res/SS_tot: proporsi variasi yang dijelaskan.' },
+    { tanya: 'Mengapa perkalian matrix sebaiknya mengembalikan `Result`?', opsi: ['Dimensi bisa tidak cocok', 'Karena perkalian floating point selalu bisa overflow', 'Agar compiler bisa memparalelkan perkalian otomatis', 'Karena Vec<f64> tidak bisa dikembalikan langsung'], jawab: 0, alasan: 'A (m×k) hanya bisa dikali B (k×n). Kesalahan dimensi adalah kondisi yang wajar dilaporkan, bukan alasan panic.' },
+    { tanya: 'Menyimpan matrix sebagai satu `Vec<f64>` row-major (bukan `Vec<Vec<f64>>`) menguntungkan karena…', opsi: ['Memori bersebelahan, ramah cache', 'Vec<Vec<f64>> dilarang oleh borrow checker', 'Hanya cara ini yang bisa di-print dengan {:?}', 'Agar bisa diurutkan dengan sort_by'], jawab: 0, alasan: 'Satu allocation kontigu; element (i, j) ada di index i·kolom + j. Begitulah ndarray dan NumPy menyimpan data.' },
+    { tanya: 'Pada KNN, apa peran k?', opsi: ['Jumlah tetangga terdekat yang memberi suara', 'Jumlah kelas yang harus diprediksi model', 'Jumlah iteration pelatihan sampai konvergen', 'Jumlah feature yang dipakai menghitung jarak'], jawab: 0, alasan: 'KNN tidak "dilatih"; prediksi = mayoritas label dari k titik latih terdekat.' },
+    { tanya: 'RMSE dihitung dengan…', opsi: ['Akar rata-rata kuadrat error', 'Rata-rata nilai mutlak error tanpa akar', 'Jumlah error dibagi jumlah prediksi benar', 'Kuadrat dari rata-rata error'], jawab: 0, alasan: 'RMSE = √(Σ(y − ŷ)² / n), satuannya sama dengan y.' },
+    { tanya: 'Crate Rust yang setara dengan pandas untuk DataFrame adalah…', opsi: ['polars', 'serde untuk DataFrame ber-type', 'tokio dengan modul dataframe', 'rayon dengan type DataFrame'], jawab: 0, alasan: 'Polars ditulis dengan Rust (juga tersedia untuk Python). ndarray ≈ NumPy, linfa ≈ scikit-learn.' },
   ],
 }, [
   {
     id: 'rs-501-statistik', minutes: 32,
-    title: 'Statistik deskriptif dari nol',
-    kasus: 'Dinas pertanian mengirim data produksi kopi per kecamatan (ton). Sebelum analisis lanjut, kamu perlu ringkasan dasar: rata-rata, median, varians, simpangan baku, dan kuantil, sama persis dengan hasil NumPy agar bisa dibandingkan.',
-    brief: ['`rata(x: &[f64]) -> Option<f64>`.', '`median(x: &[f64]) -> Option<f64>`.', '`varians(x: &[f64]) -> Option<f64>`: varians sampel (pembagi n − 1); None bila n < 2.', '`simpangan_baku(x: &[f64]) -> Option<f64>`.', '`kuantil(x: &[f64], q: f64) -> Option<f64>`: interpolasi linear seperti `numpy.quantile` bawaan; None bila kosong atau q di luar 0..=1.'],
-    hints: ['[[Some(x.iter().sum::<f64>() / x.len() as f64)]]', '[[let m = rata(x)?;]] lalu [[x.iter().map(|v| (v - m).powi(2)).sum::<f64>() / (x.len() - 1) as f64]]', 'Kuantil: [[let pos = q * (n - 1) as f64; let lo = pos.floor() as usize; let hi = pos.ceil() as usize;]]'],
+    title: 'Descriptive statistics dari nol',
+    kasus: 'Dinas pertanian mengirim data produksi kopi per kecamatan (ton). Sebelum analisis lanjut, kamu perlu ringkasan dasar: rata-rata, median, variance, standard deviation, dan quantile, sama persis dengan hasil NumPy agar bisa dibandingkan.',
+    brief: ['`rata(x: &[f64]) -> Option<f64>`.', '`median(x: &[f64]) -> Option<f64>`.', '`varians(x: &[f64]) -> Option<f64>`: variance sampel (pembagi n − 1); None bila n < 2.', '`simpangan_baku(x: &[f64]) -> Option<f64>`.', '`kuantil(x: &[f64], q: f64) -> Option<f64>`: interpolasi linear seperti `numpy.quantile` bawaan; None bila kosong atau q di luar 0..=1.'],
+    hints: ['[[Some(x.iter().sum::<f64>() / x.len() as f64)]]', '[[let m = rata(x)?;]] lalu [[x.iter().map(|v| (v - m).powi(2)).sum::<f64>() / (x.len() - 1) as f64]]', 'Quantile: [[let pos = q * (n - 1) as f64; let lo = pos.floor() as usize; let hi = pos.ceil() as usize;]]'],
     materi: [
-      ...tujuan('Menulis fungsi statistik dengan slice `&[f64]` dan `Option`.', 'Mengurutkan f64 dengan `total_cmp`.', 'Memahami varians sampel vs populasi dan interpolasi kuantil.', 'Memakai `?` pada Option untuk merangkai fungsi.'),
+      ...tujuan('Menulis function statistik dengan slice `&[f64]` dan `Option`.', 'Mengurutkan f64 dengan `total_cmp`.', 'Memahami variance sampel vs populasi dan interpolasi quantile.', 'Memakai `?` pada Option untuk merangkai function.'),
       h('Kenapa Rust untuk data?'),
-      p('Python unggul untuk eksplorasi, tetapi saat data membesar (jutaan baris citra satelit, log sensor) atau perlu dijalankan sebagai layanan, Rust memberi kecepatan setara C, tanpa garbage collector, dan aman dari crash karena data rusak. Banyak pustaka data populer sebenarnya ditulis dengan Rust: **Polars**, **Ruff**, **pydantic-core**, **tokenizers** Hugging Face.'),
-      h('Pola fungsi statistik'),
+      p('Python unggul untuk eksplorasi, tetapi saat data membesar (jutaan baris citra satelit, log sensor) atau perlu dijalankan sebagai layanan, Rust memberi kecepatan setara C, tanpa garbage collector, dan aman dari crash karena data rusak. Banyak library data populer sebenarnya ditulis dengan Rust: **Polars**, **Ruff**, **pydantic-core**, **tokenizers** Hugging Face.'),
+      h('Pattern function statistik'),
       kode('Rata-rata', R`fn rata(x: &[f64]) -> Option<f64> {
     if x.is_empty() {
         return None;
@@ -53,18 +53,18 @@ fn varians_populasi(x: &[f64]) -> Option<f64> {
 fn main() {
     println!("{:?}", varians_populasi(&[2.0, 4.0, 6.0]));
     println!("{:?}", varians_populasi(&[]));
-}`, '`rata(x)?` langsung mengembalikan None dari fungsi bila rata-rata None. Sama seperti `?` pada Result.'),
+}`, '`rata(x)?` langsung mengembalikan None dari function bila rata-rata None. Sama seperti `?` pada Result.'),
       h('Mengurutkan f64'),
-      awas('`vec_f64.sort()` tidak bisa dikompilasi: f64 tidak mengimplementasikan `Ord` karena NaN tidak bisa dibandingkan. Gunakan `sort_by(|a, b| a.total_cmp(b))`. Selalu urutkan **salinan** agar data pemanggil tidak berubah.'),
-      h('Kuantil ala NumPy'),
-      p('`numpy.quantile(x, q)` (metode linear) menghitung posisi `q × (n − 1)` pada data terurut. Bila posisinya pecahan, nilainya diinterpolasi antara dua tetangga. Contoh: data `[1, 2, 3, 4]`, q = 0,25 → posisi 0,75 → 1 + 0,75 × (2 − 1) = 1,75.'),
-      tabel(['Ukuran', 'Rumus'], ['rata-rata', 'Σx / n'], ['varians sampel', 'Σ(x − x̄)² / (n − 1)'], ['simpangan baku', '√varians'], ['median', 'kuantil 0,5']),
+      awas('`vec_f64.sort()` tidak bisa di-compile: f64 tidak mengimplementasikan `Ord` karena NaN tidak bisa dibandingkan. Gunakan `sort_by(|a, b| a.total_cmp(b))`. Selalu urutkan **copy** agar data caller tidak berubah.'),
+      h('Quantile ala NumPy'),
+      p('`numpy.quantile(x, q)` (method linear) menghitung posisi `q × (n − 1)` pada data terurut. Bila posisinya pecahan, nilainya diinterpolasi antara dua tetangga. Contoh: data `[1, 2, 3, 4]`, q = 0,25 → posisi 0,75 → 1 + 0,75 × (2 − 1) = 1,75.'),
+      tabel(['Ukuran', 'Rumus'], ['rata-rata', 'Σx / n'], ['variance sampel', 'Σ(x − x̄)² / (n − 1)'], ['standard deviation', '√varians'], ['median', 'quantile 0,5']),
       gaya(['rs_ptr_arg'], 'Parameter data selalu `&[f64]`, bukan `&Vec<f64>`.'),
-      ...ringkasan('Slice + Option adalah pola fungsi statistik di Rust.', 'Urutkan salinan dengan `total_cmp`.', 'Varians sampel memakai n − 1.', 'Kuantil linear = interpolasi pada posisi q(n − 1).'),
+      ...ringkasan('Slice + Option adalah pattern function statistik di Rust.', 'Urutkan copy dengan `total_cmp`.', 'Variance sampel memakai n − 1.', 'Quantile linear = interpolasi pada posisi q(n − 1).'),
     ],
     panduan: [
       contoh(['`rata([2, 4, 9])`', '`Some(5.0)`'], ['`median([4, 1, 3, 2])`', '`Some(2.5)`'], ['`varians([2, 4, 4, 4, 5, 5, 7, 9])`', '`Some(4.571…)`'], ['`kuantil([1, 2, 3, 4], 0.25)`', '`Some(1.75)`'], ['`kuantil([1], 1.5)`', '`None`']),
-      langkah('Mulai dari `rata`, lalu `varians` memakai `rata(x)?`.', '`simpangan_baku`: `varians(x).map(f64::sqrt)`.', 'Buat fungsi bantu `terurut(x) -> Vec<f64>` yang menyalin lalu mengurutkan.', '`kuantil`: validasi, urutkan, hitung pos, lo, hi, interpolasi.', '`median` cukup memanggil `kuantil(x, 0.5)`.'),
+      langkah('Mulai dari `rata`, lalu `varians` memakai `rata(x)?`.', '`simpangan_baku`: `varians(x).map(f64::sqrt)`.', 'Buat function bantu `terurut(x) -> Vec<f64>` yang meng-copy lalu mengurutkan.', '`kuantil`: validasi, urutkan, hitung pos, lo, hi, interpolasi.', '`median` cukup memanggil `kuantil(x, 0.5)`.'),
     ],
     starter: R`fn rata(x: &[f64]) -> Option<f64> {
     Some(x.iter().sum::<f64>() / x.len() as f64)
@@ -136,14 +136,14 @@ tes! {
   },
   {
     id: 'rs-502-csv', minutes: 35,
-    title: 'Membaca CSV & menangani nilai hilang',
-    kasus: 'Rekap produksi dikirim sebagai CSV. Sebagian sel kosong atau berisi `NA`, dan ada baris rusak dengan jumlah kolom salah. Baca datanya ke struct bertipe, laporkan baris rusak dengan nomor barisnya, lalu isi nilai hilang dengan median.',
-    brief: ['Struct `Baris { wilayah: String, produksi: Option<f64>, luas: Option<f64> }` derive Debug, Clone, PartialEq.', '`sel_angka(s: &str) -> Result<Option<f64>, String>`: `""` atau `"NA"` (setelah trim) → `Ok(None)`; angka → `Ok(Some)`; lainnya → `Err("bukan angka: <s>")`.', '`baca_csv(teks: &str) -> Result<Vec<Baris>, String>`: baris pertama header (`wilayah,produksi,luas`), lewati baris kosong; jumlah kolom ≠ 3 → `Err("baris N: jumlah kolom salah")` (N = nomor baris di berkas, mulai 1); sel salah → `Err("baris N: bukan angka: x")`.', '`isi_median(data: &mut [Baris])`: isi produksi dan luas yang None dengan median kolomnya (dari nilai yang ada).', '`produktivitas(b: &Baris) -> Option<f64>`: produksi / luas, None bila salah satu hilang atau luas 0.'],
+    title: 'Membaca CSV & menangani missing value',
+    kasus: 'Rekap produksi dikirim sebagai CSV. Sebagian sel kosong atau berisi `NA`, dan ada baris rusak dengan jumlah kolom salah. Baca datanya ke struct ber-type, laporkan baris rusak dengan nomor barisnya, lalu isi missing value dengan median.',
+    brief: ['Struct `Baris { wilayah: String, produksi: Option<f64>, luas: Option<f64> }` derive Debug, Clone, PartialEq.', '`sel_angka(s: &str) -> Result<Option<f64>, String>`: `""` atau `"NA"` (setelah trim) → `Ok(None)`; angka → `Ok(Some)`; lainnya → `Err("bukan angka: <s>")`.', '`baca_csv(teks: &str) -> Result<Vec<Baris>, String>`: baris pertama header (`wilayah,produksi,luas`), lewati baris kosong; jumlah kolom ≠ 3 → `Err("baris N: jumlah kolom salah")` (N = nomor baris di file, mulai 1); sel salah → `Err("baris N: bukan angka: x")`.', '`isi_median(data: &mut [Baris])`: isi produksi dan luas yang None dengan median kolomnya (dari nilai yang ada).', '`produktivitas(b: &Baris) -> Option<f64>`: produksi / luas, None bila salah satu hilang atau luas 0.'],
     hints: ['[[for (i, baris) in teks.lines().enumerate().skip(1)]] → nomor baris = i + 1.', '[[sel_angka(k[1]).map_err(|e| format!("baris {}: {e}", i + 1))?]]', 'Median kolom: [[let ada: Vec<f64> = data.iter().filter_map(|b| b.produksi).collect();]]', '[[b.produksi.get_or_insert(m);]]'],
     materi: [
-      ...tujuan('Mem-parse teks CSV baris demi baris menjadi struct bertipe.', 'Memakai `Option<f64>` untuk data hilang.', 'Memberi pesan error dengan konteks nomor baris.', 'Melakukan imputasi median dengan `filter_map`, `get_or_insert`.'),
+      ...tujuan('Mem-parse teks CSV baris demi baris menjadi struct ber-type.', 'Memakai `Option<f64>` untuk data hilang.', 'Memberi pesan error dengan konteks nomor baris.', 'Melakukan imputation median dengan `filter_map`, `get_or_insert`.'),
       h('Parsing manual vs crate csv'),
-      p('Di proyek nyata gunakan crate **csv** + **serde** yang menangani tanda kutip, koma di dalam sel, dan pengodean. Menulis parser sederhana sendiri sekali tetap penting agar kamu paham alur: baca baris → pecah kolom → ubah tipe → validasi.'),
+      p('Di proyek nyata gunakan crate **csv** + **serde** yang menangani tanda kutip, koma di dalam sel, dan pengodean. Menulis parser sederhana sendiri sekali tetap penting agar kamu paham alur: baca baris → pecah kolom → ubah type → validasi.'),
       kode('Versi produksi dengan crate csv (gambaran)', R`#[derive(serde::Deserialize)]
 struct Baris {
     wilayah: String,
@@ -173,7 +173,7 @@ fn baca(teks: &str) -> Result<Vec<f64>, String> {
 fn main() {
     println!("{:?}", baca("1.5\n2\n3"));
     println!("{:?}", baca("1.5\n1,2\n3"));
-}`, 'Error "bukan angka: 1,2" sulit dilacak; "baris 57: bukan angka: 1,2" langsung menunjuk sumber masalah. Pola ini sama dengan `.context()` di crate anyhow.'),
+}`, 'Error "bukan angka: 1,2" sulit dilacak; "baris 57: bukan angka: 1,2" langsung menunjuk sumber masalah. Pattern ini sama dengan `.context()` di crate anyhow.'),
       h('filter_map dan get_or_insert'),
       kode('Imputasi', R`fn main() {
     let mut produksi: Vec<Option<f64>> = vec![Some(120.0), None, Some(90.0), None];
@@ -185,19 +185,19 @@ fn main() {
     println!("{:?} -> {:?}", ada, produksi);
 }`, '`filter_map` membuang None dan membuka Some sekaligus. `get_or_insert(m)` mengisi Option bila None dan membiarkannya bila sudah Some. Contoh ini memakai rata-rata agar singkat; di latihan kamu memakai median.'),
       awas('Hitung median **sebelum** mulai mengisi, dari nilai yang benar-benar teramati. Bila tidak ada nilai sama sekali di satu kolom, biarkan None.'),
-      tabel(['Strategi data hilang', 'Kapan'], ['buang baris', 'sedikit yang hilang dan acak'], ['isi median', 'data numerik miring/ada pencilan'], ['isi rata-rata', 'data simetris'], ['biarkan None', 'model/analisis bisa menanganinya']),
+      tabel(['Strategi data hilang', 'Kapan'], ['buang baris', 'sedikit yang hilang dan acak'], ['isi median', 'data numerik miring/ada outlier'], ['isi rata-rata', 'data simetris'], ['biarkan None', 'model/analisis bisa menanganinya']),
       gaya(['rs_needless_borrow'], 'Clippy menandai `&` yang tidak perlu, misalnya `sel_angka(&k[1])` saat `k[1]` sudah `&str`.'),
-      ...ringkasan('CSV → struct bertipe dengan validasi.', 'Option<f64> untuk sel kosong/NA.', 'Error selalu membawa nomor baris.', 'Imputasi median dengan filter_map + get_or_insert.'),
+      ...ringkasan('CSV → struct ber-type dengan validasi.', 'Option<f64> untuk sel kosong/NA.', 'Error selalu membawa nomor baris.', 'Imputation median dengan filter_map + get_or_insert.'),
     ],
     panduan: [
-      h('Fungsi 1: sel_angka'),
+      h('Function 1: sel_angka'),
       contoh(['`" 12.5 "`', '`Ok(Some(12.5))`'], ['`"NA"`', '`Ok(None)`'], ['`"dua"`', '`Err("bukan angka: dua")`']),
-      h('Fungsi 2: baca_csv'),
-      contoh(['`"wilayah,produksi,luas\\nSibolga,120,40\\nTapteng,,30"`', '2 baris; Tapteng produksi None'], ['baris ke-3 berkas punya 2 kolom', '`Err("baris 3: jumlah kolom salah")`']),
+      h('Function 2: baca_csv'),
+      contoh(['`"wilayah,produksi,luas\\nSibolga,120,40\\nTapteng,,30"`', '2 baris; Tapteng produksi None'], ['baris ke-3 file punya 2 kolom', '`Err("baris 3: jumlah kolom salah")`']),
       langkah('`teks.lines().enumerate().skip(1)`; lewati baris yang `trim().is_empty()`.', 'Pecah dengan `split(\',\')` lalu `collect::<Vec<&str>>()`.', 'Periksa jumlah kolom, lalu parse dua sel angka dengan konteks nomor baris.', 'Wilayah: `k[0].trim().to_string()`.'),
-      h('Fungsi 3: isi_median'),
-      langkah('Hitung median produksi dan median luas lebih dulu (boleh memakai fungsi median kecil buatanmu).', 'Bila median ada, isi setiap None dengan `get_or_insert`.'),
-      h('Fungsi 4: produktivitas'),
+      h('Function 3: isi_median'),
+      langkah('Hitung median produksi dan median luas lebih dulu (boleh memakai function median kecil buatanmu).', 'Bila median ada, isi setiap None dengan `get_or_insert`.'),
+      h('Function 4: produktivitas'),
       contoh(['produksi 120, luas 40', '`Some(3.0)`'], ['luas 0', '`None`']),
     ],
     starter: R`#[derive(Debug, Clone, PartialEq)]
@@ -324,12 +324,12 @@ tes! {
   },
   {
     id: 'rs-503-agregasi', minutes: 32,
-    title: 'Group by, z-score & korelasi',
+    title: 'Group by, z-score & correlation',
     kasus: 'Data panen per desa perlu diringkas per kecamatan (jumlah dan rata-rata), dinormalisasi agar bisa dibandingkan antarkomoditas, dan diperiksa hubungannya dengan curah hujan.',
-    brief: ['`total_per_kelompok(data: &[(&str, f64)]) -> BTreeMap<String, f64>`.', '`rata_per_kelompok(data: &[(&str, f64)]) -> BTreeMap<String, f64>`.', '`z_skor(x: &[f64]) -> Option<Vec<f64>>`: (x − rata) / simpangan baku sampel; None bila n < 2 atau simpangan baku 0.', '`korelasi(x: &[f64], y: &[f64]) -> Option<f64>`: Pearson; None bila panjang beda, n < 2, atau salah satu variasi nol.'],
+    brief: ['`total_per_kelompok(data: &[(&str, f64)]) -> BTreeMap<String, f64>`.', '`rata_per_kelompok(data: &[(&str, f64)]) -> BTreeMap<String, f64>`.', '`z_skor(x: &[f64]) -> Option<Vec<f64>>`: (x − rata) / standard deviation sampel; None bila n < 2 atau standard deviation 0.', '`korelasi(x: &[f64], y: &[f64]) -> Option<f64>`: Pearson; None bila panjang beda, n < 2, atau salah satu variasi nol.'],
     hints: ['[[*hasil.entry(k.to_string()).or_insert(0.0) += v;]]', 'Untuk rata-rata simpan pasangan [[(jumlah, banyak)]] lalu ubah dengan [[into_iter().map(...)]]', '[[let sxy: f64 = x.iter().zip(y).map(|(a, b)| (a - mx) * (b - my)).sum();]]'],
     materi: [
-      ...tujuan('Mengelompokkan data dengan BTreeMap dan Entry API.', 'Menyimpan akumulator (jumlah, banyak) untuk rata-rata kelompok.', 'Menghitung z-score dan korelasi Pearson dengan iterator `zip`.'),
+      ...tujuan('Mengelompokkan data dengan BTreeMap dan Entry API.', 'Menyimpan accumulator (jumlah, banyak) untuk rata-rata kelompok.', 'Menghitung z-score dan correlation Pearson dengan iterator `zip`.'),
       h('Group by di Rust'),
       kode('Jumlah per kelompok', R`use std::collections::BTreeMap;
 
@@ -354,17 +354,17 @@ fn main() {
     for (k, (s, n)) in &akum {
         println!("{k}: jumlah {s}, banyak {n}, rata {}", s / *n as f64);
     }
-}`, 'Simpan jumlah dan banyak sekaligus dalam tuple, lalu bagi di akhir. Pola akumulator ini juga yang dipakai mesin kueri seperti Polars.'),
-      h('z-score dan korelasi'),
-      tabel(['Ukuran', 'Rumus'], ['z-score', '(x − x̄) / s'], ['korelasi r', 'Σ(x−x̄)(y−ȳ) / √(Σ(x−x̄)² · Σ(y−ȳ)²)']),
-      p('`x.iter().zip(y)` memasangkan elemen dua slice. Bila panjangnya berbeda, zip berhenti di yang terpendek tanpa error, sehingga panjang harus dicek lebih dulu.'),
-      awas('Korelasi bukan sebab-akibat, dan Pearson hanya mengukur hubungan **linear**. Hubungan melengkung bisa punya r mendekati 0.'),
+}`, 'Simpan jumlah dan banyak sekaligus dalam tuple, lalu bagi di akhir. Pattern accumulator ini juga yang dipakai mesin kueri seperti Polars.'),
+      h('z-score dan correlation'),
+      tabel(['Ukuran', 'Rumus'], ['z-score', '(x − x̄) / s'], ['correlation r', 'Σ(x−x̄)(y−ȳ) / √(Σ(x−x̄)² · Σ(y−ȳ)²)']),
+      p('`x.iter().zip(y)` memasangkan element dua slice. Bila panjangnya berbeda, zip berhenti di yang terpendek tanpa error, sehingga panjang harus dicek lebih dulu.'),
+      awas('Correlation bukan sebab-akibat, dan Pearson hanya mengukur hubungan **linear**. Hubungan melengkung bisa punya r mendekati 0.'),
       gaya(['rs_needless_range_loop'], 'Pakai `zip` daripada `for i in 0..n { x[i] ... y[i] }`.'),
-      ...ringkasan('Entry API + BTreeMap = group by terurut.', 'Akumulator (jumlah, banyak) untuk rata-rata.', 'zip untuk operasi berpasangan; cek panjang dulu.'),
+      ...ringkasan('Entry API + BTreeMap = group by terurut.', 'Accumulator (jumlah, banyak) untuk rata-rata.', 'zip untuk operasi berpasangan; cek panjang dulu.'),
     ],
     panduan: [
       contoh(['`[("Sibolga", 2), ("Barus", 5), ("Sibolga", 4)]` total', '`{"Barus": 5, "Sibolga": 6}`'], ['rata-rata', '`{"Barus": 5, "Sibolga": 3}`'], ['`z_skor([2, 4, 6])`', '`[-1, 0, 1]`'], ['`korelasi([1,2,3], [6,4,2])`', '`Some(-1.0)`']),
-      langkah('Group by: Entry API seperti contoh materi.', 'z_skor: hitung rata dan simpangan baku sampel (salin fungsi kecil dari pelajaran sebelumnya), tolak s = 0.', 'korelasi: cek panjang & n, hitung rata-rata, sxy, sxx, syy dengan zip/map/sum; tolak penyebut 0.'),
+      langkah('Group by: Entry API seperti contoh materi.', 'z_skor: hitung rata dan standard deviation sampel (salin function kecil dari pelajaran sebelumnya), tolak s = 0.', 'correlation: cek panjang & n, hitung rata-rata, sxy, sxx, syy dengan zip/map/sum; tolak penyebut 0.'),
     ],
     starter: R`use std::collections::BTreeMap;
 
@@ -451,16 +451,16 @@ tes! {
   },
   {
     id: 'rs-504-regresi', minutes: 32,
-    title: 'Regresi linear & evaluasi model',
-    kasus: 'Apakah luas tanam bisa memprediksi produksi? Bangun model regresi linear sederhana dari nol, gunakan untuk prediksi, lalu ukur kualitasnya dengan R², MAE, dan RMSE.',
-    brief: ['Struct `Linear { a: f64, b: f64 }` (y = a + b·x) derive Debug, Clone, Copy.', '`Linear::latih(x: &[f64], y: &[f64]) -> Result<Linear, String>`: error `"panjang data berbeda"`, `"data terlalu sedikit"` (n < 2), `"x tidak bervariasi"`.', '`fn prediksi(&self, x: f64) -> f64` dan `fn prediksi_banyak(&self, x: &[f64]) -> Vec<f64>`.', 'Fungsi bebas `r2(y, yhat)`, `mae(y, yhat)`, `rmse(y, yhat)` → f64 (anggap panjang sama dan tidak kosong).'],
+    title: 'Linear regression & evaluasi model',
+    kasus: 'Apakah luas tanam bisa memprediksi produksi? Bangun model linear regression sederhana dari nol, gunakan untuk prediksi, lalu ukur kualitasnya dengan R², MAE, dan RMSE.',
+    brief: ['Struct `Linear { a: f64, b: f64 }` (y = a + b·x) derive Debug, Clone, Copy.', '`Linear::latih(x: &[f64], y: &[f64]) -> Result<Linear, String>`: error `"panjang data berbeda"`, `"data terlalu sedikit"` (n < 2), `"x tidak bervariasi"`.', '`fn prediksi(&self, x: f64) -> f64` dan `fn prediksi_banyak(&self, x: &[f64]) -> Vec<f64>`.', 'Function bebas `r2(y, yhat)`, `mae(y, yhat)`, `rmse(y, yhat)` → f64 (anggap panjang sama dan tidak kosong).'],
     hints: ['[[let b = sxy / sxx; let a = my - b * mx;]]', 'R²: [[1.0 - ss_res / ss_tot]]', '[[(y.iter().zip(yhat).map(|(a, b)| (a - b).powi(2)).sum::<f64>() / y.len() as f64).sqrt()]]'],
     materi: [
-      ...tujuan('Mengimplementasikan Ordinary Least Squares untuk satu variabel.', 'Mendesain API model: latih → prediksi.', 'Mengukur model dengan R², MAE, RMSE.'),
+      ...tujuan('Mengimplementasikan Ordinary Least Squares untuk satu variable.', 'Mendesain API model: latih → prediksi.', 'Mengukur model dengan R², MAE, RMSE.'),
       h('Kuadrat terkecil'),
-      p('Regresi linear mencari garis y = a + b·x yang meminimalkan jumlah kuadrat selisih antara y asli dan prediksi. Untuk satu variabel, solusinya tertutup (tanpa iterasi):'),
+      p('Linear regression mencari garis y = a + b·x yang meminimalkan jumlah kuadrat selisih antara y asli dan prediksi. Untuk satu variable, solusinya tertutup (tanpa iteration):'),
       tabel(['Parameter', 'Rumus'], ['b (kemiringan)', 'Σ(x−x̄)(y−ȳ) / Σ(x−x̄)²'], ['a (intersep)', 'ȳ − b·x̄']),
-      kode('Pola API model', R`struct RataRata {
+      kode('Pattern API model', R`struct RataRata {
     m: f64,
 }
 
@@ -487,12 +487,12 @@ fn main() -> Result<(), String> {
     let yhat = model.prediksi_banyak(y_uji.len());
     println!("prediksi {:?}, RMSE {:.3}", yhat, rmse(&y_uji, &yhat));
     Ok(())
-}`, 'Contoh ini memakai model paling sederhana (selalu menebak rata-rata, disebut *baseline*) agar polanya terlihat tanpa membocorkan latihan. Polanya sama dengan `fit`/`predict` di scikit-learn. Perhatikan `fn main() -> Result<(), String>`: main pun boleh memakai `?`. Konstruktor yang bisa gagal mengembalikan Result: model tidak pernah berada dalam keadaan setengah jadi.'),
-      tabel(['Metrik', 'Arti', 'Rumus'], ['MAE', 'rata-rata galat mutlak', 'Σ|y − ŷ| / n'], ['RMSE', 'galat, menghukum kesalahan besar', '√(Σ(y − ŷ)² / n)'], ['R²', 'proporsi variasi terjelaskan', '1 − Σ(y−ŷ)² / Σ(y−ȳ)²']),
-      info('Di ekosistem Rust, **linfa** menyediakan regresi linear, logistic regression, k-means, SVM, dan lainnya dengan API mirip scikit-learn di atas **ndarray**.'),
-      awas('Evaluasi model di data yang **tidak** dipakai untuk melatih (data uji). Mengukur di data latih memberi angka yang terlalu optimis.'),
-      gaya(['rs_nama_tipe', 'rs_nama_fungsi'], 'Tipe model UpperCamelCase, metode snake_case.'),
-      ...ringkasan('OLS satu variabel punya rumus tertutup.', 'Konstruktor yang bisa gagal → Result.', 'R², MAE, RMSE melengkapi satu sama lain.'),
+}`, 'Contoh ini memakai model paling sederhana (selalu menebak rata-rata, disebut *baseline*) agar pattern-nya terlihat tanpa membocorkan latihan. Pattern-nya sama dengan `fit`/`predict` di scikit-learn. Perhatikan `fn main() -> Result<(), String>`: main pun boleh memakai `?`. Konstruktor yang bisa gagal mengembalikan Result: model tidak pernah berada dalam keadaan setengah jadi.'),
+      tabel(['Metrik', 'Arti', 'Rumus'], ['MAE', 'rata-rata error mutlak', 'Σ|y − ŷ| / n'], ['RMSE', 'error, menghukum kesalahan besar', '√(Σ(y − ŷ)² / n)'], ['R²', 'proporsi variasi terjelaskan', '1 − Σ(y−ŷ)² / Σ(y−ȳ)²']),
+      info('Di ekosistem Rust, **linfa** menyediakan linear regression, logistic regression, k-means, SVM, dan lainnya dengan API mirip scikit-learn di atas **ndarray**.'),
+      awas('Evaluasi model di data yang **tidak** dipakai untuk melatih (test data). Mengukur di training data memberi angka yang terlalu optimis.'),
+      gaya(['rs_nama_tipe', 'rs_nama_fungsi'], 'Type model UpperCamelCase, method snake_case.'),
+      ...ringkasan('OLS satu variable punya rumus tertutup.', 'Konstruktor yang bisa gagal → Result.', 'R², MAE, RMSE melengkapi satu sama lain.'),
     ],
     panduan: [
       contoh(['x `[1,2,3,4]`, y `[3,5,7,9]`', 'a = 1, b = 2, R² = 1'], ['x `[2,2]`', '`Err("x tidak bervariasi")`'], ['`mae([1,2], [2,4])`', '`1.5`'], ['`rmse([0,0], [3,4])`', '`3.5355…`']),
@@ -594,14 +594,14 @@ fn rmse(y: &[f64], yhat: &[f64]) -> f64 {
   },
   {
     id: 'rs-505-matriks', minutes: 35,
-    title: 'Matriks: operator & dimensi aman',
-    kasus: 'Model statistik multivariat, transformasi koordinat citra, dan jaringan saraf semuanya bertumpu pada operasi matriks. Bangun tipe Matriks sendiri yang menolak dimensi yang tidak cocok dan bisa ditampilkan dengan rapi.',
+    title: 'Matrix: operator & dimensi aman',
+    kasus: 'Model statistik multivariat, transformasi koordinat citra, dan jaringan saraf semuanya bertumpu pada operasi matrix. Bangun type Matrix sendiri yang menolak dimensi yang tidak cocok dan bisa ditampilkan dengan rapi.',
     brief: ['Struct `Matriks { baris: usize, kolom: usize, data: Vec<f64> }` (row-major) derive Debug, Clone, PartialEq.', '`Matriks::baru(baris, kolom, data) -> Result<Matriks, String>`: error `"ukuran data tidak cocok"` bila data.len() ≠ baris·kolom.', '`identitas(n)`, `fn get(&self, i, j) -> f64`, `fn transpos(&self) -> Matriks`.', '`fn kali(&self, lain: &Matriks) -> Result<Matriks, String>`: error `"dimensi tidak cocok: AxB kali CxD"`.', '`impl Display`: setiap baris berisi angka dipisah spasi dengan 1 desimal, baris dipisah `\\n` (tanpa newline di akhir).'],
-    hints: ['Indeks: [[self.data[i * self.kolom + j]]]', 'Kali: untuk setiap i, j: [[(0..self.kolom).map(|k| self.get(i, k) * lain.get(k, j)).sum()]]', "Display: [[let teks: Vec<String> = (0..self.baris).map(|i| ...).collect(); write!(f, \"{}\", teks.join(\"\\n\"))]]"],
+    hints: ['Index: [[self.data[i * self.kolom + j]]]', 'Kali: untuk setiap i, j: [[(0..self.kolom).map(|k| self.get(i, k) * lain.get(k, j)).sum()]]', "Display: [[let teks: Vec<String> = (0..self.baris).map(|i| ...).collect(); write!(f, \"{}\", teks.join(\"\\n\"))]]"],
     materi: [
-      ...tujuan('Merancang tipe numerik dengan penyimpanan row-major.', 'Menjaga invarian (ukuran data) lewat konstruktor yang mengembalikan Result.', 'Mengimplementasikan Display untuk keluaran rapi.'),
+      ...tujuan('Merancang type numerik dengan penyimpanan row-major.', 'Menjaga invarian (ukuran data) lewat konstruktor yang mengembalikan Result.', 'Mengimplementasikan Display untuk output rapi.'),
       h('Row-major'),
-      p('Matriks 2×3 `[[1, 2, 3], [4, 5, 6]]` disimpan sebagai satu Vec `[1, 2, 3, 4, 5, 6]`. Elemen baris i kolom j ada di indeks `i × kolom + j`. Satu blok memori bersebelahan jauh lebih ramah cache daripada `Vec<Vec<f64>>`, dan memang begitulah NumPy dan ndarray menyimpan array.'),
+      p('Matrix 2×3 `[[1, 2, 3], [4, 5, 6]]` disimpan sebagai satu Vec `[1, 2, 3, 4, 5, 6]`. Element baris i kolom j ada di index `i × kolom + j`. Satu block memori bersebelahan jauh lebih ramah cache daripada `Vec<Vec<f64>>`, dan memang begitulah NumPy dan ndarray menyimpan array.'),
       kode('Invarian lewat konstruktor', R`#[derive(Debug)]
 struct Matriks {
     baris: usize,
@@ -626,20 +626,20 @@ fn main() {
     let m = Matriks::baru(2, 2, vec![1.0, 2.0, 3.0, 4.0]).unwrap();
     println!("{:?}, elemen (1,0) = {}", m, m.get(1, 0));
     println!("{:?}", Matriks::baru(2, 3, vec![1.0]));
-}`, 'Bila semua Matriks dibuat lewat `baru`, setiap metode lain boleh berasumsi ukurannya benar. Di crate sungguhan, field dibuat privat agar invarian ini tidak bisa dilanggar dari luar modul.'),
+}`, 'Bila semua Matrix dibuat lewat `baru`, setiap method lain boleh berasumsi ukurannya benar. Di crate sungguhan, field dibuat privat agar invarian ini tidak bisa dilanggar dari luar modul.'),
       h('Perkalian'),
       p('A (m×k) kali B (k×n) menghasilkan C (m×n), dengan C[i][j] = Σₖ A[i][k]·B[k][j]. Jumlah kolom A harus sama dengan jumlah baris B.'),
       kode('ndarray (gambaran)', R`use ndarray::array;
 
 let a = array![[1.0, 2.0], [3.0, 4.0]];
 let b = a.t().dot(&a);`, 'Di proyek nyata gunakan **ndarray** (+ BLAS untuk kecepatan) atau **nalgebra** untuk aljabar linear dan geometri. (Tidak dijalankan di Tempa.)'),
-      awas('Implementasi tiga loop sederhana berkompleksitas O(n³) dan tidak dioptimasi cache. Bagus untuk belajar, tetapi untuk matriks besar selalu pakai pustaka.'),
-      gaya(['rs_needless_range_loop'], 'Untuk loop indeks 2D yang memang memakai i dan j bersamaan, rentang indeks wajar; untuk satu Vec saja, gunakan iterator.'),
-      ...ringkasan('Row-major: indeks i·kolom + j.', 'Konstruktor Result menjaga invarian.', 'Dimensi tidak cocok = Err, bukan panic.', 'Display untuk tampilan manusia.'),
+      awas('Implementasi tiga loop sederhana berkompleksitas O(n³) dan tidak dioptimasi cache. Bagus untuk belajar, tetapi untuk matrix besar selalu pakai library.'),
+      gaya(['rs_needless_range_loop'], 'Untuk loop index 2D yang memang memakai i dan j bersamaan, range index wajar; untuk satu Vec saja, gunakan iterator.'),
+      ...ringkasan('Row-major: index i·kolom + j.', 'Konstruktor Result menjaga invarian.', 'Dimensi tidak cocok = Err, bukan panic.', 'Display untuk tampilan manusia.'),
     ],
     panduan: [
       contoh(['A 2×3 `[1..6]` kali transpos A', '`[[14, 32], [32, 77]]`'], ['2×3 kali 2×3', '`Err("dimensi tidak cocok: 2x3 kali 2x3")`'], ['tampilan identitas(2)', '`"1.0 0.0\\n0.0 1.0"`']),
-      langkah('`baru` dengan validasi.', '`identitas(n)`: data nol n×n lalu isi diagonal `data[i * n + i] = 1.0`.', '`get` dengan rumus indeks.', '`transpos`: data baru berukuran kolom×baris, isi `t[j][i] = a[i][j]`.', '`kali`: cek `self.kolom == lain.baris`, lalu dua loop + sum.', '`Display`: map setiap baris ke String angka `{:.1}` dijoin spasi.'),
+      langkah('`baru` dengan validasi.', '`identitas(n)`: data nol n×n lalu isi diagonal `data[i * n + i] = 1.0`.', '`get` dengan rumus index.', '`transpos`: data baru berukuran kolom×baris, isi `t[j][i] = a[i][j]`.', '`kali`: cek `self.kolom == lain.baris`, lalu dua loop + sum.', '`Display`: map setiap baris ke String angka `{:.1}` dijoin spasi.'),
     ],
     starter: R`#[derive(Debug, Clone, PartialEq)]
 struct Matriks {
@@ -758,10 +758,10 @@ tes! {
     brief: ['Struct `Sampel { fitur: [f64; 2], label: String }`.', '`jarak(a: &[f64; 2], b: &[f64; 2]) -> f64` (Euclid).', '`knn(latih: &[Sampel], titik: [f64; 2], k: usize) -> Option<String>`: suara mayoritas dari k terdekat; bila seri, pilih label yang tetangga terdekatnya paling dekat. None bila latih kosong atau k = 0.', '`akurasi(latih, uji: &[Sampel], k) -> f64`: proporsi prediksi benar (0 bila uji kosong).'],
     hints: ['[[let mut urut: Vec<(f64, &str)> = latih.iter().map(|s| (jarak(&s.fitur, &titik), s.label.as_str())).collect();]]', 'Suara: [[HashMap<&str, (usize, f64)>]] berisi (jumlah suara, jarak terdekat).', '[[.max_by(|a, b| a.1.0.cmp(&b.1.0).then(b.1.1.total_cmp(&a.1.1)))]]'],
     materi: [
-      ...tujuan('Mengimplementasikan algoritma KNN dari nol.', 'Mengurutkan berdasarkan jarak dan mengambil k teratas.', 'Menangani seri dengan pembanding berlapis (`then`).', 'Menghitung akurasi.'),
+      ...tujuan('Mengimplementasikan algoritma KNN dari nol.', 'Mengurutkan berdasarkan jarak dan mengambil k teratas.', 'Menangani seri dengan comparator berlapis (`then`).', 'Menghitung akurasi.'),
       h('Ide KNN'),
       p('K-Nearest Neighbors tidak melatih parameter apa pun: ia menyimpan semua sampel berlabel. Untuk titik baru, hitung jarak ke setiap sampel, ambil k yang terdekat, lalu label terbanyak menjadi prediksi. Sederhana, mudah dijelaskan, dan sering menjadi baseline klasifikasi tutupan lahan.'),
-      kode('Pembanding berlapis', R`struct Calon {
+      kode('Comparator berlapis', R`struct Calon {
     label: &'static str,
     suara: usize,
     jarak: f64,
@@ -777,11 +777,11 @@ fn main() {
         .iter()
         .max_by(|a, b| a.suara.cmp(&b.suara).then(b.jarak.total_cmp(&a.jarak)));
     println!("{}", menang.map(|c| c.label).unwrap_or("-"));
-}`, '`Ordering::then` dipakai bila pembanding pertama seri. Di sini: suara lebih banyak menang; bila sama, jarak lebih kecil menang (perhatikan a dan b ditukar untuk membalik urutan).'),
-      tabel(['Pilihan', 'Dampak'], ['k kecil (1)', 'sensitif derau'], ['k besar', 'batas kelas lebih halus, bisa terlalu umum'], ['k ganjil', 'mengurangi seri untuk 2 kelas'], ['skala fitur', 'fitur berskala besar mendominasi jarak; normalisasi dulu']),
-      info('Untuk data besar, KNN naif lambat (menghitung jarak ke semua sampel). Pustaka seperti **linfa-nn** memakai KD-tree atau ball-tree.'),
+}`, '`Ordering::then` dipakai bila comparator pertama seri. Di sini: suara lebih banyak menang; bila sama, jarak lebih kecil menang (perhatikan a dan b ditukar untuk membalik urutan).'),
+      tabel(['Pilihan', 'Dampak'], ['k kecil (1)', 'sensitif derau'], ['k besar', 'batas kelas lebih halus, bisa terlalu umum'], ['k ganjil', 'mengurangi seri untuk 2 kelas'], ['skala feature', 'feature berskala besar mendominasi jarak; normalization dulu']),
+      info('Untuk data besar, KNN naif lambat (menghitung jarak ke semua sampel). Library seperti **linfa-nn** memakai KD-tree atau ball-tree.'),
       gaya(['rs_ptr_arg', 'rs_redundant_clone'], 'Pinjam `&str` dari sampel selama menghitung suara; buat String hanya sekali untuk hasil.'),
-      ...ringkasan('KNN = jarak → urutkan → k terdekat → voting.', '`then` untuk tie-break.', 'Normalisasi fitur sebelum menghitung jarak.'),
+      ...ringkasan('KNN = jarak → urutkan → k terdekat → voting.', '`then` untuk tie-break.', 'Normalization feature sebelum menghitung jarak.'),
     ],
     panduan: [
       contoh(['titik `[0.8, -0.2]`, k = 3, dekat 2 vegetasi + 1 lahan', '`Some("vegetasi")`'], ['k = 2, 1 air & 1 lahan', 'label yang lebih dekat'], ['latih kosong', '`None`']),
@@ -878,13 +878,13 @@ tes! {
   {
     id: 'rs-507-tugas-pipeline', minutes: 50, tugas: true,
     title: 'Tugas modul: pipeline prediksi produksi',
-    kasus: 'Gabungkan semuanya: dari teks CSV mentah luas tanam dan produksi per desa, bangun pipeline yang membersihkan data, membagi latih/uji, melatih regresi linear, dan melaporkan kinerja. Inilah alur kerja data science yang sesungguhnya, ditulis dengan Rust.',
-    brief: ['`muat(teks: &str) -> Result<Vec<(f64, f64)>, String>`: CSV header `desa,luas,produksi`; buang baris yang luas atau produksinya kosong/NA (bukan error); angka rusak → `Err("baris N: bukan angka")`; hasil kosong → `Err("tidak ada data lengkap")`.', '`type Titik = (f64, f64);` lalu `bagi(data: &[Titik], rasio: f64) -> (Vec<Titik>, Vec<Titik>)`: ambil `round(n × rasio)` baris pertama sebagai latih, sisanya uji.', '`latih(data: &[(f64, f64)]) -> Result<(f64, f64), String>`: (a, b) regresi linear produksi ~ luas; error `"x tidak bervariasi"` atau `"data terlalu sedikit"`.', 'Struct `Laporan { n_latih: usize, n_uji: usize, a: f64, b: f64, rmse: f64 }` derive Debug.', '`jalankan(teks: &str, rasio: f64) -> Result<Laporan, String>`: muat → bagi → latih → RMSE di data uji; error `"data uji kosong"`.'],
+    kasus: 'Gabungkan semuanya: dari teks CSV mentah luas tanam dan produksi per desa, bangun pipeline yang membersihkan data, membagi latih/uji, melatih linear regression, dan melaporkan kinerja. Inilah alur kerja data science yang sesungguhnya, ditulis dengan Rust.',
+    brief: ['`muat(teks: &str) -> Result<Vec<(f64, f64)>, String>`: CSV header `desa,luas,produksi`; buang baris yang luas atau produksinya kosong/NA (bukan error); angka rusak → `Err("baris N: bukan angka")`; hasil kosong → `Err("tidak ada data lengkap")`.', '`type Titik = (f64, f64);` lalu `bagi(data: &[Titik], rasio: f64) -> (Vec<Titik>, Vec<Titik>)`: ambil `round(n × rasio)` baris pertama sebagai latih, sisanya uji.', '`latih(data: &[(f64, f64)]) -> Result<(f64, f64), String>`: (a, b) linear regression produksi ~ luas; error `"x tidak bervariasi"` atau `"data terlalu sedikit"`.', 'Struct `Laporan { n_latih: usize, n_uji: usize, a: f64, b: f64, rmse: f64 }` derive Debug.', '`jalankan(teks: &str, rasio: f64) -> Result<Laporan, String>`: muat → bagi → latih → RMSE di test data; error `"data uji kosong"`.'],
     hints: ['Sel kosong: [[let ambil = |s: &str| -> Result<Option<f64>, String> { ... }]]', '[[let n_latih = (data.len() as f64 * rasio).round() as usize;]] lalu [[data.split_at(n_latih.min(data.len()))]]', 'Rangkai dengan [[?]]: [[let data = muat(teks)?;]]'],
     materi: [
-      ...tujuan('Menyusun pipeline data end-to-end dari fungsi-fungsi kecil yang teruji.', 'Merangkai Result dengan `?` agar error mengalir ke pemanggil.', 'Melaporkan hasil sebagai struct, bukan teks yang dicetak.'),
-      h('Pipeline = fungsi kecil yang disambung'),
-      tabel(['Tahap', 'Fungsi', 'Bisa gagal karena'], ['muat & bersihkan', '`muat`', 'angka rusak, tidak ada data'], ['bagi latih/uji', '`bagi`', 'tidak pernah gagal'], ['latih', '`latih`', 'data sedikit, x konstan'], ['evaluasi', 'RMSE', 'data uji kosong']),
+      ...tujuan('Menyusun pipeline data end-to-end dari function kecil yang teruji.', 'Merangkai Result dengan `?` agar error mengalir ke caller.', 'Melaporkan hasil sebagai struct, bukan teks yang dicetak.'),
+      h('Pipeline = function kecil yang disambung'),
+      tabel(['Tahap', 'Fungsi', 'Bisa gagal karena'], ['muat & bersihkan', '`muat`', 'angka rusak, tidak ada data'], ['bagi latih/uji', '`bagi`', 'tidak pernah gagal'], ['latih', '`latih`', 'data sedikit, x konstan'], ['evaluasi', 'RMSE', 'test data kosong']),
       teks('Merangkai dengan ? (kerangka)', R`fn jalankan(teks: &str, rasio: f64) -> Result<Laporan, String> {
     let data = muat(teks)?;
     let (tr, te) = bagi(&data, rasio);
@@ -892,7 +892,7 @@ tes! {
     ...
 }`, 'Setiap tahap bisa diuji sendiri, dan `jalankan` hanya menyusun. Ini memudahkan mengganti satu tahap (misalnya model lain) tanpa menyentuh yang lain.'),
       h('Seperti apa di proyek nyata?'),
-      poin('**polars**: `LazyFrame` untuk membaca CSV/Parquet, filter, group by, join; jutaan baris dalam hitungan detik.', '**linfa**: model (linear, logistic, k-means, decision tree) dengan API fit/predict.', '**rayon**: paralelkan loop berat dengan `par_iter()`.', '**pyo3 + maturin**: tulis fungsi Rust lalu panggil dari Python, sehingga notebook tetap di Python tetapi bagian lambat dipercepat Rust.'),
+      poin('**polars**: `LazyFrame` untuk membaca CSV/Parquet, filter, group by, join; jutaan baris dalam hitungan detik.', '**linfa**: model (linear, logistic, k-means, decision tree) dengan API fit/predict.', '**rayon**: paralelkan loop berat dengan `par_iter()`.', '**pyo3 + maturin**: tulis function Rust lalu panggil dari Python, sehingga notebook tetap di Python tetapi bagian lambat dipercepat Rust.'),
       kode('Polars (gambaran)', R`use polars::prelude::*;
 
 let df = CsvReadOptions::default()
@@ -902,18 +902,18 @@ let df = CsvReadOptions::default()
     .drop_nulls(None)
     .group_by([col("kecamatan")])
     .agg([col("produksi").sum()])
-    .collect()?;`, 'Tidak dijalankan di Tempa. Sintaks mengikuti Polars versi terbaru; cek dokumentasi versi yang kamu pakai.'),
-      kode('Alias tipe', R`type Titik = (f64, f64);
+    .collect()?;`, 'Tidak dijalankan di Tempa. Syntax mengikuti Polars versi terbaru; cek dokumentasi versi yang kamu pakai.'),
+      kode('Alias type', R`type Titik = (f64, f64);
 
 fn bagi(data: &[Titik], rasio: f64) -> (Vec<Titik>, Vec<Titik>) {
     todo!()
-}`, 'Clippy (`type_complexity`) memperingatkan tanda tangan yang terlalu rumit seperti `(Vec<(f64, f64)>, Vec<(f64, f64)>)`. Alias `type` memberi nama yang bermakna tanpa membuat tipe baru.'),
+}`, 'Clippy (`type_complexity`) memperingatkan signature yang terlalu rumit seperti `(Vec<(f64, f64)>, Vec<(f64, f64)>)`. Alias `type` memberi nama yang bermakna tanpa membuat type baru.'),
       awas('Membagi data dengan "n pertama" hanya tepat bila urutan data acak atau memang deret waktu (latih masa lalu, uji masa depan). Untuk data biasa, acak dulu dengan seed tetap.'),
-      ...ringkasan('Pipeline = fungsi kecil + `?`.', 'Hasil dikembalikan sebagai struct Laporan.', 'Ekosistem: polars, linfa, ndarray, rayon, pyo3.'),
+      ...ringkasan('Pipeline = function kecil + `?`.', 'Hasil dikembalikan sebagai struct Laporan.', 'Ekosistem: polars, linfa, ndarray, rayon, pyo3.'),
     ],
     panduan: [
       contoh(['5 baris lengkap, 1 baris NA, rasio 0.8', 'n_latih 4, n_uji 1'], ['baris dengan `"abc"`', '`Err("baris N: bukan angka")`'], ['semua baris NA', '`Err("tidak ada data lengkap")`'], ['rasio 1.0', '`Err("data uji kosong")`']),
-      langkah('`muat`: sama seperti baca CSV sebelumnya, tetapi baris tidak lengkap dilewati.', '`bagi`: hitung n_latih, `split_at`, ubah ke Vec dengan `to_vec()`.', '`latih`: rumus OLS dari pelajaran regresi.', '`jalankan`: rangkai; hitung RMSE di uji dengan prediksi `a + b·x`.'),
+      langkah('`muat`: sama seperti baca CSV sebelumnya, tetapi baris tidak lengkap dilewati.', '`bagi`: hitung n_latih, `split_at`, ubah ke Vec dengan `to_vec()`.', '`latih`: rumus OLS dari pelajaran regression.', '`jalankan`: rangkai; hitung RMSE di uji dengan prediksi `a + b·x`.'),
     ],
     starter: R`#[derive(Debug)]
 struct Laporan {

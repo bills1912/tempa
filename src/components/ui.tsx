@@ -204,11 +204,12 @@ export function Kosong({ ikon, judul, teks, aksi }: { ikon: ReactNode; judul: st
 
 /** Teks kurikulum: [[kode]] menjadi kode inline (React escape otomatis — aman dari XSS). */
 export function TeksKaya({ teks }: { teks: string }) {
-  // [[kode]] atau `kode` → kode sebaris, **tebal** → huruf tebal
-  const bagian = teks.split(/(\[\[.+?\]\]|`[^`\n]+`|\*\*[^*]+\*\*)/g);
+  // [[kode]] atau `kode` → kode sebaris, **tebal** → huruf tebal, *miring* → huruf miring
+  const bagian = teks.split(/(\[\[.+?\]\]|`[^`\n]+`|\*\*[^*]+\*\*|\*(?=\S)[^*\n]+?(?<=\S)\*)/g);
   return <>{bagian.map((b, i) => (b.startsWith('[[') && b.endsWith(']]') ? <code key={i} className="kode-inline">{b.slice(2, -2)}</code>
     : b.length > 2 && b.startsWith('`') && b.endsWith('`') ? <code key={i} className="kode-inline">{b.slice(1, -1)}</code>
-    : b.startsWith('**') && b.endsWith('**') && b.length > 4 ? <b key={i} className="font-bold text-stone-900">{b.slice(2, -2)}</b> : <span key={i}>{b}</span>))}</>;
+    : b.startsWith('**') && b.endsWith('**') && b.length > 4 ? <b key={i} className="font-bold text-stone-900">{b.slice(2, -2)}</b>
+    : b.length > 2 && b.startsWith('*') && b.endsWith('*') ? <i key={i}><TeksKaya teks={b.slice(1, -1)} /></i> : <span key={i}>{b}</span>))}</>;
 }
 
 /** Wadah halaman dengan animasi masuk + daftar anak yang muncul bertahap. */

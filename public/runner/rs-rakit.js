@@ -77,18 +77,18 @@ macro_rules! tes {
 
   const PETUNJUK = [
     [/expected item, found (keyword `(let|if|for|while|loop|match|return)`|`println`|`print`|`\w+!`)|expected item after attributes|macro expansion ignores/,
-      'Pernyataan seperti `let`, `println!`, `if`, atau `for` hanya boleh ditulis di DALAM fungsi. Bungkus kodemu dengan `fn main() { ... }` (Tempa akan menjalankannya dan menampilkan keluarannya), atau tulis di dalam fungsi latihan.'],
-    [/cannot assign twice to immutable variable/, 'Variabel dibuat dengan `let` tanpa `mut`, jadi nilainya tidak boleh diubah. Tulis `let mut nama = ...;` bila memang perlu diubah.'],
-    [/cannot find value `[^`]+` in this scope/, 'Nama variabel tidak dikenal di tempat ini. Cek ejaannya (huruf besar/kecil berbeda), pastikan sudah dibuat dengan `let` SEBELUM dipakai, dan ingat variabel hanya hidup di dalam blok `{ }` tempat ia dibuat.'],
-    [/cannot find function `[^`]+`/, 'Fungsi dengan nama itu belum ada. Cek ejaannya, atau pastikan fungsinya sudah kamu tulis.'],
-    [/E0308|mismatched types/, 'Tipe tidak cocok. Rust tidak mengubah tipe otomatis: gunakan `as` (misalnya `x as f64`), tulis angka desimal sebagai `1.0`, dan jangan beri titik koma pada baris terakhir fungsi yang mengembalikan nilai.'],
-    [/E0382|use of moved value|borrow of moved value/, 'Nilai sudah dipindahkan (move) ke variabel/fungsi lain. Pinjam dengan `&nilai`, atau buat salinan dengan `.clone()`.'],
-    [/E0502|E0499|cannot borrow `[^`]+` as mutable/, 'Aturan peminjaman dilanggar: pada satu waktu boleh banyak peminjam baca (`&`) ATAU satu peminjam ubah (`&mut`), tidak keduanya.'],
-    [/E0596/, 'Untuk mengubah nilai lewat referensi, variabelnya harus `mut` dan referensinya `&mut`.'],
-    [/E0425/, 'Nama tidak ditemukan di cakupan ini. Variabel yang dibuat di dalam `{ }` tidak terlihat di luar blok tersebut.'],
-    [/unterminated double quote string/, 'Ada tanda kutip `"` yang belum ditutup.'],
+      '`let`, `println!`, `if`, dan `for` adalah statement, dan statement hanya boleh ditulis di DALAM function. Bungkus kodemu dengan `fn main() { ... }` (Tempa akan menjalankannya dan menampilkan output-nya), atau tulis di dalam function latihan.'],
+    [/cannot assign twice to immutable variable/, 'Variable dibuat dengan `let` tanpa `mut` (immutable), jadi nilainya tidak boleh diubah. Tulis `let mut nama = ...;` bila memang perlu diubah.'],
+    [/cannot find value `[^`]+` in this scope/, 'Nama variable tidak dikenal di scope ini. Cek ejaannya (huruf besar/kecil berbeda), pastikan sudah dibuat dengan `let` SEBELUM dipakai, dan ingat variable hanya hidup di dalam block `{ }` tempat ia dibuat.'],
+    [/cannot find function `[^`]+`/, 'Function dengan nama itu belum ada. Cek ejaannya, atau pastikan function-nya sudah kamu tulis.'],
+    [/E0308|mismatched types/, 'Type tidak cocok (mismatched types). Rust tidak melakukan type conversion otomatis: gunakan `as` (misalnya `x as f64`), tulis float sebagai `1.0`, dan jangan beri semicolon pada baris terakhir function yang mengembalikan nilai.'],
+    [/E0382|use of moved value|borrow of moved value/, 'Nilai sudah di-move ke variable/function lain (ownership berpindah). Borrow dengan `&nilai`, atau buat copy dengan `.clone()`.'],
+    [/E0502|E0499|cannot borrow `[^`]+` as mutable/, 'Borrowing rules dilanggar: pada satu waktu boleh banyak immutable borrow (`&`) ATAU satu mutable borrow (`&mut`), tidak keduanya.'],
+    [/E0596/, 'Untuk mengubah nilai lewat reference, variable-nya harus `mut` dan reference-nya `&mut`.'],
+    [/E0425/, 'Nama tidak ditemukan di scope ini. Variable yang dibuat di dalam `{ }` tidak terlihat di luar block tersebut.'],
+    [/unterminated double quote string/, 'Ada tanda kutip `"` (string literal) yang belum ditutup.'],
     [/this file contains an unclosed delimiter|unexpected closing delimiter/, 'Kurung `{ }`, `( )`, atau `[ ]` tidak berpasangan. Periksa setiap kurung buka punya kurung tutup.'],
-    [/expected `;`/, 'Kurang titik koma `;` di akhir pernyataan.'],
+    [/expected `;`/, 'Kurang semicolon `;` di akhir statement.'],
   ];
 
   function petunjuk(stderr) {

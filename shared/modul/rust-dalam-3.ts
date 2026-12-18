@@ -5,9 +5,9 @@ import { R, awas, h, info, kode, langkah, p, poin, tabel } from './penjelasan/ba
 export const DALAM_3: Record<string, BlokMateri[]> = {
   'rs-201-struct': [
     h("Pendalaman: struct adalah cara memberi makna pada data"),
-    p("Komputer hanya mengenal angka dan byte. Programmerlah yang memberi makna: bahwa tiga nilai ini adalah \"seorang responden\", bahwa dua angka ini adalah \"koordinat\". Struct adalah alat untuk menuliskan makna itu ke dalam kode sehingga compiler ikut menjaganya. Begitu kamu mendefinisikan `struct Responden`, fungsi `fn kategori(r: &Responden)` tidak mungkin dipanggil dengan data yang bukan responden, dan field `umur` tidak mungkin tertukar dengan field `kota`. Pemodelan data yang baik adalah setengah dari pekerjaan pemrograman: bila tipe-tipemu mencerminkan dunia nyata dengan tepat, banyak bug menjadi mustahil ditulis."),
+    p("Komputer hanya mengenal angka dan byte. Programmerlah yang memberi makna: bahwa tiga nilai ini adalah \"seorang responden\", bahwa dua angka ini adalah \"koordinat\". Struct adalah alat untuk menuliskan makna itu ke dalam kode sehingga compiler ikut menjaganya. Begitu kamu mendefinisikan `struct Responden`, function `fn kategori(r: &Responden)` tidak mungkin dipanggil dengan data yang bukan responden, dan field `umur` tidak mungkin tertukar dengan field `kota`. Pemodelan data yang baik adalah setengah dari pekerjaan pemrograman: bila type-mu mencerminkan dunia nyata dengan tepat, banyak bug menjadi mustahil ditulis."),
     h("Pendalaman: Rust tidak punya class, dan itu disengaja"),
-    p("Bila kamu mengenal Python atau Java, kamu terbiasa dengan **class** yang menggabungkan tiga hal: data, perilaku (metode), dan pewarisan (class anak mewarisi class induk). Rust memisahkan ketiganya: **struct** untuk data, **impl** untuk perilaku, dan **trait** (modul 5) untuk perilaku bersama antartipe. Rust sengaja tidak punya pewarisan data. Alasannya: hierarki pewarisan yang dalam terkenal sulit diubah (mengubah class induk bisa merusak puluhan class anak), dan sering memaksa hubungan \"adalah\" yang tidak alami. Rust mendorong **komposisi**: struct yang berisi struct lain, plus trait untuk kemampuan bersama."),
+    p("Bila kamu mengenal Python atau Java, kamu terbiasa dengan **class** yang menggabungkan tiga hal: data, perilaku (method), dan inheritance (class anak mewarisi class induk). Rust memisahkan ketiganya: **struct** untuk data, **impl** untuk perilaku, dan **trait** (modul 5) untuk perilaku bersama antartipe. Rust sengaja tidak punya inheritance data. Alasannya: hierarki inheritance yang dalam terkenal sulit diubah (mengubah class induk bisa merusak puluhan class anak), dan sering memaksa hubungan \"adalah\" yang tidak alami. Rust mendorong **komposisi**: struct yang berisi struct lain, plus trait untuk kemampuan bersama."),
     kode("Komposisi: struct berisi struct", R`#[derive(Debug)]
 struct Alamat {
     kota: String,
@@ -34,11 +34,11 @@ fn main() {
     println!("{:#?}", r);
 }`, "`Responden` **memiliki** sebuah `Alamat`. Field diakses berantai: `r.alamat.kota`."),
     h("Pendalaman: di mana struct disimpan di memori"),
-    p("Field struct disimpan berdampingan, seperti tuple. Struct berisi `u32` dan dua `String` berukuran kira-kira 4 + 24 + 24 byte (ditambah padding), dan isi teksnya tetap di heap milik masing-masing String. Saat struct dibuang, Rust membuang setiap field-nya secara otomatis, termasuk membebaskan isi heap String-nya. Kamu tidak perlu menulis destruktor; kepemilikan bekerja secara berlapis: struct memiliki field, field memiliki isi heap."),
+    p("Field struct disimpan berdampingan, seperti tuple. Struct berisi `u32` dan dua `String` berukuran kira-kira 4 + 24 + 24 byte (ditambah padding), dan isi teksnya tetap di heap milik masing-masing String. Saat struct dibuang, Rust membuang setiap field-nya secara otomatis, termasuk membebaskan isi heap String-nya. Kamu tidak perlu menulis destruktor; ownership bekerja secara berlapis: struct memiliki field, field memiliki isi heap."),
     h("Pendalaman: mengapa self ditulis eksplisit"),
-    p("Di Java, `this` tersedia diam-diam di setiap metode. Rust mewajibkan kamu menulis `self`, `&self`, atau `&mut self` sebagai parameter pertama, karena **cara** metode memakai objeknya adalah informasi penting: apakah ia hanya membaca, mengubah, atau menghabiskan objek itu. Satu kata di tanda tangan memberi tahu pemanggil apa yang akan terjadi pada nilainya, dan compiler memastikan janji itu ditepati: metode `&self` tidak bisa mengubah field, dan metode `self` membuat nilai pemanggil tidak bisa dipakai lagi."),
-    p("Pemanggilan metode `r.sapa()` sebenarnya hanyalah singkatan dari `Responden::sapa(&r)`. Rust otomatis menambahkan `&` atau `&mut` sesuai kebutuhan metode. Kamu bisa menulis bentuk panjangnya untuk melihat bahwa metode tidak lain adalah fungsi dengan parameter pertama istimewa."),
-    kode("Metode adalah fungsi biasa", R`struct Kotak {
+    p("Di Java, `this` tersedia diam-diam di setiap method. Rust mewajibkan kamu menulis `self`, `&self`, atau `&mut self` sebagai parameter pertama, karena **cara** method memakai object-nya adalah informasi penting: apakah ia hanya membaca, mengubah, atau menghabiskan object itu. Satu kata di signature memberi tahu caller apa yang akan terjadi pada nilainya, dan compiler memastikan janji itu ditepati: method `&self` tidak bisa mengubah field, dan method `self` membuat nilai caller tidak bisa dipakai lagi."),
+    p("Method call `r.sapa()` sebenarnya hanyalah singkatan dari `Responden::sapa(&r)`. Rust otomatis menambahkan `&` atau `&mut` sesuai kebutuhan method. Kamu bisa menulis bentuk panjangnya untuk melihat bahwa method tidak lain adalah function dengan parameter pertama istimewa."),
+    kode("Method adalah function biasa", R`struct Kotak {
     sisi: f64,
 }
 
@@ -54,7 +54,7 @@ fn main() {
     println!("{}", Kotak::luas(&k));
 }`),
     h("Pendalaman: privasi field dan invarian"),
-    p("Dalam satu berkas atau modul, semua field bisa diakses. Tetapi begitu struct dipakai dari modul lain (modul 5), field bersifat **privat** kecuali ditandai `pub`. Ini memungkinkan pola penting: menjaga **invarian**, yaitu aturan yang harus selalu benar tentang data. Misalnya, umur tidak boleh lebih dari 150. Bila field `umur` privat dan satu-satunya cara membuat `Responden` adalah lewat `Responden::baru` yang memeriksa umur, maka di seluruh program tidak mungkin ada responden berumur 999. Tipe menjadi jaminan, bukan sekadar wadah."),
+    p("Dalam satu file atau modul, semua field bisa diakses. Tetapi begitu struct dipakai dari modul lain (modul 5), field bersifat **privat** kecuali ditandai `pub`. Ini memungkinkan pattern penting: menjaga **invarian**, yaitu aturan yang harus selalu benar tentang data. Misalnya, umur tidak boleh lebih dari 150. Bila field `umur` privat dan satu-satunya cara membuat `Responden` adalah lewat `Responden::baru` yang memeriksa umur, maka di seluruh program tidak mungkin ada responden berumur 999. Type menjadi jaminan, bukan sekadar wadah."),
     kode("Konstruktor yang menjaga aturan", R`#[derive(Debug)]
 struct Umur(u32);
 
@@ -75,7 +75,7 @@ fn main() {
   ],
   'rs-202-derive': [
     h("Pendalaman: derive adalah kode yang ditulis compiler untukmu"),
-    p("`#[derive(Debug, Clone, PartialEq)]` bukan sihir; ia adalah makro yang menulis blok `impl` untukmu berdasarkan field struct. `derive(PartialEq)` menghasilkan kode yang membandingkan setiap field satu per satu. `derive(Clone)` menghasilkan kode yang memanggil `clone()` pada setiap field. Karena itu derive hanya berhasil bila **setiap field** juga mendukung kemampuan itu. Kamu selalu bisa menulis `impl` sendiri bila perilaku bawaan tidak cocok, misalnya bila dua responden dianggap sama cukup berdasarkan NIK, bukan seluruh field."),
+    p("`#[derive(Debug, Clone, PartialEq)]` bukan sihir; ia adalah macro yang menulis block `impl` untukmu berdasarkan field struct. `derive(PartialEq)` menghasilkan kode yang membandingkan setiap field satu per satu. `derive(Clone)` menghasilkan kode yang memanggil `clone()` pada setiap field. Karena itu derive hanya berhasil bila **setiap field** juga mendukung kemampuan itu. Kamu selalu bisa menulis `impl` sendiri bila perilaku bawaan tidak cocok, misalnya bila dua responden dianggap sama cukup berdasarkan NIK, bukan seluruh field."),
     kode("PartialEq buatan sendiri", R`struct Responden {
     nik: String,
     nama: String,
@@ -94,7 +94,7 @@ fn main() {
     println!("{} / {}", a.nama, b.nama);
 }`),
     h("Pendalaman: PartialEq vs Eq, PartialOrd vs Ord"),
-    p("Kenapa ada \"Partial\"? Karena desimal: `f64::NAN == f64::NAN` bernilai **false**, sehingga kesamaan pada f64 tidak memenuhi aturan matematika \"setiap nilai sama dengan dirinya sendiri\". Tipe yang memenuhi aturan penuh boleh menandai `Eq`; tipe berisi f64 hanya boleh `PartialEq`. Hal yang sama berlaku untuk urutan: `Ord` menjamin setiap dua nilai bisa dibandingkan, `PartialOrd` tidak (NaN tidak lebih besar, lebih kecil, atau sama dengan apa pun). Inilah alasan `Vec<f64>` tidak bisa memakai `sort()` dan harus memakai `sort_by` dengan `total_cmp`. Rust jujur tentang sifat matematis tipe-tipenya."),
+    p("Kenapa ada \"Partial\"? Karena desimal: `f64::NAN == f64::NAN` bernilai **false**, sehingga kesamaan pada f64 tidak memenuhi aturan matematika \"setiap nilai sama dengan dirinya sendiri\". Type yang memenuhi aturan penuh boleh menandai `Eq`; type berisi f64 hanya boleh `PartialEq`. Hal yang sama berlaku untuk urutan: `Ord` menjamin setiap dua nilai bisa dibandingkan, `PartialOrd` tidak (NaN tidak lebih besar, lebih kecil, atau sama dengan apa pun). Inilah alasan `Vec<f64>` tidak bisa memakai `sort()` dan harus memakai `sort_by` dengan `total_cmp`. Rust jujur tentang sifat matematis type-nya."),
     kode("NaN tidak sama dengan dirinya sendiri", R`fn main() {
     let x = f64::NAN;
     println!("NaN == NaN ? {}", x == x);
@@ -102,8 +102,8 @@ fn main() {
     println!("{:?}", x.partial_cmp(&1.0));
     println!("{:?}", x.total_cmp(&1.0));
 }`, "`partial_cmp` mengembalikan `None` untuk NaN. `total_cmp` mendefinisikan urutan menyeluruh (NaN dianggap paling besar)."),
-    h("Pendalaman: newtype, tipe kecil yang mencegah bug besar"),
-    p("Pada 1999, wahana Mars Climate Orbiter senilai 125 juta dolar hilang karena satu tim menghitung dalam satuan pound-force dan tim lain dalam newton, dan keduanya hanya berupa \"angka\" di kode. Pola **newtype** (tuple struct berisi satu field) mencegah kekeliruan semacam ini: `struct Kilogram(f64)` dan `struct Pound(f64)` adalah tipe berbeda, sehingga menjumlahkan keduanya ditolak compiler, padahal di memori keduanya sama-sama hanya sebuah `f64`. Tidak ada biaya kecepatan atau memori sama sekali."),
+    h("Pendalaman: newtype, type kecil yang mencegah bug besar"),
+    p("Pada 1999, wahana Mars Climate Orbiter senilai 125 juta dolar hilang karena satu tim menghitung dalam satuan pound-force dan tim lain dalam newton, dan keduanya hanya berupa \"angka\" di kode. Pattern **newtype** (tuple struct berisi satu field) mencegah kekeliruan semacam ini: `struct Kilogram(f64)` dan `struct Pound(f64)` adalah type berbeda, sehingga menjumlahkan keduanya ditolak compiler, padahal di memori keduanya sama-sama hanya sebuah `f64`. Tidak ada biaya kecepatan atau memori sama sekali."),
     kode("Ditolak: satuan berbeda tidak bisa dicampur", R`struct Meter(f64);
 struct Kaki(f64);
 
@@ -115,13 +115,13 @@ fn main() {
     let jalan = Meter(100.0);
     let jembatan = Kaki(30.0);
     println!("{}", total(jalan, jembatan));
-}`, "Error *expected `Meter`, found `Kaki`*. Untuk mencampurnya, kamu harus menulis konversi secara eksplisit."),
+}`, "Error *expected `Meter`, found `Kaki`*. Untuk mencampurnya, kamu harus menulis conversion secara eksplisit."),
     h("Pendalaman: Default dan kapan memakainya"),
-    p("`Default` menjawab pertanyaan \"seperti apa nilai yang wajar bila tidak ada keterangan apa pun?\". Ia sangat berguna untuk struct konfigurasi dengan banyak field: pengguna cukup menyebut field yang berbeda, sisanya diisi bawaan lewat `..Default::default()`. Banyak tipe pustaka standar mengimplementasikan Default: angka (0), bool (false), String (kosong), Vec (kosong), Option (None). Itulah sebabnya `#[derive(Default)]` sering langsung berhasil."),
+    p("`Default` menjawab pertanyaan \"seperti apa nilai yang wajar bila tidak ada keterangan apa pun?\". Ia sangat berguna untuk struct konfigurasi dengan banyak field: pengguna cukup menyebut field yang berbeda, sisanya diisi bawaan lewat `..Default::default()`. Banyak type standard library mengimplementasikan Default: angka (0), bool (false), String (kosong), Vec (kosong), Option (None). Itulah sebabnya `#[derive(Default)]` sering langsung berhasil."),
   ],
   'rs-203-enum': [
     h("Pendalaman: enum adalah \"atau\", struct adalah \"dan\""),
-    p("Dalam teori tipe, struct disebut *product type* dan enum disebut *sum type*. Struct `Titik { x: i32, y: i32 }` berisi x **dan** y; jumlah kemungkinan nilainya adalah hasil kali kemungkinan setiap field. Enum `Status { Belum, Proses(u8), Selesai }` berupa Belum **atau** Proses **atau** Selesai; jumlah kemungkinannya adalah jumlah kemungkinan setiap varian (1 + 256 + 1). Banyak bahasa populer hanya punya \"dan\" (class dengan field), sehingga programmer terpaksa memodelkan \"atau\" dengan cara yang rapuh: beberapa field opsional yang seharusnya tidak pernah terisi bersamaan, atau kode angka ajaib."),
+    p("Dalam teori type, struct disebut *product type* dan enum disebut *sum type*. Struct `Titik { x: i32, y: i32 }` berisi x **dan** y; jumlah kemungkinan nilainya adalah hasil kali kemungkinan setiap field. Enum `Status { Belum, Proses(u8), Selesai }` berupa Belum **atau** Proses **atau** Selesai; jumlah kemungkinannya adalah jumlah kemungkinan setiap varian (1 + 256 + 1). Banyak bahasa populer hanya punya \"dan\" (class dengan field), sehingga programmer terpaksa memodelkan \"atau\" dengan cara yang rapuh: beberapa field opsional yang seharusnya tidak pernah terisi bersamaan, atau kode angka ajaib."),
     kode("Model yang rapuh vs model enum", R`#[derive(Debug)]
 struct StatusRapuh {
     kode: u8,
@@ -145,7 +145,7 @@ fn main() {
     println!("{:?}", lainnya);
 }`, "Pada model rapuh, kombinasi yang mustahil (\"belum dicacah tetapi sudah 70%\") tetap bisa dibuat. Dengan enum, persen hanya ada pada Proses dan alasan hanya ada pada Ditolak. Prinsip ini sering disebut *make illegal states unrepresentable*: buat keadaan yang tidak sah mustahil dituliskan."),
     h("Pendalaman: bagaimana enum disimpan"),
-    p("Di memori, enum disimpan sebagai **tag** (angka kecil penanda varian mana yang aktif) ditambah ruang yang cukup untuk varian terbesar. `match` pada dasarnya membaca tag lalu melompat ke cabang yang sesuai, sangat cepat. Compiler juga pintar: untuk `Option<&T>` atau `Option<Box<T>>`, ia memakai nilai alamat nol (yang tidak mungkin dimiliki referensi sah) sebagai penanda `None`, sehingga `Option<&T>` sama besarnya dengan `&T`. Keamanan Option tidak memakan memori tambahan."),
+    p("Di memori, enum disimpan sebagai **tag** (angka kecil penanda varian mana yang aktif) ditambah ruang yang cukup untuk varian terbesar. `match` pada dasarnya membaca tag lalu melompat ke branch yang sesuai, sangat cepat. Compiler juga pintar: untuk `Option<&T>` atau `Option<Box<T>>`, ia memakai nilai alamat nol (yang tidak mungkin dimiliki reference sah) sebagai penanda `None`, sehingga `Option<&T>` sama besarnya dengan `&T`. Keamanan Option tidak memakan memori tambahan."),
     kode("Ukuran enum", R`enum Arah {
     Utara,
     Selatan,
@@ -162,19 +162,19 @@ fn main() {
     println!("Pesan: {} byte", size_of::<Pesan>());
     println!("&i32: {}, Option<&i32>: {}", size_of::<&i32>(), size_of::<Option<&i32>>());
 }`),
-    h("Pendalaman: match yang menyeluruh adalah fitur pemeliharaan"),
-    p("Bayangkan aplikasi sensus dengan 40 tempat yang memeriksa status pencacahan. Suatu hari ditambahkan status baru `Tunda`. Di bahasa tanpa pemeriksaan menyeluruh, kamu harus mencari sendiri ke-40 tempat itu, dan tempat yang terlewat akan menangani `Tunda` dengan cara yang salah tanpa peringatan. Di Rust, begitu varian ditambahkan, setiap `match` yang belum menanganinya menjadi galat kompilasi dengan lokasi yang tepat. Inilah alasan sebaiknya **menghindari `_`** pada match atas enum buatanmu sendiri: `_` menelan varian baru secara diam-diam dan mematikan pemeriksaan ini."),
+    h("Pendalaman: match yang menyeluruh adalah feature pemeliharaan"),
+    p("Bayangkan aplikasi sensus dengan 40 tempat yang memeriksa status pencacahan. Suatu hari ditambahkan status baru `Tunda`. Di bahasa tanpa pemeriksaan menyeluruh, kamu harus mencari sendiri ke-40 tempat itu, dan tempat yang terlewat akan menangani `Tunda` dengan cara yang salah tanpa warning. Di Rust, begitu varian ditambahkan, setiap `match` yang belum menanganinya menjadi error compile dengan lokasi yang tepat. Inilah alasan sebaiknya **menghindari `_`** pada match atas enum buatanmu sendiri: `_` menelan varian baru secara diam-diam dan mematikan pemeriksaan ini."),
     awas("Gunakan `_` bila memang semua sisa varian diperlakukan sama dan akan tetap begitu walau varian baru ditambahkan. Bila ragu, sebutkan varian satu per satu."),
-    h("Pendalaman: enum juga punya metode"),
-    p("Seperti struct, enum bisa punya blok `impl` berisi metode dan fungsi terkait. Ini membuat logika yang berkaitan dengan status berkumpul di satu tempat: `status.label()`, `status.bisa_diedit()`, `Status::dari_kode(3)`. Pustaka standar penuh dengan contoh: `Option` dan `Result` adalah enum biasa dengan puluhan metode."),
+    h("Pendalaman: enum juga punya method"),
+    p("Seperti struct, enum bisa punya block `impl` berisi method dan associated function. Ini membuat logika yang berkaitan dengan status berkumpul di satu tempat: `status.label()`, `status.bisa_diedit()`, `Status::dari_kode(3)`. Standard library penuh dengan contoh: `Option` dan `Result` adalah enum biasa dengan puluhan method."),
   ],
   'rs-204-option': [
     h("Pendalaman: \"kesalahan satu miliar dolar\""),
-    p("Tony Hoare, ilmuwan komputer yang memperkenalkan referensi null pada 1965, menyebutnya *\"my billion-dollar mistake\"*: keputusan yang selama puluhan tahun menyebabkan crash, celah keamanan, dan kerugian tak terhitung. Masalahnya bukan konsep \"tidak ada nilai\" itu sendiri; konsep itu sangat berguna. Masalahnya adalah null bisa muncul **di mana saja tanpa terlihat di tipe**. Di Java, setiap variabel bertipe `String` mungkin berisi null, sehingga secara teori setiap pemakaian harus diperiksa, dan dalam praktik banyak yang terlewat."),
-    p("Rust memisahkan dua hal itu di tingkat tipe: `String` **pasti** berisi teks, dan `Option<String>` **mungkin** berisi teks. Karena itu kamu hanya perlu memeriksa di tempat yang memang mungkin kosong, dan compiler memastikan pemeriksaan itu tidak terlupa. Kemungkinan \"tidak ada\" berubah dari jebakan tersembunyi menjadi bagian dokumentasi yang diperiksa mesin."),
+    p("Tony Hoare, ilmuwan komputer yang memperkenalkan reference null pada 1965, menyebutnya *\"my billion-dollar mistake\"*: keputusan yang selama puluhan tahun menyebabkan crash, celah keamanan, dan kerugian tak terhitung. Masalahnya bukan konsep \"tidak ada nilai\" itu sendiri; konsep itu sangat berguna. Masalahnya adalah null bisa muncul **di mana saja tanpa terlihat di type**. Di Java, setiap variable ber-type `String` mungkin berisi null, sehingga secara teori setiap pemakaian harus diperiksa, dan dalam praktik banyak yang terlewat."),
+    p("Rust memisahkan dua hal itu di tingkat type: `String` **pasti** berisi teks, dan `Option<String>` **mungkin** berisi teks. Karena itu kamu hanya perlu memeriksa di tempat yang memang mungkin kosong, dan compiler memastikan pemeriksaan itu tidak terlupa. Kemungkinan \"tidak ada\" berubah dari jebakan tersembunyi menjadi bagian dokumentasi yang diperiksa mesin."),
     h("Pendalaman: Option memaksa keputusan"),
     p("Saat menerima `Option<T>`, kamu harus memutuskan apa yang terjadi bila nilainya tidak ada. Keputusan itu ada beberapa macam, dan masing-masing punya alat:"),
-    tabel(["Keputusan", "Alat", "Contoh"], ["pakai nilai cadangan", "`unwrap_or`, `unwrap_or_default`, `unwrap_or_else`", "umur tidak diketahui dianggap 0"], ["lewati saja bila tidak ada", "`if let Some(x) = ...`", "cetak kota hanya bila ada"], ["teruskan \"tidak ada\" ke pemanggil", "operator `?` di fungsi yang mengembalikan Option", "cari responden lalu ambil umurnya"], ["ubah menjadi galat dengan alasan", "`ok_or`, `ok_or_else`", "\"responden tidak ditemukan\""], ["olah isinya bila ada", "`map`, `and_then`, `filter`", "ubah nama menjadi huruf besar"], ["yakin pasti ada (atau program memang harus berhenti)", "`expect(\"alasan\")`", "konfigurasi wajib saat program dimulai"]),
+    tabel(["Keputusan", "Alat", "Contoh"], ["pakai nilai cadangan", "`unwrap_or`, `unwrap_or_default`, `unwrap_or_else`", "umur tidak diketahui dianggap 0"], ["lewati saja bila tidak ada", "`if let Some(x) = ...`", "cetak kota hanya bila ada"], ["teruskan \"tidak ada\" ke caller", "operator `?` di function yang mengembalikan Option", "cari responden lalu ambil umurnya"], ["ubah menjadi error dengan alasan", "`ok_or`, `ok_or_else`", "\"responden tidak ditemukan\""], ["olah isinya bila ada", "`map`, `and_then`, `filter`", "ubah nama menjadi huruf besar"], ["yakin pasti ada (atau program memang harus berhenti)", "`expect(\"alasan\")`", "konfigurasi wajib saat program dimulai"]),
     kode("? juga bekerja pada Option", R`fn inisial_kota(data: &[(&str, &str)], nama: &str) -> Option<char> {
     let (_, kota) = data.iter().find(|(n, _)| *n == nama)?;
     let huruf = kota.chars().next()?;
@@ -186,9 +186,9 @@ fn main() {
     println!("{:?}", inisial_kota(&data, "Ani"));
     println!("{:?}", inisial_kota(&data, "Budi"));
     println!("{:?}", inisial_kota(&data, "Citra"));
-}`, "Setiap `?` menghentikan fungsi dengan `None` bila nilainya tidak ada. Tiga kemungkinan kegagalan (nama tidak ada, kota kosong) ditangani tanpa satu pun `if`."),
+}`, "Setiap `?` menghentikan function dengan `None` bila nilainya tidak ada. Tiga kemungkinan kegagalan (nama tidak ada, kota kosong) ditangani tanpa satu pun `if`."),
     h("Pendalaman: berpikir dalam rantai"),
-    p("Metode seperti `map` dan `and_then` memungkinkan kamu menulis operasi **seolah-olah nilainya pasti ada**, sementara kasus kosong mengalir otomatis sampai akhir rantai. Pola ini (sering disebut *monadic chaining* di dunia pemrograman fungsional) membuat kode bebas dari `if` bersarang. Bacalah rantai `a.and_then(f).map(g).unwrap_or(d)` sebagai: \"ambil a, lanjutkan dengan f, lalu ubah dengan g; bila di mana pun ada yang kosong, pakai d\"."),
+    p("Method seperti `map` dan `and_then` memungkinkan kamu menulis operasi **seolah-olah nilainya pasti ada**, sementara kasus kosong mengalir otomatis sampai akhir rantai. Pattern ini (sering disebut *monadic chaining* di dunia pemrograman fungsional) membuat kode bebas dari `if` bersarang. Bacalah rantai `a.and_then(f).map(g).unwrap_or(d)` sebagai: \"ambil a, lanjutkan dengan f, lalu ubah dengan g; bila di mana pun ada yang kosong, pakai d\"."),
     kode("if bersarang vs rantai", R`fn panjang_nama_bersarang(nama: Option<&str>) -> usize {
     if let Some(n) = nama {
         let t = n.trim();
@@ -212,7 +212,7 @@ fn main() {
     }
 }`, "Keduanya benar. Pilih yang paling mudah dibaca untukmu dan timmu; seiring waktu, rantai biasanya terasa lebih alami."),
     h("Pendalaman: Option<&T> vs &Option<T>"),
-    p("Dua tipe ini sering membingungkan. `&Option<T>` adalah pinjaman ke sebuah Option (misalnya field struct). `Option<&T>` adalah Option yang isinya pinjaman ke T. Fungsi sebaiknya menerima dan mengembalikan `Option<&T>` karena lebih fleksibel. Metode `as_ref()` mengubah `&Option<T>` menjadi `Option<&T>`, dan `as_deref()` mengubah `&Option<String>` langsung menjadi `Option<&str>`."),
+    p("Dua type ini sering membingungkan. `&Option<T>` adalah borrow ke sebuah Option (misalnya field struct). `Option<&T>` adalah Option yang isinya borrow ke T. Function sebaiknya menerima dan mengembalikan `Option<&T>` karena lebih fleksibel. Method `as_ref()` mengubah `&Option<T>` menjadi `Option<&T>`, dan `as_deref()` mengubah `&Option<String>` langsung menjadi `Option<&str>`."),
     kode("as_ref dan as_deref", R`struct Responden {
     nama: String,
     kota: Option<String>,
@@ -224,15 +224,15 @@ fn main() {
     println!("{} dari {}", r.nama, kota.unwrap_or("(tidak diketahui)"));
     let panjang = r.kota.as_ref().map(|k| k.len());
     println!("{:?}, field masih utuh: {:?}", panjang, r.kota);
-}`, "Tanpa `as_ref`/`as_deref`, memanggil `map` langsung pada `r.kota` akan memindahkan String keluar dari struct."),
+}`, "Tanpa `as_ref`/`as_deref`, memanggil `map` langsung pada `r.kota` akan me-move String keluar dari struct."),
   ],
   'rs-205-result': [
     h("Pendalaman: dua jenis kesalahan"),
-    p("Rust membedakan dengan tegas dua jenis kesalahan. **Kesalahan yang bisa dipulihkan** (*recoverable*) adalah hal yang wajar terjadi dan program seharusnya menanganinya: berkas tidak ada, masukan pengguna bukan angka, server tidak menjawab. Ini diwakili `Result`. **Kesalahan yang tidak bisa dipulihkan** (*unrecoverable*) adalah tanda bug di program itu sendiri: indeks di luar batas, pembagian dengan nol pada bilangan bulat, invarian yang dilanggar. Ini diwakili `panic!`, yang menghentikan thread. Prinsipnya: **jangan panic karena masukan dari luar; panic hanya bila ada yang mustahil terjadi bila kodenya benar**."),
-    tabel(["", "Result", "panic!"], ["Untuk", "kegagalan yang diperkirakan", "bug, keadaan mustahil"], ["Contoh", "parse teks, buka berkas, permintaan jaringan", "indeks di luar batas, `unwrap()` pada None"], ["Siapa yang memutuskan", "pemanggil (bisa coba lagi, beri pesan, pakai cadangan)", "tidak ada; thread berhenti"], ["Terlihat di tipe", "ya, `-> Result<T, E>`", "tidak"]),
+    p("Rust membedakan dengan tegas dua jenis kesalahan. **Kesalahan yang bisa dipulihkan** (*recoverable*) adalah hal yang wajar terjadi dan program seharusnya menanganinya: file tidak ada, input pengguna bukan angka, server tidak menjawab. Ini diwakili `Result`. **Kesalahan yang tidak bisa dipulihkan** (*unrecoverable*) adalah tanda bug di program itu sendiri: index di luar batas, pembagian dengan nol pada integer, invarian yang dilanggar. Ini diwakili `panic!`, yang menghentikan thread. Prinsipnya: **jangan panic karena input dari luar; panic hanya bila ada yang mustahil terjadi bila kodenya benar**."),
+    tabel(["", "Result", "panic!"], ["Untuk", "kegagalan yang diperkirakan", "bug, keadaan mustahil"], ["Contoh", "parse teks, buka file, request jaringan", "index di luar batas, `unwrap()` pada None"], ["Siapa yang memutuskan", "caller (bisa coba lagi, beri pesan, pakai cadangan)", "tidak ada; thread berhenti"], ["Terlihat di type", "ya, `-> Result<T, E>`", "tidak"]),
     h("Pendalaman: mengapa Rust tidak punya exception"),
-    p("Bahasa seperti Python dan Java memakai *exception*: fungsi bisa \"melempar\" galat yang melompat keluar melewati banyak fungsi sampai ada `try/except` yang menangkapnya. Kelemahannya: dari tanda tangan fungsi kamu tidak tahu galat apa yang mungkin dilempar, dan galat bisa melompati kode pembersih atau membiarkan data setengah diubah. Rust memilih galat sebagai **nilai biasa** yang dikembalikan fungsi. Kamu selalu bisa melihat dari tipe kembalian bahwa fungsi bisa gagal, dan compiler memberi peringatan bila sebuah Result diabaikan (*unused `Result` that must be used*). Operator `?` membuat gaya ini hampir sepraktis exception, tetapi tetap eksplisit: setiap titik yang bisa menghentikan fungsi ditandai dengan `?`."),
-    kode("Peringatan: Result yang diabaikan", R`fn simpan(teks: &str) -> Result<(), String> {
+    p("Bahasa seperti Python dan Java memakai *exception*: function bisa \"melempar\" error yang melompat keluar melewati banyak function sampai ada `try/except` yang menangkapnya. Kelemahannya: dari function signature kamu tidak tahu error apa yang mungkin dilempar, dan error bisa melompati kode pembersih atau membiarkan data setengah diubah. Rust memilih error sebagai **nilai biasa** yang dikembalikan function. Kamu selalu bisa melihat dari return type bahwa function bisa gagal, dan compiler memberi warning bila sebuah Result diabaikan (*unused `Result` that must be used*). Operator `?` membuat gaya ini hampir sepraktis exception, tetapi tetap eksplisit: setiap titik yang bisa menghentikan function ditandai dengan `?`."),
+    kode("Warning: Result yang diabaikan", R`fn simpan(teks: &str) -> Result<(), String> {
     if teks.is_empty() {
         return Err(String::from("teks kosong"));
     }
@@ -245,9 +245,9 @@ fn main() {
     if let Err(e) = hasil {
         println!("gagal menyimpan: {e}");
     }
-}`, "Baris `simpan(\"\");` yang pertama menghasilkan peringatan compiler karena kegagalannya diabaikan begitu saja. Baris berikutnya menangani hasilnya dengan benar."),
+}`, "Baris `simpan(\"\");` yang pertama menghasilkan warning compiler karena kegagalannya diabaikan begitu saja. Baris berikutnya menangani hasilnya dengan benar."),
     h("Pendalaman: cara kerja ? dan From"),
-    p("Operator `?` setara dengan `match` berikut: bila `Ok(v)`, hasil ekspresinya `v`; bila `Err(e)`, fungsi langsung `return Err(From::from(e))`. Bagian `From::from(e)` penting: `?` otomatis mengubah tipe galat ke tipe galat fungsi, asalkan konversinya didefinisikan lewat trait `From`. Inilah yang memungkinkan satu fungsi memakai `?` pada operasi dengan tipe galat berbeda-beda. Di modul 5 kamu akan membuat tipe galat sendiri yang memanfaatkan ini."),
+    p("Operator `?` setara dengan `match` berikut: bila `Ok(v)`, hasil expression-nya `v`; bila `Err(e)`, function langsung `return Err(From::from(e))`. Bagian `From::from(e)` penting: `?` otomatis mengubah error type ke error type function, asalkan conversion-nya didefinisikan lewat trait `From`. Inilah yang memungkinkan satu function memakai `?` pada operasi dengan error type berbeda-beda. Di modul 5 kamu akan membuat custom error type yang memanfaatkan ini."),
     kode("? ditulis panjang", R`fn panjang(s: &str) -> Result<u32, String> {
     let n: u32 = match s.trim().parse::<u32>() {
         Ok(v) => v,
@@ -265,14 +265,14 @@ fn main() {
     println!("{:?} {:?}", panjang("21"), pendek("21"));
     println!("{:?} {:?}", panjang("x"), pendek("x"));
 }`),
-    h("Pendalaman: merancang pesan galat"),
-    p("Pesan galat yang baik menjawab tiga pertanyaan: **apa** yang gagal, **di mana** (baris, berkas, field), dan bila mungkin **mengapa**. \"invalid digit\" kurang membantu; \"baris 57, kolom umur: bukan angka: '3O' (huruf O, bukan nol)\" langsung bisa ditindaklanjuti. Pola menambah konteks dengan `map_err` saat galat naik dari fungsi kecil ke fungsi besar adalah kebiasaan yang membedakan program amatir dan program profesional. Di proyek nyata, crate **anyhow** (aplikasi) dan **thiserror** (pustaka) memudahkan hal ini."),
-    langkah("Fungsi kecil mengembalikan galat yang spesifik (\"bukan angka: 3O\").", "Fungsi yang memanggilnya menambah konteks lokasi (\"kolom umur: ...\").", "Fungsi tingkat atas menambah konteks yang lebih luas (\"baris 57: ...\").", "Program utama memutuskan cara menampilkannya ke pengguna."),
-    info("Galat bertipe `String` cocok untuk belajar dan program kecil. Untuk pustaka yang dipakai orang lain, galat sebaiknya enum agar pemanggil bisa membedakan jenis kegagalan dengan `match`, bukan dengan membaca teks."),
+    h("Pendalaman: merancang error message"),
+    p("Error message yang baik menjawab tiga pertanyaan: **apa** yang gagal, **di mana** (baris, file, field), dan bila mungkin **mengapa**. \"invalid digit\" kurang membantu; \"baris 57, kolom umur: bukan angka: '3O' (huruf O, bukan nol)\" langsung bisa ditindaklanjuti. Pattern menambah konteks dengan `map_err` saat error naik dari function kecil ke function besar adalah kebiasaan yang membedakan program amatir dan program profesional. Di proyek nyata, crate **anyhow** (aplikasi) dan **thiserror** (library) memudahkan hal ini."),
+    langkah("Function kecil mengembalikan error yang spesifik (\"bukan angka: 3O\").", "Function yang memanggilnya menambah konteks lokasi (\"kolom umur: ...\").", "Function tingkat atas menambah konteks yang lebih luas (\"baris 57: ...\").", "Program utama memutuskan cara menampilkannya ke pengguna."),
+    info("Error ber-type `String` cocok untuk belajar dan program kecil. Untuk library yang dipakai orang lain, error sebaiknya enum agar caller bisa membedakan jenis kegagalan dengan `match`, bukan dengan membaca teks."),
   ],
   'rs-206-pola': [
-    h("Pendalaman: pola adalah kebalikan dari konstruksi"),
-    p("Cara termudah memahami pola: **pola adalah cetakan yang bentuknya sama dengan cara nilai itu dibuat**. Kamu membuat titik dengan `Titik { x: 1, y: 2 }`, maka kamu membongkarnya dengan pola `Titik { x, y }`. Kamu membuat nilai dengan `Some(5)`, maka kamu membongkarnya dengan `Some(n)`. Kamu membuat tuple dengan `(a, b)`, maka membongkarnya dengan `(a, b)`. Pola \"membaca\" struktur data sama seperti konstruktor \"menulis\"-nya. Begitu kamu melihatnya dengan cara ini, sintaks pola yang beragam menjadi konsisten."),
+    h("Pendalaman: pattern adalah kebalikan dari konstruksi"),
+    p("Cara termudah memahami pattern: **pattern adalah cetakan yang bentuknya sama dengan cara nilai itu dibuat**. Kamu membuat titik dengan `Titik { x: 1, y: 2 }`, maka kamu membongkarnya dengan pattern `Titik { x, y }`. Kamu membuat nilai dengan `Some(5)`, maka kamu membongkarnya dengan `Some(n)`. Kamu membuat tuple dengan `(a, b)`, maka membongkarnya dengan `(a, b)`. Pattern \"membaca\" data structure sama seperti konstruktor \"menulis\"-nya. Begitu kamu melihatnya dengan cara ini, syntax pattern yang beragam menjadi konsisten."),
     kode("Konstruksi dan pembongkaran berpasangan", R`#[derive(Debug)]
 struct Titik {
     x: i32,
@@ -292,10 +292,10 @@ fn main() {
     if let Some([pertama, .., terakhir]) = mungkin {
         println!("{pertama}..{terakhir}");
     }
-}`, "Pola bisa bersarang sedalam apa pun: Option berisi array, dibongkar sekaligus menjadi elemen pertama dan terakhir."),
-    h("Pendalaman: pola dan kepemilikan"),
-    p("Saat pola mengikat sebuah variabel, nilainya **dipindahkan** ke variabel itu (untuk tipe non-Copy), kecuali yang dicocokkan adalah referensi. Inilah sebabnya `match self { Status::Ditolak { alasan } => ... }` di dalam metode `&self` menghasilkan `alasan: &String`, bukan String: Rust otomatis \"menembus\" referensi dan mengikat setiap bagian sebagai referensi juga (*default binding modes*). Bila kamu mencocokkan nilai milik (bukan referensi), bagian yang diikat ikut dipindahkan, dan nilai asalnya tidak bisa dipakai lagi."),
-    kode("Pola memindahkan atau meminjam", R`fn main() {
+}`, "Pattern bisa bersarang sedalam apa pun: Option berisi array, dibongkar sekaligus menjadi element pertama dan terakhir."),
+    h("Pendalaman: pattern dan ownership"),
+    p("Saat pattern mengikat sebuah variable, nilainya **di-move** ke variable itu (untuk type non-Copy), kecuali yang dicocokkan adalah reference. Inilah sebabnya `match self { Status::Ditolak { alasan } => ... }` di dalam method `&self` menghasilkan `alasan: &String`, bukan String: Rust otomatis \"menembus\" reference dan mengikat setiap bagian sebagai reference juga (*default binding modes*). Bila kamu mencocokkan nilai milik (bukan reference), bagian yang diikat ikut di-move, dan nilai asalnya tidak bisa dipakai lagi."),
+    kode("Pattern me-move atau mem-borrow", R`fn main() {
     let data = Some(String::from("Sibolga"));
     if let Some(kota) = &data {
         println!("dipinjam: {kota}");
@@ -304,10 +304,10 @@ fn main() {
     if let Some(kota) = data {
         println!("dipindahkan: {kota}");
     }
-}`, "Setelah `if let` yang kedua, `data` sebagian telah dipindahkan sehingga tidak bisa dipakai lagi. Mencocokkan `&data` hanya meminjam."),
-    h("Pendalaman: urutan cabang dan cabang yang tak terjangkau"),
-    p("`match` memeriksa cabang dari atas ke bawah dan memakai yang **pertama** cocok. Karena itu cabang spesifik harus di atas cabang umum. Compiler membantu: bila sebuah cabang tidak mungkin pernah tercapai karena sudah tertutup cabang di atasnya, kamu mendapat peringatan *unreachable pattern*. Peringatan ini hampir selalu menandakan kesalahan urutan."),
-    kode("Peringatan: cabang tak terjangkau", R`fn main() {
+}`, "Setelah `if let` yang kedua, `data` sebagian telah di-move sehingga tidak bisa dipakai lagi. Mencocokkan `&data` hanya mem-borrow."),
+    h("Pendalaman: urutan branch dan branch yang tak terjangkau"),
+    p("`match` memeriksa branch dari atas ke bawah dan memakai yang **pertama** cocok. Karena itu branch spesifik harus di atas branch umum. Compiler membantu: bila sebuah branch tidak mungkin pernah tercapai karena sudah tertutup branch di atasnya, kamu mendapat warning *unreachable pattern*. Warning ini hampir selalu menandakan kesalahan urutan."),
+    kode("Warning: branch tak terjangkau", R`fn main() {
     let nilai = 90;
     let huruf = match nilai {
         0..=100 => "valid",
@@ -315,22 +315,22 @@ fn main() {
         _ => "tidak valid",
     };
     println!("{huruf}");
-}`, "Cabang `85..=100` tidak akan pernah dipakai karena semua nilai itu sudah tertangkap cabang pertama. Compiler memberi peringatan."),
+}`, "Branch `85..=100` tidak akan pernah dipakai karena semua nilai itu sudah tertangkap branch pertama. Compiler memberi warning."),
     h("Pendalaman: refutable dan irrefutable"),
-    p("Pola **irrefutable** pasti cocok dengan nilai apa pun dari tipenya (misalnya `(a, b)` untuk tuple dua elemen, atau nama variabel). Pola **refutable** bisa gagal (misalnya `Some(x)`, karena nilainya bisa None). `let` biasa dan parameter fungsi hanya menerima pola irrefutable, karena tidak ada \"jalan lain\" bila gagal. `if let`, `while let`, `match`, dan `let ... else` menerima pola refutable karena mereka menyediakan jalan lain."),
-    kode("Ditolak: pola yang bisa gagal di let biasa", R`fn main() {
+    p("Pattern **irrefutable** pasti cocok dengan nilai apa pun dari type-nya (misalnya `(a, b)` untuk tuple dua element, atau nama variable). Pattern **refutable** bisa gagal (misalnya `Some(x)`, karena nilainya bisa None). `let` biasa dan parameter function hanya menerima pattern irrefutable, karena tidak ada \"jalan lain\" bila gagal. `if let`, `while let`, `match`, dan `let ... else` menerima pattern refutable karena mereka menyediakan jalan lain."),
+    kode("Ditolak: pattern yang bisa gagal di let biasa", R`fn main() {
     let isian: Option<u32> = Some(5);
     let Some(n) = isian;
     println!("{n}");
 }`, "Error *refutable pattern in local binding*. Compiler bahkan menyarankan memakai `let ... else` atau `if let`."),
-    poin("`let` dan parameter: pola harus pasti cocok.", "`if let`, `while let`: jalankan blok hanya bila cocok.", "`let ... else`: harus cocok, atau keluar dari fungsi lewat blok else.", "`match`: pilih satu di antara banyak pola; harus menyeluruh."),
+    poin("`let` dan parameter: pattern harus pasti cocok.", "`if let`, `while let`: jalankan block hanya bila cocok.", "`let ... else`: harus cocok, atau keluar dari function lewat block else.", "`match`: pilih satu di antara banyak pattern; harus menyeluruh."),
   ],
   'rs-207-tugas-status': [
-    h("Pendalaman: memodelkan aturan bisnis sebagai tipe"),
-    p("Tugas ini adalah contoh kecil dari teknik yang sangat kuat: **menuliskan aturan bisnis ke dalam tipe dan pola**, sehingga aturan itu dibaca dan diperiksa di satu tempat. Daripada aturan persetujuan dokumen tersebar di puluhan `if` di seluruh aplikasi (\"bila status 2 dan tombol 3 ditekan dan pengguna bukan admin...\"), semua transisi yang sah tertulis sebagai daftar pola di fungsi `transisi`. Membacanya terasa seperti membaca diagram alur."),
-    p("Di dunia nyata pola ini dipakai untuk status pesanan e-commerce, alur pengajuan cuti, tahapan pencacahan sensus, protokol jaringan, dan permainan. Setiap kali kamu melihat \"status\" yang berganti-ganti menurut aturan, pertimbangkan enum + match."),
-    h("Pendalaman: mengapa transisi mengambil status, bukan meminjamnya"),
-    p("Tanda tangan `fn transisi(s: Status, a: Aksi) -> Result<Status, String>` **mengambil kepemilikan** status lama dan mengembalikan status baru. Ini mencerminkan makna dunia nyata: setelah dokumen diajukan, status \"Draf\" yang lama tidak berlaku lagi. Pemanggil yang menulis `s = transisi(s, a)?;` tidak mungkin tidak sengaja terus memakai status lama. Kepemilikan di sini bukan sekadar urusan memori, tetapi juga alat untuk menyatakan bahwa sesuatu sudah \"habis dipakai\"."),
+    h("Pendalaman: memodelkan aturan bisnis sebagai type"),
+    p("Tugas ini adalah contoh kecil dari teknik yang sangat kuat: **menuliskan aturan bisnis ke dalam type dan pattern**, sehingga aturan itu dibaca dan diperiksa di satu tempat. Daripada aturan persetujuan dokumen tersebar di puluhan `if` di seluruh aplikasi (\"bila status 2 dan tombol 3 ditekan dan pengguna bukan admin...\"), semua transisi yang sah tertulis sebagai daftar pattern di function `transisi`. Membacanya terasa seperti membaca diagram alur."),
+    p("Di dunia nyata pattern ini dipakai untuk status pesanan e-commerce, alur pengajuan cuti, tahapan pencacahan sensus, protokol jaringan, dan permainan. Setiap kali kamu melihat \"status\" yang berganti-ganti menurut aturan, pertimbangkan enum + match."),
+    h("Pendalaman: mengapa transisi mengambil status, bukan mem-borrow-nya"),
+    p("Signature `fn transisi(s: Status, a: Aksi) -> Result<Status, String>` **mengambil ownership** status lama dan mengembalikan status baru. Ini mencerminkan makna dunia nyata: setelah dokumen diajukan, status \"Draf\" yang lama tidak berlaku lagi. Caller yang menulis `s = transisi(s, a)?;` tidak mungkin tidak sengaja terus memakai status lama. Ownership di sini bukan sekadar urusan memori, tetapi juga alat untuk menyatakan bahwa sesuatu sudah \"habis dipakai\"."),
     h("Pendalaman: diagram status"),
     kode("Mencetak semua transisi yang sah", R`#[derive(Debug, Clone, Copy, PartialEq)]
 enum Status {
@@ -364,7 +364,7 @@ fn main() {
         }
     }
 }`, "Dengan mencoba semua pasangan, kamu mendapat diagram status otomatis dari kodenya sendiri. Versi tugas memakai Result dan data di dalam varian, tetapi strukturnya sama."),
-    awas("Pada tugas, `match (&s, &a)` membuat pola mengikat data varian sebagai referensi (`alasan: &String`). Untuk menyimpannya ke status baru, perlu `alasan.clone()`. Ini wajar: status baru harus memiliki teks alasannya sendiri."),
+    awas("Pada tugas, `match (&s, &a)` membuat pattern mengikat data varian sebagai reference (`alasan: &String`). Untuk menyimpannya ke status baru, perlu `alasan.clone()`. Ini wajar: status baru harus memiliki teks alasannya sendiri."),
   ],
 };
 

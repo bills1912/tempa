@@ -4,9 +4,9 @@ import { R, awas, gaya, h, info, kode, p, ringkasan, tabel, tujuan } from './pen
 
 export const MATERI_3: Record<string, BlokMateri[]> = {
   'rs-201-struct': [
-    ...tujuan('Mendefinisikan tipe data sendiri dengan `struct`.', 'Membuat nilai struct, membaca dan mengubah field-nya.', 'Menulis blok `impl`: fungsi terkait (`Self::baru`) dan metode (`&self`, `&mut self`, `self`).', 'Memakai singkatan field (*field init shorthand*).', 'Mencetak struct dengan `#[derive(Debug)]`.'),
+    ...tujuan('Mendefinisikan data type sendiri dengan `struct`.', 'Membuat nilai struct, membaca dan mengubah field-nya.', 'Menulis block `impl`: associated function (`Self::baru`) dan method (`&self`, `&mut self`, `self`).', 'Memakai singkatan field (*field init shorthand*).', 'Mencetak struct dengan `#[derive(Debug)]`.'),
     h('Mengapa struct?'),
-    p('Data responden punya nama, umur, dan kota. Menyimpannya sebagai tiga variabel terpisah atau tuple `(String, u32, String)` mudah tertukar: elemen `.1` itu umur atau kota? **Struct** memberi nama pada setiap bagian sehingga kode lebih jelas dan compiler bisa memeriksa tipenya.'),
+    p('Data responden punya nama, umur, dan kota. Menyimpannya sebagai tiga variable terpisah atau tuple `(String, u32, String)` mudah tertukar: element `.1` itu umur atau kota? **Struct** memberi nama pada setiap bagian sehingga kode lebih jelas dan compiler bisa memeriksa type-nya.'),
     kode('Mendefinisikan dan membuat struct', R`struct Responden {
     nama: String,
     umur: u32,
@@ -20,7 +20,7 @@ fn main() {
         kota: String::from("Sibolga"),
     };
     println!("{} berumur {} dari {}", r.nama, r.umur, r.kota);
-}`, 'Definisi struct ditulis di luar fungsi (ia adalah item). Saat membuat nilainya, **semua** field wajib diisi, urutannya bebas. Field dibaca dengan titik: `r.nama`.'),
+}`, 'Definisi struct ditulis di luar function (ia adalah item). Saat membuat nilainya, **semua** field wajib diisi, urutannya bebas. Field dibaca dengan titik: `r.nama`.'),
     kode('Mengubah field', R`struct Titik {
     x: i32,
     y: i32,
@@ -31,7 +31,7 @@ fn main() {
     t.x = 10;
     t.y += 5;
     println!("({}, {})", t.x, t.y);
-}`, 'Untuk mengubah field, seluruh variabel struct harus `mut`. Rust tidak mengizinkan hanya sebagian field yang `mut`.'),
+}`, 'Untuk mengubah field, seluruh variable struct harus `mut`. Rust tidak mengizinkan hanya sebagian field yang `mut`.'),
     h('Singkatan field'),
     kode('Nama parameter sama dengan nama field', R`struct Barang {
     nama: String,
@@ -49,10 +49,10 @@ fn main() {
     let b = buat_barang("Kopi", 50_000);
     println!("{} Rp{}", b.nama, b.harga);
 }`, '`harga,` adalah singkatan `harga: harga,`. Nama field `String` diisi dari `&str` dengan `to_string()`.'),
-    h('impl: menempelkan fungsi ke struct'),
-    p('Blok `impl NamaStruct { ... }` berisi fungsi milik struct itu. Ada dua jenis:'),
-    tabel(['Jenis', 'Parameter pertama', 'Dipanggil dengan', 'Contoh'], ['Fungsi terkait (*associated function*)', 'tidak ada `self`', '`Tipe::nama(...)`', '`Responden::baru("Ani", 34, "Medan")`, `String::new()`'], ['Metode (*method*)', '`&self`, `&mut self`, atau `self`', '`nilai.nama(...)`', '`r.ringkasan()`, `r.ulang_tahun()`']),
-    kode('Fungsi terkait dan metode', R`struct Responden {
+    h('impl: menempelkan function ke struct'),
+    p('Block `impl NamaStruct { ... }` berisi function milik struct itu. Ada dua jenis:'),
+    tabel(['Jenis', 'Parameter pertama', 'Dipanggil dengan', 'Contoh'], ['Associated function (*associated function*)', 'tidak ada `self`', '`Tipe::nama(...)`', '`Responden::baru("Ani", 34, "Medan")`, `String::new()`'], ['Method (*method*)', '`&self`, `&mut self`, atau `self`', '`nilai.nama(...)`', '`r.ringkasan()`, `r.ulang_tahun()`']),
+    kode('Associated function dan method', R`struct Responden {
     nama: String,
     umur: u32,
 }
@@ -83,10 +83,10 @@ fn main() {
     println!("{} dewasa? {}", r.sapa(), r.dewasa());
     r.ulang_tahun();
     println!("{} dewasa? {}", r.sapa(), r.dewasa());
-}`, '`Self` (huruf besar) adalah nama lain untuk tipe yang sedang di-`impl`, di sini `Responden`. `self` (huruf kecil) adalah nilai yang metodenya dipanggil. `baru` adalah konvensi nama konstruktor di Tempa (di pustaka Rust biasanya `new`).'),
+}`, '`Self` (huruf besar) adalah nama lain untuk type yang sedang di-`impl`, di sini `Responden`. `self` (huruf kecil) adalah nilai yang method-nya dipanggil. `baru` adalah konvensi nama konstruktor di Tempa (di library Rust biasanya `new`).'),
     h('&self, &mut self, self'),
-    tabel(['Penulisan', 'Arti', 'Kapan dipakai'], ['`&self`', 'meminjam baca', 'membaca field, menghitung sesuatu (paling sering)'], ['`&mut self`', 'meminjam ubah', 'mengubah field; variabel pemanggil harus `mut`'], ['`self`', 'mengambil kepemilikan', 'mengubah nilai menjadi bentuk lain; setelah dipanggil nilai lama tidak bisa dipakai']),
-    kode('Metode yang mengambil self', R`struct Draf {
+    tabel(['Penulisan', 'Arti', 'Kapan dipakai'], ['`&self`', 'immutable borrow', 'membaca field, menghitung sesuatu (paling sering)'], ['`&mut self`', 'mutable borrow', 'mengubah field; variable caller harus `mut`'], ['`self`', 'mengambil ownership', 'mengubah nilai menjadi bentuk lain; setelah dipanggil nilai lama tidak bisa dipakai']),
+    kode('Method yang mengambil self', R`struct Draf {
     isi: String,
 }
 
@@ -100,7 +100,7 @@ fn main() {
     let d = Draf { isi: String::from("Laporan Q4") };
     let hasil = d.terbitkan();
     println!("{hasil}");
-}`, 'Setelah `d.terbitkan()`, `d` sudah dipindahkan. Ini cocok untuk "perubahan satu arah" seperti draf menjadi terbit.'),
+}`, 'Setelah `d.terbitkan()`, `d` sudah di-move. Ini cocok untuk "perubahan satu arah" seperti draf menjadi terbit.'),
     h('Mencetak struct dengan Debug'),
     kode('#[derive(Debug)]', R`#[derive(Debug)]
 struct Titik {
@@ -113,13 +113,13 @@ fn main() {
     println!("{:?}", t);
     println!("{:#?}", t);
 }`, '`{:?}` mencetak semua field dalam satu baris, `{:#?}` dalam beberapa baris rapi. Tanpa `#[derive(Debug)]`, compiler menolak: struct tidak tahu cara menampilkan dirinya. `derive` dibahas lengkap di pelajaran berikutnya.'),
-    info('Satu struct boleh punya beberapa blok `impl`. Metode juga bisa memanggil metode lain lewat `self.nama_metode()`.'),
-    gaya(['rs_nama_tipe', 'rs_nama_fungsi'], 'Nama struct UpperCamelCase; nama field, metode, dan fungsi snake_case.', R`struct data_responden {
+    info('Satu struct boleh punya beberapa block `impl`. Method juga bisa memanggil method lain lewat `self.nama_metode()`.'),
+    gaya(['rs_nama_tipe', 'rs_nama_fungsi'], 'Nama struct UpperCamelCase; nama field, method, dan function snake_case.', R`struct data_responden {
     NamaLengkap: String,
 }`, R`struct DataResponden {
     nama_lengkap: String,
 }`),
-    ...ringkasan('`struct Nama { field: Tipe, ... }` mendefinisikan tipe; semua field wajib diisi saat membuat nilai.', 'Akses field dengan titik; ubah field bila variabel `mut`.', '`impl` berisi fungsi terkait (`Tipe::f()`) dan metode (`x.f()`).', '`&self` baca, `&mut self` ubah, `self` ambil kepemilikan; `Self` = tipe itu sendiri.', '`#[derive(Debug)]` + `{:?}` untuk mencetak.'),
+    ...ringkasan('`struct Nama { field: Tipe, ... }` mendefinisikan type; semua field wajib diisi saat membuat nilai.', 'Akses field dengan titik; ubah field bila variable `mut`.', '`impl` berisi associated function (`Tipe::f()`) dan method (`x.f()`).', '`&self` baca, `&mut self` ubah, `self` ambil ownership; `Self` = type itu sendiri.', '`#[derive(Debug)]` + `{:?}` untuk mencetak.'),
   ],
   'rs-202-derive': [
     ...tujuan('Membuat tuple struct dan unit struct.', 'Memahami `#[derive(...)]`: Debug, Clone, Copy, PartialEq, Default.', 'Mengimplementasikan `Default` sendiri.', 'Memakai *struct update syntax* `..`.'),
@@ -133,7 +133,7 @@ fn main() {
     println!("x = {}, y = {}", titik.0, titik.1);
     let Koordinat(x, y) = titik;
     println!("{x} {y} | Rp{}", gaji.0);
-}`, 'Field diakses dengan `.0`, `.1` seperti tuple. Gunanya memberi **nama tipe** pada data: `Rupiah(5)` dan `Kilogram(5)` adalah tipe berbeda sehingga tidak bisa tertukar (pola *newtype*). Tuple struct bisa dibongkar dengan `let`.'),
+}`, 'Field diakses dengan `.0`, `.1` seperti tuple. Gunanya memberi **nama type** pada data: `Rupiah(5)` dan `Kilogram(5)` adalah type berbeda sehingga tidak bisa tertukar (pattern *newtype*). Tuple struct bisa dibongkar dengan `let`.'),
     kode('Unit struct', R`struct Penanda;
 
 fn main() {
@@ -141,8 +141,8 @@ fn main() {
     println!("unit struct tidak punya isi");
 }`, 'Struct tanpa field sama sekali. Berguna nanti saat bekerja dengan trait.'),
     h('derive: implementasi otomatis'),
-    p('Banyak kemampuan dasar (dicetak, disalin, dibandingkan) bisa dibuatkan compiler secara otomatis dengan atribut `#[derive(...)]` di atas struct atau enum.'),
-    tabel(['Derive', 'Memberi kemampuan', 'Contoh pemakaian'], ['`Debug`', 'dicetak dengan `{:?}`', '`println!("{:?}", x)`'], ['`Clone`', 'disalin eksplisit', '`x.clone()`'], ['`Copy`', 'disalin otomatis seperti angka (semua field harus Copy; butuh Clone)', '`let y = x;` lalu x tetap bisa dipakai'], ['`PartialEq`', 'dibandingkan dengan `==` dan `!=`', '`a == b`, `assert_eq!`'], ['`Default`', 'nilai bawaan', '`Tipe::default()`'], ['`PartialOrd`, `Ord`', 'diurutkan / dibandingkan `<`', '`a < b`, `sort()`'], ['`Hash`, `Eq`', 'menjadi kunci HashMap/HashSet', 'dibahas di modul 4']),
+    p('Banyak kemampuan dasar (dicetak, di-copy, dibandingkan) bisa dibuatkan compiler secara otomatis dengan atribut `#[derive(...)]` di atas struct atau enum.'),
+    tabel(['Derive', 'Memberi kemampuan', 'Contoh pemakaian'], ['`Debug`', 'dicetak dengan `{:?}`', '`println!("{:?}", x)`'], ['`Clone`', 'di-copy eksplisit', '`x.clone()`'], ['`Copy`', 'di-copy otomatis seperti angka (semua field harus Copy; butuh Clone)', '`let y = x;` lalu x tetap bisa dipakai'], ['`PartialEq`', 'dibandingkan dengan `==` dan `!=`', '`a == b`, `assert_eq!`'], ['`Default`', 'default value', '`Tipe::default()`'], ['`PartialOrd`, `Ord`', 'diurutkan / dibandingkan `<`', '`a < b`, `sort()`'], ['`Hash`, `Eq`', 'menjadi kunci HashMap/HashSet', 'dibahas di modul 4']),
     kode('Clone, Copy, PartialEq', R`#[derive(Debug, Clone, Copy, PartialEq)]
 struct Titik {
     x: i32,
@@ -188,7 +188,7 @@ impl Default for Konfigurasi {
 fn main() {
     println!("{:?}", Statistik::default());
     println!("{:?}", Konfigurasi::default());
-}`, '`derive(Default)` mengisi setiap field dengan nilai bawaan tipenya (0, 0.0, false, teks kosong). Bila ingin nilai bawaan lain, tulis `impl Default for Tipe { fn default() -> Self { ... } }` sendiri.'),
+}`, '`derive(Default)` mengisi setiap field dengan default value type-nya (0, 0.0, false, teks kosong). Bila ingin default value lain, tulis `impl Default for Tipe { fn default() -> Self { ... } }` sendiri.'),
     h('Struct update syntax'),
     kode('Salin sisa field dengan ..', R`#[derive(Debug)]
 struct Konfigurasi {
@@ -214,13 +214,13 @@ fn main() {
     };
     let b = Konfigurasi { sampel: 500, ..a };
     println!("{:?}", b);
-}`, '`..sumber` mengisi field yang tidak disebut dari nilai lain. `..Default::default()` sangat umum dipakai: tulis hanya field yang berbeda. Perhatian: `..a` memindahkan field non-Copy (seperti `provinsi`) dari `a`.'),
+}`, '`..sumber` mengisi field yang tidak disebut dari nilai lain. `..Default::default()` sangat umum dipakai: tulis hanya field yang berbeda. Perhatian: `..a` me-move field non-Copy (seperti `provinsi`) dari `a`.'),
     awas('Derive hanya berhasil bila semua field juga mendukung kemampuan itu. Misalnya `#[derive(Copy)]` pada struct berisi `String` ditolak compiler.'),
-    gaya(['rs_new_without_default'], 'Bila tipe punya konstruktor tanpa argumen, Clippy menyarankan juga mengimplementasikan `Default`.'),
-    ...ringkasan('Tuple struct `Nama(T1, T2)` diakses `.0`; berguna untuk pola newtype.', '`#[derive(Debug, Clone, PartialEq, Default, ...)]` membuat implementasi otomatis.', '`Copy` hanya untuk struct yang semua field-nya Copy.', '`impl Default` untuk nilai bawaan sendiri; `..Default::default()` untuk mengisi sisanya.'),
+    gaya(['rs_new_without_default'], 'Bila type punya konstruktor tanpa argument, Clippy menyarankan juga mengimplementasikan `Default`.'),
+    ...ringkasan('Tuple struct `Nama(T1, T2)` diakses `.0`; berguna untuk pattern newtype.', '`#[derive(Debug, Clone, PartialEq, Default, ...)]` membuat implementasi otomatis.', '`Copy` hanya untuk struct yang semua field-nya Copy.', '`impl Default` untuk default value sendiri; `..Default::default()` untuk mengisi sisanya.'),
   ],
   'rs-203-enum': [
-    ...tujuan('Mendefinisikan enum: tipe yang nilainya salah satu dari beberapa varian.', 'Memberi data pada varian (tuple dan struct-like).', 'Menangani setiap varian dengan `match`, termasuk mengambil data di dalamnya.', 'Memahami bahwa `match` harus menyeluruh (*exhaustive*).', 'Memakai `matches!` dan menulis metode untuk enum.'),
+    ...tujuan('Mendefinisikan enum: type yang nilainya salah satu dari beberapa varian.', 'Memberi data pada varian (tuple dan struct-like).', 'Menangani setiap varian dengan `match`, termasuk mengambil data di dalamnya.', 'Memahami bahwa `match` harus menyeluruh (*exhaustive*).', 'Memakai `matches!` dan menulis method untuk enum.'),
     h('Enum: salah satu dari beberapa kemungkinan'),
     p('Status pencacahan sebuah rumah tangga bisa **belum**, **sedang proses**, **selesai**, atau **ditolak**, tidak mungkin dua sekaligus. Enum memodelkan pilihan seperti ini. Struct = "punya A **dan** B **dan** C"; enum = "berupa A **atau** B **atau** C".'),
     kode('Enum sederhana', R`#[derive(Debug)]
@@ -241,7 +241,7 @@ fn main() {
         Arah::Barat => "ke kiri",
     };
     println!("{langkah}");
-}`, 'Varian ditulis `NamaEnum::Varian`. `match` memeriksa varian mana yang dipegang dan menjalankan cabangnya.'),
+}`, 'Varian ditulis `NamaEnum::Varian`. `match` memeriksa varian mana yang dipegang dan menjalankan branch-nya.'),
     h('Varian dengan data'),
     kode('Tiga bentuk varian', R`#[derive(Debug)]
 enum Status {
@@ -287,7 +287,7 @@ fn main() {
     println!("{}", Status::Ditolak { alasan: String::from("pindah") }.label());
     println!("{}", Status::Belum.label());
     println!("{}", Status::Selesai.label());
-}`, 'Pada cabang `Status::Proses(p)`, isi varian diikat ke variabel `p`. Karena `self` adalah `&Status`, `p` di sini bertipe `&u8`; untuk mengambil nilainya tulis `*p`.'),
+}`, 'Pada branch `Status::Proses(p)`, isi varian diikat ke variable `p`. Karena `self` adalah `&Status`, `p` di sini ber-type `&u8`; untuk mengambil nilainya tulis `*p`.'),
     h('match harus menyeluruh'),
     kode('Ditolak: ada varian yang lupa ditangani', R`enum Cuaca {
     Cerah,
@@ -318,7 +318,7 @@ fn main() {
         };
         println!("aman melaut? {aman}");
     }
-}`, '`|` menggabungkan beberapa varian dalam satu cabang. `_` menangkap semua varian lain; pakai dengan hemat, karena varian baru akan "tertelan" diam-diam.'),
+}`, '`|` menggabungkan beberapa varian dalam satu branch. `_` menangkap semua varian lain; pakai dengan hemat, karena varian baru akan "tertelan" diam-diam.'),
     h('matches! untuk pertanyaan ya/tidak'),
     kode('matches!', R`#[derive(Debug)]
 enum Status {
@@ -339,12 +339,12 @@ fn main() {
 }`, R`enum StatusKirim {
     SedangDikirim,
 }`),
-    ...ringkasan('Enum = salah satu dari beberapa varian; varian boleh membawa data.', '`match` mengambil data varian ke variabel dan wajib menyeluruh.', '`|` menggabungkan pola; `_` menangkap sisanya.', '`matches!(x, Pola)` untuk pertanyaan ya/tidak.'),
+    ...ringkasan('Enum = salah satu dari beberapa varian; varian boleh membawa data.', '`match` mengambil data varian ke variable dan wajib menyeluruh.', '`|` menggabungkan pattern; `_` menangkap sisanya.', '`matches!(x, Pola)` untuk pertanyaan ya/tidak.'),
   ],
   'rs-204-option': [
-    ...tujuan('Memahami `Option<T>`: `Some(nilai)` atau `None`, pengganti `null`.', 'Membuat fungsi yang mengembalikan Option.', 'Mengambil isi Option dengan aman: `match`, `if let`, `unwrap_or`, `let else`.', 'Mengubah Option dengan `map`, `and_then`, `filter`, dan memeriksa dengan `is_some`/`is_none`.', 'Tahu kapan `unwrap` dan `expect` berbahaya.'),
+    ...tujuan('Memahami `Option<T>`: `Some(nilai)` atau `None`, pengganti `null`.', 'Membuat function yang mengembalikan Option.', 'Mengambil isi Option dengan aman: `match`, `if let`, `unwrap_or`, `let else`.', 'Mengubah Option dengan `map`, `and_then`, `filter`, dan memeriksa dengan `is_some`/`is_none`.', 'Tahu kapan `unwrap` dan `expect` berbahaya.'),
     h('Tidak ada null di Rust'),
-    p('Banyak bahasa punya `null` / `None` yang bisa muncul di mana saja dan membuat program crash ("null pointer exception"). Rust tidak punya `null`. Sebagai gantinya, nilai yang **mungkin tidak ada** diberi tipe `Option<T>`, sebuah enum bawaan:'),
+    p('Banyak bahasa punya `null` / `None` yang bisa muncul di mana saja dan membuat program crash ("null pointer exception"). Rust tidak punya `null`. Sebagai gantinya, nilai yang **mungkin tidak ada** diberi type `Option<T>`, sebuah enum bawaan:'),
     kode('Definisi Option (sudah tersedia di std)', R`enum Pilihan<T> {
     Ada(T),
     Kosong,
@@ -359,9 +359,9 @@ fn main() {
             Pilihan::Kosong => println!("kosong"),
         }
     }
-}`, 'Ini tiruan `Option` dengan nama Indonesia agar strukturnya terlihat. Aslinya: `enum Option<T> { Some(T), None }`. `T` adalah *parameter tipe*: bisa `i32`, `String`, apa saja (generik dibahas di modul 5). `Some` dan `None` bisa ditulis langsung tanpa `Option::`.'),
+}`, 'Ini tiruan `Option` dengan nama Indonesia agar strukturnya terlihat. Aslinya: `enum Option<T> { Some(T), None }`. `T` adalah *parameter tipe*: bisa `i32`, `String`, apa saja (generic dibahas di modul 5). `Some` dan `None` bisa ditulis langsung tanpa `Option::`.'),
     p('Karena `Option<u32>` **bukan** `u32`, kamu tidak bisa lupa menangani kemungkinan kosong: compiler menolak `Some(5) + 1`.'),
-    h('Fungsi yang mengembalikan Option'),
+    h('Function yang mengembalikan Option'),
     kode('Mencari dan membagi', R`fn cari_umur(data: &[(&str, u32)], nama: &str) -> Option<u32> {
     for &(n, u) in data {
         if n == nama {
@@ -383,7 +383,7 @@ fn main() {
     let data = [("Ani", 34), ("Budi", 28)];
     println!("{:?} {:?}", cari_umur(&data, "Budi"), cari_umur(&data, "Citra"));
     println!("{:?} {:?}", bagi(1.0, 4.0), bagi(1.0, 0.0));
-}`, '`for &(n, u) in data` membongkar setiap tuple pinjaman langsung di pola. Banyak metode bawaan juga mengembalikan Option: `v.first()`, `v.get(i)`, `s.find(x)`, `iter.next()`, `s.parse().ok()`.'),
+}`, '`for &(n, u) in data` membongkar setiap tuple borrow langsung di pattern. Banyak method bawaan juga mengembalikan Option: `v.first()`, `v.get(i)`, `s.find(x)`, `iter.next()`, `s.parse().ok()`.'),
     h('Mengambil isi Option'),
     kode('match dan if let', R`fn main() {
     let umur: Option<u32> = Some(34);
@@ -400,7 +400,7 @@ fn main() {
     } else {
         println!("kosong");
     }
-}`, '`if let` adalah `match` ringkas untuk satu pola.'),
+}`, '`if let` adalah `match` ringkas untuk satu pattern.'),
     kode('Nilai cadangan', R`fn main() {
     let a: Option<u32> = Some(7);
     let b: Option<u32> = None;
@@ -408,7 +408,7 @@ fn main() {
     println!("{}", b.unwrap_or_default());
     let nama: Option<&str> = None;
     println!("{}", nama.unwrap_or("tanpa nama"));
-}`, '`unwrap_or(x)` mengambil isi atau memakai cadangan `x`. `unwrap_or_default()` memakai nilai bawaan tipe (0, teks kosong, ...).'),
+}`, '`unwrap_or(x)` mengambil isi atau memakai cadangan `x`. `unwrap_or_default()` memakai default value type (0, teks kosong, ...).'),
     kode('let else: keluar lebih awal', R`fn huruf_pertama_besar(teks: &str) -> char {
     let Some(c) = teks.chars().next() else {
         return '-';
@@ -418,7 +418,7 @@ fn main() {
 
 fn main() {
     println!("{} {}", huruf_pertama_besar("sibolga"), huruf_pertama_besar(""));
-}`, '`let Some(c) = ... else { return ...; };` mengikat isi bila ada, dan bila tidak, blok `else` wajib keluar dari fungsi. Sangat rapi untuk validasi di awal fungsi.'),
+}`, '`let Some(c) = ... else { return ...; };` mengikat isi bila ada, dan bila tidak, block `else` wajib keluar dari function. Sangat rapi untuk validasi di awal function.'),
     h('Mengubah Option tanpa membongkarnya'),
     kode('map, and_then, filter', R`fn main() {
     let kota: Option<&str> = Some("medan");
@@ -432,14 +432,14 @@ fn main() {
     println!("{:?} {}", genap, genap.is_some());
     let tak_ada: Option<i32> = None;
     println!("{:?} {}", tak_ada.map(|x| x * 2), tak_ada.is_none());
-}`, '`map(f)` menerapkan f pada isi bila ada (None tetap None). `and_then(f)` dipakai bila f sendiri mengembalikan Option, sehingga tidak menjadi `Option<Option<..>>`. `filter` mengubah Some menjadi None bila syarat tidak terpenuhi. Closure `|k| ...` adalah fungsi kecil tanpa nama; lengkapnya di modul 4.'),
+}`, '`map(f)` menerapkan f pada isi bila ada (None tetap None). `and_then(f)` dipakai bila f sendiri mengembalikan Option, sehingga tidak menjadi `Option<Option<..>>`. `filter` mengubah Some menjadi None bila syarat tidak terpenuhi. Closure `|k| ...` adalah function kecil tanpa nama; lengkapnya di modul 4.'),
     tabel(['Metode', 'Some(x)', 'None'], ['`unwrap_or(d)`', '`x`', '`d`'], ['`map(f)`', '`Some(f(x))`', '`None`'], ['`and_then(f)`', '`f(x)` (sudah Option)', '`None`'], ['`filter(p)`', '`Some(x)` bila p benar, selain itu None', '`None`'], ['`is_some()` / `is_none()`', '`true` / `false`', '`false` / `true`'], ['`ok_or(e)`', '`Ok(x)`', '`Err(e)` (lihat pelajaran Result)'], ['`unwrap()`', '`x`', '**panic**']),
     h('unwrap dan expect: hati-hati'),
-    kode('Ditolak saat berjalan: unwrap pada None', R`fn main() {
+    kode('Ditolak saat runtime: unwrap pada None', R`fn main() {
     let data: [i32; 0] = [];
     let pertama = data.first().unwrap();
     println!("{pertama}");
-}`, '`unwrap()` langsung panic bila nilainya None. `expect("pesan")` sama tetapi pesannya bisa kamu tentukan. Pakai hanya di contoh singkat, tes, atau bila kamu benar-benar yakin nilainya ada.'),
+}`, '`unwrap()` langsung panic bila nilainya None. `expect("pesan")` sama tetapi pesannya bisa kamu tentukan. Pakai hanya di contoh singkat, test, atau bila kamu benar-benar yakin nilainya ada.'),
     gaya(['rs_unwrap'], 'Di kode yang sungguhan, ganti `unwrap()` dengan penanganan yang jelas (`unwrap_or`, `if let`, `?`).', R`fn umur(data: &[u32]) -> u32 {
     *data.first().unwrap()
 }`, R`fn umur(data: &[u32]) -> u32 {
@@ -460,7 +460,7 @@ fn main() {
             Err(e) => println!("gagal: {e}"),
         }
     }
-}`, 'Aslinya: `enum Result<T, E> { Ok(T), Err(E) }`. `T` = tipe hasil bila berhasil, `E` = tipe galat bila gagal. Di modul ini galatnya berupa `String` agar sederhana; modul 5 membahas tipe galat sendiri.'),
+}`, 'Aslinya: `enum Result<T, E> { Ok(T), Err(E) }`. `T` = type hasil bila berhasil, `E` = error type bila gagal. Di modul ini error-nya berupa `String` agar sederhana; modul 5 membahas custom error type.'),
     h('parse mengembalikan Result'),
     kode('Mengubah teks menjadi angka', R`fn main() {
     for t in ["34", " 7 ", "tiga", "-5"] {
@@ -470,8 +470,8 @@ fn main() {
             Err(e) => println!("{:?} -> error: {e}", t),
         }
     }
-}`, '`parse::<u32>()` menyebut tipe tujuan. Galatnya bertipe `ParseIntError` dengan pesan bawaan seperti *invalid digit found in string*. Spasi dibuang dulu dengan `trim()`, dan `-5` gagal karena `u32` tidak boleh negatif.'),
-    h('map_err: mengganti pesan galat'),
+}`, '`parse::<u32>()` menyebut type tujuan. Error-nya ber-type `ParseIntError` dengan pesan bawaan seperti *invalid digit found in string*. Spasi dibuang dulu dengan `trim()`, dan `-5` gagal karena `u32` tidak boleh negatif.'),
+    h('map_err: mengganti error message'),
     kode('Pesan yang dipahami pengguna', R`fn parse_umur(s: &str) -> Result<u32, String> {
     s.trim().parse::<u32>().map_err(|_| format!("bukan angka: {}", s.trim()))
 }
@@ -479,10 +479,10 @@ fn main() {
 fn main() {
     println!("{:?}", parse_umur(" 42 "));
     println!("{:?}", parse_umur("empat"));
-}`, '`map_err(f)` mengubah isi `Err` (galat asli diabaikan dengan `_`), sedangkan `Ok` dibiarkan.'),
+}`, '`map_err(f)` mengubah isi `Err` (error asli diabaikan dengan `_`), sedangkan `Ok` dibiarkan.'),
     h('Operator ?'),
-    p('Menulis `match` untuk setiap langkah yang bisa gagal sangat panjang. Operator `?` di belakang sebuah Result artinya: **bila Ok, ambil isinya dan lanjut; bila Err, langsung kembalikan Err itu dari fungsi ini**. Fungsinya sendiri harus mengembalikan Result (atau Option).'),
-    kode('? meringkas penanganan galat', R`fn parse_umur(s: &str) -> Result<u32, String> {
+    p('Menulis `match` untuk setiap langkah yang bisa gagal sangat panjang. Operator `?` di belakang sebuah Result artinya: **bila Ok, ambil isinya dan lanjut; bila Err, langsung kembalikan Err itu dari function ini**. Function-nya sendiri harus mengembalikan Result (atau Option).'),
+    kode('? meringkas error handling', R`fn parse_umur(s: &str) -> Result<u32, String> {
     let s = s.trim();
     let n: u32 = s.parse().map_err(|_| format!("bukan angka: {s}"))?;
     if n > 120 {
@@ -503,8 +503,8 @@ fn main() {
     println!("{:?}", jumlah(&["20", "30", " 5"]));
     println!("{:?}", jumlah(&["20", "abc", "200"]));
     println!("{:?}", jumlah(&["20", "200"]));
-}`, 'Di `jumlah`, galat pertama langsung menghentikan fungsi dan diteruskan ke pemanggil. Tanpa `?`, setiap baris butuh `match` sendiri.'),
-    kode('Ditolak: ? di fungsi yang tidak mengembalikan Result', R`fn main() {
+}`, 'Di `jumlah`, error pertama langsung menghentikan function dan diteruskan ke caller. Tanpa `?`, setiap baris butuh `match` sendiri.'),
+    kode('Ditolak: ? di function yang tidak mengembalikan Result', R`fn main() {
     let n: u32 = "5".parse()?;
     println!("{n}");
 }`, 'Error *the `?` operator can only be used in a function that returns `Result` or `Option`*. Di `main` kamu bisa menulis `fn main() -> Result<(), Box<dyn std::error::Error>>` dan mengakhiri dengan `Ok(())`, atau menangani dengan `match`.'),
@@ -519,23 +519,23 @@ fn main() {
     println!("{:?} {:?}", angka, "x".parse::<u32>().ok());
     let r: Result<u32, String> = Err(String::from("gagal"));
     println!("{} {} {}", r.is_err(), r.is_ok(), r.clone().unwrap_or(0));
-}`, '`ok_or(e)` mengubah Option menjadi Result (None menjadi `Err(e)`). `.ok()` mengubah Result menjadi Option (galat dibuang). Versi `ok_or_else(|| ...)` hanya membuat galat bila memang dibutuhkan.'),
-    tabel(['Kebutuhan', 'Pakai'], ['nilai mungkin tidak ada, alasannya tidak penting', '`Option<T>`'], ['operasi bisa gagal dan alasan perlu dilaporkan', '`Result<T, E>`'], ['meneruskan galat ke pemanggil', '`?`'], ['mengganti/menambah konteks galat', '`map_err`'], ['nilai cadangan bila gagal', '`unwrap_or`']),
-    awas('`unwrap()` pada `Err` menyebabkan panic. Dalam kode sungguhan, teruskan galat dengan `?` atau tangani dengan `match`.'),
-    gaya(['rs_unwrap'], 'Teruskan galat dengan `?`, jangan `unwrap()`.', R`fn baca(s: &str) -> Result<u32, String> {
+}`, '`ok_or(e)` mengubah Option menjadi Result (None menjadi `Err(e)`). `.ok()` mengubah Result menjadi Option (error dibuang). Versi `ok_or_else(|| ...)` hanya membuat error bila memang dibutuhkan.'),
+    tabel(['Kebutuhan', 'Pakai'], ['nilai mungkin tidak ada, alasannya tidak penting', '`Option<T>`'], ['operasi bisa gagal dan alasan perlu dilaporkan', '`Result<T, E>`'], ['meneruskan error ke caller', '`?`'], ['mengganti/menambah konteks error', '`map_err`'], ['nilai cadangan bila gagal', '`unwrap_or`']),
+    awas('`unwrap()` pada `Err` menyebabkan panic. Dalam kode sungguhan, teruskan error dengan `?` atau tangani dengan `match`.'),
+    gaya(['rs_unwrap'], 'Teruskan error dengan `?`, jangan `unwrap()`.', R`fn baca(s: &str) -> Result<u32, String> {
     Ok(s.parse().unwrap())
 }`, R`fn baca(s: &str) -> Result<u32, String> {
     s.parse().map_err(|_| format!("bukan angka: {s}"))
 }`),
-    ...ringkasan('`Result<T, E>` = `Ok(T)` atau `Err(E)`.', '`parse` mengembalikan Result; sebut tipe tujuannya.', '`map_err` mengubah galat; `?` meneruskannya ke pemanggil.', '`ok_or`, `.ok()`, `is_ok`/`is_err`, `unwrap_or` untuk konversi dan cadangan.'),
+    ...ringkasan('`Result<T, E>` = `Ok(T)` atau `Err(E)`.', '`parse` mengembalikan Result; sebut type tujuannya.', '`map_err` mengubah error; `?` meneruskannya ke caller.', '`ok_or`, `.ok()`, `is_ok`/`is_err`, `unwrap_or` untuk conversion dan cadangan.'),
   ],
   'rs-206-pola': [
-    ...tujuan('Menguasai semua bentuk pola: literal, rentang, `|`, `_`, tuple, slice, struct.', 'Menambahkan syarat pada pola dengan *match guard* (`if`).', 'Mengikat nilai sambil mencocokkan dengan `@`.', 'Memakai pola di `let`, parameter fungsi, `if let`, `while let`, dan `for`.'),
-    h('Pola ada di mana-mana'),
-    p('**Pola** (*pattern*) adalah bentuk yang dicocokkan dengan nilai. Kamu sudah memakainya tanpa sadar: `let (a, b) = t;`, `for (i, x) in ...enumerate()`, `Some(n) =>`. Pelajaran ini merangkum semuanya.'),
-    tabel(['Pola', 'Cocok dengan', 'Contoh'], ['literal', 'nilai persis', '`0`, `\'a\'`, `"ya"`, `true`'], ['rentang', 'nilai dalam rentang inklusif', '`1..=9`, `\'a\'..=\'z\'`'], ['`a | b`', 'salah satu', '`1 | 3 | 5`'], ['`_`', 'apa saja (tanpa mengikat)', '`_ =>`'], ['nama variabel', 'apa saja, diikat ke nama itu', '`n =>`'], ['tuple', 'tuple dengan isi cocok', '`(0, y)`'], ['slice', 'panjang dan isi slice', '`[a, b]`, `[pertama, ..]`'], ['struct / enum', 'tipe dan field cocok', '`Titik { x: 0, y }`, `Some(v)`'], ['`n @ 1..=9`', 'rentang, sekaligus mengikat ke n', '`n @ 10..=99`']),
-    h('Rentang dan guard'),
-    kode('Pola rentang dan @', R`fn kategori(nilai: u8) -> String {
+    ...tujuan('Menguasai semua bentuk pattern: literal, range, `|`, `_`, tuple, slice, struct.', 'Menambahkan syarat pada pattern dengan *match guard* (`if`).', 'Mengikat nilai sambil mencocokkan dengan `@`.', 'Memakai pattern di `let`, parameter function, `if let`, `while let`, dan `for`.'),
+    h('Pattern ada di mana-mana'),
+    p('**Pattern** (*pattern*) adalah bentuk yang dicocokkan dengan nilai. Kamu sudah memakainya tanpa sadar: `let (a, b) = t;`, `for (i, x) in ...enumerate()`, `Some(n) =>`. Pelajaran ini merangkum semuanya.'),
+    tabel(['Pola', 'Cocok dengan', 'Contoh'], ['literal', 'nilai persis', '`0`, `\'a\'`, `"ya"`, `true`'], ['rentang', 'nilai dalam range inklusif', '`1..=9`, `\'a\'..=\'z\'`'], ['`a | b`', 'salah satu', '`1 | 3 | 5`'], ['`_`', 'apa saja (tanpa mengikat)', '`_ =>`'], ['nama variable', 'apa saja, diikat ke nama itu', '`n =>`'], ['tuple', 'tuple dengan isi cocok', '`(0, y)`'], ['slice', 'panjang dan isi slice', '`[a, b]`, `[pertama, ..]`'], ['struct / enum', 'type dan field cocok', '`Titik { x: 0, y }`, `Some(v)`'], ['`n @ 1..=9`', 'range, sekaligus mengikat ke n', '`n @ 10..=99`']),
+    h('Range dan guard'),
+    kode('Pattern range dan @', R`fn kategori(nilai: u8) -> String {
     match nilai {
         0 => String::from("nol"),
         n @ 1..=9 => format!("satuan {n}"),
@@ -548,7 +548,7 @@ fn main() {
     for x in [0, 7, 42, 200] {
         println!("{}", kategori(x));
     }
-}`, '`n @ 1..=9` mencocokkan rentang dan sekaligus menyimpan nilainya ke `n`.'),
+}`, '`n @ 1..=9` mencocokkan range dan sekaligus menyimpan nilainya ke `n`.'),
     kode('match guard', R`fn main() {
     for (x, y) in [(0, 0), (0, 5), (3, 4), (-2, 1), (-1, -1), (4, -2)] {
         let posisi = match (x, y) {
@@ -561,9 +561,9 @@ fn main() {
         };
         println!("({x}, {y}) {posisi}");
     }
-}`, '`if` setelah pola adalah *guard*: cabang dipilih bila pola cocok **dan** syaratnya benar. Compiler tidak bisa memeriksa kelengkapan guard, jadi akhiri dengan `_`.'),
-    h('Pola slice'),
-    kode('Pola slice', R`fn ringkas(v: &[i32]) -> String {
+}`, '`if` setelah pattern adalah *guard*: branch dipilih bila pattern cocok **dan** syaratnya benar. Compiler tidak bisa memeriksa kelengkapan guard, jadi akhiri dengan `_`.'),
+    h('Pattern slice'),
+    kode('Pattern slice', R`fn ringkas(v: &[i32]) -> String {
     match v {
         [] => String::from("kosong"),
         [a] => format!("satu: {a}"),
@@ -577,8 +577,8 @@ fn main() {
     println!("{}", ringkas(&[7]));
     println!("{}", ringkas(&[7, 8]));
     println!("{}", ringkas(&[1, 2, 3, 4, 5]));
-}`, '`..` dalam pola slice berarti "nol atau lebih elemen di tengah". Pola diperiksa dari atas, jadi letakkan yang paling spesifik lebih dulu.'),
-    h('Pola struct'),
+}`, '`..` dalam pattern slice berarti "nol atau lebih element di tengah". Pattern diperiksa dari atas, jadi letakkan yang paling spesifik lebih dulu.'),
+    h('Pattern struct'),
     kode('Membongkar struct', R`struct Titik {
     x: i32,
     y: i32,
@@ -595,15 +595,15 @@ fn main() {
     };
     println!("{pesan}");
 }`, '`Titik { x: 0, y }` cocok bila x bernilai 0 dan mengikat y. `..` mengabaikan field lainnya.'),
-    h('while let dan pola di parameter'),
+    h('while let dan pattern di parameter'),
     kode('while let', R`fn main() {
     let mut tumpukan = vec![1, 2, 3];
     while let Some(atas) = tumpukan.pop() {
         println!("ambil {atas}");
     }
     println!("tumpukan kosong: {:?}", tumpukan);
-}`, '`pop()` mengambil elemen terakhir Vec dan mengembalikan `Option`. `while let` terus berulang selama polanya cocok, di sini selama masih ada elemen.'),
-    kode('Pola di parameter dan for', R`fn jarak(&(x1, y1): &(f64, f64), &(x2, y2): &(f64, f64)) -> f64 {
+}`, '`pop()` mengambil element terakhir Vec dan mengembalikan `Option`. `while let` terus berulang selama pattern-nya cocok, di sini selama masih ada element.'),
+    kode('Pattern di parameter dan for', R`fn jarak(&(x1, y1): &(f64, f64), &(x2, y2): &(f64, f64)) -> f64 {
     ((x2 - x1).powi(2) + (y2 - y1).powi(2)).sqrt()
 }
 
@@ -613,7 +613,7 @@ fn main() {
     for &(nama, jumlah) in &pasangan {
         println!("{nama}: {jumlah}");
     }
-}`, 'Pola `&(x, y)` membongkar referensi ke tuple sekaligus.'),
+}`, 'Pattern `&(x, y)` membongkar reference ke tuple sekaligus.'),
     h('Match atas pasangan nilai'),
     kode('Mesin status kecil', R`#[derive(Debug)]
 enum Lampu {
@@ -638,16 +638,16 @@ fn main() {
         println!("{:?}", l);
     }
     println!("{:?}", berikut(&l, true));
-}`, 'Mencocokkan tuple `(status, kejadian)` adalah cara rapi menulis aturan transisi; pola ini dipakai di tugas modul.'),
-    info('Pola yang **pasti cocok** (seperti `let (a, b) = t;`) disebut *irrefutable*. Pola yang bisa gagal (seperti `Some(x)`) disebut *refutable* dan hanya boleh dipakai di `match`, `if let`, `while let`, atau `let ... else`.'),
-    gaya(['rs_manual_range'], 'Di `match`, rentang ditulis sebagai pola `a..=b`; di luar match, cek rentang dengan `(a..=b).contains(&x)`.'),
-    ...ringkasan('Pola: literal, rentang, `|`, `_`, tuple, slice, struct/enum, `@`.', 'Guard `if` menambah syarat; akhiri dengan `_`.', 'Pola slice `[a, .., z]` untuk mengenali panjang data.', 'Pola juga dipakai di `let`, parameter, `for`, `if let`, `while let`.'),
+}`, 'Mencocokkan tuple `(status, kejadian)` adalah cara rapi menulis aturan transisi; pattern ini dipakai di tugas modul.'),
+    info('Pattern yang **pasti cocok** (seperti `let (a, b) = t;`) disebut *irrefutable*. Pattern yang bisa gagal (seperti `Some(x)`) disebut *refutable* dan hanya boleh dipakai di `match`, `if let`, `while let`, atau `let ... else`.'),
+    gaya(['rs_manual_range'], 'Di `match`, range ditulis sebagai pattern `a..=b`; di luar match, cek range dengan `(a..=b).contains(&x)`.'),
+    ...ringkasan('Pattern: literal, range, `|`, `_`, tuple, slice, struct/enum, `@`.', 'Guard `if` menambah syarat; akhiri dengan `_`.', 'Pattern slice `[a, .., z]` untuk mengenali panjang data.', 'Pattern juga dipakai di `let`, parameter, `for`, `if let`, `while let`.'),
   ],
   'rs-207-tugas-status': [
     ...tujuan('Memodelkan alur kerja dengan enum.', 'Menulis aturan transisi dengan `match` atas pasangan `(status, aksi)`.', 'Menggabungkan Result dan `?` untuk menghentikan alur pada aksi yang tidak sah.'),
     h('Mesin status (state machine)'),
     p('Banyak sistem nyata adalah mesin status: dokumen (draf → diajukan → diperiksa → disetujui/ditolak), pesanan, tiket bantuan. Setiap status hanya mengizinkan aksi tertentu. Dengan enum + match, aturan itu ditulis jelas dan compiler membantu memeriksa kelengkapannya.'),
-    kode('Match atas pasangan referensi', R`#[derive(Debug, Clone, PartialEq)]
+    kode('Match atas pasangan reference', R`#[derive(Debug, Clone, PartialEq)]
 enum Status {
     Draf,
     Diajukan,
@@ -670,9 +670,9 @@ fn transisi(s: Status, a: Aksi) -> Result<Status, String> {
 fn main() {
     println!("{:?}", transisi(Status::Draf, Aksi::Ajukan));
     println!("{:?}", transisi(Status::Draf, Aksi::Tarik));
-}`, 'Kenapa `(&s, &a)`? Agar `s` dan `a` tidak dipindahkan ke dalam match, sehingga masih bisa dipakai di pesan galat. `{a:?}` mencetak dengan Debug.'),
+}`, 'Kenapa `(&s, &a)`? Agar `s` dan `a` tidak di-move ke dalam match, sehingga masih bisa dipakai di error message. `{a:?}` mencetak dengan Debug.'),
     h('Data di dalam varian'),
-    kode('Menyalin data varian', R`#[derive(Debug, Clone)]
+    kode('Meng-copy data varian', R`#[derive(Debug, Clone)]
 enum Aksi {
     Tolak(String),
 }
@@ -688,7 +688,7 @@ fn main() {
         Aksi::Tolak(alasan) => Status::Ditolak(alasan.clone()),
     };
     println!("{:?} (aksi masih ada: {:?})", s, a);
-}`, 'Karena yang dicocokkan referensi, `alasan` bertipe `&String`; untuk menyimpannya di status baru dibutuhkan `clone()`.'),
+}`, 'Karena yang dicocokkan reference, `alasan` ber-type `&String`; untuk menyimpannya di status baru dibutuhkan `clone()`.'),
     h('Menjalankan banyak aksi'),
     kode('Loop dengan ?', R`fn langkah(n: u32) -> Result<u32, String> {
     if n >= 3 {
@@ -708,8 +708,8 @@ fn jalankan(berapa: u32) -> Result<u32, String> {
 
 fn main() {
     println!("{:?} {:?}", jalankan(2), jalankan(5));
-}`, 'Pola yang sama dipakai di tugas: mulai dari status awal, terapkan setiap aksi, dan berhenti di galat pertama.'),
+}`, 'Pattern yang sama dipakai di tugas: mulai dari status awal, terapkan setiap aksi, dan berhenti di error pertama.'),
     gaya(['rs_nama_tipe', 'rs_rustfmt'], 'Varian enum UpperCamelCase; rapikan dengan rustfmt.'),
-    ...ringkasan('Mesin status = enum status + enum aksi + match atas pasangan.', '`match (&s, &a)` agar nilai masih bisa dipakai di pesan galat.', 'Loop + `?` untuk menerapkan aksi berurutan.'),
+    ...ringkasan('Mesin status = enum status + enum aksi + match atas pasangan.', '`match (&s, &a)` agar nilai masih bisa dipakai di error message.', 'Loop + `?` untuk menerapkan aksi berurutan.'),
   ],
 };

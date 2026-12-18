@@ -4,33 +4,33 @@ import { modul } from './tipe.ts';
 
 export const RS_TRAIT = modul({
   id: 'rs-trait', bahasa: 'rust', level: 3, track: 'fondasi',
-  judul: 'Trait, generik & error yang rapi',
-  ringkas: 'Abstraksi khas Rust: trait sebagai kontrak perilaku, generik dengan trait bound, trait standar (Display, From, Ord, Add), trait object dyn, tipe error sendiri, dan sistem modul.',
+  judul: 'Trait, generic & error yang rapi',
+  ringkas: 'Abstraksi khas Rust: trait sebagai kontrak perilaku, generic dengan trait bound, trait standar (Display, From, Ord, Add), trait object dyn, custom error type, dan sistem modul.',
   ujian: [
-    { tanya: 'Trait di Rust paling mirip dengan…', opsi: ['Kelas induk yang mewariskan field ke kelas anak', 'Kontrak perilaku, seperti interface', 'Makro yang menulis kode secara otomatis saat kompilasi', 'Modul berisi kumpulan fungsi yang saling berkaitan'], jawab: 1, alasan: 'Trait mendefinisikan metode yang wajib (atau bisa, lewat default) dimiliki tipe. Rust tidak punya pewarisan field.' },
-    { tanya: 'Apa arti `fn terbesar<T: PartialOrd + Copy>(v: &[T]) -> Option<T>`?', opsi: ['T harus berupa salah satu tipe angka bawaan', 'T: bisa dibandingkan dan disalin', 'T harus String atau &str karena ada PartialOrd', 'T baru ditentukan saat program berjalan lewat refleksi'], jawab: 1, alasan: 'Trait bound membatasi tipe generik ke yang mengimplementasikan trait tersebut. Compiler membuat versi khusus untuk setiap T (monomorfisasi).' },
-    { tanya: 'Kapan memakai `Box<dyn Trait>` alih-alih generik `T: Trait`?', opsi: ['Selalu, karena dyn selalu lebih cepat dari generik', 'Untuk koleksi berisi tipe campuran', 'Saat hanya ada satu tipe konkret yang dipakai di seluruh program', 'Tidak pernah, karena dyn sudah usang sejak Rust 2021'], jawab: 1, alasan: 'Generik = satu tipe konkret per pemakaian (dispatch statis). dyn = tipe ditentukan saat berjalan lewat vtable (dispatch dinamis), cocok untuk koleksi campuran.' },
-    { tanya: 'Trait yang perlu diimplementasikan agar tipe bisa dicetak dengan `{}` adalah…', opsi: ['`Debug` (dipakai untuk semua format)', '`Display`', '`ToString` yang diimplementasikan manual', '`Print` dari modul std::io'], jawab: 1, alasan: 'Display untuk tampilan pengguna (`{}`), Debug untuk programmer (`{:?}`). Implementasi Display otomatis memberi `.to_string()`.' },
+    { tanya: 'Trait di Rust paling mirip dengan…', opsi: ['Kelas induk yang mewariskan field ke kelas anak', 'Kontrak perilaku, seperti interface', 'Macro yang menulis kode secara otomatis saat compile time', 'Modul berisi kumpulan function yang saling berkaitan'], jawab: 1, alasan: 'Trait mendefinisikan method yang wajib (atau bisa, lewat default) dimiliki type. Rust tidak punya inheritance field.' },
+    { tanya: 'Apa arti `fn terbesar<T: PartialOrd + Copy>(v: &[T]) -> Option<T>`?', opsi: ['T harus berupa salah satu type angka bawaan', 'T: bisa dibandingkan dan di-copy', 'T harus String atau &str karena ada PartialOrd', 'T baru ditentukan saat runtime lewat refleksi'], jawab: 1, alasan: 'Trait bound membatasi type generic ke yang mengimplementasikan trait tersebut. Compiler membuat versi khusus untuk setiap T (monomorfisasi).' },
+    { tanya: 'Kapan memakai `Box<dyn Trait>` alih-alih generic `T: Trait`?', opsi: ['Selalu, karena dyn selalu lebih cepat dari generic', 'Untuk koleksi berisi type campuran', 'Saat hanya ada satu type konkret yang dipakai di seluruh program', 'Tidak pernah, karena dyn sudah usang sejak Rust 2021'], jawab: 1, alasan: 'Generic = satu type konkret per pemakaian (dispatch statis). dyn = type ditentukan saat runtime lewat vtable (dispatch dinamis), cocok untuk koleksi campuran.' },
+    { tanya: 'Trait yang perlu diimplementasikan agar type bisa dicetak dengan `{}` adalah…', opsi: ['`Debug` (dipakai untuk semua format)', '`Display`', '`ToString` yang diimplementasikan manual', '`Print` dari modul std::io'], jawab: 1, alasan: 'Display untuk tampilan pengguna (`{}`), Debug untuk programmer (`{:?}`). Implementasi Display otomatis memberi `.to_string()`.' },
     { tanya: 'Mengapa implementasi `From<ParseIntError> for GalatData` berguna?', opsi: ['Agar program berjalan lebih cepat saat parsing angka', 'Agar `?` mengonversi errornya otomatis', 'Agar pesan error dicetak berwarna merah di terminal', 'Agar tidak perlu membuat enum error sama sekali'], jawab: 1, alasan: '`?` memanggil `From::from` pada error sebelum mengembalikannya.' },
-    { tanya: 'Dengan `#[derive(PartialOrd, Ord, PartialEq, Eq)]` pada struct, urutan perbandingan ditentukan oleh…', opsi: ['Nama struct dan nama modul tempat ia didefinisikan', 'Urutan deklarasi field', 'Field dengan tipe terbesar yang dibandingkan lebih dulu', 'Acak, berbeda setiap kali program dikompilasi'], jawab: 1, alasan: 'Perbandingan turunan bersifat leksikografis menurut urutan field yang ditulis.' },
-    { tanya: 'Metode default di trait artinya…', opsi: ['Metode yang wajib ditulis ulang oleh setiap tipe', 'Punya badan bawaan; boleh ditimpa', 'Metode statis yang dipanggil tanpa objek sama sekali', 'Metode privat yang hanya terlihat di dalam trait'], jawab: 1, alasan: 'Trait boleh menyediakan badan metode. Tipe yang tidak menimpanya memakai versi bawaan.' },
-    { tanya: 'Apa efek kata kunci `pub` pada fungsi di dalam `mod geometri`?', opsi: ['Membuat fungsi lebih cepat karena di-inline compiler', 'Bisa diakses dari luar modul', 'Membuat fungsi menjadi konstanta yang dihitung saat kompilasi', 'Tidak ada efek karena semua item sudah publik'], jawab: 1, alasan: 'Semua item di modul bersifat privat secara bawaan. `pub` membukanya ke luar.' },
-    { tanya: 'Implementasi trait `Add` memungkinkan…', opsi: ['Operator + untuk tipe sendiri', 'Menambah field baru ke struct yang sudah ada', 'Menambah metode baru ke tipe Vec dari pustaka standar', 'Menambah varian baru ke enum tanpa mengubah definisinya'], jawab: 0, alasan: 'Operator Rust adalah trait di `std::ops` (Add, Sub, Mul, …). Mengimplementasikannya memberi tipemu operator tersebut.' },
-    { tanya: 'Tipe error yang cocok untuk fungsi `main` atau kode aplikasi yang bisa gagal karena banyak jenis error adalah…', opsi: ['`String` berisi pesan yang digabung dari semua error', '`Box<dyn Error>`', '`Option<()>` karena error cukup ditandai None', '`panic!` di setiap tempat yang bisa gagal'], jawab: 1, alasan: 'Box<dyn Error> bisa menampung error jenis apa pun yang mengimplementasikan trait Error, dan `?` bekerja untuk semuanya.' },
-    { tanya: 'Aturan orphan (yatim) melarang…', opsi: ['Impl trait asing untuk tipe asing', 'Membuat trait tanpa metode wajib di dalamnya', 'Mendefinisikan struct tanpa field apa pun (unit struct)', 'Menulis fungsi tanpa parameter di dalam blok impl'], jawab: 0, alasan: 'Kamu hanya boleh `impl Trait for Tipe` bila trait atau tipenya milikmu. Pola newtype dipakai untuk mengakalinya.' },
-    { tanya: 'Apa yang dilakukan `impl<T: Display> Pasangan<T> { ... }`?', opsi: ['Metode hanya bila T: Display', 'Menambah metode untuk semua T tanpa syarat apa pun', 'Menghapus implementasi Pasangan yang sudah ada sebelumnya', 'Mengubah T secara otomatis menjadi String saat dipakai'], jawab: 0, alasan: 'Blok impl bisa diberi trait bound sendiri, sehingga metodenya hanya tersedia bila syarat terpenuhi.' },
+    { tanya: 'Dengan `#[derive(PartialOrd, Ord, PartialEq, Eq)]` pada struct, urutan perbandingan ditentukan oleh…', opsi: ['Nama struct dan nama modul tempat ia didefinisikan', 'Urutan declaration field', 'Field dengan type terbesar yang dibandingkan lebih dulu', 'Acak, berbeda setiap kali program di-compile'], jawab: 1, alasan: 'Perbandingan turunan bersifat leksikografis menurut urutan field yang ditulis.' },
+    { tanya: 'Method default di trait artinya…', opsi: ['Method yang wajib ditulis ulang oleh setiap type', 'Punya badan bawaan; boleh ditimpa', 'Method statis yang dipanggil tanpa object sama sekali', 'Method privat yang hanya terlihat di dalam trait'], jawab: 1, alasan: 'Trait boleh menyediakan badan method. Type yang tidak menimpanya memakai versi bawaan.' },
+    { tanya: 'Apa efek keyword `pub` pada function di dalam `mod geometri`?', opsi: ['Membuat function lebih cepat karena di-inline compiler', 'Bisa diakses dari luar modul', 'Membuat function menjadi constant yang dihitung saat compile time', 'Tidak ada efek karena semua item sudah publik'], jawab: 1, alasan: 'Semua item di modul bersifat privat secara bawaan. `pub` membukanya ke luar.' },
+    { tanya: 'Implementasi trait `Add` memungkinkan…', opsi: ['Operator + untuk type sendiri', 'Menambah field baru ke struct yang sudah ada', 'Menambah method baru ke type Vec dari standard library', 'Menambah varian baru ke enum tanpa mengubah definisinya'], jawab: 0, alasan: 'Operator Rust adalah trait di `std::ops` (Add, Sub, Mul, …). Mengimplementasikannya memberi type-mu operator tersebut.' },
+    { tanya: 'Error type yang cocok untuk function `main` atau kode aplikasi yang bisa gagal karena banyak jenis error adalah…', opsi: ['`String` berisi pesan yang digabung dari semua error', '`Box<dyn Error>`', '`Option<()>` karena error cukup ditandai None', '`panic!` di setiap tempat yang bisa gagal'], jawab: 1, alasan: 'Box<dyn Error> bisa menampung error jenis apa pun yang mengimplementasikan trait Error, dan `?` bekerja untuk semuanya.' },
+    { tanya: 'Aturan orphan (yatim) melarang…', opsi: ['Impl trait asing untuk type asing', 'Membuat trait tanpa method wajib di dalamnya', 'Mendefinisikan struct tanpa field apa pun (unit struct)', 'Menulis function tanpa parameter di dalam block impl'], jawab: 0, alasan: 'Kamu hanya boleh `impl Trait for Tipe` bila trait atau type-nya milikmu. Pattern newtype dipakai untuk mengakalinya.' },
+    { tanya: 'Apa yang dilakukan `impl<T: Display> Pasangan<T> { ... }`?', opsi: ['Method hanya bila T: Display', 'Menambah method untuk semua T tanpa syarat apa pun', 'Menghapus implementasi Pasangan yang sudah ada sebelumnya', 'Mengubah T secara otomatis menjadi String saat dipakai'], jawab: 0, alasan: 'Block impl bisa diberi trait bound sendiri, sehingga method-nya hanya tersedia bila syarat terpenuhi.' },
   ],
 }, [
   {
     id: 'rs-301-trait', minutes: 30,
     title: 'Trait: kontrak perilaku',
     kasus: 'Aplikasi pemetaan menghitung luas lahan dari berbagai bentuk: persegi, persegi panjang, dan lingkaran (area sekitar menara). Semua bentuk harus bisa menjawab "berapa luasmu?" dan "berapa kelilingmu?" dengan cara masing-masing.',
-    brief: ['Trait `Bentuk` dengan metode wajib `luas(&self) -> f64`, `keliling(&self) -> f64`, dan metode default `deskripsi(&self) -> String` → `"luas 12.00, keliling 14.00"`.', 'Struct `Persegi { sisi: f64 }`, `PersegiPanjang { p: f64, l: f64 }`, `Lingkaran { r: f64 }`, semuanya mengimplementasikan Bentuk.', 'Lingkaran menimpa `deskripsi` menjadi `"lingkaran r=2.0"` (satu desimal).', '`lebih_luas(a: &impl Bentuk, b: &impl Bentuk) -> bool`: true bila luas a > luas b.'],
+    brief: ['Trait `Bentuk` dengan method wajib `luas(&self) -> f64`, `keliling(&self) -> f64`, dan method default `deskripsi(&self) -> String` → `"luas 12.00, keliling 14.00"`.', 'Struct `Persegi { sisi: f64 }`, `PersegiPanjang { p: f64, l: f64 }`, `Lingkaran { r: f64 }`, semuanya mengimplementasikan Bentuk.', 'Lingkaran menimpa `deskripsi` menjadi `"lingkaran r=2.0"` (satu desimal).', '`lebih_luas(a: &impl Bentuk, b: &impl Bentuk) -> bool`: true bila luas a > luas b.'],
     hints: ['[[trait Bentuk { fn luas(&self) -> f64; ... fn deskripsi(&self) -> String { format!(...) } }]]', '[[impl Bentuk for Persegi { fn luas(&self) -> f64 { self.sisi * self.sisi } ... }]]'],
     materi: [
-      ...tujuan('Mendefinisikan trait dengan metode wajib dan metode default.', 'Mengimplementasikan trait untuk beberapa struct.', 'Menerima "tipe apa pun yang mengimplementasikan trait" dengan `impl Trait`.'),
+      ...tujuan('Mendefinisikan trait dengan method wajib dan method default.', 'Mengimplementasikan trait untuk beberapa struct.', 'Menerima "type apa pun yang mengimplementasikan trait" dengan `impl Trait`.'),
       h('Trait = kemampuan yang dijanjikan'),
-      p('Trait seperti sertifikat kemampuan: "siapa pun yang punya sertifikat Bentuk, pasti bisa menghitung luas dan keliling". Fungsi lain cukup meminta "sesuatu yang punya sertifikat Bentuk" tanpa peduli wujud aslinya. Mirip *interface* di Java/TypeScript atau *protocol* di Python.'),
+      p('Trait seperti sertifikat kemampuan: "siapa pun yang punya sertifikat Bentuk, pasti bisa menghitung luas dan keliling". Function lain cukup meminta "sesuatu yang punya sertifikat Bentuk" tanpa peduli wujud aslinya. Mirip *interface* di Java/TypeScript atau *protocol* di Python.'),
       kode('Definisi dan implementasi', R`trait Sapa {
     fn nama(&self) -> String;
 
@@ -47,7 +47,7 @@ impl Sapa for Petugas {
     fn nama(&self) -> String {
         self.nama.clone()
     }
-}`, '`nama` wajib ditulis oleh setiap tipe (tanpa badan di trait, diakhiri titik koma). `salam` punya badan bawaan sehingga boleh tidak ditulis ulang.'),
+}`, '`nama` wajib ditulis oleh setiap type (tanpa badan di trait, diakhiri titik koma). `salam` punya badan bawaan sehingga boleh tidak ditulis ulang.'),
       h('Memakai trait sebagai parameter'),
       kode('impl Trait', R`trait Sapa {
     fn nama(&self) -> String;
@@ -87,20 +87,20 @@ fn main() {
     let p = Petugas { nama: String::from("Ani") };
     println!("{}", perkenalkan(&p));
     println!("{}", perkenalkan(&Robot));
-}`, '`&impl Sapa` artinya "referensi ke tipe apa pun yang mengimplementasikan Sapa". Bentuk lengkapnya dengan generik: `fn perkenalkan<T: Sapa>(x: &T)`.'),
-      tabel(['Konsep OOP', 'Padanan Rust'], ['class (data + metode)', 'struct + impl'], ['interface', 'trait'], ['metode bawaan interface', 'metode default di trait'], ['pewarisan field', 'tidak ada; pakai komposisi (struct di dalam struct)'], ['polimorfisme', 'generik (statis) atau `dyn Trait` (dinamis)']),
-      info('Trait dari pustaka standar yang paling sering kamu implementasikan: Display, Debug, Clone, PartialEq, Default, From, Iterator. Kamu juga boleh mengimplementasikan trait buatanmu untuk tipe bawaan, misalnya `impl Bentuk for f64`.'),
-      gaya(['rs_nama_tipe', 'rs_baris_kosong'], 'Nama trait UpperCamelCase. Pisahkan metode di dalam impl dengan satu baris kosong.'),
-      ...ringkasan('`trait Nama { fn wajib(&self); fn bawaan(&self) { ... } }`.', '`impl Nama for Tipe { ... }`.', '`&impl Nama` atau `<T: Nama>` untuk menerima tipe apa pun yang memenuhi kontrak.'),
+}`, '`&impl Sapa` artinya "reference ke type apa pun yang mengimplementasikan Sapa". Bentuk lengkapnya dengan generic: `fn perkenalkan<T: Sapa>(x: &T)`.'),
+      tabel(['Konsep OOP', 'Padanan Rust'], ['class (data + method)', 'struct + impl'], ['interface', 'trait'], ['method bawaan interface', 'method default di trait'], ['inheritance field', 'tidak ada; pakai komposisi (struct di dalam struct)'], ['polimorfisme', 'generic (statis) atau `dyn Trait` (dinamis)']),
+      info('Trait dari standard library yang paling sering kamu implementasikan: Display, Debug, Clone, PartialEq, Default, From, Iterator. Kamu juga boleh mengimplementasikan trait buatanmu untuk type bawaan, misalnya `impl Bentuk for f64`.'),
+      gaya(['rs_nama_tipe', 'rs_baris_kosong'], 'Nama trait UpperCamelCase. Pisahkan method di dalam impl dengan satu baris kosong.'),
+      ...ringkasan('`trait Nama { fn wajib(&self); fn bawaan(&self) { ... } }`.', '`impl Nama for Tipe { ... }`.', '`&impl Nama` atau `<T: Nama>` untuk menerima type apa pun yang memenuhi kontrak.'),
     ],
     panduan: [
       h('Bagian 1: trait Bentuk'),
-      langkah('Dua metode wajib tanpa badan, diakhiri `;`.', 'Metode `deskripsi` dengan badan `format!("luas {:.2}, keliling {:.2}", self.luas(), self.keliling())`.'),
+      langkah('Dua method wajib tanpa badan, diakhiri `;`.', 'Method `deskripsi` dengan badan `format!("luas {:.2}, keliling {:.2}", self.luas(), self.keliling())`.'),
       h('Bagian 2: tiga struct'),
       contoh(['`Persegi { sisi: 3.0 }`', 'luas 9, keliling 12'], ['`PersegiPanjang { p: 4.0, l: 3.0 }`', 'luas 12, keliling 14, deskripsi `"luas 12.00, keliling 14.00"`'], ['`Lingkaran { r: 2.0 }`', 'luas 4π, keliling 4π, deskripsi `"lingkaran r=2.0"`']),
       langkah('Tulis struct, lalu `impl Bentuk for ...` untuk masing-masing.', 'Lingkaran memakai `std::f64::consts::PI` dan menulis ulang `deskripsi`.'),
       h('Bagian 3: lebih_luas'),
-      langkah('`a.luas() > b.luas()`. Karena keduanya `impl Bentuk`, a dan b boleh bertipe berbeda.'),
+      langkah('`a.luas() > b.luas()`. Karena keduanya `impl Bentuk`, a dan b boleh ber-type berbeda.'),
     ],
     starter: R`trait Bentuk {
     fn luas(&self) -> f64;
@@ -196,14 +196,14 @@ fn lebih_luas(a: &impl Bentuk, b: &impl Bentuk) -> bool {
   },
   {
     id: 'rs-302-generik', minutes: 30,
-    title: 'Generik & trait bound',
-    kasus: 'Kamu menulis fungsi utilitas yang dipakai untuk angka bulat, desimal, maupun teks: mencari nilai terbesar, menghitung kemunculan, dan pasangan nilai. Daripada menulis versi terpisah untuk setiap tipe, tulis sekali dengan generik.',
-    brief: ['`terbesar<T: PartialOrd + Copy>(v: &[T]) -> Option<T>`.', '`hitung<T: PartialEq>(v: &[T], x: &T) -> usize`.', 'Struct `Pasangan<T> { a: T, b: T }` dengan `fn baru(a: T, b: T) -> Self` dan `fn tukar(self) -> Self`.', 'Untuk `Pasangan<T>` dengan `T: PartialOrd`, metode `fn lebih_besar(&self) -> &T`.', 'Untuk `Pasangan<T>` dengan `T: Display`, metode `fn tampil(&self) -> String` → `"(a, b)"`.'],
+    title: 'Generic & trait bound',
+    kasus: 'Kamu menulis function utilitas yang dipakai untuk angka bulat, desimal, maupun teks: mencari nilai terbesar, menghitung kemunculan, dan pasangan nilai. Daripada menulis versi terpisah untuk setiap type, tulis sekali dengan generic.',
+    brief: ['`terbesar<T: PartialOrd + Copy>(v: &[T]) -> Option<T>`.', '`hitung<T: PartialEq>(v: &[T], x: &T) -> usize`.', 'Struct `Pasangan<T> { a: T, b: T }` dengan `fn baru(a: T, b: T) -> Self` dan `fn tukar(self) -> Self`.', 'Untuk `Pasangan<T>` dengan `T: PartialOrd`, method `fn lebih_besar(&self) -> &T`.', 'Untuk `Pasangan<T>` dengan `T: Display`, method `fn tampil(&self) -> String` → `"(a, b)"`.'],
     hints: ['[[let mut maks = *v.first()?;]]', '[[v.iter().filter(|y| *y == x).count()]]', '[[impl<T: PartialOrd> Pasangan<T> { ... }]]'],
     materi: [
-      ...tujuan('Menulis fungsi dan struct generik.', 'Membatasi tipe generik dengan trait bound dan klausa `where`.', 'Menulis blok impl bersyarat.', 'Memahami monomorfisasi: generik Rust tanpa biaya saat berjalan.'),
-      h('Satu fungsi, banyak tipe'),
-      kode('Tanpa dan dengan generik', R`fn terbesar_i32(v: &[i32]) -> i32 { /* ... */ 0 }
+      ...tujuan('Menulis function dan struct generic.', 'Membatasi type generic dengan trait bound dan klausa `where`.', 'Menulis block impl bersyarat.', 'Memahami monomorfisasi: generic Rust tanpa biaya saat runtime.'),
+      h('Satu function, banyak type'),
+      kode('Tanpa dan dengan generic', R`fn terbesar_i32(v: &[i32]) -> i32 { /* ... */ 0 }
 fn terbesar_f64(v: &[f64]) -> f64 { /* ... */ 0.0 }
 
 fn terbesar<T: PartialOrd + Copy>(v: &[T]) -> Option<T> {
@@ -214,9 +214,9 @@ fn terbesar<T: PartialOrd + Copy>(v: &[T]) -> Option<T> {
         }
     }
     Some(maks)
-}`, '`T` adalah parameter tipe. `PartialOrd` diperlukan agar `>` bisa dipakai, `Copy` agar nilai bisa disalin keluar dari slice. `?` pada Option: bila `first()` None, fungsi langsung mengembalikan None.'),
+}`, '`T` adalah type parameter. `PartialOrd` diperlukan agar `>` bisa dipakai, `Copy` agar nilai bisa di-copy keluar dari slice. `?` pada Option: bila `first()` None, function langsung mengembalikan None.'),
       h('Monomorfisasi'),
-      p('Saat kamu memanggil `terbesar(&[1, 2])` dan `terbesar(&[1.5, 2.5])`, compiler membuat dua salinan fungsi khusus i32 dan f64. Hasilnya secepat menulis fungsi terpisah dengan tangan. Konsekuensinya, ukuran program sedikit bertambah.'),
+      p('Saat kamu memanggil `terbesar(&[1, 2])` dan `terbesar(&[1.5, 2.5])`, compiler membuat dua copy function khusus i32 dan f64. Hasilnya secepat menulis function terpisah dengan tangan. Konsekuensinya, ukuran program sedikit bertambah.'),
       h('where: trait bound yang panjang'),
       kode('Lebih mudah dibaca', R`fn ringkas<T, U>(a: T, b: U) -> String
 where
@@ -225,8 +225,8 @@ where
 {
     format!("{a} / {b:?}")
 }`),
-      h('Struct generik dan impl bersyarat'),
-      kode('Metode hanya bila syarat terpenuhi', R`struct Kotak<T> {
+      h('Struct generic dan impl bersyarat'),
+      kode('Method hanya bila syarat terpenuhi', R`struct Kotak<T> {
     isi: T,
 }
 
@@ -241,14 +241,14 @@ impl<T: std::fmt::Display> Kotak<T> {
         format!("[{}]", self.isi)
     }
 }`, '`ambil` tersedia untuk semua Kotak. `label` hanya ada bila isinya bisa ditampilkan. `Kotak<Vec<i32>>` tidak punya `label` karena Vec tidak mengimplementasikan Display.'),
-      gaya(['rs_nama_tipe'], 'Parameter tipe generik lazimnya satu huruf kapital (T, U, K, V) atau UpperCamelCase pendek.'),
-      ...ringkasan('`fn f<T: Trait>(x: T)` atau `where T: Trait`.', 'Struct generik `struct S<T>` + `impl<T> S<T>`.', 'Blok impl bersyarat: `impl<T: Display> S<T>`.', 'Monomorfisasi = tanpa biaya saat berjalan.'),
+      gaya(['rs_nama_tipe'], 'Type parameter generic lazimnya satu huruf kapital (T, U, K, V) atau UpperCamelCase pendek.'),
+      ...ringkasan('`fn f<T: Trait>(x: T)` atau `where T: Trait`.', 'Struct generic `struct S<T>` + `impl<T> S<T>`.', 'Block impl bersyarat: `impl<T: Display> S<T>`.', 'Monomorfisasi = tanpa biaya saat runtime.'),
     ],
     panduan: [
-      h('Fungsi 1: terbesar'),
+      h('Function 1: terbesar'),
       contoh(['`&[3, 9, 2]`', '`Some(9)`'], ['`&[1.5, -2.0]`', '`Some(1.5)`'], ['`&["kopi", "teh"]`', '`Some("teh")`'], ['`&[]`', '`None`']),
       langkah('`let mut maks = *v.first()?;`', 'Telusuri dan perbarui bila lebih besar.', 'Kembalikan `Some(maks)`.'),
-      h('Fungsi 2: hitung'),
+      h('Function 2: hitung'),
       contoh(['`(&["a", "b", "a"], &"a")`', '`2`']),
       langkah('`v.iter().filter(|y| *y == x).count()`.'),
       h('Bagian 3: Pasangan<T>'),
@@ -334,11 +334,11 @@ impl<T: Display> Pasangan<T> {
   {
     id: 'rs-303-trait-std', minutes: 32,
     title: 'Trait standar: Display, From, Add, Ord',
-    kasus: 'Uang rupiah sering salah dijumlahkan dengan angka biasa atau dicetak tanpa format. Buat tipe `Rupiah` yang bisa dicetak rapi, dibuat dari angka, dijumlahkan dengan +, serta tipe Peserta yang bisa diurutkan otomatis.',
+    kasus: 'Uang rupiah sering salah dijumlahkan dengan angka biasa atau dicetak tanpa format. Buat type `Rupiah` yang bisa dicetak rapi, dibuat dari angka, dijumlahkan dengan +, serta type Peserta yang bisa diurutkan otomatis.',
     brief: ['`#[derive(Debug, Clone, Copy, PartialEq)] struct Rupiah(u64);`', '`impl Display for Rupiah` → `"Rp1.234.567"`.', '`impl From<u64> for Rupiah`.', '`impl Add for Rupiah` (Rupiah + Rupiah = Rupiah).', 'Struct `Peserta { nilai: u32, nama: String }` derive `PartialEq, Eq, PartialOrd, Ord, Debug`.', '`peringkat(v: Vec<Peserta>) -> Vec<String>`: nama urut nilai tertinggi; seri → nama alfabet naik.'],
     hints: ['Display: [[impl fmt::Display for Rupiah { fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { write!(f, "Rp{}", ...) } }]]', 'Ribuan: susun dari digit terakhir, sisipkan titik setiap 3 digit.', '[[impl Add for Rupiah { type Output = Rupiah; fn add(self, lain: Rupiah) -> Rupiah { Rupiah(self.0 + lain.0) } }]]', '[[v.sort_by(|a, b| b.nilai.cmp(&a.nilai).then(a.nama.cmp(&b.nama)))]]'],
     materi: [
-      ...tujuan('Mengimplementasikan `Display` untuk tampilan pengguna.', 'Mengimplementasikan `From` untuk konversi.', 'Memberi operator `+` lewat trait `Add`.', 'Memahami derive `Ord` dan urutan field.'),
+      ...tujuan('Mengimplementasikan `Display` untuk tampilan pengguna.', 'Mengimplementasikan `From` untuk conversion.', 'Memberi operator `+` lewat trait `Add`.', 'Memahami derive `Ord` dan urutan field.'),
       h('Display'),
       kode('Kerangka Display', R`use std::fmt;
 
@@ -373,7 +373,7 @@ fn main() {
 }`, 'Mengimplementasikan `From<A> for B` otomatis memberi `Into<B> for A`. `From` juga yang dipakai operator `?` untuk mengonversi error.'),
       h('Operator adalah trait'),
       tabel(['Operator', 'Trait (std::ops)'], ['`a + b`', '`Add`'], ['`a - b`', '`Sub`'], ['`a * b`', '`Mul`'], ['`-a`', '`Neg`'], ['`a += b`', '`AddAssign`'], ['`a[i]`', '`Index`'], ['`a == b`', '`PartialEq` (std::cmp)'], ['`a < b`', '`PartialOrd` (std::cmp)']),
-      kode('Add dengan tipe keluaran', R`use std::ops::Add;
+      kode('Add dengan type output', R`use std::ops::Add;
 
 #[derive(Debug, Clone, Copy)]
 struct Rupiah(u64);
@@ -389,12 +389,12 @@ impl Add for Rupiah {
 fn main() {
     let total = Rupiah(1500) + Rupiah(2500);
     println!("{:?}", total);
-}`, '`type Output` adalah *associated type*: tipe hasil operasi ditentukan oleh implementasi.'),
+}`, '`type Output` adalah *associated type*: type hasil operasi ditentukan oleh implementasi.'),
       h('Ord turunan'),
-      p('`#[derive(PartialOrd, Ord)]` membandingkan field **sesuai urutan deklarasi**. Struct `Peserta { nilai, nama }` diurutkan berdasarkan nilai dulu, lalu nama. Untuk urutan lain (nilai turun), pakai `sort_by` dengan pembanding sendiri atau `std::cmp::Reverse`.'),
-      awas('`Ord` mensyaratkan `Eq` dan `PartialOrd`, dan `Eq` mensyaratkan `PartialEq`. Karena itu keempatnya biasa di-derive bersama. Tipe berisi f64 tidak bisa `Eq`/`Ord`.'),
-      gaya(['rs_konstanta'], 'Bila memakai konstanta seperti pemisah ribuan, beri nama HURUF_BESAR.'),
-      ...ringkasan('Display untuk `{}`; Debug untuk `{:?}`.', 'From/Into untuk konversi; dipakai juga oleh `?`.', 'Operator = trait std::ops.', 'derive Ord = urutan field.'),
+      p('`#[derive(PartialOrd, Ord)]` membandingkan field **sesuai urutan declaration**. Struct `Peserta { nilai, nama }` diurutkan berdasarkan nilai dulu, lalu nama. Untuk urutan lain (nilai turun), pakai `sort_by` dengan comparator sendiri atau `std::cmp::Reverse`.'),
+      awas('`Ord` mensyaratkan `Eq` dan `PartialOrd`, dan `Eq` mensyaratkan `PartialEq`. Karena itu keempatnya biasa di-derive bersama. Type berisi f64 tidak bisa `Eq`/`Ord`.'),
+      gaya(['rs_konstanta'], 'Bila memakai constant seperti pemisah ribuan, beri nama HURUF_BESAR.'),
+      ...ringkasan('Display untuk `{}`; Debug untuk `{:?}`.', 'From/Into untuk conversion; dipakai juga oleh `?`.', 'Operator = trait std::ops.', 'derive Ord = urutan field.'),
     ],
     panduan: [
       h('Bagian 1: Display untuk Rupiah'),
@@ -491,13 +491,13 @@ tes! {
   {
     id: 'rs-304-dyn', minutes: 32,
     title: 'Trait object: Box<dyn Trait>',
-    kasus: 'Formulir aplikasi pendataan punya aturan validasi yang berbeda per kolom: tidak boleh kosong, panjang maksimum, hanya angka. Daftar aturan disusun saat program berjalan dan disimpan dalam satu Vec, padahal tipenya berbeda-beda.',
+    kasus: 'Formulir aplikasi pendataan punya aturan validasi yang berbeda per kolom: tidak boleh kosong, panjang maksimum, hanya angka. Daftar aturan disusun saat runtime dan disimpan dalam satu Vec, padahal type-nya berbeda-beda.',
     brief: ["Trait `Aturan { fn nama(&self) -> String; fn cek(&self, nilai: &str) -> Result<(), String>; }`.", 'Struct `TidakKosong` (error `"wajib diisi"`), `PanjangMaks(usize)` (error `"maksimal N karakter"`, hitung karakter), `HanyaAngka` (error `"hanya boleh angka"`; teks kosong lolos).', 'Nama aturan: `"tidak_kosong"`, `"panjang_maks"`, `"hanya_angka"`.', '`validasi(nilai: &str, aturan: &[Box<dyn Aturan>]) -> Vec<String>`: kumpulkan semua error berbentuk `"nama_aturan: pesan"`.'],
     hints: ['[[let aturan: Vec<Box<dyn Aturan>> = vec![Box::new(TidakKosong), Box::new(PanjangMaks(5))];]]', "[[nilai.chars().all(|c| c.is_ascii_digit())]]", '[[aturan.iter().filter_map(|a| a.cek(nilai).err().map(|e| format!("{}: {e}", a.nama()))).collect()]]'],
     materi: [
-      ...tujuan('Membedakan dispatch statis (generik) dan dinamis (`dyn`).', 'Menyimpan beberapa tipe berbeda dalam satu koleksi lewat `Box<dyn Trait>`.', 'Memahami syarat trait yang bisa dijadikan objek (*dyn compatible*).'),
-      h('Masalah: Vec hanya bisa satu tipe'),
-      p('`Vec<TidakKosong>` hanya berisi TidakKosong. Generik `Vec<T>` juga hanya satu T. Untuk menyimpan campuran tipe yang sama-sama mengimplementasikan Aturan, kita butuh **trait object**: `Box<dyn Aturan>`. `Box` menaruh nilai di heap (ukurannya bisa berbeda-beda), dan `dyn` berarti "metode yang dipanggil ditentukan saat program berjalan".'),
+      ...tujuan('Membedakan dispatch statis (generic) dan dinamis (`dyn`).', 'Menyimpan beberapa type berbeda dalam satu koleksi lewat `Box<dyn Trait>`.', 'Memahami syarat trait yang bisa dijadikan object (*dyn compatible*).'),
+      h('Masalah: Vec hanya bisa satu type'),
+      p('`Vec<TidakKosong>` hanya berisi TidakKosong. Generic `Vec<T>` juga hanya satu T. Untuk menyimpan campuran type yang sama-sama mengimplementasikan Aturan, kita butuh **trait object**: `Box<dyn Aturan>`. `Box` menaruh nilai di heap (ukurannya bisa berbeda-beda), dan `dyn` berarti "method yang dipanggil ditentukan saat runtime".'),
       kode('Koleksi campuran', R`trait Aturan {
     fn nama(&self) -> String;
     fn cek(&self, nilai: &str) -> Result<(), String>;
@@ -542,18 +542,18 @@ fn main() {
     let nilai = "Sibolga";
     let pesan: Vec<String> = aturan.iter().filter_map(|a| a.cek(nilai).err()).collect();
     println!("{:?}", pesan);
-}`, 'Satu Vec berisi dua tipe berbeda. Setiap pemanggilan `a.nama()` menjalankan versi milik tipe aslinya. Contoh ini juga memakai `filter_map` + `err()` yang dijelaskan di bawah.'),
-      tabel(['', 'Generik `T: Trait`', '`dyn Trait`'], ['Kapan tipe diketahui', 'saat kompilasi', 'saat berjalan'], ['Kecepatan pemanggilan', 'paling cepat (bisa di-inline)', 'sedikit lebih lambat (lewat vtable)'], ['Koleksi campuran', 'tidak bisa', 'bisa'], ['Ukuran program', 'lebih besar (salinan per tipe)', 'lebih kecil']),
+}`, 'Satu Vec berisi dua type berbeda. Setiap pemanggilan `a.nama()` menjalankan versi milik type aslinya. Contoh ini juga memakai `filter_map` + `err()` yang dijelaskan di bawah.'),
+      tabel(['', 'Generic `T: Trait`', '`dyn Trait`'], ['Kapan type diketahui', 'saat compile time', 'saat runtime'], ['Kecepatan pemanggilan', 'paling cepat (bisa di-inline)', 'sedikit lebih lambat (lewat vtable)'], ['Koleksi campuran', 'tidak bisa', 'bisa'], ['Ukuran program', 'lebih besar (copy per type)', 'lebih kecil']),
       info('Struct tanpa field seperti `struct TidakKosong;` disebut *unit struct*. Ia tidak memakan memori dan berguna sebagai "penanda" yang mengimplementasikan trait.'),
-      awas('Tidak semua trait bisa dijadikan `dyn`. Trait yang metodenya generik atau mengembalikan `Self` tidak bisa (*not dyn compatible*), karena ukuran dan tipenya tidak diketahui saat berjalan.'),
+      awas('Tidak semua trait bisa dijadikan `dyn`. Trait yang method-nya generic atau mengembalikan `Self` tidak bisa (*not dyn compatible*), karena ukuran dan type-nya tidak diketahui saat runtime.'),
       kode('filter_map dan err()', R`fn main() {
     let hasil: Vec<Result<u32, String>> = vec![Ok(1), Err(String::from("a salah")), Ok(3), Err(String::from("b salah"))];
     let pesan: Vec<String> = hasil.iter().filter_map(|r| r.clone().err()).collect();
     let nilai: Vec<u32> = hasil.iter().filter_map(|r| r.clone().ok()).collect();
     println!("{:?} {:?}", pesan, nilai);
 }`, '`Result::err()` mengubah `Err(e)` menjadi `Some(e)` dan `Ok` menjadi `None`. `filter_map` membuang None.'),
-      gaya(['rs_nama_fungsi'], 'Nama metode trait snake_case; nama struct penanda UpperCamelCase.'),
-      ...ringkasan('`Box<dyn Trait>` untuk koleksi tipe campuran.', 'Generik = statis & cepat; dyn = fleksibel saat berjalan.', '`filter_map` + `err()` untuk mengumpulkan kegagalan.'),
+      gaya(['rs_nama_fungsi'], 'Nama method trait snake_case; nama struct penanda UpperCamelCase.'),
+      ...ringkasan('`Box<dyn Trait>` untuk koleksi type campuran.', 'Generic = statis & cepat; dyn = fleksibel saat runtime.', '`filter_map` + `err()` untuk mengumpulkan kegagalan.'),
     ],
     panduan: [
       h('Bagian 1: trait dan tiga aturan'),
@@ -653,14 +653,14 @@ tes! {
   },
   {
     id: 'rs-305-error', minutes: 35,
-    title: 'Tipe error sendiri, From, dan Box<dyn Error>',
-    kasus: 'Mengembalikan `String` sebagai error memang mudah, tetapi pemanggil tidak bisa membedakan jenis kesalahan secara terprogram. Aplikasi yang serius memakai enum error yang jelas, bisa ditampilkan ke pengguna, dan bekerja mulus dengan `?`.',
-    brief: ['Enum `GalatNilai { Kosong, BukanAngka(String), DiLuarRentang { nilai: i64, min: i64, max: i64 } }` derive Debug, PartialEq.', '`impl Display`: `"isian kosong"`, `"bukan angka: <s>"`, `"<nilai> di luar rentang <min>..=<max>"`; juga `impl std::error::Error`.', '`baca_nilai(s: &str, min: i64, max: i64) -> Result<i64, GalatNilai>` (trim; kosong → Kosong).', '`total(isian: &[&str]) -> Result<i64, GalatNilai>`: jumlah, rentang 0..=100, berhenti di error pertama.', '`total_umum(isian: &[&str]) -> Result<i64, Box<dyn Error>>`: sama, tetapi mengembalikan error umum (cukup `Ok(total(isian)?)`).'],
+    title: 'Custom error type, From, dan Box<dyn Error>',
+    kasus: 'Mengembalikan `String` sebagai error memang mudah, tetapi caller tidak bisa membedakan jenis kesalahan secara terprogram. Aplikasi yang serius memakai enum error yang jelas, bisa ditampilkan ke pengguna, dan bekerja mulus dengan `?`.',
+    brief: ['Enum `GalatNilai { Kosong, BukanAngka(String), DiLuarRentang { nilai: i64, min: i64, max: i64 } }` derive Debug, PartialEq.', '`impl Display`: `"isian kosong"`, `"bukan angka: <s>"`, `"<nilai> di luar rentang <min>..=<max>"`; juga `impl std::error::Error`.', '`baca_nilai(s: &str, min: i64, max: i64) -> Result<i64, GalatNilai>` (trim; kosong → Kosong).', '`total(isian: &[&str]) -> Result<i64, GalatNilai>`: jumlah, range 0..=100, berhenti di error pertama.', '`total_umum(isian: &[&str]) -> Result<i64, Box<dyn Error>>`: sama, tetapi mengembalikan error umum (cukup `Ok(total(isian)?)`).'],
     hints: ['[[impl fmt::Display for GalatNilai { fn fmt(...) -> fmt::Result { match self { ... } } }]]', '[[impl std::error::Error for GalatNilai {}]]', '[[let n: i64 = s.parse().map_err(|_| GalatNilai::BukanAngka(s.to_string()))?;]]'],
     materi: [
       ...tujuan('Merancang enum error yang bermakna.', 'Mengimplementasikan Display dan trait Error.', 'Mengubah error otomatis dengan `From` sehingga `?` bekerja lintas jenis error.', 'Memakai `Box<dyn Error>` di lapisan aplikasi.'),
       h('Kenapa tidak String saja?'),
-      p('Dengan `Result<i64, String>`, pemanggil yang ingin bertindak berbeda untuk "kosong" vs "bukan angka" harus membandingkan teks pesan, rapuh dan mudah rusak bila pesannya diubah. Dengan enum, pemanggil cukup `match` variannya, dan compiler memastikan semua jenis error ditangani.'),
+      p('Dengan `Result<i64, String>`, caller yang ingin bertindak berbeda untuk "kosong" vs "bukan angka" harus membandingkan teks pesan, rapuh dan mudah rusak bila pesannya diubah. Dengan enum, caller cukup `match` variannya, dan compiler memastikan semua jenis error ditangani.'),
       kode('Enum error + Display + Error', R`use std::fmt;
 
 #[derive(Debug)]
@@ -684,8 +684,8 @@ fn main() {
     let a = GalatBaca::Kosong;
     let b = GalatBaca::Format(String::from("12a"));
     println!("{a} | {b} | {:?}", b);
-}`, 'Trait `Error` tidak punya metode wajib; cukup blok impl kosong. Syaratnya tipe sudah Debug dan Display.'),
-      h('From: konversi otomatis untuk ?'),
+}`, 'Trait `Error` tidak punya method wajib; cukup block impl kosong. Syaratnya type sudah Debug dan Display.'),
+      h('From: conversion otomatis untuk ?'),
       kode('ParseIntError menjadi GalatBaca', R`#[derive(Debug)]
 enum GalatBaca {
     Kosong,
@@ -711,10 +711,10 @@ fn main() {
     println!("{:?}", baca("4x"));
 }`, '`?` memanggil `From::from` pada error. Tanpa impl From, kamu harus menulis `map_err` di setiap tempat.'),
       h('Box<dyn Error> di lapisan atas'),
-      p('Fungsi tingkat aplikasi (misalnya `main`) sering memanggil banyak pustaka dengan jenis error berbeda. `Result<T, Box<dyn std::error::Error>>` menampung semuanya, dan `?` otomatis membungkus error apa pun yang mengimplementasikan Error.'),
-      tabel(['Lapisan', 'Tipe error yang disarankan'], ['Pustaka / modul inti', 'enum error sendiri (bisa di-match)'], ['Aplikasi / main / skrip', '`Box<dyn Error>` atau crate `anyhow`'], ['Pembuatan enum error yang ringkas', 'crate `thiserror` (derive Display & From)']),
+      p('Function tingkat aplikasi (misalnya `main`) sering memanggil banyak library dengan jenis error berbeda. `Result<T, Box<dyn std::error::Error>>` menampung semuanya, dan `?` otomatis membungkus error apa pun yang mengimplementasikan Error.'),
+      tabel(['Lapisan', 'Error type yang disarankan'], ['Library / modul inti', 'enum error sendiri (bisa di-match)'], ['Aplikasi / main / skrip', '`Box<dyn Error>` atau crate `anyhow`'], ['Pembuatan enum error yang ringkas', 'crate `thiserror` (derive Display & From)']),
       info('Di proyek nyata, crate `thiserror` menghapus banyak kode boilerplate: `#[derive(thiserror::Error)]` + `#[error("bukan angka: {0}")]` di setiap varian.'),
-      gaya(['rs_unwrap', 'rs_nama_tipe'], 'Tipe error diberi nama UpperCamelCase dan jangan menelan error dengan `unwrap()` di pustaka.'),
+      gaya(['rs_unwrap', 'rs_nama_tipe'], 'Error type diberi nama UpperCamelCase dan jangan menelan error dengan `unwrap()` di library.'),
       ...ringkasan('Enum error + Display + `impl Error`.', '`From<ErrorLain>` agar `?` mengonversi otomatis.', '`Box<dyn Error>` untuk lapisan aplikasi.'),
     ],
     panduan: [
@@ -723,7 +723,7 @@ fn main() {
       langkah('Derive Debug, PartialEq; tulis `impl fmt::Display` dengan match tiga varian; tambahkan `impl std::error::Error for GalatNilai {}`.'),
       h('Bagian 2: baca_nilai'),
       contoh(['`(" 75 ", 0, 100)`', '`Ok(75)`'], ['`("", 0, 100)`', '`Err(Kosong)`'], ['`("1e2", 0, 100)`', '`Err(BukanAngka("1e2"))`'], ['`("-3", 0, 100)`', '`Err(DiLuarRentang { nilai: -3, min: 0, max: 100 })`']),
-      langkah('Trim, cek kosong, parse dengan `map_err` + `?`, cek rentang dengan `(min..=max).contains(&n)`.'),
+      langkah('Trim, cek kosong, parse dengan `map_err` + `?`, cek range dengan `(min..=max).contains(&n)`.'),
       h('Bagian 3: total dan total_umum'),
       contoh(['`["10", "20"]`', '`Ok(30)`'], ['`["10", "", "x"]`', '`Err(Kosong)`']),
       langkah('`total`: loop, `baca_nilai(s, 0, 100)?`.', '`total_umum`: `Ok(total(isian)?)`. `?` mengubah GalatNilai menjadi `Box<dyn Error>`.'),
@@ -818,12 +818,12 @@ fn total_umum(isian: &[&str]) -> Result<i64, Box<dyn Error>> {
   },
   {
     id: 'rs-306-modul', minutes: 25,
-    title: 'Modul & visibilitas: menata kode besar',
-    kasus: 'Kode proyek mulai panjang. Kelompokkan fungsi geometri dan konversi satuan ke dalam modul, buka hanya yang perlu dipakai dari luar, dan sembunyikan fungsi bantu internal.',
-    brief: ['Modul `satuan` berisi `pub fn cm_ke_m(cm: f64) -> f64` dan `pub fn ha_ke_m2(ha: f64) -> f64` (1 ha = 10.000 m²).', 'Modul `geometri` berisi submodul publik `bidang` dengan `pub fn luas_persegi(sisi_cm: f64) -> f64` (hasil dalam m², memakai `super::super::satuan::cm_ke_m` atau `crate::satuan::cm_ke_m`).', 'Di `geometri`, fungsi privat `kuadrat(x: f64) -> f64` dipakai oleh `bidang` (gunakan `super::kuadrat`).', '`pub use` di level crate: `use geometri::bidang::luas_persegi;` agar tes bisa memanggil `luas_persegi` langsung.'],
+    title: 'Modul & visibility: menata kode besar',
+    kasus: 'Kode proyek mulai panjang. Kelompokkan function geometri dan conversion satuan ke dalam modul, buka hanya yang perlu dipakai dari luar, dan sembunyikan function bantu internal.',
+    brief: ['Modul `satuan` berisi `pub fn cm_ke_m(cm: f64) -> f64` dan `pub fn ha_ke_m2(ha: f64) -> f64` (1 ha = 10.000 m²).', 'Modul `geometri` berisi submodul publik `bidang` dengan `pub fn luas_persegi(sisi_cm: f64) -> f64` (hasil dalam m², memakai `super::super::satuan::cm_ke_m` atau `crate::satuan::cm_ke_m`).', 'Di `geometri`, function privat `kuadrat(x: f64) -> f64` dipakai oleh `bidang` (gunakan `super::kuadrat`).', '`pub use` di level crate: `use geometri::bidang::luas_persegi;` agar test bisa memanggil `luas_persegi` langsung.'],
     hints: ['[[mod satuan { pub fn cm_ke_m(cm: f64) -> f64 { cm / 100.0 } ... }]]', '[[mod geometri { fn kuadrat(x: f64) -> f64 { x * x } pub mod bidang { pub fn luas_persegi(...) { super::kuadrat(crate::satuan::cm_ke_m(sisi_cm)) } } }]]', '[[use geometri::bidang::luas_persegi;]]'],
     materi: [
-      ...tujuan('Membuat modul dengan `mod` dan submodul bersarang.', 'Memahami privasi bawaan dan kata kunci `pub`.', 'Menavigasi jalur dengan `crate::`, `super::`, `self::`.', 'Mengimpor dan mengekspor ulang dengan `use` dan `pub use`.', 'Mengetahui bagaimana modul dipetakan ke file di proyek Cargo.'),
+      ...tujuan('Membuat modul dengan `mod` dan submodul bersarang.', 'Memahami privasi bawaan dan keyword `pub`.', 'Menavigasi path dengan `crate::`, `super::`, `self::`.', 'Mengimpor dan mengekspor ulang dengan `use` dan `pub use`.', 'Mengetahui bagaimana modul dipetakan ke file di proyek Cargo.'),
       h('Modul = folder untuk kode'),
       kode('Struktur modul dalam satu file', R`mod laporan {
     pub mod format {
@@ -846,13 +846,13 @@ use laporan::format::rupiah;`, '`laporan::bulatkan` privat: hanya bisa dipakai d
 └── geometri/
     ├── mod.rs     // isi modul geometri (atau geometri.rs di src/)
     └── bidang.rs  // pub mod bidang;`, 'Menulis `mod satuan;` (titik koma, tanpa kurung kurawal) menyuruh compiler mencari file `satuan.rs`. Di Tempa kita menulis semua modul dalam satu file dengan kurung kurawal; konsepnya sama persis.'),
-      info('Field struct juga privat secara bawaan, bahkan bila struct-nya `pub`. Tulis `pub` pada setiap field yang boleh diakses, atau sediakan metode. Ini cara Rust menjaga *invariant* data.'),
+      info('Field struct juga privat secara bawaan, bahkan bila struct-nya `pub`. Tulis `pub` pada setiap field yang boleh diakses, atau sediakan method. Ini cara Rust menjaga *invariant* data.'),
       gaya(['rs_nama_fungsi'], 'Nama modul snake_case, satu kata lebih disukai (`satuan`, `geometri`).'),
-      ...ringkasan('`mod nama { ... }` atau file `nama.rs`.', 'Semua privat kecuali diberi `pub`.', '`crate::`, `super::`, `self::` untuk jalur.', '`pub use` untuk membentuk API yang rapi.'),
+      ...ringkasan('`mod nama { ... }` atau file `nama.rs`.', 'Semua privat kecuali diberi `pub`.', '`crate::`, `super::`, `self::` untuk path.', '`pub use` untuk membentuk API yang rapi.'),
     ],
     panduan: [
       contoh(['`satuan::cm_ke_m(150.0)`', '`1.5`'], ['`satuan::ha_ke_m2(2.0)`', '`20000.0`'], ['`luas_persegi(200.0)`', '`4.0` (2 m × 2 m)']),
-      langkah('Tulis `mod satuan { ... }` dengan dua fungsi `pub`.', 'Tulis `mod geometri { fn kuadrat(...) ... pub mod bidang { pub fn luas_persegi(...) ... } }`.', 'Di dalam `luas_persegi`, panggil `super::kuadrat(crate::satuan::cm_ke_m(sisi_cm))`.', 'Di luar semua modul, tulis `use geometri::bidang::luas_persegi;`.'),
+      langkah('Tulis `mod satuan { ... }` dengan dua function `pub`.', 'Tulis `mod geometri { fn kuadrat(...) ... pub mod bidang { pub fn luas_persegi(...) ... } }`.', 'Di dalam `luas_persegi`, panggil `super::kuadrat(crate::satuan::cm_ke_m(sisi_cm))`.', 'Di luar semua modul, tulis `use geometri::bidang::luas_persegi;`.'),
       awas('Kode awal lupa `pub` sehingga compiler menolak dengan error E0603 *function is private*. Baca bagian `note:` untuk melihat item mana yang privat.'),
     ],
     starter: R`mod satuan {
@@ -902,8 +902,8 @@ use geometri::bidang::luas_persegi;
   {
     id: 'rs-307-tugas-validator', minutes: 45, tugas: true,
     title: 'Tugas modul: pipeline validasi data survei',
-    kasus: 'Bangun komponen yang benar-benar bisa dipakai ulang: pipeline yang menerima daftar aturan (trait object), memeriksa setiap rekaman, dan menghasilkan laporan. Pipeline dibangun dengan pola *builder*, aturan bisa ditambah pengguna lain tanpa mengubah kode pipeline.',
-    brief: ['Struct `Rekaman { id: u32, umur: Option<u32>, pendapatan: Option<f64> }`.', "Trait `Aturan { fn periksa(&self, r: &Rekaman) -> Option<String>; }` (None = lolos, Some(pesan) = gagal).", 'Aturan `UmurWajib` (`"umur kosong"`), `UmurWajar { maks: u32 }` (`"umur 130 melebihi 120"`; umur kosong dilewati), `PendapatanTakNegatif` (`"pendapatan negatif"`).', 'Struct `Pipeline { aturan: Vec<Box<dyn Aturan>> }` dengan `fn baru() -> Self`, `fn dengan(self, a: impl Aturan + \'static) -> Self` (builder), `fn jalankan(&self, data: &[Rekaman]) -> Laporan`.', 'Struct `Laporan { valid: usize, galat: Vec<(u32, String)> }` derive Debug, PartialEq; galat berisi (id, pesan) untuk setiap aturan yang gagal, urut sesuai data lalu urutan aturan.'],
+    kasus: 'Bangun komponen yang benar-benar bisa dipakai ulang: pipeline yang menerima daftar aturan (trait object), memeriksa setiap rekaman, dan menghasilkan laporan. Pipeline dibangun dengan pattern *builder*, aturan bisa ditambah pengguna lain tanpa mengubah kode pipeline.',
+    brief: ['Struct `Rekaman { id: u32, umur: Option<u32>, pendapatan: Option<f64> }`.', "Trait `Aturan { fn periksa(&self, r: &Rekaman) -> Option<String>; }` (None = lolos, Some(pesan) = gagal).", 'Aturan `UmurWajib` (`"umur kosong"`), `UmurWajar { maks: u32 }` (`"umur 130 melebihi 120"`; umur kosong dilewati), `PendapatanTakNegatif` (`"pendapatan negatif"`).', 'Struct `Pipeline { aturan: Vec<Box<dyn Aturan>> }` dengan `fn baru() -> Self`, `fn dengan(self, a: impl Aturan + \'static) -> Self` (builder), `fn jalankan(&self, data: &[Rekaman]) -> Laporan`.', 'Struct `Laporan { valid: usize, galat: Vec<(u32, String)> }` derive Debug, PartialEq; error berisi (id, pesan) untuk setiap aturan yang gagal, urut sesuai data lalu urutan aturan.'],
     hints: ['[[fn dengan(mut self, a: impl Aturan + \'static) -> Self { self.aturan.push(Box::new(a)); self }]]', 'Rekaman valid bila tidak ada satu pun aturan yang mengembalikan Some.', 'Implementasikan Default untuk Pipeline atau beri `#[derive(Default)]`.'],
     materi: [
       ...tujuan('Menggabungkan trait object, builder pattern, Option, dan struct laporan.', 'Merancang API yang mudah diperluas (aturan baru tanpa mengubah Pipeline).'),
@@ -933,12 +933,12 @@ impl Pesanan {
 fn main() {
     let p = Pesanan::baru().tambah("ikan bakar").tambah("nasi").pedas();
     println!("{:?}", p);
-}`, 'Contoh builder di luar tugas. Pipeline di tugas memakai pola yang sama: setiap `dengan` mengambil `self` (kepemilikan), menambah aturan, lalu mengembalikan `Self`, sehingga pemanggilan bisa dirangkai. Pola ini dipakai luas di Rust, misalnya `Command::new("ls").arg("-l")` dan klien HTTP.'),
+}`, 'Contoh builder di luar tugas. Pipeline di tugas memakai pattern yang sama: setiap `dengan` mengambil `self` (ownership), menambah aturan, lalu mengembalikan `Self`, sehingga pemanggilan bisa dirangkai. Pattern ini dipakai luas di Rust, misalnya `Command::new("ls").arg("-l")` dan client HTTP.'),
       h("Mengapa 'static?"),
-      p("`impl Aturan + 'static` artinya tipe aturan tidak meminjam data yang umurnya pendek. Karena aturan disimpan di dalam Box di Pipeline untuk waktu yang tidak ditentukan, Rust perlu jaminan bahwa aturan tidak berisi referensi yang bisa basi. Struct biasa tanpa referensi otomatis memenuhinya."),
+      p("`impl Aturan + 'static` artinya type aturan tidak mem-borrow data yang umurnya pendek. Karena aturan disimpan di dalam Box di Pipeline untuk waktu yang tidak ditentukan, Rust perlu jaminan bahwa aturan tidak berisi reference yang bisa basi. Struct biasa tanpa reference otomatis memenuhinya."),
       h('Open/closed principle'),
       p('Pipeline **terbuka** untuk diperluas (siapa pun bisa menulis `impl Aturan for AturanBaru`) tetapi **tertutup** untuk diubah (kode Pipeline tidak perlu disentuh). Trait object adalah cara alami mencapai ini di Rust.'),
-      gaya(['rs_new_without_default', 'rs_rustfmt'], 'Clippy menyarankan `Default` bila ada konstruktor tanpa argumen. Rapikan dengan rustfmt sebelum mengumpulkan.'),
+      gaya(['rs_new_without_default', 'rs_rustfmt'], 'Clippy menyarankan `Default` bila ada konstruktor tanpa argument. Rapikan dengan rustfmt sebelum mengumpulkan.'),
       ...ringkasan('Builder: `fn dengan(mut self, ...) -> Self`.', "`Box<dyn Trait>` + `'static` untuk menyimpan aturan.", 'Laporan sebagai struct dengan derive PartialEq agar mudah diuji.'),
     ],
     panduan: [
@@ -946,7 +946,7 @@ fn main() {
       contoh(['`UmurWajib` pada umur None', '`Some("umur kosong")`'], ['`UmurWajar { maks: 120 }` pada umur 130', '`Some("umur 130 melebihi 120")`'], ['`UmurWajar` pada umur None', '`None`'], ['`PendapatanTakNegatif` pada -5.0', '`Some("pendapatan negatif")`']),
       langkah('Unit struct untuk UmurWajib dan PendapatanTakNegatif; struct berfield untuk UmurWajar.', 'Gunakan `match r.umur { Some(u) if u > self.maks => ..., _ => None }`.'),
       h('Bagian 2: Pipeline'),
-      langkah('`#[derive(Default)] struct Pipeline { aturan: Vec<Box<dyn Aturan>> }` lalu `fn baru() -> Self { Self::default() }`.', '`dengan`: push Box, kembalikan self.', '`jalankan`: untuk setiap rekaman, kumpulkan pesan dari semua aturan; bila kosong tambah `valid`, selain itu tambahkan `(r.id, pesan)` ke galat.'),
+      langkah('`#[derive(Default)] struct Pipeline { aturan: Vec<Box<dyn Aturan>> }` lalu `fn baru() -> Self { Self::default() }`.', '`dengan`: push Box, kembalikan self.', '`jalankan`: untuk setiap rekaman, kumpulkan pesan dari semua aturan; bila kosong tambah `valid`, selain itu tambahkan `(r.id, pesan)` ke error.'),
       contoh(['3 rekaman: valid; umur 130 & pendapatan -1; umur kosong', '`Laporan { valid: 1, galat: [(2, "umur 130 melebihi 120"), (2, "pendapatan negatif"), (3, "umur kosong")] }`']),
     ],
     starter: R`struct Rekaman {
