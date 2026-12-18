@@ -57,7 +57,7 @@ export function konsep(kode: string): Set<string> {
     if (didefinisikan.has(m[1]) || m[1] === 'Self') continue;
     hasil.add(`${m[1]}::${m[2]}`);
   }
-  for (const m of k.matchAll(/\b([A-Z]\w*)\b/g)) if (!didefinisikan.has(m[1])) hasil.add(m[1]);
+  for (const m of k.matchAll(/\b([A-Z]\w*)\b/g)) if (!didefinisikan.has(m[1]) && !/^[A-Z]$/.test(m[1])) hasil.add(m[1]);
   for (const m of k.matchAll(/\b(i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize|f32|f64|bool|char|str)\b/g)) hasil.add(m[1]);
   for (const [nama, re] of OPERATOR) if (re.test(k)) hasil.add(nama);
   hasil.delete('Self');
