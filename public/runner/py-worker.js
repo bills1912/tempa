@@ -202,7 +202,7 @@ def tempa_run(src, test_src, forbid_json):
         return deco
 
     env = dict(ns)
-    env.update(test=test, close=close, SRC=src, lint=lambda s=None: lint(s or src), viz=lambda v: box.update(v=v))
+    env.update(test=test, close=close, SRC=src, STDOUT=out.getvalue(), lint=lambda s=None: lint(s or src), viz=lambda v: box.update(v=v))
     try:
         exec(compile(test_src, "<tes>", "exec"), env)
     except Exception as e:
