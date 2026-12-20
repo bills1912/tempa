@@ -4,7 +4,7 @@ import { useKunciGulir } from '../lib/kunciGulir';
 import { useGulirRute } from '../lib/gulirRute';
 import { NavLink, useLocation, useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { BellRinging, BookOpenText, Books, ChartLineUp, Compass, GearSix, GraduationCap, House, Medal, UsersThree } from '@phosphor-icons/react';
+import { BellRinging, BookOpenText, Books, ChartLineUp, Compass, GearSix, GraduationCap, House, Medal, TreeStructure, UsersThree } from '@phosphor-icons/react';
 import { ChevronsLeft, CloudCheck, CloudOff, CornerDownLeft, Loader2, LogOut, Menu, Search, Timer, X } from 'lucide-react';
 import { api } from '../lib/api';
 import { useBelajar } from '../lib/belajar';
@@ -25,6 +25,7 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
     { ke: '/peta', label: 'Peta Skill', ikon: Compass, fitur: 'peta' },
     { ke: '/modul', label: 'Modul Belajar', ikon: Books, fitur: 'modul' },
     { ke: '/akademi', label: 'Akademi', ikon: GraduationCap, fitur: 'akademi' },
+    { ke: '/visualizer', label: 'Visualizer Model', ikon: TreeStructure, fitur: 'visualizer' },
     { ke: '/penempatan', label: 'Tes Penempatan', ikon: Medal, fitur: 'penempatan' },
     { ke: '/skor', label: 'Skor & Riwayat', ikon: ChartLineUp, fitur: 'skor' },
     { ke: '/pengingat', label: 'Pengingat', ikon: BellRinging, fitur: 'pengingat' },

@@ -11,6 +11,7 @@ const KATALOG: DefFitur[] = [
   { grup: 'Belajar', kode: 'peta', nama: 'Peta Skill & tantangan', keterangan: 'Menu Peta Skill dan halaman tantangan coding.' },
   { grup: 'Belajar', kode: 'modul', nama: 'Modul Belajar', keterangan: 'Jalur materi + latihan per bahasa, Pemula sampai Industri.' },
   { grup: 'Belajar', kode: 'akademi', nama: 'Akademi', keterangan: 'Pelajaran bertahap sebelum tantangan.' },
+  { grup: 'Belajar', kode: 'visualizer', nama: 'Visualizer model', keterangan: 'Explainer RF-DETR & YOLO26 dan visualizer model unggahan.' },
   { grup: 'Belajar', kode: 'penempatan', nama: 'Tes Penempatan' },
   { grup: 'Belajar', kode: 'skor', nama: 'Skor & Riwayat' },
   { grup: 'Belajar', kode: 'pengingat', nama: 'Pengingat latihan' },

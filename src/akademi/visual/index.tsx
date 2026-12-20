@@ -57,7 +57,7 @@ export function LangkahVisual({ data, selesai, tandai }: { data: Extract<Langkah
           <Isi />
         </Suspense>
       </Panggung>
-      {data.komponen === 'explainer' && <Link to="/eksplorasi/rfdetr" className="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-stone-900 px-4 text-sm font-bold text-permukaan">Buka layar penuh <Maximize2 className="size-4" /></Link>}
+      {data.komponen === 'explainer' && <Link to="/visualizer/rfdetr" className="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-stone-900 px-4 text-sm font-bold text-permukaan">Buka layar penuh <Maximize2 className="size-4" /></Link>}
       {data.catatan && <TeksAkademi teks={data.catatan} className="mt-4 max-w-4xl text-[14px] text-stone-500" />}
     </div>
   );

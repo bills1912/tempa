@@ -23,6 +23,8 @@ const Akademi = lazy(() => import('./pages/Akademi').then((m) => ({ default: m.A
 const Modul = lazy(() => import('./pages/Modul').then((m) => ({ default: m.Modul })));
 const Pelajaran = lazy(() => import('./pages/Pelajaran').then((m) => ({ default: m.Pelajaran })));
 const HalamanExplainer = lazy(() => import('./pages/Explainer').then((m) => ({ default: m.HalamanExplainer })));
+const HalamanVisualizer = lazy(() => import('./pages/Explainer').then((m) => ({ default: m.HalamanVisualizer })));
+const AlihEksplorasi = lazy(() => import('./pages/Explainer').then((m) => ({ default: m.AlihEksplorasi })));
 
 export default function App() {
   const { data, isLoading } = useSaya();
@@ -63,7 +65,9 @@ function Isi({ pengguna }: { pengguna: Pengguna }) {
           <Route path="/modul/:id" element={<Fitur kode="modul"><Tantangan /></Fitur>} />
           <Route path="/akademi" element={<Fitur kode="akademi"><Akademi /></Fitur>} />
           <Route path="/akademi/:id" element={<Fitur kode="akademi"><Pelajaran /></Fitur>} />
-          <Route path="/eksplorasi/:model" element={<Fitur kode="akademi"><HalamanExplainer /></Fitur>} />
+          <Route path="/visualizer" element={<Fitur kode="visualizer"><HalamanVisualizer /></Fitur>} />
+          <Route path="/visualizer/:model" element={<Fitur kode="visualizer"><HalamanExplainer /></Fitur>} />
+          <Route path="/eksplorasi/:model" element={<AlihEksplorasi />} />
           <Route path="/penempatan" element={<Fitur kode="penempatan"><Penempatan /></Fitur>} />
           <Route path="/skor" element={<Fitur kode="skor"><Skor /></Fitur>} />
           <Route path="/pengingat" element={<Fitur kode="pengingat"><Pengingat /></Fitur>} />
