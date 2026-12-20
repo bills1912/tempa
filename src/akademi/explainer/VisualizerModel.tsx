@@ -4,7 +4,7 @@
  */
 import { lazy, Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { AlertTriangle, Download, FileUp, Loader2, Sparkles } from 'lucide-react';
+import { AlertTriangle, RotateCcw, Download, FileUp, Loader2, Sparkles } from 'lucide-react';
 import { cx } from '../../components/ui';
 import { KodeSorot } from '../umum';
 import { Peta } from './Peta';
@@ -46,6 +46,7 @@ export default function VisualizerModel() {
           <div className="text-[12.5px] text-stone-500">{paket ? `${paket.model.pustaka} · ${paket.model.param.toLocaleString('id-ID')} parameter · ${paket.model.kelas.length} kelas · dibuat ${paket.dibuat}` : 'Seret berkas ke sini. Berkas hanya dibaca di browser Anda, tidak dikirim ke server Tempa.'}</div>
         </div>
         <button onClick={() => input.current?.click()} className="h-10 rounded-xl bg-aksen-600 px-4 text-[13px] font-bold text-white">{paket ? 'Ganti paket' : 'Pilih berkas'}</button>
+        {paket && <button onClick={() => { setPaket(null); setGalat(''); setTab('evaluasi'); if (input.current) input.current.value = ''; window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="flex h-10 items-center gap-1.5 rounded-xl bg-permukaan px-4 text-[13px] font-bold text-rose-600 ring-1 ring-rose-200 hover:bg-rose-50"><RotateCcw className="size-4" /> Reset model</button>}
         <button onClick={() => buka(async () => { const r = await fetch(CONTOH); if (!r.ok) throw new Error('Contoh tidak dapat dimuat.'); return bacaPaket(await r.text()); })} className="flex h-10 items-center gap-1.5 rounded-xl bg-permukaan px-4 text-[13px] font-bold text-stone-700 ring-1 ring-stone-200"><Sparkles className="size-4" /> Coba contoh YOLO26n</button>
         <input ref={input} type="file" accept=".json,.gz,application/json" className="hidden" onChange={(e) => { bukaBerkas(e.target.files?.[0]); e.target.value = ''; }} />
       </div>
