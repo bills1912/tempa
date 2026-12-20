@@ -9,7 +9,7 @@ import { ALFA, AMBANG_EXG, BLOK_GLOBAL, BOBOT_PROYEKTOR, D, KANAL, KANAL_PROYEKT
 import { GambarKotak, Peta, normalisasi, warnaSkema } from './Peta';
 import type { PropsDetail } from './Explainer';
 
-function useJalan(n: number, jeda: number, awal = 0, mulai = true) {
+export function useJalan(n: number, jeda: number, awal = 0, mulai = true) {
   const [i, setI] = useState(awal);
   const [putar, setPutar] = useState(mulai);
   useEffect(() => {
@@ -20,7 +20,7 @@ function useJalan(n: number, jeda: number, awal = 0, mulai = true) {
   return { i, setI, putar, setPutar };
 }
 
-function TombolJalan({ putar, setPutar, label }: { putar: boolean; setPutar: (v: boolean) => void; label: string }) {
+export function TombolJalan({ putar, setPutar, label }: { putar: boolean; setPutar: (v: boolean) => void; label: string }) {
   return (
     <button onClick={() => setPutar(!putar)} className="flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-stone-900 px-3.5 text-[13px] font-bold text-permukaan">
       {putar ? <><Pause className="size-4" /> Jeda</> : <><Play className="size-4" /> {label}</>}
@@ -28,7 +28,7 @@ function TombolJalan({ putar, setPutar, label }: { putar: boolean; setPutar: (v:
   );
 }
 
-function Kotak({ judul, children, className }: { judul?: ReactNode; children: ReactNode; className?: string }) {
+export function Kotak({ judul, children, className }: { judul?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <div className={cx('rounded-2xl bg-permukaan p-3.5 ring-1 ring-stone-200/80', className)}>
       {judul && <div className="mb-2 text-[11.5px] font-bold uppercase tracking-wider text-stone-400">{judul}</div>}

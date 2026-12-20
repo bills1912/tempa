@@ -114,9 +114,11 @@ def _nama_kelas(model, jenis):
     return {}
 
 
-def _prediksi(model, jenis: str, berkas: str, ambang: float, imgsz: int | None):
+def _prediksi(model, jenis: str, berkas: str, ambang: float, imgsz: int | None, nms=None):
     if jenis == "yolo":
         kw = {"conf": ambang, "verbose": False, "max_det": 300}
+        if nms is not None:
+            kw["nms"] = nms
         if imgsz:
             kw["imgsz"] = imgsz
         r = model.predict(berkas, **kw)[0]
@@ -270,13 +272,14 @@ def _jpeg(img: Image.Image, sisi=512, mutu=82) -> str:
     return "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()
 
 
-def _peta(t: torch.Tensor, sisi_maks=64) -> dict:
-    """Satu peta 2D → uint8 base64 + min/max (ukuran dibatasi sisi_maks)."""
+def _peta(t: torch.Tensor, sisi_maks=64, maks=False) -> dict:
+    """Satu peta 2D → uint8 base64 + min/max (ukuran dibatasi sisi_maks; peta skor diringkas dengan max-pool agar puncak tidak luntur)."""
     t = t.detach().float().cpu()
     h, w = t.shape
     if max(h, w) > sisi_maks:
         f = math.ceil(max(h, w) / sisi_maks)
-        t = torch.nn.functional.avg_pool2d(t[None, None], f, f, ceil_mode=True)[0, 0]
+        pool = torch.nn.functional.max_pool2d if maks else torch.nn.functional.avg_pool2d
+        t = pool(t[None, None], f, f, ceil_mode=True)[0, 0]
         h, w = t.shape
     lo, hi = float(t.min()), float(t.max())
     q = ((t - lo) / (hi - lo + 1e-12) * 255).round().clamp(0, 255).to(torch.uint8).numpy()
@@ -334,7 +337,7 @@ def _jejak_yolo(model, berkas, imgsz):
             s = preds[cabang]["scores"][0].sigmoid().max(0).values
             peta, mulai = [], 0
             for (h, w), st in zip(ukuran, det.stride.tolist()):
-                peta.append({"nama": f"{cabang} stride {int(st)}", **_peta(s[mulai:mulai + h * w].view(h, w))}); mulai += h * w
+                peta.append({"nama": f"{cabang} stride {int(st)}", **_peta(s[mulai:mulai + h * w].view(h, w), maks=True)}); mulai += h * w
             tahap.append(_tahap(cabang, f"Skor {cabang}", "Detect" + (" · inferensi" if cabang == "one2one" else " · training"), "model.model.23", list(preds[cabang]["scores"].shape), peta))
     return tahap, r.boxes.xyxy.cpu().numpy(), r.boxes.conf.cpu().numpy(), r.boxes.cls.cpu().numpy().astype(int), r.orig_shape
 
@@ -369,7 +372,7 @@ def _jejak_rfdetr(model, berkas):
     s = simpan["skor"][0].sigmoid().max(-1).values
     h, w = p.shape[-2:]
     if s.numel() == h * w:
-        tahap.append(_tahap("enc", "Skor proposal", "two-stage", "transformer.enc_out_class_embed.0", list(simpan["skor"].shape), [{"nama": "skor maks per token", **_peta(s.view(h, w))}]))
+        tahap.append(_tahap("enc", "Skor proposal", "two-stage", "transformer.enc_out_class_embed.0", list(simpan["skor"].shape), [{"nama": "skor maks per token", **_peta(s.view(h, w), maks=True)}]))
     out = simpan["out"]
     lapis = [*(out.get("aux_outputs") or []), {"pred_logits": out["pred_logits"], "pred_boxes": out["pred_boxes"]}]
     W, H = img.size
@@ -480,8 +483,10 @@ def _cari_riwayat(model, jenis):
 
 # ----------------------------------------------------------------------------- utama
 def ekspor(model, data: str, keluaran: str = "model.tempa.json", citra_contoh: int = 3, maks_citra: int = 500,
-           imgsz: int | None = None, riwayat: str | None = None, nama: str | None = None, maks_det: int = 100) -> str:
-    """maks_det: deteksi per citra yang dihitung untuk AP (COCO = 100). Naikkan bila satu tile berisi lebih dari 100 pohon."""
+           imgsz: int | None = None, riwayat: str | None = None, nama: str | None = None, maks_det: int = 100,
+           bandingkan_e2e: bool = True) -> str:
+    """maks_det: deteksi per citra yang dihitung untuk AP (COCO = 100). Naikkan bila satu tile berisi lebih dari 100 pohon.
+    bandingkan_e2e: khusus YOLO26 — selain mode bawaan predict (head one2many + NMS), evaluasi juga head one2one tanpa NMS (nms=False)."""
     t0 = time.time()
     jenis = _jenis(model)
     net = _modul_torch(model, jenis)
@@ -513,6 +518,9 @@ def ekspor(model, data: str, keluaran: str = "model.tempa.json", citra_contoh: i
             modul = _arsitektur(net, lambda: net(_tensor_yolo(b0, imgsz or 640).to(p0.device, p0.dtype)))
         else:
             modul = _arsitektur(net, lambda: model.predict(Image.open(b0).convert("RGB"), threshold=0.5))
+    import copy
+    punya_o2o = jenis == "yolo" and getattr(net.model[-1], "one2one_cv2", None) is not None
+    model_e2e = copy.deepcopy(model) if (punya_o2o and bandingkan_e2e) else None
     print(f"[tempa] {jenis}: memprediksi {len(daftar)} citra…")
     pred, gt = [], []
     for k, d in enumerate(daftar):
@@ -528,6 +536,18 @@ def ekspor(model, data: str, keluaran: str = "model.tempa.json", citra_contoh: i
 
     print("[tempa] menghitung metrik…")
     ev = _evaluasi(pred, gt, kelas_list, maks_det)
+    ev["mode"] = "one2many + NMS (bawaan predict)" if punya_o2o else ("PostProcess top-k" if jenis == "rfdetr" else "bawaan predict")
+    if model_e2e is not None:
+        print("[tempa] membandingkan head one2one tanpa NMS (nms=False)…")
+        pred2 = []
+        for d in daftar:
+            b, s, c = _prediksi(model_e2e, jenis, d["berkas"], 0.001, imgsz, nms=False)
+            ci = ke_indeks(c); m = ci >= 0
+            pred2.append({"kotak": np.asarray(b, float).reshape(-1, 4)[m], "skor": np.asarray(s, float)[m], "kelas": ci[m]})
+        ev2 = _evaluasi(pred2, gt, kelas_list, maks_det)
+        f2 = _kurva_f1(pred2, gt, kelas_list)
+        mae2 = float(np.mean([abs(int((P["skor"] >= f2["conf_terbaik"]).sum()) - len(G["kotak"])) for P, G in zip(pred2, gt)]))
+        ev["banding"] = {"mode": "one2one tanpa NMS (nms=False)", "metrik": ev2["metrik"], "kurva_f1": f2, "mae": mae2}
     ev["maks_det"] = maks_det
     f1 = _kurva_f1(pred, gt, kelas_list)
     ev["kurva_f1"] = f1

@@ -3,6 +3,7 @@
  * miliknya). Berkas hanya dibaca di browser. Tab: Evaluasi, Aliran data (peta aktivasi asli), Arsitektur (pohon modul asli).
  */
 import { lazy, Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
+import { motion } from 'motion/react';
 import { AlertTriangle, Download, FileUp, Loader2, Sparkles } from 'lucide-react';
 import { cx } from '../../components/ui';
 import { KodeSorot } from '../umum';
@@ -13,8 +14,10 @@ import { KOLOM } from './data';
 import { KOLOM_YOLO } from './yolo-data';
 import { bacaBerkas, bacaPaket, bentukTeks, type ContohPaket, type JejakPaket, type KotakN, type Paket } from './paket';
 import { grafDariPaket } from './paket-graf';
+import type { JenisKolomPaket } from './DetailPaket';
 
 const ArsitekturModel = lazy(() => import('./ArsitekturModel'));
+const DetailPaket = lazy(() => import('./DetailPaket'));
 const CONTOH = '/contoh/yolo26n-sawit.tempa.json';
 const pct = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? '–' : `${(v * 100).toFixed(d)}%`);
 
@@ -166,6 +169,7 @@ function TabEvaluasi({ p }: { p: Paket }) {
         <Kartu judul="Galat hitung" nilai={e.hitung.mae.toFixed(2)} warna="oranye" kecil={`pohon/citra (MAPE ${pct(e.hitung.mape)})`} />
         <Kartu judul="Data validasi" nilai={e.jumlah_citra.toLocaleString('id-ID')} kecil={`${e.jumlah_objek.toLocaleString('id-ID')} objek · total prediksi ${e.hitung.total_pred.toLocaleString('id-ID')}`} />
       </div>
+      {e.banding && <Banding p={p} />}
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel judul="Kurva Presisi-Recall" sub="IoU 0,5, interpolasi 101 titik (COCO). Luas di bawah kurva = AP50.">
           <Garis seri={e.kurva_pr.slice(0, 8).map((k, i) => ({ nama: k.kelas, x: k.recall, y: k.presisi, warna: WARNA[i % 8] }))} xLabel="recall" yLabel="presisi" yMaks={1} xMaks={1} />
@@ -194,6 +198,34 @@ function TabEvaluasi({ p }: { p: Paket }) {
       <Contoh p={p} />
       {p.riwayat && p.riwayat.length > 1 && <Riwayat r={p.riwayat} />}
     </div>
+  );
+}
+
+function Banding({ p }: { p: Paket }) {
+  const e = p.evaluasi, b = e.banding!;
+  const baris: [string, number | null, number | null, boolean][] = [
+    ['mAP50-95', e.metrik.map, b.metrik.map, true], ['mAP50', e.metrik.map50, b.metrik.map50, true], ['mAP75', e.metrik.map75, b.metrik.map75, true],
+    ['F1 terbaik', e.kurva_f1.f1_terbaik, b.f1_terbaik, true], ['galat hitung (pohon/citra)', e.hitung.mae, b.mae, false],
+  ];
+  return (
+    <Panel judul="Dua cara inferensi YOLO26" sub={`Kiri: ${e.mode}. Kanan: ${b.mode}. Ultralytics memakai head one2many + NMS bila nms tidak diisi; head one2one (end-to-end) baru dipakai dengan predict(nms=False) atau saat ekspor end-to-end.`}>
+      <div className="grid gap-2 sm:grid-cols-5">
+        {baris.map(([n, a, c, persen]) => {
+          const lebih = a !== null && c !== null && (persen ? c > a : c < a);
+          return (
+            <div key={n} className="rounded-2xl bg-stone-50 p-3 ring-1 ring-stone-200">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-stone-400">{n}</div>
+              <div className="mt-1 grid grid-cols-2 gap-2 font-mono">
+                <div><div className="text-[10px] text-stone-400">NMS</div><div className="text-[17px] font-bold text-stone-900">{persen ? pct(a) : a?.toFixed(2)}</div></div>
+                <div><div className="text-[10px] text-stone-400">tanpa NMS</div><div className={cx('text-[17px] font-bold', lebih ? 'text-emerald-700' : 'text-orange-600')}>{persen ? pct(c) : c?.toFixed(2)}</div></div>
+              </div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded bg-stone-200"><motion.div initial={{ width: 0 }} animate={{ width: `${persen ? (c ?? 0) * 100 : Math.max(0, 100 - (c ?? 0) * 10)}%` }} className={cx('h-full', lebih ? 'bg-emerald-500' : 'bg-orange-500')} /></div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="mt-2 text-[12px] text-stone-500">Bila head one2one jauh tertinggal, biasanya training belum cukup lama: bobot loss one2one baru dominan di akhir (E2ELoss: one2many 0,8 → 0,1). Latih lebih banyak epoch sebelum deploy tanpa NMS.</p>
+    </Panel>
   );
 }
 
@@ -311,13 +343,14 @@ function TabAliran({ p }: { p: Paket }) {
   const [j, setJ] = useState(0);
   const [ambang, setAmbang] = useState(() => Math.max(0.05, p.evaluasi.kurva_f1.conf_terbaik));
   const jejak = p.jejak[j];
-  const kolom = useMemo(() => (jejak ? kolomJejak(p, jejak, ambang) : []), [p, jejak, ambang]);
+  const { kolom, jenis } = useMemo(() => (jejak ? kolomJejak(p, jejak, ambang) : { kolom: [], jenis: [] }), [p, jejak, ambang]);
   if (!jejak) return <div className="rounded-2xl bg-permukaan p-6 text-sm text-stone-500 ring-1 ring-stone-200">Paket ini tidak berisi jejak aktivasi.</div>;
   const det = jejak.deteksi.filter((d) => d.skor >= ambang).length;
   return (
     <Lapisan
       key={j}
       kolom={kolom}
+      detail={(k, i, pindah) => <Suspense fallback={<div className="grid h-64 place-items-center text-sm text-stone-400">Memuat…</div>}><DetailPaket p={p} jj={jejak} kolom={kolom} jenis={jenis} k={k} i={i} pindah={pindah} ambang={ambang} setAmbang={setAmbang} /></Suspense>}
       kendali={p.jejak.map((x, i) => (
         <button key={i} onClick={() => setJ(i)} className={cx('flex h-9 items-center gap-1.5 rounded-xl px-2 text-[12.5px] font-bold', i === j ? 'bg-aksen-600 text-white' : 'bg-permukaan text-stone-600 ring-1 ring-stone-200')}>
           <img src={x.citra} alt="" className="size-6 rounded-md object-cover" />{x.berkas.slice(0, 18)}
@@ -332,7 +365,8 @@ function TabAliran({ p }: { p: Paket }) {
   );
 }
 
-function kolomJejak(p: Paket, jj: JejakPaket, ambang: number): KolomLapisan[] {
+function kolomJejak(p: Paket, jj: JejakPaket, ambang: number): { kolom: KolomLapisan[]; jenis: JenisKolomPaket[] } {
+  const jenis: JenisKolomPaket[] = [{ jenis: 'input' }];
   const cls = 'size-full rounded-[3px]';
   const infoDasar = p.model.jenis === 'yolo' ? INFO_YOLO : INFO_RF;
   const kol: KolomLapisan[] = [{
@@ -341,6 +375,7 @@ function kolomJejak(p: Paket, jj: JejakPaket, ambang: number): KolomLapisan[] {
   }];
   for (const t of jj.tahap) {
     const dasar = infoDasar[t.id];
+    jenis.push(/skor|one2|enc/i.test(t.id + t.judul) ? { jenis: 'skor', tahap: t } : { jenis: 'peta', tahap: t });
     const n = t.peta.length;
     kol.push({
       info: { id: t.id, judul: t.judul, sub: t.sub, mini: `${n} peta ${t.peta[0]?.w ?? 0}×${t.peta[0]?.h ?? 0} (diringkas)`, asli: bentukTeks(t.bentuk), berkas: t.modul, fungsi: dasar?.fungsi ?? '', kode: dasar?.kode ?? '', teks: t.teks || dasar?.teks || '' },
@@ -349,6 +384,7 @@ function kolomJejak(p: Paket, jj: JejakPaket, ambang: number): KolomLapisan[] {
     });
   }
   if (jj.dekoder?.length) {
+    jenis.push({ jenis: 'dekoder' });
     kol.push({
       info: { ...KOLOM[9], asli: `${jj.dekoder.length} layer · top-60 query`, mini: 'kotak per layer', teks: 'Kotak 60 query berskor tertinggi di setiap layer decoder model Anda (aux_outputs + layer terakhir). Hijau = skor ≥ conf.' },
       ukuran: 68,
@@ -356,12 +392,13 @@ function kolomJejak(p: Paket, jj: JejakPaket, ambang: number): KolomLapisan[] {
     });
   }
   const det = jj.deteksi.filter((d) => d.skor >= ambang);
+  jenis.push({ jenis: 'output' });
   kol.push({
-    info: { id: 'out', judul: 'Output', sub: p.model.jenis === 'yolo' ? 'top-k · tanpa NMS' : 'PostProcess', mini: `${det.length} kotak`, asli: p.model.jenis === 'yolo' ? 'B×300×6' : 'scores, labels, boxes', berkas: '', fungsi: '', kode: '', teks: 'Deteksi akhir (hijau) dan kotak anotasi (putus-putus putih).' },
+    info: { id: 'out', judul: 'Output', sub: p.evaluasi.mode || (p.model.jenis === 'yolo' ? 'predict' : 'PostProcess'), mini: `${det.length} kotak`, asli: p.model.jenis === 'yolo' ? 'B×300×6' : 'scores, labels, boxes', berkas: '', fungsi: '', kode: '', teks: 'Deteksi akhir (hijau) dan kotak anotasi (putus-putus putih).' },
     ukuran: 150,
     sel: [{ node: <GambarN url={jj.citra} w={jj.w} h={jj.h} className={cls}>{jj.gt.map((g, i) => <Persegi key={`g${i}`} k={g.k} w={jj.w} h={jj.h} warna="#ffffff" putus tebal={1} />)}{det.map((d, i) => <Persegi key={i} k={d.k} w={jj.w} h={jj.h} warna="#22c55e" tebal={1.6} />)}</GambarN>, nama: `${det.length} deteksi · ${jj.gt.length} target` }],
   });
-  return kol;
+  return { kolom: kol, jenis };
 }
 
 /* ------------------------------------------------------------------ arsitektur */

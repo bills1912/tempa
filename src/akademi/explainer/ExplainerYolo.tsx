@@ -1,10 +1,11 @@
 /** Explainer YOLO26: tab aliran data (mesin mini) dan arsitektur (graf modul YOLO26-L asli). */
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+const DetailYolo = lazy(() => import('./DetailYolo'));
 import { ImageUp } from 'lucide-react';
 import { cx } from '../../components/ui';
 import { N } from './mesin';
 import { GambarKotak, Peta, type Skema } from './Peta';
-import { DetailUmum, Lapisan, type KolomLapisan } from './Lapisan';
+import { Lapisan, type KolomLapisan } from './Lapisan';
 import { KOLOM_YOLO } from './yolo-data';
 import { KANAL_YOLO, SKALA_NAMA, jalankanYolo, type HasilYolo } from './yolo-mesin';
 import { GRAF_YOLO } from './arsitektur-yolo';
@@ -52,7 +53,7 @@ function LapisanYolo() {
         <label className="flex items-center gap-2 font-semibold text-stone-600">conf<input type="range" min={0.1} max={0.9} step={0.05} value={ambang} onChange={(e) => setAmbang(Number(e.target.value))} className="w-28 accent-[var(--a-500)]" /><span className="angka w-9 font-mono text-stone-900">{ambang.toFixed(2)}</span></label>
         <span className="font-semibold text-stone-600">anchor ≥ conf: one2many <b className="font-mono text-orange-600">{banyakO2m}</b> · one2one <b className="font-mono text-emerald-700">{deteksi.length}</b>{nyata !== undefined && <> · pohon sebenarnya <b className="font-mono text-stone-900">{nyata}</b></>}</span>
       </>}
-      detail={(k, i, pindah) => <DetailUmum kolom={kolom} k={k} i={i} pindah={pindah} tambahan={k === 6 ? <AtensiC2psa hasil={hasil} /> : k >= 9 ? <BandingO2 hasil={hasil} citra={citra} ambang={ambang} /> : undefined} />}
+      detail={(k, i, pindah) => <Suspense fallback={<div className="grid h-64 place-items-center text-sm text-stone-400">Memuat…</div>}><DetailYolo kolom={k} indeks={i} hasil={hasil} citra={citra} ambang={ambang} setAmbang={setAmbang} K={K} setK={setK} pindah={pindah} /></Suspense>}
     />
   );
 }
@@ -89,32 +90,3 @@ function susunKolom(h: HasilYolo, citra: Citra, ambang: number, K: number): Kolo
   ];
 }
 
-function BandingO2({ hasil, citra, ambang }: { hasil: HasilYolo; citra: Citra; ambang: number }) {
-  const m = hasil.anchor.filter((a) => a.o2m >= ambang);
-  const o = hasil.anchor.filter((a) => a.o2o >= ambang);
-  const warna = ['#f97316', '#a855f7', '#0ea5e9'];
-  return (
-    <div className="grid gap-3 rounded-2xl bg-permukaan p-3 ring-1 ring-stone-200 sm:grid-cols-2">
-      {[['one2many (training)', m], ['one2one (inferensi)', o]].map(([judul, daftar]) => (
-        <div key={judul as string}>
-          <div className="mb-1 text-[12px] font-bold text-stone-700">{judul as string} · {(daftar as typeof m).length} kotak ≥ conf</div>
-          <GambarKotak url={citra.url} kotak={(daftar as typeof m).map((a) => ({ k: a.kotak, warna: warna[a.skala] }))} className="w-full rounded-xl" tebal={1.4} />
-        </div>
-      ))}
-      <p className="text-[12px] text-stone-500 sm:col-span-2">Warna = skala anchor: <b style={{ color: warna[0] }}>P3</b>, <b style={{ color: warna[1] }}>P4</b>, <b style={{ color: warna[2] }}>P5</b>. Kiri: satu crown memberi banyak kotak bertumpuk (perlu NMS kalau dipakai untuk inferensi). Kanan: satu kotak per crown, langsung jadi keluaran.</p>
-    </div>
-  );
-}
-
-function AtensiC2psa({ hasil }: { hasil: HasilYolo }) {
-  const [tok, setTok] = useState(27);
-  const a = useMemo(() => hasil.atensi(tok), [hasil, tok]);
-  return (
-    <div className="rounded-2xl bg-permukaan p-3 ring-1 ring-stone-200">
-      <div className="mb-2 text-[12px] font-bold text-stone-700">Bobot attention token #{tok} (klik sel lain)</div>
-      <div className="grid max-w-[320px] grid-cols-8 gap-0.5">
-        {Array.from(a).map((v, j) => <button key={j} onClick={() => setTok(j)} className={cx('aspect-square rounded-sm', j === tok && 'ring-2 ring-aksen-500')} style={{ background: `rgba(249,115,22,${Math.min(1, v * 12)})` }} />)}
-      </div>
-    </div>
-  );
-}

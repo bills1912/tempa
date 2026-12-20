@@ -19,9 +19,11 @@ export const KANAL_YOLO = [
 export const STRIDE = [8, 16, 32];
 export const SKALA_NAMA = ['P3/8', 'P4/16', 'P5/32'];
 
-export type Level = { sisi: number; peta: Peta[] };
+export type LangkahC3k2 = { nama: string; peta: Peta[] };
+export type Level = { sisi: number; peta: Peta[]; langkah?: LangkahC3k2[] };
 export type Anchor = { id: number; skala: number; gx: number; gy: number; cx: number; cy: number; o2m: number; o2o: number; ltrb: [number, number, number, number]; kotak: Kotak };
 export type HasilYolo = {
+  halus: Peta; puncak: { px: number; py: number; pv: number }[]; atasP5: Level; turunP3: Level;
   rgb: [Peta, Peta, Peta];
   exg: Peta;
   stem: Level; p3: Level; p4: Level; p5: Level;
@@ -36,23 +38,23 @@ export type HasilYolo = {
 const sig = (x: number) => 1 / (1 + Math.exp(-x));
 const silu = (x: number) => x * sig(x);
 
-function kabur(m: Float32Array, s: number, r: number): Peta {
+export function kabur(m: Float32Array, s: number, r: number): Peta {
   const a = new Float32Array(s * s), b = new Float32Array(s * s);
   for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { let t = 0, c = 0; for (let k = -r; k <= r; k++) { const xx = x + k; if (xx >= 0 && xx < s) { t += m[y * s + xx]; c++; } } a[y * s + x] = t / c; }
   for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { let t = 0, c = 0; for (let k = -r; k <= r; k++) { const yy = y + k; if (yy >= 0 && yy < s) { t += a[yy * s + x]; c++; } } b[y * s + x] = t / c; }
   return b;
 }
-function rataPool(m: Float32Array, s: number, f: number): Peta {
+export function rataPool(m: Float32Array, s: number, f: number): Peta {
   const t = s / f, o = new Float32Array(t * t);
   for (let y = 0; y < t; y++) for (let x = 0; x < t; x++) { let v = 0; for (let j = 0; j < f; j++) for (let i = 0; i < f; i++) v += m[(y * f + j) * s + x * f + i]; o[y * t + x] = v / (f * f); }
   return o;
 }
-function maksPool(m: Float32Array, s: number, k: number): Peta {
+export function maksPool(m: Float32Array, s: number, k: number): Peta {
   const o = new Float32Array(s * s), r = k >> 1;
   for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { let v = -Infinity; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const xx = x + i, yy = y + j; if (xx >= 0 && yy >= 0 && xx < s && yy < s) v = Math.max(v, m[yy * s + xx]); } o[y * s + x] = v; }
   return o;
 }
-function naik(m: Float32Array, s: number): Peta {
+export function naik(m: Float32Array, s: number): Peta {
   const t = s * 2, o = new Float32Array(t * t);
   for (let y = 0; y < t; y++) for (let x = 0; x < t; x++) o[y * t + x] = m[(y >> 1) * s + (x >> 1)];
   return o;
@@ -67,12 +69,15 @@ const aktif = (P: Peta[]) => P.map((m) => m.map(silu) as Peta);
 
 /** C3k2 mini: x + konteks lokal (blur jari-jari 1) lalu BN + SiLU. Kanal 4 dihitung ulang pada skala level. */
 function c3k2(P: Float32Array[], s: number, exgLevel: Float32Array, rCincin: number): Level {
-  const out = P.map((m, c) => {
+  const masuk = P.map((m) => new Float32Array(m) as Peta);
+  const b1 = P.map((m, c) => {
     if (c === 4) { const cincin = kabur(exgLevel, s, rCincin); return exgLevel.map((v, i) => v - cincin[i]) as Peta; }
     const b = kabur(m, s, 1);
     return m.map((v, i) => v + 0.5 * (b[i] - v)) as Peta;
   });
-  return { sisi: s, peta: aktif(bn(out)) };
+  const b2 = b1.map((m, c) => { if (c === 4) return m; const b = kabur(m, s, 1); return m.map((v, i) => v + 0.25 * (b[i] - v)) as Peta; });
+  const keluar = aktif(bn(b2));
+  return { sisi: s, peta: keluar, langkah: [{ nama: 'masuk (cv1 → chunk)', peta: masuk }, { nama: 'Bottleneck 1 (3×3, residual)', peta: b1 }, { nama: 'Bottleneck 2 (3×3, residual)', peta: b2 }, { nama: 'concat → cv2 → BN → SiLU', peta: keluar }] };
 }
 function campur(a: Level, b: Level, wa: number): Level {
   return { sisi: a.sisi, peta: aktif(bn(a.peta.map((m, c) => m.map((v, i) => wa * v + (1 - wa) * b.peta[c][i]) as Peta))) };
@@ -124,11 +129,13 @@ export function jalankanYolo(data: Uint8ClampedArray, K: number): HasilYolo {
   };
   const c2psa: Level = { sisi: s5, peta: p5s.peta.map((m) => new Float32Array(m)) };
   for (let i = 0; i < t; i++) { const a = atensi(i); for (let c = 0; c < DY; c++) { let v = 0; for (let j = 0; j < t; j++) v += a[j] * p5s.peta[c][j]; c2psa.peta[c][i] = p5s.peta[c][i] + 0.5 * (v - p5s.peta[c][i]); } }
-  const fpnP4 = campur(keatas(c2psa), p4, 0.35);
+  const atasP5 = keatas(c2psa);
+  const fpnP4 = campur(atasP5, p4, 0.35);
   fpnP4.peta[4] = p4.peta[4];
   const fpnP3 = campur(keatas(fpnP4), p3, 0.3);
   fpnP3.peta[4] = p3.peta[4];
-  const panP4 = campur(turun(fpnP3), fpnP4, 0.5);
+  const turunP3 = turun(fpnP3);
+  const panP4 = campur(turunP3, fpnP4, 0.5);
   const panP5 = campur(turun(panP4), c2psa, 0.5);
   panP5.peta[4] = p5raw.peta[4];
   const keluar = [fpnP3, panP4, panP5];
@@ -191,5 +198,5 @@ export function jalankanYolo(data: Uint8ClampedArray, K: number): HasilYolo {
   const o2o = keluar.map((L) => new Float32Array(L.sisi * L.sisi));
   for (const a of anchor) o2o[a.skala][a.gy * keluar[a.skala].sisi + a.gx] = a.o2o;
   const topk = [...anchor].sort((a, b) => b.o2o - a.o2o).slice(0, K);
-  return { rgb: [r, g, b], exg, stem, p3, p4, p5: p5raw, sppf, c2psa, fpnP4, fpnP3, panP4, panP5, o2m, o2o, ltrb: ltrbPeta, anchor, topk, atensi };
+  return { halus, puncak, atasP5, turunP3, rgb: [r, g, b], exg, stem, p3, p4, p5: p5raw, sppf, c2psa, fpnP4, fpnP3, panP4, panP5, o2m, o2o, ltrb: ltrbPeta, anchor, topk, atensi };
 }

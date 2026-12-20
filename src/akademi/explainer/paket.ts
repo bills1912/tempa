@@ -24,6 +24,8 @@ export type EvaluasiPaket = {
   hitung: { mae: number; mape: number; total_gt: number; total_pred: number; per_citra: { berkas: string; gt: number; pred: number }[] };
   contoh: ContohPaket[];
   jumlah_citra: number; jumlah_objek: number; maks_det: number;
+  mode: string;
+  banding: { mode: string; metrik: { map: number | null; map50: number | null; map75: number | null }; f1_terbaik: number; conf_terbaik: number; mae: number } | null;
 };
 export type Paket = {
   model: { jenis: 'yolo' | 'rfdetr'; nama: string; kelas: string[]; param: number; pustaka: string; imgsz: number | null };
@@ -106,6 +108,8 @@ export function bacaPaket(isi: string): Paket {
           pred: daftar(c.pred, 2000, (d) => { const k = kotak(d); return k && Array.isArray(d) ? { k, skor: angka(d[4]), kelas: Math.floor(angka(d[5])) } : null; }) };
       }),
       jumlah_citra: angka(ev.jumlah_citra), jumlah_objek: angka(ev.jumlah_objek), maks_det: angka(ev.maks_det, 100),
+      mode: teks(ev.mode, 80),
+      banding: ev.banding && typeof ev.banding === 'object' ? (() => { const b = obj(ev.banding), bm = obj(b.metrik), bf = obj(b.kurva_f1); return { mode: teks(b.mode, 80), metrik: { map: angkaNull(bm.map), map50: angkaNull(bm.map50), map75: angkaNull(bm.map75) }, f1_terbaik: angka(bf.f1_terbaik), conf_terbaik: angka(bf.conf_terbaik), mae: angka(b.mae) }; })() : null,
     },
     riwayat: Array.isArray(o.riwayat) ? daftar(o.riwayat, 5000, (x) => { const r = obj(x); const h: Record<string, number> = {}; for (const [k, v] of Object.entries(r).slice(0, 80)) if (typeof v === 'number' && Number.isFinite(v)) h[k.slice(0, 60)] = v; return h; }) : null,
     peringatan: daftar(o.peringatan, 10, (x) => (typeof x === 'string' ? x.slice(0, 300) : null)),
