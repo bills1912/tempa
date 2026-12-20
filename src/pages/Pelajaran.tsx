@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, ArrowRight, BookMarked, CheckCircle2, Clapperboard, Compass, Footprints, GraduationCap, Hammer, Lightbulb, Lock, MousePointerClick, Trophy } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookMarked, CheckCircle2, Clapperboard, Compass, Footprints, GraduationCap, Hammer, Lightbulb, Lock, Microscope, MonitorPlay, MousePointerClick, Trophy } from 'lucide-react';
 import { useBelajar } from '../lib/belajar';
 import { JENIS_SOAL, simpanSkorUji, type SkorUji } from '../lib/uji';
 import { useRayakan } from '../perayaan/Perayaan';
@@ -11,12 +11,15 @@ import { Kosong, Tombol, cx, pegas } from '../components/ui';
 import { LangkahCelah, LangkahCerita, LangkahJelajah, LangkahKuis, LangkahMateri, LangkahRakit } from '../akademi/Langkah';
 import { LangkahWalkthrough } from '../akademi/Walkthrough';
 import { LangkahLatihan } from '../akademi/Latihan';
+import { LangkahBedah } from '../akademi/Bedah';
+import { LangkahVisual } from '../akademi/visual';
+import { KonteksLabel, KonteksPemeran } from '../akademi/umum';
 
 const IKON: Record<Langkah['jenis'], typeof BookMarked> = {
-  cerita: BookMarked, materi: Lightbulb, walkthrough: Clapperboard, rakit: Footprints, kuis: MousePointerClick, celah: MousePointerClick, jelajah: Compass, latihan: Hammer,
+  cerita: BookMarked, materi: Lightbulb, walkthrough: Clapperboard, rakit: Footprints, kuis: MousePointerClick, celah: MousePointerClick, jelajah: Compass, latihan: Hammer, visual: MonitorPlay, bedah: Microscope,
 };
 const NAMA: Record<Langkah['jenis'], string> = {
-  cerita: 'Cerita', materi: 'Materi', walkthrough: 'Walkthrough', rakit: 'Rakit triple', kuis: 'Kuis', celah: 'Isi celah', jelajah: 'Jelajah graf', latihan: 'Latihan kode',
+  cerita: 'Cerita', materi: 'Materi', walkthrough: 'Walkthrough', rakit: 'Rakit triple', kuis: 'Kuis', celah: 'Isi celah', jelajah: 'Jelajah graf', latihan: 'Latihan kode', visual: 'Visual interaktif', bedah: 'Bedah kode',
 };
 
 export function Pelajaran() {
@@ -106,7 +109,11 @@ export function Pelajaran() {
       {/* isi langkah */}
       <AnimatePresence mode="wait" custom={arah}>
         <motion.div key={id + ':' + i} custom={arah} initial={{ opacity: 0, x: 40 * arah }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 * arah }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
-          <IsiLangkah l={l} selesai={sudah} tandai={() => tandai(i)} salah={() => { if (!sudah) salahRef.current.add(i); }} idDraf={`${id}:${i}`} />
+          <KonteksPemeran.Provider value={info.kursus.pemeran}>
+            <KonteksLabel.Provider value={info.kursus.labelCatatan ?? 'Catatan Bu Ratna'}>
+              <IsiLangkah l={l} selesai={sudah} tandai={() => tandai(i)} salah={() => { if (!sudah) salahRef.current.add(i); }} idDraf={`${id}:${i}`} />
+            </KonteksLabel.Provider>
+          </KonteksPemeran.Provider>
         </motion.div>
       </AnimatePresence>
 
@@ -116,7 +123,7 @@ export function Pelajaran() {
           <button onClick={() => ke(i - 1)} disabled={i === 0} className="flex h-11 items-center gap-2 rounded-xl border border-stone-200 bg-permukaan px-4 text-sm font-bold text-stone-600 disabled:opacity-40"><ArrowLeft className="size-4" /> <span className="hidden sm:inline">Sebelumnya</span></button>
           <div className="flex-1 text-center text-xs font-semibold text-stone-400">
             <span className="angka">Langkah {i + 1} dari {n}</span>
-            {!sudah && l.jenis !== 'cerita' && l.jenis !== 'materi' && <span className="ml-2 hidden text-amber-600 sm:inline">· selesaikan interaksi di atas untuk lanjut</span>}
+            {!sudah && l.jenis !== 'cerita' && l.jenis !== 'materi' && l.jenis !== 'visual' && <span className="ml-2 hidden text-amber-600 sm:inline">· selesaikan interaksi di atas untuk lanjut</span>}
           </div>
           {i < n - 1
             ? <motion.button whileTap={{ scale: 0.96 }} animate={sudah ? { scale: [1, 1.05, 1] } : {}} transition={{ duration: 0.5 }} onClick={() => ke(i + 1)} disabled={!sudah}
@@ -139,6 +146,8 @@ function IsiLangkah({ l, selesai, tandai, salah, idDraf }: { l: Langkah; selesai
     case 'celah': return <LangkahCelah data={l} selesai={selesai} tandai={tandai} salah={salah} />;
     case 'jelajah': return <LangkahJelajah data={l} selesai={selesai} tandai={tandai} />;
     case 'latihan': return <LangkahLatihan data={l} selesai={selesai} tandai={tandai} idDraf={idDraf} />;
+    case 'visual': return <LangkahVisual data={l} selesai={selesai} tandai={tandai} />;
+    case 'bedah': return <LangkahBedah data={l} selesai={selesai} tandai={tandai} />;
   }
 }
 

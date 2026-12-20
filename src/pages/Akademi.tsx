@@ -7,7 +7,7 @@ import { JENIS_SOAL, bacaSkorUji } from '../lib/uji';
 import { KURSUS, pelajaranKursus, type Kursus, type Pelajaran } from '../../shared/akademi/index.ts';
 import type { Progres } from '../../shared/progres.ts';
 import { JudulHalaman, bertahap, cx, muncul, pegas } from '../components/ui';
-import { AvatarPemeran, PEMERAN } from '../akademi/umum';
+import { AvatarPemeran, KonteksPemeran, PEMERAN } from '../akademi/umum';
 
 export const statusPelajaran = (p: Progres, l: Pelajaran) => {
   const x = p.akademi[l.id];
@@ -46,7 +46,7 @@ function KartuKursus({ k, progres }: { k: Kursus; progres: Progres }) {
           <p className="mt-1 text-[15px] font-semibold text-aksen-200">{k.sub}</p>
           <p className="mt-4 text-[15px] leading-relaxed text-stone-300">{k.deskripsi}</p>
           <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-stone-200">
-            {[`${semua.filter((l) => !l.uji).length} pelajaran`, `${semua.filter((l) => l.uji).length} uji bab`, `${k.bab.length} bab`, `±${Math.round(menit / 60)} jam`, `${semua.reduce((s, l) => s + l.langkah.filter((x) => x.jenis === 'latihan').length, 0)} latihan kode`, `${semua.reduce((s, l) => s + l.langkah.filter((x) => x.jenis === 'walkthrough').length, 0)} walkthrough`].map((t) => <span key={t} className="rounded-full border border-white/20 px-2.5 py-0.5">{t}</span>)}
+            {[`${semua.filter((l) => !l.uji).length} pelajaran`, `${semua.filter((l) => l.uji).length} uji bab`, `${k.bab.length} bab`, `±${Math.round(menit / 60)} jam`, ...[['latihan', 'latihan kode'], ['walkthrough', 'walkthrough'], ['visual', 'visual interaktif'], ['bedah', 'bedah kode']].map(([j, n]) => [semua.reduce((s, l) => s + l.langkah.filter((x) => x.jenis === j).length, 0), n] as const).filter(([c]) => c > 0).map(([c, n]) => `${c} ${n}`)].map((t) => <span key={t} className="rounded-full border border-white/20 px-2.5 py-0.5">{t}</span>)}
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-5">
             <Link to={`/akademi/${lanjut.id}`}>
@@ -65,8 +65,8 @@ function KartuKursus({ k, progres }: { k: Kursus; progres: Progres }) {
       <motion.div variants={muncul} className="mt-5 grid grid-cols-1 gap-3 min-[480px]:grid-cols-3">
         {(['ratna', 'dika', 'kamu'] as const).map((s) => (
           <div key={s} className="flex min-w-0 items-center gap-3 rounded-2xl bg-permukaan p-3 shadow-lembut ring-1 ring-stone-200/70 min-[480px]:flex-col min-[480px]:text-center lg:flex-row lg:text-left">
-            <AvatarPemeran siapa={s} className="size-12 sm:size-14" />
-            <div className="min-w-0"><div className="truncate text-sm font-bold text-stone-800">{PEMERAN[s].nama}</div><div className="text-xs text-stone-500">{PEMERAN[s].peran}</div></div>
+            <KonteksPemeran.Provider value={k.pemeran}><AvatarPemeran siapa={s} className="size-12 sm:size-14" /></KonteksPemeran.Provider>
+            <div className="min-w-0"><div className="truncate text-sm font-bold text-stone-800">{k.pemeran[s]?.nama ?? PEMERAN[s].nama}</div><div className="text-xs text-stone-500">{k.pemeran[s]?.peran ?? PEMERAN[s].peran}</div></div>
           </div>
         ))}
       </motion.div>

@@ -1,5 +1,5 @@
 /** Bagian bersama Akademi: teks kaya, blok kode bersorot, avatar pemeran, kontrol putar, tabel binding. */
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, SkipForward } from 'lucide-react';
 import { parseTurtle } from '../../shared/rdf/turtle.ts';
@@ -21,6 +21,18 @@ export function TeksAkademi({ teks, className }: { teks: string; className?: str
       {paragraf.map((p, i) => {
         const baris = p.split('\n');
         if (baris.every((b) => /^\s*[-•]\s/.test(b))) return <ul key={i} className="ml-1 space-y-1.5">{baris.map((b, k) => <li key={k} className="flex gap-2"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-aksen-500" /><span><Sebaris teks={b.replace(/^\s*[-•]\s/, '')} /></span></li>)}</ul>;
+        if (baris.length > 1 && baris.every((b) => /^\s*\|/.test(b))) {
+          const isi = baris.filter((b) => !/^\s*\|[\s:|-]+\|\s*$/.test(b)).map((b) => b.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim()));
+          const [kepala, ...badan] = isi;
+          return (
+            <div key={i} className="overflow-x-auto rounded-2xl ring-1 ring-stone-200/80">
+              <table className="w-full text-left text-[13.5px]">
+                <thead className="bg-stone-100/80"><tr>{kepala.map((c, k) => <th key={k} className="px-3 py-2 font-bold text-stone-700"><Sebaris teks={c} /></th>)}</tr></thead>
+                <tbody>{badan.map((r, k) => <tr key={k} className="border-t border-stone-100 bg-permukaan">{r.map((c, j) => <td key={j} className="px-3 py-2 align-top text-stone-600"><Sebaris teks={c} /></td>)}</tr>)}</tbody>
+              </table>
+            </div>
+          );
+        }
         if (baris.every((b) => /^\s*\d+\.\s/.test(b))) return <ol key={i} className="ml-1 space-y-1.5">{baris.map((b, k) => <li key={k} className="flex gap-2"><span className="grid size-5 shrink-0 place-items-center rounded-md bg-aksen-100 text-[11px] font-bold text-aksen-700">{k + 1}</span><span><Sebaris teks={b.replace(/^\s*\d+\.\s/, '')} /></span></li>)}</ol>;
         return <p key={i}><Sebaris teks={p.replace(/\n/g, ' ')} /></p>;
       })}
@@ -44,8 +56,25 @@ export function warnai(baris: string): ReactNode[] {
   return out;
 }
 
-export function KodeSorot({ kode, aktif = [], redup = [], className, nomor = true }: { kode: string; aktif?: number[]; redup?: number[]; className?: string; nomor?: boolean }) {
+/* ---------- pewarnaan sintaks ringan (Python) ---------- */
+const POLA_PY = /("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(#[^\n]*)|(\b(?:def|class|return|if|elif|else|for|in|while|import|from|as|with|not|and|or|is|None|True|False|lambda|yield|try|except|raise|pass|continue|break|self|super)\b)|(@\w+)|(\b[A-Za-z_]\w*(?=\())|(\b\d+(?:\.\d+)?(?:e-?\d+)?\b)/g;
+export function warnaiPython(baris: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  let akhir = 0, k = 0;
+  for (const m of baris.matchAll(POLA_PY)) {
+    if (m.index! > akhir) out.push(baris.slice(akhir, m.index));
+    const [teks, str, kom, kata, dekor, fungsi, angka] = m;
+    const kelas = str ? 'text-[#a7d98a]' : kom ? 'italic text-[#7b8394]' : kata ? 'font-semibold text-[var(--a-300)]' : dekor ? 'text-[#ffd08a]' : fungsi ? 'text-[#7cc7ff]' : angka ? 'text-[#f7c873]' : '';
+    out.push(<span key={k++} className={kelas}>{teks}</span>);
+    akhir = m.index! + teks.length;
+  }
+  if (akhir < baris.length) out.push(baris.slice(akhir));
+  return out;
+}
+
+export function KodeSorot({ kode, aktif = [], redup = [], className, nomor = true, bahasa }: { kode: string; aktif?: number[]; redup?: number[]; className?: string; nomor?: boolean; bahasa?: 'python' | 'turtle' | 'sparql' | 'teks' }) {
   const baris = kode.replace(/\n$/, '').split('\n');
+  const warna = bahasa === 'python' ? warnaiPython : bahasa === 'teks' ? (b: string) => [b] : warnai;
   return (
     <div className={cx('permukaan-gelap gulir-gelap overflow-auto rounded-[20px] bg-arang-900 py-3 font-mono text-[13.5px] leading-[1.75] text-[#eef0f4] shadow-melayang ring-1 ring-arang-800', className)}>
       {baris.map((b, i) => {
@@ -54,7 +83,7 @@ export function KodeSorot({ kode, aktif = [], redup = [], className, nomor = tru
           <div key={i} className={cx('relative flex pr-4 transition-opacity duration-300', redup.includes(i + 1) && 'opacity-35')}>
             {on && <motion.span layoutId="baris-aktif" transition={pegas} className="absolute inset-0 border-l-[3px] border-aksen-400 bg-[color-mix(in_oklab,var(--a-400)_20%,transparent)]" />}
             {nomor && <span className={cx('relative w-10 shrink-0 select-none pr-3 text-right', on ? 'text-aksen-300' : 'text-[#5b6372]')}>{i + 1}</span>}
-            <span className="relative whitespace-pre-wrap break-words pl-1">{b ? warnai(b) : ' '}</span>
+            <span className="relative whitespace-pre-wrap break-words pl-1">{b ? warna(b) : ' '}</span>
           </div>
         );
       })}
@@ -70,9 +99,19 @@ export const PEMERAN: Record<Pemeran, { nama: string; peran: string; emoji: stri
   narator: { nama: '', peran: '', emoji: '📖', warna: 'bg-stone-100 ring-stone-300' },
 };
 
+type DataPemeran = { nama: string; peran: string; emoji: string };
+/** Label kartu langkah materi (per kursus). */
+export const KonteksLabel = createContext('Catatan Bu Ratna');
+/** Kursus dapat mengganti nama/peran pemeran (gambar tetap sama). */
+export const KonteksPemeran = createContext<Partial<Record<Pemeran, DataPemeran>>>({});
+export function usePemeran(siapa: Pemeran) {
+  const ganti = useContext(KonteksPemeran);
+  return { ...PEMERAN[siapa], ...ganti[siapa] };
+}
+
 /** Avatar 3D pemeran (grafis Canva di /img/pemeran). */
 export function AvatarPemeran({ siapa, className }: { siapa: Pemeran; className?: string }) {
-  const p = PEMERAN[siapa];
+  const p = usePemeran(siapa);
   return (
     <span className={cx('relative block shrink-0 overflow-hidden rounded-2xl bg-stone-100 ring-2 ring-offset-2 ring-offset-[var(--permukaan)]', p.warna, className)} title={p.nama ? `${p.nama} — ${p.peran}` : undefined}>
       <img src={`/img/pemeran/${siapa}.webp`} alt={p.nama || 'Narator'} width={96} height={96} loading="lazy" decoding="async" className="size-full object-cover" draggable={false} />
@@ -81,7 +120,7 @@ export function AvatarPemeran({ siapa, className }: { siapa: Pemeran; className?
 }
 
 export function Gelembung({ siapa, teks, baru }: { siapa: Pemeran; teks: string; baru?: boolean }) {
-  const p = PEMERAN[siapa];
+  const p = usePemeran(siapa);
   if (siapa === 'narator') return (
     <motion.div initial={baru ? { opacity: 0, y: 10 } : false} animate={{ opacity: 1, y: 0 }} transition={pegas} className="rounded-2xl border border-dashed border-stone-300 bg-stone-50/60 px-4 py-3 text-[14.5px] italic text-stone-600">
       <TeksAkademi teks={teks} />

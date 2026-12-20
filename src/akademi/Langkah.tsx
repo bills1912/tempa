@@ -1,12 +1,12 @@
 /** Komponen langkah pelajaran: cerita berjalan, materi, rakit triple, kuis, isi celah, jelajah graf. */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, BookMarked, Check, Footprints, Lightbulb, MousePointerClick, RotateCcw, Sparkles, TriangleAlert, X } from 'lucide-react';
 import type { Langkah, Panggung as DataPanggung } from '../../shared/akademi/tipe.ts';
 import { kunciTriple, tampilTerm } from '../../shared/rdf/model.ts';
 import { cx } from '../components/ui';
 import { GrafRDF } from './Graf';
-import { Gelembung, KodeSorot, KotakGalat, TeksAkademi, useTurtle, warnai } from './umum';
+import { Gelembung, KodeSorot, KonteksLabel, KotakGalat, TeksAkademi, useTurtle, warnai, warnaiPython } from './umum';
 
 export type PropsLangkah<J extends Langkah['jenis']> = { data: Extract<Langkah, { jenis: J }>; selesai: boolean; tandai: () => void; /** dipanggil saat jawaban salah (dipakai skor Uji Bab) */ salah?: () => void };
 
@@ -110,11 +110,12 @@ export function TabelSederhana({ kolom, baris, sorot }: { kolom: string[]; baris
 
 /* ============================== MATERI ============================== */
 export function LangkahMateri({ data, selesai, tandai }: PropsLangkah<'materi'>) {
+  const label = useContext(KonteksLabel);
   useEffect(() => { if (!selesai) tandai(); }, [selesai, tandai]);
   const isi = (
     <div className="kartu relative overflow-hidden p-6 sm:p-7">
       <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-aksen-400 to-aksen-600" />
-      <JudulLangkah ikon={<Lightbulb className="size-4" />} label="Catatan Bu Ratna" judul={data.judul} />
+      <JudulLangkah ikon={<Lightbulb className="size-4" />} label={label} judul={data.judul} />
       <TeksAkademi teks={data.isi} className="text-[15.5px] text-stone-700" />
       {data.poin && (
         <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
@@ -125,7 +126,17 @@ export function LangkahMateri({ data, selesai, tandai }: PropsLangkah<'materi'>)
           ))}
         </div>
       )}
-      {data.kode && <div className="mt-5"><KodeSorot kode={data.kode.teks} /></div>}
+      {data.rumus && (
+        <div className="mt-5 space-y-2.5">
+          {data.rumus.map((r, i) => (
+            <div key={i} className="permukaan-gelap overflow-x-auto rounded-2xl bg-arang-900 px-5 py-4 ring-1 ring-arang-800">
+              <div className="whitespace-pre font-mono text-[15.5px] leading-relaxed text-[#eef0f4]">{r.r}</div>
+              <div className="mt-2 text-[13px] leading-relaxed text-stone-400"><TeksAkademi teks={r.arti} /></div>
+            </div>
+          ))}
+        </div>
+      )}
+      {data.kode && <div className="mt-5"><KodeSorot kode={data.kode.teks} bahasa={data.kode.bahasa} /></div>}
       {data.awas && (
         <div className="mt-5 flex gap-3 rounded-2xl bg-amber-50 p-4 text-[14px] text-amber-900 ring-1 ring-amber-200">
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" /><TeksAkademi teks={data.awas} />
@@ -291,7 +302,7 @@ export function LangkahCelah({ data, selesai, tandai, salah }: PropsLangkah<'cel
           <pre className="whitespace-pre-wrap">
             {bagian.map((b, i) => {
               const m = /^⟦(\d+)⟧$/.exec(b);
-              if (!m) return <span key={i}>{warnai(b)}</span>;
+              if (!m) return <span key={i}>{data.bahasa === 'python' ? warnaiPython(b) : warnai(b)}</span>;
               const k = Number(m[1]);
               const salah = status === 'salah' && isi[k] !== data.jawaban[k];
               return (

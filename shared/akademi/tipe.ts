@@ -26,12 +26,14 @@ export type CekTurtle = { pesan: string; /** regex yang wajib cocok pada kode (k
 
 export type Langkah =
   | { jenis: 'cerita'; judul?: string; dialog: Ucapan[]; panggung?: Panggung }
-  | { jenis: 'materi'; judul: string; isi: string; kode?: { bahasa: 'turtle' | 'sparql' | 'teks'; teks: string }; ttl?: string; poin?: string[]; awas?: string }
+  | { jenis: 'materi'; judul: string; isi: string; kode?: { bahasa: 'turtle' | 'sparql' | 'teks' | 'python'; teks: string }; ttl?: string; poin?: string[]; awas?: string; rumus?: { r: string; arti: string }[] }
   | { jenis: 'walkthrough'; judul: string; pengantar: string; bahasa: 'turtle'; kode: string; langkah: { baris: number[]; teks: string }[] }
   | { jenis: 'walkthrough'; judul: string; pengantar: string; bahasa: 'sparql'; data: string; kode: string; catatan?: string[]; inferensi?: boolean }
   | { jenis: 'rakit'; judul: string; instruksi: string; kalimat: string; subjek: string[]; predikat: string[]; objek: string[]; jawaban: [string, string, string]; penjelasan: string; ttl?: string }
   | { jenis: 'kuis'; pertanyaan: string; kode?: string; opsi: string[]; jawaban: number; penjelasan: string }
-  | { jenis: 'celah'; judul: string; instruksi: string; kode: string; pilihan: string[]; jawaban: string[]; penjelasan: string }
+  | { jenis: 'celah'; judul: string; instruksi: string; kode: string; pilihan: string[]; jawaban: string[]; penjelasan: string; bahasa?: 'python' }
+  | { jenis: 'visual'; judul: string; pengantar: string; komponen: KomponenVisual; tugas?: string[]; catatan?: string }
+  | { jenis: 'bedah'; judul: string; pengantar: string; sumber: string; kode: string; langkah: { baris: number[]; teks: string; tensor?: { nama: string; bentuk: string; arti?: string }[] }[] }
   | { jenis: 'jelajah'; judul: string; instruksi: string; ttl: string; mulai: string; tujuan: string; penjelasan: string }
   | {
       jenis: 'latihan'; judul: string; instruksi: string; mode: 'turtle'; awal: string; solusi: string;
@@ -44,6 +46,13 @@ export type Langkah =
       /** regex tambahan (pada kueri pengguna, tanpa komentar) agar konsep yang diajarkan benar-benar dipakai */
       wajib?: { re: string; pesan: string }[];
     };
+
+/** Komponen panggung interaktif untuk langkah `visual` (didaftarkan di src/akademi/visual/index.tsx). */
+export const KOMPONEN_VISUAL = [
+  'arsitektur', 'patch', 'atensi', 'tensor', 'kelaparan', 'deformable', 'grup',
+  'hungarian', 'iabce', 'kotak', 'heatmap', 'multitask', 'jarak', 'tiling',
+] as const;
+export type KomponenVisual = typeof KOMPONEN_VISUAL[number];
 
 export type Pelajaran = {
   id: string;
@@ -63,4 +72,6 @@ export type Kursus = {
   warna: string;
   bab: Bab[];
   pemeran: Partial<Record<Pemeran, { nama: string; peran: string; emoji: string }>>;
+  /** label kartu catatan di langkah materi, mis. 'Catatan Bu Ratna' */
+  labelCatatan?: string;
 };

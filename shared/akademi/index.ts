@@ -8,6 +8,11 @@ import RDF5 from './rdf-5.ts';
 import RDF6 from './rdf-6.ts';
 import RDF7 from './rdf-7.ts';
 import { UJI_BAB } from './uji.ts';
+import RD1 from './rfdetr-1.ts';
+import RD2 from './rfdetr-2.ts';
+import RD3 from './rfdetr-3.ts';
+import RD4 from './rfdetr-4.ts';
+import { UJI_RFDETR } from './rfdetr-uji.ts';
 
 export type { Kursus, Pelajaran, Langkah, Bab, Pemeran, Ucapan } from './tipe.ts';
 
@@ -43,6 +48,32 @@ export const KURSUS: Kursus[] = [
 
 // Setiap bab ditutup satu Uji Bab (≥10 soal) untuk mematangkan konsep.
 KURSUS[0].bab.forEach((b, i) => { if (UJI_BAB[i]) b.pelajaran.push(UJI_BAB[i]); });
+
+const [D01, D02, D03, D04] = RD1;
+const [D05, D06, D07] = RD2;
+const [D08, D09, D10, D11] = RD3;
+const [D12, D13, D14, D15] = RD4;
+
+KURSUS.push({
+  id: 'rfdetr-sawit',
+  judul: 'Membedah RF-DETR: Deteksi Sawit dari Citra Satelit',
+  sub: 'Dari piksel ke kotak, loss, sampai model multi-task',
+  deskripsi: 'Bedah RF-DETR Large dari dalam: patch embedding DINOv2, windowed attention, query two-stage, deformable decoder, Group DETR, Hungarian matching, IA-BCE, NWD, dan center-heatmap. Lalu modifikasi dari Colab tanpa mengedit package menjadi crown detector sawit dan satu model multi-task untuk kedewasaan, kesehatan, jarak tanam, dan proksi panen.',
+  warna: 'from-emerald-500 to-aksen-600',
+  labelCatatan: 'Catatan Bu Ratna',
+  pemeran: {
+    ratna: { nama: 'Bu Ratna', peran: 'Kepala Lab GeoAI', emoji: '👩🏽‍🏫' },
+    dika: { nama: 'Dika', peran: 'ML engineer', emoji: '🧑🏻‍💻' },
+    kamu: { nama: 'Kamu', peran: 'Analis citra satelit', emoji: '🙂' },
+  },
+  bab: [
+    { judul: 'Gambaran besar', sub: 'Set prediction, peta arsitektur', pelajaran: [D01, UJI_RFDETR[0]] },
+    { judul: 'Backbone: piksel menjadi token', sub: 'Patch embedding, windowed attention, projector', pelajaran: [D02, D03, D04, UJI_RFDETR[1]] },
+    { judul: 'Query dan decoder', sub: 'Two-stage, deformable attention, Group DETR', pelajaran: [D05, D06, D07, UJI_RFDETR[2]] },
+    { judul: 'Training: matching dan loss', sub: 'Hungarian, IA-BCE, GIoU vs NWD, weight_dict', pelajaran: [D08, D09, D10, D11, UJI_RFDETR[3]] },
+    { judul: 'Sawit: Stage 1, Stage 2, dan inferensi', sub: 'Geometri data, heatmap, multi-task, jarak tanam, patch dari Colab', pelajaran: [D12, D13, D14, D15, UJI_RFDETR[4]] },
+  ],
+});
 
 export type InfoPelajaran = { kursus: Kursus; bab: number; urut: number; pelajaran: Pelajaran; sebelum?: Pelajaran; sesudah?: Pelajaran };
 
