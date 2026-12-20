@@ -243,8 +243,8 @@ export function jalankan(data: Uint8ClampedArray, K: number): Hasil {
     const tekan = Q.map((a) => Q.map((b) => (a.id !== b.id && b.skor > a.skor && (iou(a.kotak, b.kotak) > 0.25 || Math.hypot(a.kotak.cx - b.kotak.cx, a.kotak.cy - b.kotak.cy) < 0.5 * Math.max(a.kotak.w, b.kotak.w)) ? 1 : 0)));
     const sampel: Sampel[][] = [];
     const baru = Q.map((q, qi) => {
-      const k = q.kotak;
-      const titik = ARAH.flatMap(([dx, dy]) => [1, 2].map((d) => ({ x: k.cx + (dx * d * k.w) / 4, y: k.cy + (dy * d * k.h) / 4 })));
+      const k = q.kotak, ref = topk[qi].kotak;
+      const titik = ARAH.flatMap(([dx, dy]) => [1, 2].map((d) => ({ x: k.cx + (dx * d * ref.w) / 4, y: k.cy + (dy * d * ref.h) / 4 })));
       const nilai = titik.map((t) => bilinear(exg, t.x, t.y));
       const e = nilai.map((v) => Math.exp(6 * v));
       const jml = e.reduce((a, b) => a + b, 0);

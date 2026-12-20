@@ -70,8 +70,8 @@ export const KOLOM: InfoKolom[] = [
   {
     id: 'dec', judul: 'Decoder × 4', sub: 'self-attn + deformable', mini: '4×K×D', asli: '4×B×Q·G×256',
     berkas: 'models/transformer.py · ops/modules/ms_deform_attn.py', fungsi: 'TransformerDecoderLayer, MSDeformAttn',
-    kode: `tgt = tgt + self_attn(tgt)               # query saling bicara\nloc = ref_xy + off / n_points * ref_wh * 0.5\ntgt = tgt + deform_attn(tgt, loc, memory) # ambil fitur di titik\nbox = reparam(bbox_embed(tgt), ref)      # perbaiki kotak`,
-    teks: 'Empat layer: query yang menumpuk di pohon yang sama ditekan oleh self-attention, setiap query mengambil sampel di 8 titik sekitar kotaknya, lalu kotak digeser dan diubah ukurannya.',
+    kode: `tgt = tgt + self_attn(tgt)               # query saling bicara\nloc = ref_xy + off / n_points * ref_wh * 0.5\ntgt = tgt + deform_attn(tgt, loc, memory) # ambil fitur di titik\nbox = reparam(bbox_embed(tgt), ref)      # ref sama di 4 layer`,
+    teks: 'Empat layer: query yang menumpuk di pohon yang sama ditekan oleh self-attention, setiap query mengambil sampel di 8 titik yang offset-nya berasal dari embedding query, lalu bbox_embed memprediksi kotak relatif terhadap reference top-K yang TETAP (lite_refpoint_refine).',
   },
   {
     id: 'out', judul: 'Output', sub: 'PostProcess', mini: 'N×(skor, kotak)', asli: 'B×num_select',

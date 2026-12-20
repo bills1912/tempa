@@ -349,7 +349,7 @@ function DetailDekoder({ hasil, citra, ambang, kolom, indeks }: PropsDetail) {
   const kini = keadaan(lapis);
   const sebelum = keadaan(Math.max(0, lapis - 1));
   const qq = kini.find((x) => x.id === q)!;
-  const ref = sebelum.find((x) => x.id === q)!;
+  const ref = hasil.topk.find((x) => x.id === q)!;
   const sampel = lapis > 0 ? hasil.dekoder[lapis - 1].sampel[sebelum.findIndex((x) => x.id === q)] : [];
   const penekan = lapis > 0 ? hasil.dekoder[lapis - 1].tekan[sebelum.findIndex((x) => x.id === q)].map((v, j) => (v ? sebelum[j] : null)).filter(Boolean) : [];
   return (
@@ -367,14 +367,14 @@ function DetailDekoder({ hasil, citra, ambang, kolom, indeks }: PropsDetail) {
             <motion.rect animate={{ x: qq.kotak.cx - qq.kotak.w / 2, y: qq.kotak.cy - qq.kotak.h / 2, width: qq.kotak.w, height: qq.kotak.h }} transition={{ type: 'spring', stiffness: 140, damping: 20 }} fill="none" stroke="#fde047" strokeWidth={2.5} />
             {lapis > 0 && <motion.line x1={ref.kotak.cx} y1={ref.kotak.cy} animate={{ x2: qq.kotak.cx, y2: qq.kotak.cy }} stroke="#fde047" strokeWidth={2} />}
           </GambarKotak>
-          <p className="mt-2 text-[12px] text-stone-500">Putih putus-putus = reference box sebelum layer. Lingkaran = 8 titik sampel deformable (4 arah × 2 jarak; ukuran = bobot, hijau = di atas crown). Kuning = kotak sesudah layer. Garis ungu = query lain berskor lebih tinggi yang menekan query ini lewat self-attention.</p>
+          <p className="mt-2 text-[12px] text-stone-500">Putih putus-putus = reference box dari top-K, sama untuk keempat layer (lite_refpoint_refine). Lingkaran = 8 titik sampel deformable; offset-nya diprediksi dari embedding query sehingga ikut bergeser ke crown, sebarannya diskalakan ukuran reference (ukuran = bobot, hijau = di atas crown). Kuning = kotak yang diprediksi layer ini relatif terhadap reference. Garis ungu = query lain berskor lebih tinggi yang menekan query ini lewat self-attention.</p>
         </Kotak>
         <div className="space-y-3">
           <Kotak judul="Tiga langkah di setiap layer">
             {[
               ['Self-attention antar-query', penekan.length ? `Query ini bertumpuk dengan ${penekan.length} query lebih kuat → logit dikurangi.` : 'Tidak ada query lebih kuat yang menumpuk → tidak ditekan.'],
               ['Deformable cross-attention', `8 titik di p = ref_xy + Δ·ref_wh/(2·n_points); fitur diambil bilinear, dibobot softmax.`],
-              ['FFN + bbox_embed', 'Pusat digeser ke arah titik berbobot besar; ukuran disesuaikan dengan profil crown; skor diperbarui.'],
+              ['FFN + bbox_embed', 'Embedding query diperbarui; bbox_embed memprediksi delta terhadap reference yang sama, jadi kotak layer ini mendekati crown tanpa mengubah reference.'],
             ].map(([j, t], k) => (
               <motion.div key={j} initial={{ opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: lapis > 0 ? k * 0.35 : 0 }} className="mb-2 flex gap-2 text-[12.5px]">
                 <span className="grid size-5 shrink-0 place-items-center rounded-md bg-aksen-100 text-[11px] font-bold text-aksen-700">{k + 1}</span>

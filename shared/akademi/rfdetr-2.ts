@@ -69,8 +69,8 @@ Untuk sawit ada dua implikasi:
 
 const R06: Pelajaran = {
   id: 'rd-06',
-  judul: 'Decoder: deformable attention & perbaikan kotak',
-  ringkas: 'Setiap query hanya mengambil 32 titik sampel, dan kotak diperhalus di setiap layer.',
+  judul: 'Decoder: deformable attention & prediksi per layer',
+  ringkas: 'Setiap query hanya mengambil 32 titik sampel di sekitar reference box yang tetap, dan setiap layer memberi prediksi sendiri.',
   menit: 30,
   langkah: [
     {
@@ -81,7 +81,7 @@ const R06: Pelajaran = {
 2. **Deformable cross-attention** (16 head, 2 titik per head, 1 level). Daripada melihat 1.936 token, setiap head memprediksi **offset** dua titik di sekitar reference box, mengambil fitur di titik itu dengan interpolasi bilinear, lalu menjumlahkannya dengan bobot. Total hanya **32 titik per query**.
 3. **FFN** (256 → 2048 → 256).
 
-Setelah layer, head [[bbox_embed]] memprediksi delta kotak dan reference box diperbarui. Layer berikutnya mencari di sekitar kotak yang lebih tepat. Ini disebut **iterative box refinement**.
+Di Deformable DETR asli, reference box diperbarui setelah setiap layer (**iterative box refinement**). RF-DETR mematikannya: [[lite_refpoint_refine=True]], jadi reference box dari two-stage dipakai **apa adanya oleh keempat layer**, dan [[query_pos]] (hasil [[ref_point_head]]) cukup dihitung sekali. Yang berkembang dari layer ke layer adalah **embedding query**. Karena offset titik sampel diprediksi dari query, titik sampel makin mengarah ke crown walau reference-nya tetap. Kotak setiap layer = [[bbox_embed]](hs_l) direparameterisasi terhadap reference yang sama. Pilihan ini lebih murah dan stabil; ketelitian kotak dibebankan ke two-stage yang sudah memberi proposal bagus.
 
 Setiap layer juga menghasilkan prediksi sendiri ([[aux_outputs]]) yang ikut dihitung loss-nya. Keuntungannya, decoder bisa "dipotong" saat inferensi, dan ini yang dipakai NAS di paper RF-DETR.`,
       rumus: [
@@ -91,11 +91,11 @@ Setiap layer juga menghasilkan prediksi sendiri ([[aux_outputs]]) yang ikut dihi
     },
     {
       jenis: 'visual', judul: 'Satu query mendekati crown', komponen: 'deformable',
-      pengantar: 'Kotak hijau putus-putus = crown sebenarnya. Kotak tebal = reference box query. Lingkaran oranye = titik sampel deformable attention (ukuran = bobot). Putar untuk melihat kotak diperhalus dari proposal encoder sampai layer 4.',
+      pengantar: 'Kotak hijau putus-putus = crown sebenarnya. Kotak tebal = reference box query. Lingkaran oranye = titik sampel deformable attention (ukuran = bobot). Reference box (putih) tetap; putar untuk melihat titik sampel dan prediksi kotak tiap layer makin pas walau reference tidak bergeser.',
       tugas: [
-        'Tekan **Perhalus per layer**. Di layer mana kotak sudah hampir pas?',
+        'Tekan **Jalankan per layer**. Di layer mana prediksi kotak sudah hampir pas, padahal reference tidak bergerak?',
         'Naikkan **Head yang ditampilkan** ke 16. Ada berapa titik sampel?',
-        'Perhatikan titik sampel menyempit saat kotak makin kecil dan tepat.',
+        'Perhatikan titik sampel bergeser ke crown: itu kerja offset yang diprediksi dari embedding query.',
       ],
     },
     {
@@ -139,10 +139,10 @@ Biayanya ada di memori: decoder memproses Q × G query. Dengan Q = 900, menurunk
     },
     {
       jenis: 'visual', judul: 'Grup, matching, dan mask attention', komponen: 'grup',
-      pengantar: 'Kiri: setiap baris adalah satu grup query; huruf menunjukkan query yang dipasangkan ke pohon A, B, C. Kanan: mask self-attention decoder; hanya kotak berwarna yang boleh saling melihat.',
+      pengantar: 'Kiri: setiap baris adalah satu grup query; huruf menunjukkan query yang dipasangkan ke pohon A, B, C. Kanan: pola self-attention decoder; hanya kotak berwarna yang saling melihat. Di kode, ini bukan mask: 13 grup dipindah ke dimensi batch ([[13×300×256]]) sehingga attention otomatis terpisah per grup.',
       tugas: ['Geser group_detr dari 1 ke 13 dan amati jumlah query positif.', 'Ganti ke mode **Inferensi**. Berapa grup yang tersisa?'],
     },
-    kuis('Kenapa query dari grup berbeda tidak boleh saling melihat di self-attention?', ['Untuk menghemat memori saja', 'Supaya setiap grup berperilaku seperti detektor independen; kalau saling melihat, grup bisa "berbagi" pohon dan pola anti-duplikat rusak', 'Karena jumlah head tidak cukup', 'Karena grup memakai bobot berbeda'], 1, 'Masking menjaga agar setiap grup belajar mendeteksi semua pohon sendiri. Saat inferensi kita hanya memakai satu grup, jadi grup itu harus mandiri.'),
+    kuis('Kenapa query dari grup berbeda tidak boleh saling melihat di self-attention?', ['Untuk menghemat memori saja', 'Supaya setiap grup berperilaku seperti detektor independen; kalau saling melihat, grup bisa "berbagi" pohon dan pola anti-duplikat rusak', 'Karena jumlah head tidak cukup', 'Karena grup memakai bobot berbeda'], 1, 'Pemisahan grup (lewat reshape ke dimensi batch) menjaga agar setiap grup belajar mendeteksi semua pohon sendiri. Saat inferensi kita hanya memakai satu grup, jadi grup itu harus mandiri.'),
   ],
 };
 

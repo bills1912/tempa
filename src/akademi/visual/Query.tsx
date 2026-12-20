@@ -74,12 +74,13 @@ export function Deformable() {
     { cx: tx + 1.5, cy: ty - 1, w: tw * 1.03, h: tw * 1.01 },
     { cx: tx, cy: ty, w: tw, h: tw },
   ];
-  const ref = langkah[lapis];
+  const ref = langkah[0];
+  const pred = langkah[lapis];
   const titik = useMemo(() => {
     const r = acak(17 + lapis);
     return Array.from({ length: head }, (_, h) => Array.from({ length: 2 }, () => {
       const sudut = (h / head) * Math.PI * 2 + r() * 0.8;
-      const jauh = (0.25 + r() * 0.55) * (1 - lapis * 0.12);
+      const jauh = (0.25 + r() * 0.55) * (1 - lapis * 0.15);
       return { dx: Math.cos(sudut) * jauh, dy: Math.sin(sudut) * jauh, w: 0.3 + r() * 0.7 };
     })).flat();
   }, [lapis, head]);
@@ -93,7 +94,7 @@ export function Deformable() {
               {Array.from({ length: 23 }, (_, i) => <g key={i}><line x1={i * 16} y1={0} x2={i * 16} y2={layar} stroke="white" strokeOpacity={0.1} /><line x1={0} y1={i * 16} x2={layar} y2={i * 16} stroke="white" strokeOpacity={0.1} /></g>)}
               <rect x={tx - tw / 2} y={ty - tw / 2} width={tw} height={tw} fill="none" stroke="#4ade80" strokeWidth={1.5} strokeDasharray="4 3" />
               {titik.map((t, i) => {
-                const px = ref.cx + t.dx * ref.w, py = ref.cy + t.dy * ref.h;
+                const px = pred.cx + t.dx * ref.w, py = pred.cy + t.dy * ref.h;
                 return (
                   <g key={i}>
                     <motion.line animate={{ x1: ref.cx, y1: ref.cy, x2: px, y2: py }} stroke="#fdba74" strokeOpacity={0.55} strokeWidth={1} />
@@ -101,8 +102,10 @@ export function Deformable() {
                   </g>
                 );
               })}
-              <motion.rect animate={{ x: ref.cx - ref.w / 2, y: ref.cy - ref.h / 2, width: ref.w, height: ref.h }} transition={{ type: 'spring', stiffness: 120, damping: 18 }} fill="none" stroke="var(--a-300)" strokeWidth={2.2} />
-              <motion.circle animate={{ cx: ref.cx, cy: ref.cy }} r={4} fill="#fde047" />
+              <rect x={ref.cx - ref.w / 2} y={ref.cy - ref.h / 2} width={ref.w} height={ref.h} fill="none" stroke="white" strokeWidth={1.6} strokeDasharray="5 4" />
+              <circle cx={ref.cx} cy={ref.cy} r={3.5} fill="white" />
+              {lapis > 0 && <motion.rect animate={{ x: pred.cx - pred.w / 2, y: pred.cy - pred.h / 2, width: pred.w, height: pred.h }} transition={{ type: 'spring', stiffness: 120, damping: 18 }} fill="none" stroke="var(--a-300)" strokeWidth={2.2} />}
+              <motion.circle animate={{ cx: pred.cx, cy: pred.cy }} r={4} fill="#fde047" />
             </svg>
           </div>
         </div>
@@ -115,10 +118,10 @@ export function Deformable() {
         </div>
       }
       panel={<>
-        <TombolPutar putar={putar} setPutar={setPutar} ulang={() => setLapis(0)} label="Perhalus per layer" />
+        <TombolPutar putar={putar} setPutar={setPutar} ulang={() => setLapis(0)} label="Jalankan per layer" />
         <Geser label="Head yang ditampilkan" nilai={head} min={1} max={16} ubah={setHead} />
         <Kartu judul="Satu query, satu layer">
-          <p className="text-[13px] leading-relaxed text-stone-600">Kotak tebal = <b>reference box</b> query (titik kuning = pusatnya). Setiap head memprediksi offset untuk <b>2 titik sampel</b> (lingkaran), dalam satuan ukuran reference box. Fitur di titik itu diambil dengan interpolasi bilinear, lalu dijumlah dengan bobot (ukuran lingkaran). Setelah layer, <code className="kode-inline">bbox_embed</code> menggeser kotak; layer berikut mencari di sekitar kotak baru.</p>
+          <p className="text-[13px] leading-relaxed text-stone-600">Putih putus-putus = <b>reference box</b> dari two-stage. Di RF-DETR (<code className="kode-inline">lite_refpoint_refine=True</code>) kotak ini <b>tidak berubah</b> di keempat layer. Yang berubah adalah embedding query: offset yang diprediksinya untuk <b>2 titik sampel</b> per head (lingkaran, dalam satuan ukuran reference) makin mengarah ke crown, dan <code className="kode-inline">bbox_embed</code> setiap layer memprediksi delta terhadap reference yang sama (kotak berwarna).</p>
         </Kartu>
         <div className="grid grid-cols-2 gap-2">
           <Angka label="Titik / query" nilai="32" kecil="16 head × 2 titik × 1 level" warna="aksen" />

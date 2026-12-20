@@ -13,6 +13,7 @@ import { D, KANAL, KANAL_PROYEKTOR, N, T, TAP, jalankan, type Hasil } from './me
 import { GambarKotak, Peta, type Skema } from './Peta';
 
 const Detail = lazy(() => import('./Detail'));
+const ArsitekturModel = lazy(() => import('./ArsitekturModel'));
 
 const PRESET = [
   { nama: 'Kebun dewasa', benih: 12, o: {} },
@@ -70,6 +71,22 @@ export function useHasil(citra: Citra | null, K: number) {
 }
 
 export default function Explainer({ ringkas = false }: { ringkas?: boolean }) {
+  const [mode, setMode] = useState<'lapisan' | 'arsitektur'>('lapisan');
+  return (
+    <div className="space-y-3">
+      <div className="inline-flex rounded-2xl bg-stone-100 p-1 ring-1 ring-stone-200/80">
+        {([['lapisan', 'Aliran data per lapisan'], ['arsitektur', 'Arsitektur model (modul & kode)']] as const).map(([id, label]) => (
+          <button key={id} onClick={() => setMode(id)} className={cx('h-9 rounded-xl px-4 text-[13px] font-bold transition-colors', mode === id ? 'bg-permukaan text-aksen-700 shadow-sm ring-1 ring-stone-200' : 'text-stone-500 hover:text-stone-800')}>{label}</button>
+        ))}
+      </div>
+      {mode === 'lapisan' ? <ExplainerLapisan ringkas={ringkas} /> : (
+        <Suspense fallback={<div className="grid h-64 place-items-center text-sm text-stone-400">Memuat arsitektur…</div>}><ArsitekturModel /></Suspense>
+      )}
+    </div>
+  );
+}
+
+function ExplainerLapisan({ ringkas = false }: { ringkas?: boolean }) {
   const [preset, setPreset] = useState(0);
   const [citra, setCitra] = useState<Citra | null>(null);
   const [K, setK] = useState(70);
@@ -105,19 +122,32 @@ export default function Explainer({ ringkas = false }: { ringkas?: boolean }) {
   };
 
   const garis: ReactNode[] = [];
+  const titik: ReactNode[] = [];
   for (let k = 1; k < POSISI.length; k++) {
     const kiri = POSISI[k - 1], kanan = POSISI[k];
     const terang = aktifKolom === k || (hover && (hover.k === k || hover.k === k - 1));
+    const jalan = tampil(k);
     kiri.forEach((a, ia) => kanan.forEach((b, ib) => {
       const fokus = hover && ((hover.k === k && hover.i === ib) || (hover.k === k - 1 && hover.i === ia));
+      const x1 = a.x + a.s, y1 = a.y + a.s / 2, x2 = b.x, y2 = b.y + b.s / 2;
       garis.push(
-        <line key={`${k}-${ia}-${ib}`} x1={a.x + a.s} y1={a.y + a.s / 2} x2={b.x} y2={b.y + b.s / 2}
-          stroke={fokus ? 'var(--a-500)' : terang ? 'var(--a-300)' : '#d6d3d1'} strokeOpacity={fokus ? 0.9 : terang ? 0.55 : tampil(k) ? 0.35 : 0.12} strokeWidth={fokus ? 1.4 : 0.7}
+        <line key={`${k}-${ia}-${ib}`} x1={x1} y1={y1} x2={x2} y2={y2}
+          stroke={fokus ? 'var(--a-500)' : terang ? 'var(--a-300)' : '#d6d3d1'} strokeOpacity={fokus ? 0.9 : terang ? 0.55 : jalan ? 0.35 : 0.12} strokeWidth={fokus ? 1.4 : 0.7}
           strokeDasharray={aktifKolom === k ? '4 5' : undefined} className={aktifKolom === k ? 'garis-alir' : undefined} />,
       );
+      if (!jalan) return;
+      const cepatGaris = aktifKolom === k || fokus;
+      const dur = (cepatGaris ? 1.1 : 2.4) / cepat;
+      const n = cepatGaris ? 2 : 1;
+      for (let j = 0; j < n; j++) {
+        titik.push(
+          <circle key={`t${k}-${ia}-${ib}-${j}`} r={cepatGaris ? 2.8 : 2} fill="var(--a-500)" opacity={cepatGaris ? 0.95 : 0.55}>
+            <animateMotion dur={`${dur}s`} repeatCount="indefinite" begin={`${-((ia * 7 + ib * 3) % 10) / 10 * dur - (j / n) * dur}s`} path={`M${x1},${y1} L${x2},${y2}`} />
+          </circle>,
+        );
+      }
     }));
   }
-  const partikel = aktifKolom > 0 ? POSISI[aktifKolom - 1].slice(0, 4).flatMap((a, ia) => POSISI[aktifKolom].slice(0, 3).map((b, ib) => ({ a, b, kunci: `${aktifKolom}-${ia}-${ib}` }))) : [];
   const infoHover = hover ? KOLOM[hover.k] : null;
   const posHover = hover ? POSISI[hover.k][hover.i] : null;
 
@@ -149,9 +179,7 @@ export default function Explainer({ ringkas = false }: { ringkas?: boolean }) {
         <div className="relative" style={{ width: LEBAR, height: TINGGI }} onMouseLeave={() => setHover(null)}>
           <svg width={LEBAR} height={TINGGI} className="absolute inset-0">
             {garis}
-            {partikel.map(({ a, b, kunci }, i) => (
-              <motion.circle key={`${kunci}-${tahap}`} r={3} fill="var(--a-500)" initial={{ cx: a.x + a.s, cy: a.y + a.s / 2, opacity: 0 }} animate={{ cx: b.x, cy: b.y + b.s / 2, opacity: [0, 1, 1, 0] }} transition={{ duration: 1.1 / cepat, delay: (i % 4) * 0.08, ease: 'easeInOut' }} />
-            ))}
+            {titik}
           </svg>
           {KOLOM.map((info, k) => (
             <button key={info.id} onClick={() => setDetail({ k, i: 0 })} className="absolute text-center" style={{ left: POSISI[k][0].x + POSISI[k][0].s / 2 - 42, top: 6, width: 84 }}>
