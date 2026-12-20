@@ -10,16 +10,16 @@ def _():
     assert not catatan, "; ".join(f"baris {c['line']} {c['code']}: {c['msg']}" for c in catatan[:3])
 `;
 
-export const PY_PEMULA = modul({ id: 'py-fondasi', bahasa: 'python', level: 1, track: 'fondasi', judul: 'Fondasi Python & PEP 8', ringkas: 'Variabel, tipe data, koleksi, fungsi, dan penanganan error, ditulis rapi sesuai PEP 8 sejak hari pertama.' }, [
+export const PY_PEMULA = modul({ id: 'py-fondasi', bahasa: 'python', level: 1, track: 'fondasi', judul: 'Fondasi Python & PEP 8', ringkas: 'Variable, data type, koleksi, function, dan penanganan error, ditulis rapi sesuai PEP 8 sejak hari pertama.' }, [
   {
     id: 'mp-101-variabel', minutes: 12,
-    title: 'Variabel, tipe data & f-string',
-    kasus: 'Petugas lapangan mengirim data responden. Kamu menyiapkan fungsi kecil yang merangkum identitas responden dan mengelompokkan umur.',
+    title: 'Variable, data type & f-string',
+    kasus: 'Petugas lapangan mengirim data responden. Kamu menyiapkan function kecil yang merangkum identitas responden dan mengelompokkan umur.',
     brief: ['Tulis `ringkas_responden(nama, umur, kota)` yang mengembalikan teks persis: `"Budi (34 th) - Sibolga"`.', 'Tulis `kategori_umur(umur)`: `"anak"` bila < 15, `"produktif"` bila 15–64, `"lansia"` bila ≥ 65.'],
     hints: ['f-string: [[f"{nama} ({umur} th) - {kota}"]]', 'Gunakan [[if / elif / else]] dari batas terkecil.'],
     materi: [
-      { t: 'p', teks: 'Python bertipe **dinamis**: tipe melekat pada nilai, bukan pada nama variabel. Tipe dasar yang paling sering dipakai di data science: `int`, `float`, `str`, `bool`, dan `None`.' },
-      { t: 'kode', judul: 'Tipe dasar & f-string', kode: R`nama = "Rini"
+      { t: 'p', teks: 'Python ber-type **dinamis**: type melekat pada nilai, bukan pada nama variable. Type dasar yang paling sering dipakai di data science: `int`, `float`, `str`, `bool`, dan `None`.' },
+      { t: 'kode', judul: 'Type dasar & f-string', kode: R`nama = "Rini"
 umur = 28
 tinggi_cm = 156.5
 aktif = True
@@ -28,14 +28,14 @@ catatan = None
 print(type(umur), type(tinggi_cm))
 print(f"{nama} berumur {umur} tahun, tinggi {tinggi_cm:.1f} cm")
 print(f"{0.4567:.1%}")`, catatan: 'Format spec setelah titik dua: `.1f` = 1 desimal, `.1%` = persen, `,` = pemisah ribuan.' },
-      { t: 'pep8', aturan: ['nama_fungsi', 'konstanta', 'nama_dihindari'], teks: 'Nama variabel & fungsi memakai **snake_case** huruf kecil. Konstanta tingkat modul memakai HURUF_BESAR. Hindari nama satu huruf kecuali di rumus matematika (`x`, `y`, `X`).', buruk: R`NamaResponden = "Budi"
+      { t: 'pep8', aturan: ['nama_fungsi', 'konstanta', 'nama_dihindari'], teks: 'Nama variable & function memakai **snake_case** huruf kecil. Constant tingkat modul memakai HURUF_BESAR. Hindari nama satu huruf kecuali di rumus matematika (`x`, `y`, `X`).', buruk: R`NamaResponden = "Budi"
 def HitungUmur(TahunLahir): ...`, baik: R`nama_responden = "Budi"
 BATAS_LANSIA = 65
 
 
 def hitung_umur(tahun_lahir): ...` },
-      { t: 'tabel', kolom: ['Operasi', 'Contoh', 'Hasil'], baris: [['Pembagian', '`7 / 2`', '`3.5`'], ['Pembagian bulat', '`7 // 2`', '`3`'], ['Sisa bagi', '`7 % 2`', '`1`'], ['Pangkat', '`2 ** 10`', '`1024`']] },
-      { t: 'info', teks: 'Di setiap latihan, tes otomatis juga menjalankan **linter** (subset Ruff/pycodestyle): panjang baris ≤ 88, 2 baris kosong antar-fungsi, penamaan, import tak terpakai, dan lain-lain.' },
+      { t: 'tabel', kolom: ['Operasi', 'Contoh', 'Hasil'], baris: [['Pembagian', '`7 / 2`', '`3.5`'], ['Pembagian bulat', '`7 // 2`', '`3`'], ['Remainder', '`7 % 2`', '`1`'], ['Pangkat', '`2 ** 10`', '`1024`']] },
+      { t: 'info', teks: 'Di setiap latihan, test otomatis juga menjalankan **linter** (subset Ruff/pycodestyle): panjang baris ≤ 88, 2 baris kosong antar-fungsi, penamaan, import tak terpakai, dan lain-lain.' },
     ],
     starter: R`def ringkas_responden(nama, umur, kota):
     pass
@@ -136,12 +136,12 @@ def _():
   },
   {
     id: 'mp-103-fungsi', minutes: 18,
-    title: 'Fungsi yang rapi: docstring, type hints, default aman',
-    kasus: 'Tim membuat fungsi utilitas yang akan dipakai banyak notebook. Fungsi harus terdokumentasi, bertipe jelas, dan aman dipanggil berulang.',
-    brief: ['`rata_rata(nilai)` mengembalikan rata-rata, dan melempar `ValueError` bila list kosong. Wajib ada **docstring**.', '`tambah_catatan(teks, catatan=None)` menambahkan teks ke list catatan lalu mengembalikannya. Pemanggilan tanpa argumen kedua harus selalu memulai list **baru** (jebakan default mutable).'],
+    title: 'Function yang rapi: docstring, type hints, default aman',
+    kasus: 'Tim membuat function utilitas yang akan dipakai banyak notebook. Function harus terdokumentasi, ber-type jelas, dan aman dipanggil berulang.',
+    brief: ['`rata_rata(nilai)` mengembalikan rata-rata, dan melempar `ValueError` bila list kosong. Wajib ada **docstring**.', '`tambah_catatan(teks, catatan=None)` menambahkan teks ke list catatan lalu mengembalikannya. Pemanggilan tanpa argument kedua harus selalu memulai list **baru** (jebakan default mutable).'],
     hints: ['[[if not nilai: raise ValueError("nilai kosong")]]', 'Default [[None]], lalu [[if catatan is None: catatan = []]]'],
     materi: [
-      { t: 'p', teks: 'Fungsi yang baik melakukan **satu hal**, punya nama kata kerja, dokumentasi (docstring), dan type hints. Type hints tidak dipaksakan saat runtime, tetapi membantu editor, linter (mypy), dan pembaca.' },
+      { t: 'p', teks: 'Function yang baik melakukan **satu hal**, punya nama kata kerja, dokumentasi (docstring), dan type hints. Type hints tidak dipaksakan saat runtime, tetapi membantu editor, linter (mypy), dan pembaca.' },
       { t: 'kode', judul: 'Docstring gaya NumPy', kode: R`def normalisasi(nilai: list[float], minimum: float, maksimum: float) -> list[float]:
     """Skala nilai ke rentang 0-1.
 
@@ -157,15 +157,15 @@ def _():
     list[float]
     """
     rentang = maksimum - minimum
-    return [(v - minimum) / rentang for v in nilai]`, catatan: 'Format docstring NumPy/Google lazim di pustaka data science dan bisa dibaca Sphinx.' },
-      { t: 'pep8', aturan: ['default_mutable'], teks: '**Jangan pakai list/dict sebagai nilai default** (aturan B006). Default dievaluasi sekali saat fungsi didefinisikan, sehingga list yang sama dipakai bersama di setiap pemanggilan.', buruk: R`def tambah(x, data=[]):
+    return [(v - minimum) / rentang for v in nilai]`, catatan: 'Format docstring NumPy/Google lazim di library data science dan bisa dibaca Sphinx.' },
+      { t: 'pep8', aturan: ['default_mutable'], teks: '**Jangan pakai list/dict sebagai nilai default** (aturan B006). Default dievaluasi sekali saat function didefinisikan, sehingga list yang sama dipakai bersama di setiap pemanggilan.', buruk: R`def tambah(x, data=[]):
     data.append(x)
     return data`, baik: R`def tambah(x, data=None):
     if data is None:
         data = []
     data.append(x)
     return data` },
-      { t: 'poin', item: ['Bandingkan dengan `None` memakai `is` / `is not` (E711).', 'Lempar exception yang spesifik (`ValueError`, `TypeError`), jangan `return -1` sebagai kode error.', 'Fungsi tingkat atas dipisah **2 baris kosong** (E302).'] },
+      { t: 'poin', item: ['Bandingkan dengan `None` memakai `is` / `is not` (E711).', 'Lempar exception yang spesifik (`ValueError`, `TypeError`), jangan `return -1` sebagai kode error.', 'Function tingkat atas dipisah **2 baris kosong** (E302).'] },
     ],
     starter: R`def rata_rata(nilai):
     return sum(nilai) / len(nilai)
@@ -214,7 +214,7 @@ def _():
   },
   {
     id: 'mp-104-error', minutes: 15,
-    title: 'Kontrol alur & penanganan error',
+    title: 'Control flow & penanganan error',
     kasus: 'File hasil pencacahan berisi angka yang ditulis tangan: "1.250", "3,5", "-", atau kosong. Kamu mengubahnya jadi angka tanpa membuat program berhenti.',
     brief: ['`ke_angka(teks)` → float, atau `None` bila tidak bisa diubah. Tangani koma desimal ("3,5" → 3.5) dan spasi. Tangkap **`ValueError` saja**, jangan bare `except`.', '`bersihkan(daftar)` → list angka valid saja (abaikan yang `None`).'],
     hints: ['[[teks.strip().replace(",", ".")]]', '[[try: return float(x) except ValueError: return None]]', 'Hati-hati: [[0.0]] juga angka valid, saring dengan [[is not None]].'],
@@ -234,7 +234,7 @@ except:
     x = float(s)
 except ValueError:
     x = None` },
-      { t: 'info', teks: 'Di pandas, versi vektor dari fungsi ini adalah `pd.to_numeric(seri, errors="coerce")`, yang mengubah nilai gagal menjadi `NaN`. Kamu akan memakainya di level Dasar.' },
+      { t: 'info', teks: 'Di pandas, versi vektor dari function ini adalah `pd.to_numeric(seri, errors="coerce")`, yang mengubah nilai gagal menjadi `NaN`. Kamu akan memakainya di level Dasar.' },
     ],
     starter: R`def ke_angka(teks):
     try:

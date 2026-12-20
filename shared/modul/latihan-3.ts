@@ -11,10 +11,10 @@ export const TAMBAH_EDA: Pelajaran[] = [
     hints: ['[[df.duplicated().sum()]] dan [[df[kunci].duplicated(keep=False).sum()]]', '[[df.nunique() <= 1]] (nunique mengabaikan NaN)', '[[df.drop_duplicates(subset=kunci, keep="last")]]'],
     materi: [
       { t: 'p', teks: 'Masalah kualitas data yang paling sering ditemukan di data lapangan: entri ganda (petugas mengirim dua kali), ID ganda dengan isian berbeda, kolom yang semuanya sama (tidak informatif untuk model), dan kolom yang hampir selalu kosong.' },
-      { t: 'tabel', kolom: ['Argumen keep', 'Yang ditandai sebagai duplikat'], baris: [['`"first"` (bawaan)', 'semua kecuali kemunculan pertama'], ['`"last"`', 'semua kecuali kemunculan terakhir'], ['`False`', 'semua kemunculan']] },
+      { t: 'tabel', kolom: ['Argument keep', 'Yang ditandai sebagai duplikat'], baris: [['`"first"` (bawaan)', 'semua kecuali kemunculan pertama'], ['`"last"`', 'semua kecuali kemunculan terakhir'], ['`False`', 'semua kemunculan']] },
       { t: 'kode', judul: 'Investigasi kunci ganda', kode: R`ganda = df[df["id_ruta"].duplicated(keep=False)]
 ganda.sort_values("id_ruta").head(10)`, catatan: 'Selalu lihat contoh baris yang bermasalah sebelum memutuskan cara menghapusnya.' },
-      { t: 'pep8', aturan: ['return_konsisten', 'docstring'], teks: 'Fungsi yang mengembalikan dict laporan sebaiknya selalu mengembalikan bentuk yang sama (kunci lengkap), termasuk untuk DataFrame kosong, dan dijelaskan di docstring.', buruk: R`def laporan(df):
+      { t: 'pep8', aturan: ['return_konsisten', 'docstring'], teks: 'Function yang mengembalikan dict laporan sebaiknya selalu mengembalikan bentuk yang sama (kunci lengkap), termasuk untuk DataFrame kosong, dan dijelaskan di docstring.', buruk: R`def laporan(df):
     if df.empty:
         return
     return {"n_baris": len(df)}`, baik: R`def laporan(df):
@@ -87,9 +87,9 @@ def _():
     brief: ['`kelompok_umur(s)` → kategori `pd.cut` dengan batas `[0, 15, 25, 45, 65, inf)` (kiri tertutup) dan label `["0-14", "15-24", "25-44", "45-64", "65+"]`.', '`kuintil(s)` → kategori `pd.qcut` 5 kelompok berlabel `"Q1"`…`"Q5"`.', '`profil_kuintil(df)` → DataFrame per kuintil dari kolom `pengeluaran`, berisi `n`, `rata_umur` (1 desimal), `pct_listrik` (persen kolom boolean `listrik`, 1 desimal).'],
     hints: ['[[pd.cut(s, bins=[0, 15, 25, 45, 65, np.inf], right=False, labels=[...])]]', '[[pd.qcut(s, 5, labels=[f"Q{i}" for i in range(1, 6)])]]', 'groupby kategori: beri [[observed=True]].'],
     materi: [
-      { t: 'p', teks: '`pd.cut` membagi berdasarkan **batas nilai** yang kamu tentukan (kelompok umur baku, kelas NDVI). `pd.qcut` membagi berdasarkan **kuantil**, sehingga setiap kelompok berisi jumlah data yang kira-kira sama (kuintil pengeluaran, desil kesejahteraan).' },
+      { t: 'p', teks: '`pd.cut` membagi berdasarkan **batas nilai** yang kamu tentukan (kelompok umur baku, kelas NDVI). `pd.qcut` membagi berdasarkan **quantile**, sehingga setiap kelompok berisi jumlah data yang kira-kira sama (kuintil pengeluaran, desil kesejahteraan).' },
       { t: 'kode', judul: 'right=False → interval [a, b)', kode: R`pd.cut([14, 15, 64, 65], bins=[0, 15, 65, np.inf], right=False)` , catatan: 'Pada data umur, batas kiri tertutup lebih alami: umur 15 masuk kelompok 15–24, bukan 0–14.' },
-      { t: 'info', teks: 'Hasil `cut`/`qcut` bertipe `category`. Saat `groupby` atas kolom kategori, pandas bisa menampilkan kategori yang kosong; berikan `observed=True` agar perilakunya eksplisit dan tanpa peringatan.' },
+      { t: 'info', teks: 'Hasil `cut`/`qcut` ber-type `category`. Saat `groupby` atas kolom kategori, pandas bisa menampilkan kategori yang kosong; berikan `observed=True` agar perilakunya eksplisit dan tanpa warning.' },
     ],
     starter: R`import pandas as pd
 
@@ -163,13 +163,13 @@ def _():
   {
     id: 'mp-308-uji', minutes: 25, pkgs: ['pandas', 'scipy'],
     title: 'Uji statistik dalam EDA: Mann-Whitney & chi-kuadrat',
-    kasus: 'Korelasi saja belum cukup. Untuk setiap fitur numerik, uji apakah distribusinya berbeda antara pasien diabetes dan bukan; untuk fitur kategorik, uji asosiasinya dengan target.',
-    brief: ['`uji_numerik(df, fitur, target)` → DataFrame ber-index nama fitur dengan kolom `p` (p-value Mann-Whitney U dua sisi antara kelompok target 0 dan 1, NaN dibuang) dan `signifikan` (p < 0,05), diurutkan `p` naik.', '`cramers_v(x, y)` → Cramér\'s V antara dua Series kategorik dari statistik chi-kuadrat (tanpa koreksi Yates).'],
+    kasus: 'Correlation saja belum cukup. Untuk setiap feature numerik, uji apakah distribusinya berbeda antara pasien diabetes dan bukan; untuk feature kategorik, uji asosiasinya dengan target.',
+    brief: ['`uji_numerik(df, fitur, target)` → DataFrame ber-index nama feature dengan kolom `p` (p-value Mann-Whitney U dua sisi antara kelompok target 0 dan 1, NaN dibuang) dan `signifikan` (p < 0,05), diurutkan `p` naik.', '`cramers_v(x, y)` → Cramér\'s V antara dua Series kategorik dari statistik chi-kuadrat (tanpa koreksi Yates).'],
     hints: ['[[from scipy.stats import chi2_contingency, mannwhitneyu]]', '[[mannwhitneyu(a, b, alternative="two-sided").pvalue]]', 'V = √(χ² / (n · (min(r, k) − 1))) dengan [[chi2_contingency(tabel, correction=False)]]'],
     materi: [
       { t: 'p', teks: 'Uji statistik memberi ukuran apakah perbedaan yang terlihat di grafik kemungkinan nyata atau kebetulan. Untuk data survei yang miring, uji **non-parametrik** seperti Mann-Whitney U lebih aman daripada uji-t karena tidak mengasumsikan normalitas.' },
-      { t: 'tabel', kolom: ['Fitur vs target', 'Uji', 'Ukuran efek'], baris: [['numerik vs biner', 'Mann-Whitney U / uji-t', 'rank-biserial, Cohen\'s d'], ['numerik vs >2 kelompok', 'Kruskal-Wallis / ANOVA', 'eta²'], ['kategorik vs kategorik', 'chi-kuadrat', 'Cramér\'s V (0–1)'], ['numerik vs numerik', 'Spearman / Pearson', 'koefisien korelasi']] },
-      { t: 'info', teks: 'p-value kecil tidak berarti efeknya besar: dengan jutaan baris, perbedaan sepele pun signifikan. Laporkan selalu ukuran efek. Bila menguji banyak fitur sekaligus, pertimbangkan koreksi perbandingan berganda (Bonferroni / Benjamini-Hochberg).' },
+      { t: 'tabel', kolom: ['Feature vs target', 'Uji', 'Ukuran efek'], baris: [['numerik vs biner', 'Mann-Whitney U / uji-t', 'rank-biserial, Cohen\'s d'], ['numerik vs >2 kelompok', 'Kruskal-Wallis / ANOVA', 'eta²'], ['kategorik vs kategorik', 'chi-kuadrat', 'Cramér\'s V (0–1)'], ['numerik vs numerik', 'Spearman / Pearson', 'koefisien correlation']] },
+      { t: 'info', teks: 'p-value kecil tidak berarti efeknya besar: dengan jutaan baris, perbedaan sepele pun signifikan. Laporkan selalu ukuran efek. Bila menguji banyak feature sekaligus, pertimbangkan koreksi perbandingan berganda (Bonferroni / Benjamini-Hochberg).' },
     ],
     starter: R`import pandas as pd
 

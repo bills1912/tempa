@@ -30,15 +30,15 @@ df_diabetes.loc[_rng.choice(_n, 12, replace=False), "Glukosa"] = np.nan
 df_diabetes["Kota"] = _rng.choice(["Sibolga", "Medan", "Tarutung"], _n)
 `;
 
-export const PY_EDA = modul({ id: 'py-eda', bahasa: 'python', level: 3, track: 'data', judul: 'EDA dari data mentah', ringkas: 'Profil data, outlier capping, korelasi & redundansi fitur, transformasi skala, dan agregasi spasial, seperti alur kerja proyek nyata.' }, [
+export const PY_EDA = modul({ id: 'py-eda', bahasa: 'python', level: 3, track: 'data', judul: 'EDA dari data mentah', ringkas: 'Profil data, outlier capping, correlation & redundansi feature, transformasi skala, dan agregasi spasial, seperti alur kerja proyek nyata.' }, [
   {
     id: 'mp-301-profil', minutes: 22, pkgs: ['pandas'],
     title: 'Profil dataset dalam satu tabel',
-    kasus: 'Langkah pertama setiap proyek: memahami data. Buat fungsi profil yang bisa dipakai ulang di semua notebook, bukan `describe()` yang tersebar di banyak sel.',
+    kasus: 'Langkah pertama setiap proyek: memahami data. Buat function profil yang bisa dipakai ulang di semua notebook, bukan `describe()` yang tersebar di banyak sel.',
     brief: ['`profil_data(df)` → DataFrame ber-index nama kolom, dengan kolom: `tipe` (string dtype), `n_hilang`, `pct_hilang` (persen, 1 desimal), `n_unik`, `skew` (kemiringan untuk kolom numerik, NaN untuk non-numerik).', 'Urutkan menurut `pct_hilang` turun, lalu nama kolom naik.'],
     hints: ['[[df.isna().sum()]] dan [[df.isna().mean() * 100]]', '[[df.select_dtypes("number").skew()]] lalu [[.reindex(df.columns)]]', 'Urut dua kunci: [[.rename_axis("kolom").sort_values(["pct_hilang", "kolom"], ascending=[False, True])]]'],
     materi: [
-      { t: 'p', teks: 'EDA (*Exploratory Data Analysis*) menjawab: berapa banyak data, tipenya apa, mana yang hilang, bagaimana distribusinya, dan adakah keanehan. Jawaban ini menentukan semua keputusan pembersihan & pemodelan berikutnya.' },
+      { t: 'p', teks: 'EDA (*Exploratory Data Analysis*) menjawab: berapa banyak data, type-nya apa, mana yang hilang, bagaimana distribusinya, dan adakah keanehan. Jawaban ini menentukan semua keputusan pembersihan & pemodelan berikutnya.' },
       { t: 'kode', judul: 'Checklist EDA awal', kode: R`df.shape
 df.info()
 df.describe(include="all").T
@@ -90,17 +90,17 @@ def _():
   {
     id: 'mp-302-cap', minutes: 25, pkgs: ['pandas'],
     title: 'Outlier capping (winsorizing) per kolom',
-    kasus: 'Di notebook lama, capping dilakukan dengan `mask` atas seluruh DataFrame sekaligus, sehingga kolom yang tidak dimaksud ikut terkena. Tulis ulang dengan aman: batas dihitung dari data latih, lalu diterapkan ke latih & uji.',
-    brief: ['`batas_iqr(df, kolom, k=1.5)` → DataFrame ber-index nama kolom dengan kolom `bawah` dan `atas`.', '`cap(df, batas)` → salinan df di mana setiap kolom di `batas.index` di-*clip* ke [bawah, atas]. Kolom lain tidak berubah.', '`hitung_tercap(df, batas)` → Series jumlah nilai yang berada di luar batas, per kolom.'],
+    kasus: 'Di notebook lama, capping dilakukan dengan `mask` atas seluruh DataFrame sekaligus, sehingga kolom yang tidak dimaksud ikut terkena. Tulis ulang dengan aman: batas dihitung dari training data, lalu diterapkan ke latih & uji.',
+    brief: ['`batas_iqr(df, kolom, k=1.5)` → DataFrame ber-index nama kolom dengan kolom `bawah` dan `atas`.', '`cap(df, batas)` → copy df di mana setiap kolom di `batas.index` di-*clip* ke [bawah, atas]. Kolom lain tidak berubah.', '`hitung_tercap(df, batas)` → Series jumlah nilai yang berada di luar batas, per kolom.'],
     hints: ['[[q1, q3 = df[kolom].quantile(0.25), df[kolom].quantile(0.75)]]', '[[df[k].clip(lower=b, upper=a)]] untuk tiap baris di batas.', '[[((df[kol] < batas["bawah"]) | (df[kol] > batas["atas"])).sum()]]'],
     materi: [
-      { t: 'p', teks: '**Capping/winsorizing** mengganti nilai ekstrem dengan batas tertentu, bukan membuang barisnya, sehingga jumlah sampel tetap. Cocok untuk model sensitif outlier (regresi linear, KNN), kurang perlu untuk model berbasis pohon.' },
-      { t: 'kode', judul: 'Batas dari data latih, terapkan ke semua', kode: R`batas = batas_iqr(latih, ["Insulin", "Glukosa"])
+      { t: 'p', teks: '**Capping/winsorizing** mengganti nilai ekstrem dengan batas tertentu, bukan membuang barisnya, sehingga jumlah sampel tetap. Cocok untuk model sensitif outlier (linear regression, KNN), kurang perlu untuk model berbasis pohon.' },
+      { t: 'kode', judul: 'Batas dari training data, terapkan ke semua', kode: R`batas = batas_iqr(latih, ["Insulin", "Glukosa"])
 latih_bersih = cap(latih, batas)
-uji_bersih = cap(uji, batas)`, catatan: 'Sama seperti imputasi: statistik (kuartil) diambil dari latih saja.' },
+uji_bersih = cap(uji, batas)`, catatan: 'Sama seperti imputation: statistik (kuartil) diambil dari latih saja.' },
       { t: 'kode', judul: 'Kenapa mask seluruh DataFrame berbahaya', kode: R`atas = q3 + 1.5 * iqr
 df.mask(df > atas, atas, axis=1)`, catatan: 'Bila `atas` hanya berisi sebagian kolom, perbandingan `df > atas` menyelaraskan label dan kolom lain bisa berubah menjadi NaN atau ikut terkena. Bekerjalah eksplisit per kolom.' },
-      { t: 'pep8', aturan: ['nama_bawaan', 'nama_fungsi'], teks: 'Nama yang menjelaskan isi lebih baik daripada singkatan samar. `batas_atas` lebih jelas daripada `max_val`, terutama bila `max` juga nama fungsi bawaan.', buruk: 'max_val = Q3 + (1.5 * IQR)', baik: 'batas_atas = q3 + 1.5 * iqr' },
+      { t: 'pep8', aturan: ['nama_bawaan', 'nama_fungsi'], teks: 'Nama yang menjelaskan isi lebih baik daripada singkatan samar. `batas_atas` lebih jelas daripada `max_val`, terutama bila `max` juga nama function bawaan.', buruk: 'max_val = Q3 + (1.5 * IQR)', baik: 'batas_atas = q3 + 1.5 * iqr' },
     ],
     starter: R`import pandas as pd
 
@@ -166,15 +166,15 @@ def _():
   },
   {
     id: 'mp-303-korelasi', minutes: 25, pkgs: ['pandas'],
-    title: 'Korelasi, target & fitur redundan',
-    kasus: 'Sebelum memilih fitur, kamu ingin tahu fitur mana yang paling terkait dengan target dan pasangan fitur mana yang terlalu mirip (multikolinearitas).',
-    brief: ['`korelasi_target(df, target, metode="spearman")` → Series korelasi setiap fitur numerik (selain target) dengan target, diurutkan menurut **nilai absolut** turun.', '`pasangan_redundan(df, ambang=0.8, metode="spearman")` → list tuple `(a, b, r)` untuk pasangan fitur numerik dengan |r| ≥ ambang, `a < b` secara alfabet, r dibulatkan 3 desimal, diurutkan |r| turun.'],
-    hints: ['[[df.select_dtypes("number").corr(method=metode)]]', 'Urut berdasarkan absolut: [[s.reindex(s.abs().sort_values(ascending=False).index)]]', 'Telusuri segitiga atas matriks dengan [[itertools.combinations(sorted(kolom), 2)]]'],
+    title: 'Correlation, target & feature redundan',
+    kasus: 'Sebelum memilih feature, kamu ingin tahu feature mana yang paling terkait dengan target dan pasangan feature mana yang terlalu mirip (multikolinearitas).',
+    brief: ['`korelasi_target(df, target, metode="spearman")` → Series correlation setiap feature numerik (selain target) dengan target, diurutkan menurut **nilai absolut** turun.', '`pasangan_redundan(df, ambang=0.8, metode="spearman")` → list tuple `(a, b, r)` untuk pasangan feature numerik dengan |r| ≥ ambang, `a < b` secara alfabet, r dibulatkan 3 desimal, diurutkan |r| turun.'],
+    hints: ['[[df.select_dtypes("number").corr(method=metode)]]', 'Urut berdasarkan absolut: [[s.reindex(s.abs().sort_values(ascending=False).index)]]', 'Telusuri segitiga atas matrix dengan [[itertools.combinations(sorted(kolom), 2)]]'],
     materi: [
       { t: 'p', teks: '**Pearson** mengukur hubungan linear dan sensitif outlier. **Spearman** memakai peringkat, sehingga menangkap hubungan monoton apa pun dan lebih tahan outlier. Untuk data survei yang miring, Spearman sering lebih jujur.' },
-      { t: 'kode', judul: 'Matriks korelasi', kode: R`corr = df.select_dtypes("number").corr(method="spearman")
+      { t: 'kode', judul: 'Matrix correlation', kode: R`corr = df.select_dtypes("number").corr(method="spearman")
 corr["Target"].drop("Target").sort_values(key=abs, ascending=False)`, catatan: '`sort_values(key=abs)` tersedia di pandas modern; cara yang kompatibel dengan versi lama: urutkan index dari `s.abs()`.' },
-      { t: 'poin', item: ['Korelasi ≠ kausalitas, dan korelasi rendah ≠ tidak berguna (hubungan non-monoton bisa terlewat).', 'Untuk fitur kategorik vs target kategorik gunakan chi-square / Cramér\'s V; untuk numerik vs target biner bisa point-biserial atau mutual information.', 'Fitur sangat berkorelasi (|r| > 0,8) membuat koefisien model linear tidak stabil. Pertimbangkan membuang salah satu, PCA, atau regularisasi.'] },
+      { t: 'poin', item: ['Correlation ≠ kausalitas, dan correlation rendah ≠ tidak berguna (hubungan non-monoton bisa terlewat).', 'Untuk feature kategorik vs target kategorik gunakan chi-square / Cramér\'s V; untuk numerik vs target biner bisa point-biserial atau mutual information.', 'Feature sangat berkorelasi (|r| > 0,8) membuat koefisien model linear tidak stabil. Pertimbangkan membuang salah satu, PCA, atau regularisasi.'] },
     ],
     starter: R`import pandas as pd
 
@@ -236,9 +236,9 @@ def _():
   },
   {
     id: 'mp-304-transformasi', minutes: 22, pkgs: ['pandas'],
-    title: 'Transformasi & encoding fitur',
-    kasus: 'Insulin sangat miring dan kolom Kota berupa teks. Siapkan fitur agar siap dimakan model, tanpa membocorkan informasi data uji.',
-    brief: ['`log_miring(df, ambang=1.0)` → salinan df: kolom numerik dengan skew > ambang ditransformasi `np.log1p` dan diberi akhiran `_log` (kolom asli diganti).', '`one_hot(latih, uji, kolom)` → `(latih_baru, uji_baru)` dengan dummy kolom kategorik (`drop_first=False`, dtype int). Kolom uji harus **identik** dengan latih: kategori baru di uji diabaikan, kategori yang tak muncul di uji diisi 0.'],
+    title: 'Transformasi & encoding feature',
+    kasus: 'Insulin sangat miring dan kolom Kota berupa teks. Siapkan feature agar siap dimakan model, tanpa membocorkan informasi test data.',
+    brief: ['`log_miring(df, ambang=1.0)` → copy df: kolom numerik dengan skew > ambang ditransformasi `np.log1p` dan diberi akhiran `_log` (kolom asli diganti).', '`one_hot(latih, uji, kolom)` → `(latih_baru, uji_baru)` dengan dummy kolom kategorik (`drop_first=False`, dtype int). Kolom uji harus **identik** dengan latih: kategori baru di uji diabaikan, kategori yang tak muncul di uji diisi 0.'],
     hints: ['[[skew = df.select_dtypes("number").skew()]] lalu kolom [[skew[skew > ambang].index]]', '[[df[f"{k}_log"] = np.log1p(df.pop(k))]]', '[[pd.get_dummies(..., dtype=int)]] lalu [[uji.reindex(columns=latih.columns, fill_value=0)]]'],
     materi: [
       { t: 'p', teks: 'Transformasi log memampatkan ekor panjang sehingga distribusi mendekati simetris. `log1p(x) = log(1 + x)` aman untuk nilai 0. Untuk nilai negatif gunakan Yeo-Johnson (`PowerTransformer`).' },
@@ -297,18 +297,18 @@ def _():
   },
   {
     id: 'mp-305-spasial', minutes: 25, pkgs: ['pandas'],
-    title: 'Agregasi fitur per wilayah (poverty mapping)',
-    kasus: 'Pada pemetaan kemiskinan dari citra satelit, setiap citra menghasilkan vektor fitur CNN. Label kemiskinan tersedia per wilayah (geocode), jadi fitur citra harus dirata-ratakan per wilayah lalu digabung dengan labelnya.',
-    brief: ['`fitur_per_wilayah(citra, fitur, label, kunci="geocode")`:', '`citra` = (filename, geocode), `fitur` = (filename, f0, f1, ...), `label` = (geocode, POV, data_split, ...).', 'Gabungkan citra–fitur lewat `filename` (inner), rata-ratakan fitur per `geocode`, lalu gabungkan dengan `label` (inner). Hasil: satu baris per geocode, kolom `geocode` + kolom label + kolom fitur, urut geocode.', 'Citra yang tidak punya fitur (atau sebaliknya) diabaikan.'],
+    title: 'Agregasi feature per wilayah (poverty mapping)',
+    kasus: 'Pada pemetaan kemiskinan dari citra satelit, setiap citra menghasilkan vektor feature CNN. Label kemiskinan tersedia per wilayah (geocode), jadi feature citra harus dirata-ratakan per wilayah lalu digabung dengan labelnya.',
+    brief: ['`fitur_per_wilayah(citra, fitur, label, kunci="geocode")`:', '`citra` = (filename, geocode), `fitur` = (filename, f0, f1, ...), `label` = (geocode, POV, data_split, ...).', 'Gabungkan citra–feature lewat `filename` (inner), rata-ratakan feature per `geocode`, lalu gabungkan dengan `label` (inner). Hasil: satu baris per geocode, kolom `geocode` + kolom label + kolom feature, urut geocode.', 'Citra yang tidak punya feature (atau sebaliknya) diabaikan.'],
     hints: ['[[citra.merge(fitur, on="filename")]]', '[[.drop(columns="filename").groupby(kunci, as_index=False).mean()]]', '[[label.merge(rata, on=kunci).sort_values(kunci).reset_index(drop=True)]]'],
     materi: [
-      { t: 'p', teks: 'Pola ini umum di **Earth Observation**: unit analisis (piksel/citra) lebih kecil dari unit label (desa/kecamatan). Fitur diagregasi ke unit label (rata-rata, median, persentil) sebelum model dilatih, misalnya Ridge regression di atas fitur ResNet.' },
+      { t: 'p', teks: 'Pattern ini umum di **Earth Observation**: unit analisis (piksel/citra) lebih kecil dari unit label (desa/kecamatan). Feature diagregasi ke unit label (rata-rata, median, persentil) sebelum model dilatih, misalnya Ridge regression di atas feature ResNet.' },
       { t: 'kode', judul: 'Cek kecocokan dua sumber sebelum merge', kode: R`ada_fitur = citra["filename"].isin(fitur["filename"])
 print("citra tanpa fitur:", (~ada_fitur).sum())
 print("fitur tanpa citra:", (~fitur["filename"].isin(citra["filename"])).sum())` },
       { t: 'kode', judul: 'Banyak statistik sekaligus', kode: R`agg = gabung.groupby("geocode")[kolom_fitur].agg(["mean", "std"])
 agg.columns = [f"{a}_{b}" for a, b in agg.columns]`, catatan: 'Ratakan MultiIndex kolom hasil `agg` dengan list comprehension.' },
-      { t: 'pep8', aturan: ['hasil_dibuang'], teks: 'Jangan menulis pernyataan tanpa efek seperti `avg_features.drop(columns=["filename"])` tanpa menyimpan hasilnya. pandas mengembalikan objek baru, jadi baris itu tidak melakukan apa-apa. Simpan hasilnya atau rangkai (chain).', buruk: R`df.drop(columns=["filename"])
+      { t: 'pep8', aturan: ['hasil_dibuang'], teks: 'Jangan menulis statement tanpa efek seperti `avg_features.drop(columns=["filename"])` tanpa menyimpan hasilnya. pandas mengembalikan object baru, jadi baris itu tidak melakukan apa-apa. Simpan hasilnya atau rangkai (chain).', buruk: R`df.drop(columns=["filename"])
 df = df.groupby("geocode").mean()`, baik: 'df = df.drop(columns="filename").groupby("geocode").mean()' },
     ],
     starter: R`import pandas as pd

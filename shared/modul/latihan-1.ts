@@ -10,8 +10,8 @@ export const TAMBAH_FONDASI: Pelajaran[] = [
     brief: ['`rapikan_nama(teks)`: buang spasi di awal/akhir, gabungkan spasi ganda jadi satu, dan jadikan huruf awal tiap kata kapital. `"  budi   SANTOSO "` → `"Budi Santoso"`.', '`format_rupiah(n)`: `1234567` → `"Rp1.234.567"`, `-2500` → `"-Rp2.500"`, `1999.6` → `"Rp2.000"` (bulatkan).', '`kode_wilayah(prov, kab, kec)`: `(12, 73, 10)` → `"1273010"` (2 + 2 + 3 digit dengan nol di depan).', '`hanya_kecamatan(daftar)`: ambil teks yang diawali `"KEC-"`, memakai `startswith`.'],
     hints: ['[[" ".join(teks.split()).title()]]', 'Pemisah ribuan: [[f"{angka:,}".replace(",", ".")]]', 'Lebar tetap: [[f"{prov:02d}{kab:02d}{kec:03d}"]]'],
     materi: [
-      { t: 'p', teks: 'String di Python tidak bisa diubah (*immutable*): setiap metode seperti `strip()`, `lower()`, atau `replace()` mengembalikan string **baru**. Karena itu metode bisa dirangkai: `teks.strip().lower()`.' },
-      { t: 'tabel', kolom: ['Metode', 'Contoh', 'Hasil'], baris: [['`strip()`', '`"  a b  ".strip()`', '`"a b"`'], ['`split()` tanpa argumen', '`"a   b".split()`', '`["a", "b"]` (spasi ganda hilang)'], ['`title()`', '`"budi santoso".title()`', '`"Budi Santoso"`'], ['`zfill(n)`', '`"7".zfill(3)`', '`"007"`'], ['`startswith(x)`', '`"KEC-01".startswith("KEC")`', '`True`']] },
+      { t: 'p', teks: 'String di Python tidak bisa diubah (*immutable*): setiap method seperti `strip()`, `lower()`, atau `replace()` mengembalikan string **baru**. Karena itu method bisa dirangkai: `teks.strip().lower()`.' },
+      { t: 'tabel', kolom: ['Metode', 'Contoh', 'Hasil'], baris: [['`strip()`', '`"  a b  ".strip()`', '`"a b"`'], ['`split()` tanpa argument', '`"a   b".split()`', '`["a", "b"]` (spasi ganda hilang)'], ['`title()`', '`"budi santoso".title()`', '`"Budi Santoso"`'], ['`zfill(n)`', '`"7".zfill(3)`', '`"007"`'], ['`startswith(x)`', '`"KEC-01".startswith("KEC")`', '`True`']] },
       { t: 'kode', judul: 'Format spec di f-string', kode: R`harga = 1234567.891
 print(f"{harga:,.2f}")
 print(f"{0.4567:.1%}")
@@ -77,12 +77,12 @@ def _():
   },
   {
     id: 'mp-106-iterasi', minutes: 18,
-    title: 'Iterasi idiomatis: enumerate, zip, sorted & dict',
-    kasus: 'Kamu menyusun peringkat kinerja petugas dan mengelompokkan dokumen per kecamatan. Tulis dengan idiom Python, bukan gaya indeks ala bahasa lain.',
+    title: 'Iteration idiomatis: enumerate, zip, sorted & dict',
+    kasus: 'Kamu menyusun peringkat kinerja petugas dan mengelompokkan dokumen per kecamatan. Tulis dengan idiom Python, bukan gaya index ala bahasa lain.',
     brief: ['`peringkat(nilai)`: dari dict `{nama: skor}` kembalikan list `(peringkat, nama, skor)` urut skor turun, seri diurutkan nama naik. Skor sama mendapat peringkat sama dan peringkat berikutnya dilompati (1, 2, 2, 4).', '`kelompokkan(pasangan)`: list `(kategori, item)` → dict `{kategori: [item, ...]}` dengan urutan item terjaga.', '`pasangkan(kunci, nilai)`: buat dict; lempar `ValueError` bila panjang berbeda.'],
     hints: ['[[sorted(nilai.items(), key=lambda kv: (-kv[1], kv[0]))]]', 'Dengan [[enumerate(urut, start=1)]], peringkat = posisi kecuali skor sama dengan sebelumnya.', '[[dict(zip(kunci, nilai, strict=True))]] otomatis melempar ValueError.'],
     materi: [
-      { t: 'p', teks: 'Python punya cara iterasi yang lebih ringkas dan aman daripada `for i in range(len(x))`. `enumerate` memberi indeks dan nilai sekaligus, `zip` berjalan paralel atas beberapa urutan, dan `sorted(..., key=...)` mengurutkan berdasarkan kunci apa pun.' },
+      { t: 'p', teks: 'Python punya cara iteration yang lebih ringkas dan aman daripada `for i in range(len(x))`. `enumerate` memberi index dan nilai sekaligus, `zip` berjalan paralel atas beberapa urutan, dan `sorted(..., key=...)` mengurutkan berdasarkan kunci apa pun.' },
       { t: 'kode', judul: 'Idiom yang sering dipakai', kode: R`for i, nama in enumerate(petugas, start=1):
     print(i, nama)
 
@@ -95,7 +95,7 @@ hitung = {}
 for kata in teks.split():
     hitung[kata] = hitung.get(kata, 0) + 1` },
       { t: 'info', teks: '`collections.defaultdict(list)` dan `dict.setdefault(k, [])` menghindari pengecekan `if k not in d`. Untuk menghitung, `collections.Counter` lebih ringkas lagi.' },
-      { t: 'pep8', aturan: ['urutan_kosong', 'lambda'], teks: 'Gunakan sifat "urutan kosong bernilai False" alih-alih `len(...) == 0`. Lambda boleh dipakai langsung sebagai argumen `key=`, tetapi jangan disimpan ke nama variabel; tulis `def` biasa.', buruk: R`kunci_urut = lambda d: d["skor"]
+      { t: 'pep8', aturan: ['urutan_kosong', 'lambda'], teks: 'Gunakan sifat "urutan kosong bernilai False" alih-alih `len(...) == 0`. Lambda boleh dipakai langsung sebagai argument `key=`, tetapi jangan disimpan ke nama variable; tulis `def` biasa.', buruk: R`kunci_urut = lambda d: d["skor"]
 if len(daftar) == 0:
     return []`, baik: R`def kunci_urut(d):
     return d["skor"]
@@ -169,11 +169,11 @@ def _():
     id: 'mp-107-rapikan', minutes: 15,
     title: 'Latihan PEP 8: rapikan kode warisan',
     kasus: 'Kamu mewarisi skrip penilaian dari rekan. Hasilnya benar, tetapi gayanya melanggar banyak aturan PEP 8 dan menyimpan bug tersembunyi. Rapikan tanpa mengubah perilakunya.',
-    brief: ['Ganti nama fungsi `HitungRataRata` menjadi `hitung_rata_rata`; fungsi lain tetap namanya.', '`hitung_rata_rata(data)` mengembalikan `None` untuk data kosong atau `None`.', '`status_lulus(nilai, batas=60)` mengembalikan `False` bila nilai tidak bisa diubah ke angka; tangkap hanya `TypeError` dan `ValueError`.', 'Lulus bila semua tes perilaku lulus **dan** lint bersih. Lihat catatan kualitas kode di panel hasil: setiap catatan kini menunjuk nomor aturan PEP 8-nya.'],
-    hints: ['Jalankan tes dulu, lalu perbaiki catatan lint satu per satu dari atas.', '[[if not data:]] menangani [[None]] dan list kosong sekaligus.', '[[except (TypeError, ValueError):]]'],
+    brief: ['Ganti nama function `HitungRataRata` menjadi `hitung_rata_rata`; function lain tetap namanya.', '`hitung_rata_rata(data)` mengembalikan `None` untuk data kosong atau `None`.', '`status_lulus(nilai, batas=60)` mengembalikan `False` bila nilai tidak bisa diubah ke angka; tangkap hanya `TypeError` dan `ValueError`.', 'Lulus bila semua test perilaku lulus **dan** lint bersih. Lihat catatan kualitas kode di panel hasil: setiap catatan kini menunjuk nomor aturan PEP 8-nya.'],
+    hints: ['Jalankan test dulu, lalu perbaiki catatan lint satu per satu dari atas.', '[[if not data:]] menangani [[None]] dan list kosong sekaligus.', '[[except (TypeError, ValueError):]]'],
     materi: [
       { t: 'p', teks: 'Linter seperti **pycodestyle**, **pyflakes**, dan **ruff** memeriksa gaya penulisan secara otomatis. Setiap catatan punya kode: huruf menunjukkan pemeriksa (E/W = pycodestyle, F = pyflakes, N = pep8-naming, B = flake8-bugbear) dan angka menunjukkan aturannya.' },
-      { t: 'tabel', kolom: ['Pelanggaran di kode warisan', 'Kode lint', 'Aturan'], baris: [['`import math, statistics`', 'E401, F401', 'PEP 8 §3.7 Imports; pyflakes'], ['Tidak ada 2 baris kosong antar fungsi', 'E302', 'PEP 8 §3.5 Blank Lines'], ['`def HitungRataRata`, variabel `Total`', 'N802, N806', 'PEP 8 §8.3.8 Function and Variable Names'], ['`data == None`', 'E711', 'PEP 8 §9 Programming Recommendations'], ['`except:` kosong', 'E722', 'PEP 8 §9 Programming Recommendations'], ['`== True`', 'E712', 'PEP 8 §9 Programming Recommendations'], ['spasi di akhir baris', 'W291', 'PEP 8 §5.2 Other Recommendations']] },
+      { t: 'tabel', kolom: ['Pelanggaran di kode warisan', 'Kode lint', 'Aturan'], baris: [['`import math, statistics`', 'E401, F401', 'PEP 8 §3.7 Imports; pyflakes'], ['Tidak ada 2 baris kosong antar function', 'E302', 'PEP 8 §3.5 Blank Lines'], ['`def HitungRataRata`, variable `Total`', 'N802, N806', 'PEP 8 §8.3.8 Function and Variable Names'], ['`data == None`', 'E711', 'PEP 8 §9 Programming Recommendations'], ['`except:` kosong', 'E722', 'PEP 8 §9 Programming Recommendations'], ['`== True`', 'E712', 'PEP 8 §9 Programming Recommendations'], ['spasi di akhir baris', 'W291', 'PEP 8 §5.2 Other Recommendations']] },
       { t: 'pep8', aturan: ['impor_terpisah', 'baris_kosong', 'pembanding_none', 'bare_except', 'pembanding_bool', 'spasi_akhir'], teks: 'Rujukan lengkap untuk setiap pelanggaran di tabel. Kebiasaan yang baik: aktifkan *format on save* (Black/ruff format) dan linter di editor, sehingga sebagian besar aturan ini terpenuhi otomatis.' },
       { t: 'info', teks: 'Bare `except:` di kode warisan ini menyembunyikan bug: penekanan Ctrl+C (`KeyboardInterrupt`) pun ikut tertangkap dan dianggap "tidak lulus". Merapikan gaya sering kali sekaligus memperbaiki bug.' },
     ],
@@ -237,11 +237,11 @@ def _():
   {
     id: 'mp-108-kelas', minutes: 22,
     title: 'Kelas, dataclass & property',
-    kasus: 'Untuk memantau pencacahan, setiap petugas punya target dokumen. Modelkan petugas dan dokumennya sebagai objek agar logika progres tidak tercecer di banyak fungsi.',
-    brief: ['`@dataclass` `Dokumen` dengan field `kode: str` dan `status: str = "belum"`.', 'Kelas `Petugas(nama, target)`: lempar `ValueError` bila `target <= 0`; atribut `dokumen` berupa list kosong.', 'Metode `tambah(dok)` menambah dokumen; `jumlah_selesai()` menghitung dokumen berstatus `"selesai"`.', 'Property `progres` = `jumlah_selesai() / target` (float, read-only).', '`repr(p)` → `"Petugas(\'Ani\', 1/10)"`.'],
+    kasus: 'Untuk memantau pencacahan, setiap petugas punya target dokumen. Modelkan petugas dan dokumennya sebagai object agar logika progres tidak tercecer di banyak function.',
+    brief: ['`@dataclass` `Dokumen` dengan field `kode: str` dan `status: str = "belum"`.', 'Kelas `Petugas(nama, target)`: lempar `ValueError` bila `target <= 0`; atribut `dokumen` berupa list kosong.', 'Method `tambah(dok)` menambah dokumen; `jumlah_selesai()` menghitung dokumen berstatus `"selesai"`.', 'Property `progres` = `jumlah_selesai() / target` (float, read-only).', '`repr(p)` → `"Petugas(\'Ani\', 1/10)"`.'],
     hints: ['[[from dataclasses import dataclass]]', '[[@property]] di atas [[def progres(self):]]', 'Di [[__repr__]] pakai [[{self.nama!r}]] agar kutipnya ikut.'],
     materi: [
-      { t: 'p', teks: 'Kelas mengikat **data** (atribut) dan **perilaku** (metode). `@dataclass` membuat `__init__`, `__repr__`, dan `__eq__` otomatis dari anotasi field, cocok untuk objek yang terutama membawa data.' },
+      { t: 'p', teks: 'Kelas mengikat **data** (atribut) dan **perilaku** (method). `@dataclass` membuat `__init__`, `__repr__`, dan `__eq__` otomatis dari anotasi field, cocok untuk object yang terutama membawa data.' },
       { t: 'kode', judul: 'Kelas biasa vs dataclass', kode: R`from dataclasses import dataclass, field
 
 
@@ -258,9 +258,9 @@ class Wilayah:
 
     @property
     def jumlah(self) -> int:
-        return len(self._rumah)`, catatan: 'Untuk field list/dict di dataclass gunakan `field(default_factory=list)`, alasannya sama dengan larangan default mutable pada fungsi.' },
-      { t: 'poin', item: ['`@property` membuat metode diakses seperti atribut (`p.progres`, bukan `p.progres()`), dan tanpa setter ia read-only.', '`__repr__` sebaiknya menghasilkan teks yang membantu debugging; `!r` di f-string memakai `repr()` dari nilainya.', 'Awalan garis bawah (`_rumah`) menandakan atribut internal.'] },
-      { t: 'pep8', aturan: ['nama_kelas', 'docstring'], teks: 'Nama kelas CapWords, metode dan atribut snake_case. Tulis docstring singkat untuk kelas dan metode publik agar `help(Petugas)` informatif.', buruk: R`class petugas_lapangan:
+        return len(self._rumah)`, catatan: 'Untuk field list/dict di dataclass gunakan `field(default_factory=list)`, alasannya sama dengan larangan default mutable pada function.' },
+      { t: 'poin', item: ['`@property` membuat method diakses seperti atribut (`p.progres`, bukan `p.progres()`), dan tanpa setter ia read-only.', '`__repr__` sebaiknya menghasilkan teks yang membantu debugging; `!r` di f-string memakai `repr()` dari nilainya.', 'Awalan garis bawah (`_rumah`) menandakan atribut internal.'] },
+      { t: 'pep8', aturan: ['nama_kelas', 'docstring'], teks: 'Nama kelas CapWords, method dan atribut snake_case. Tulis docstring singkat untuk kelas dan method publik agar `help(Petugas)` informatif.', buruk: R`class petugas_lapangan:
     def JumlahSelesai(self):
         ...`, baik: R`class PetugasLapangan:
     """Petugas pencacahan beserta dokumennya."""

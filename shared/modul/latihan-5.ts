@@ -17,7 +17,7 @@ jadwal = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=jumlah_epoch)
 for epoch in range(jumlah_epoch):
     latih_satu_epoch(model, opt)
     jadwal.step()`, catatan: 'Pada notebook ventilator, optimizer + scheduler seperti ini adalah bagian standar loop pelatihan.' },
-      { t: 'info', teks: 'Mengubah array "di tempat" (`a -= b`) berbeda dengan membuat array baru (`a = a - b`). Optimizer harus mengubah di tempat agar model yang memegang referensi ke array yang sama ikut berubah.' },
+      { t: 'info', teks: 'Mengubah array "di tempat" (`a -= b`) berbeda dengan membuat array baru (`a = a - b`). Optimizer harus mengubah di tempat agar model yang memegang reference ke array yang sama ikut berubah.' },
     ],
     starter: R`import numpy as np
 
@@ -105,20 +105,20 @@ def _():
   {
     id: 'mp-510-kmeans', minutes: 30, pkgs: NP, forbid: TANPA_SKLEARN,
     title: 'K-Means dari nol (k-means++ & Lloyd)',
-    kasus: 'Kamu sudah memakai `KMeans` di level Mahir. Sekarang tulis algoritmanya sendiri: inisialisasi k-means++, lalu ulangi penugasan dan pembaruan pusat sampai stabil.',
-    brief: ['`kmeans(X, k, seed=0, iterasi=100)` → tuple `(label, pusat, inersia)`.', 'Inisialisasi **k-means++** dengan `rng = np.random.default_rng(seed)`: pusat pertama acak; pusat berikutnya dipilih dengan peluang sebanding jarak kuadrat ke pusat terdekat.', 'Iterasi Lloyd: tugaskan tiap titik ke pusat terdekat (broadcasting), perbarui pusat = rata-rata anggota (klaster kosong mempertahankan pusat lama), berhenti bila label tidak berubah.', '`inersia` = jumlah jarak kuadrat titik ke pusatnya (float). Tanpa scikit-learn.'],
+    kasus: 'Kamu sudah memakai `KMeans` di level Mahir. Sekarang tulis algoritmanya sendiri: inisialisasi k-means++, lalu ulangi assignment dan pembaruan pusat sampai stabil.',
+    brief: ['`kmeans(X, k, seed=0, iterasi=100)` → tuple `(label, pusat, inersia)`.', 'Inisialisasi **k-means++** dengan `rng = np.random.default_rng(seed)`: pusat pertama acak; pusat berikutnya dipilih dengan peluang sebanding jarak kuadrat ke pusat terdekat.', 'Iteration Lloyd: tugaskan tiap titik ke pusat terdekat (broadcasting), perbarui pusat = rata-rata anggota (klaster kosong mempertahankan pusat lama), berhenti bila label tidak berubah.', '`inersia` = jumlah jarak kuadrat titik ke pusatnya (float). Tanpa scikit-learn.'],
     hints: ['Jarak kuadrat ke semua pusat: [[((X[:, None, :] - pusat[None]) ** 2).sum(axis=2)]]', 'k-means++: [[d2 = jarak.min(axis=1)]]; [[rng.choice(n, p=d2 / d2.sum())]]', 'Pusat baru: [[X[label == j].mean(axis=0)]] bila klaster tidak kosong.'],
     materi: [
       { t: 'p', teks: 'K-Means meminimalkan **inersia** (jumlah jarak kuadrat ke pusat klaster) dengan dua langkah bergantian: *assignment* (titik pindah ke pusat terdekat) dan *update* (pusat pindah ke rata-rata anggotanya). Setiap langkah tidak pernah menaikkan inersia, sehingga algoritma pasti berhenti, meskipun bisa di minimum lokal.' },
-      { t: 'poin', item: ['Inisialisasi acak murni sering menaruh dua pusat di klaster yang sama. **k-means++** memilih pusat yang saling berjauhan sehingga hasil jauh lebih stabil; ini bawaan scikit-learn.', 'Karena tetap bisa jatuh ke minimum lokal, scikit-learn mengulang beberapa inisialisasi (`n_init`) dan memilih inersia terkecil.', 'K-Means mengasumsikan klaster bulat berukuran mirip; standarkan fitur terlebih dahulu.'] },
-      { t: 'kode', judul: 'Pola loop sampai konvergen', kode: R`label_lama = None
+      { t: 'poin', item: ['Inisialisasi acak murni sering menaruh dua pusat di klaster yang sama. **k-means++** memilih pusat yang saling berjauhan sehingga hasil jauh lebih stabil; ini bawaan scikit-learn.', 'Karena tetap bisa jatuh ke minimum lokal, scikit-learn mengulang beberapa inisialisasi (`n_init`) dan memilih inersia terkecil.', 'K-Means mengasumsikan klaster bulat berukuran mirip; standarkan feature terlebih dahulu.'] },
+      { t: 'kode', judul: 'Pattern loop sampai konvergen', kode: R`label_lama = None
 for _ in range(iterasi):
     label = hitung_label(X, pusat)
     if label_lama is not None and np.array_equal(label, label_lama):
         break
     pusat = perbarui_pusat(X, label, pusat)
     label_lama = label` },
-      { t: 'pep8', aturan: ['pembanding_none', 'return_konsisten'], teks: 'Bandingkan dengan `None` memakai `is` / `is not`. Fungsi yang mengembalikan tuple sebaiknya mengembalikan tuple dengan bentuk yang sama di semua jalur.' },
+      { t: 'pep8', aturan: ['pembanding_none', 'return_konsisten'], teks: 'Bandingkan dengan `None` memakai `is` / `is not`. Function yang mengembalikan tuple sebaiknya mengembalikan tuple dengan bentuk yang sama di semua path.' },
     ],
     starter: R`import numpy as np
 
@@ -190,14 +190,14 @@ def _():
 export const TAMBAH_INDUSTRI: Pelajaran[] = [
   {
     id: 'mp-511-evaluasi-deteksi', minutes: 30, pkgs: NP,
-    title: 'Mengevaluasi model deteksi objek (TP/FP/FN)',
-    kasus: 'Model YOLO pendeteksi kapal sudah dipasang NMS. Untuk paper, kamu harus melaporkan presisi, recall, dan F1 pada IoU 0,5, dengan aturan pencocokan yang sama seperti evaluasi COCO/VOC.',
-    brief: ['Fungsi `iou(kotak, kotak_lain)` sudah tersedia di kode awal.', '`evaluasi_deteksi(pred, skor, gt, ambang_iou=0.5)` → dict `tp`, `fp`, `fn` (int) dan `presisi`, `recall`, `f1` (float; 0 bila penyebut 0).', 'Aturan: proses prediksi dari skor tertinggi. Setiap prediksi dicocokkan dengan kotak gt **yang belum terpakai** dengan IoU terbesar; bila IoU ≥ ambang → TP dan gt itu terpakai, selain itu FP. Gt yang tidak terpakai = FN.'],
+    title: 'Mengevaluasi model deteksi object (TP/FP/FN)',
+    kasus: 'Model YOLO pendeteksi kapal sudah dipasang NMS. Untuk paper, kamu harus melaporkan precision, recall, dan F1 pada IoU 0,5, dengan aturan pencocokan yang sama seperti evaluasi COCO/VOC.',
+    brief: ['Function `iou(kotak, kotak_lain)` sudah tersedia di kode awal.', '`evaluasi_deteksi(pred, skor, gt, ambang_iou=0.5)` → dict `tp`, `fp`, `fn` (int) dan `presisi`, `recall`, `f1` (float; 0 bila penyebut 0).', 'Aturan: proses prediksi dari skor tertinggi. Setiap prediksi dicocokkan dengan kotak gt **yang belum terpakai** dengan IoU terbesar; bila IoU ≥ ambang → TP dan gt itu terpakai, selain itu FP. Gt yang tidak terpakai = FN.'],
     hints: ['[[urutan = np.argsort(skor, kind="stable")[::-1]]]', '[[terpakai = np.zeros(len(gt), dtype=bool)]]; IoU kotak yang sudah terpakai bisa di-set [[-1]].', 'Tangani [[len(gt) == 0]] dan [[len(pred) == 0]].'],
     materi: [
-      { t: 'p', teks: 'Pada deteksi objek, "benar" berarti kotak prediksi cukup bertumpuk dengan kotak label. Satu objek hanya boleh dihitung benar sekali: prediksi kedua untuk kapal yang sama adalah **false positive**, itulah sebabnya NMS penting.' },
-      { t: 'tabel', kolom: ['Metrik', 'Rumus', 'Bertanya'], baris: [['Presisi', 'TP / (TP + FP)', 'dari kotak yang ditebak, berapa yang kapal sungguhan?'], ['Recall', 'TP / (TP + FN)', 'dari semua kapal, berapa yang terdeteksi?'], ['AP@0,5', 'luas di bawah kurva presisi–recall', 'kualitas di semua ambang skor'], ['mAP@0,5:0,95', 'rata-rata AP pada IoU 0,5 sampai 0,95', 'metrik utama COCO']] },
-      { t: 'info', teks: 'Karena prediksi diproses dari skor tertinggi, kurva presisi–recall bisa dibangun dengan menyimpan status TP/FP berurutan lalu menghitung kumulatifnya; itulah dasar AP. Pustaka seperti `torchmetrics` atau `pycocotools` melakukannya per kelas.' },
+      { t: 'p', teks: 'Pada deteksi object, "benar" berarti kotak prediksi cukup bertumpuk dengan kotak label. Satu object hanya boleh dihitung benar sekali: prediksi kedua untuk kapal yang sama adalah **false positive**, itulah sebabnya NMS penting.' },
+      { t: 'tabel', kolom: ['Metrik', 'Rumus', 'Bertanya'], baris: [['Presisi', 'TP / (TP + FP)', 'dari kotak yang ditebak, berapa yang kapal sungguhan?'], ['Recall', 'TP / (TP + FN)', 'dari semua kapal, berapa yang terdeteksi?'], ['AP@0,5', 'luas di bawah kurva precision–recall', 'kualitas di semua ambang skor'], ['mAP@0,5:0,95', 'rata-rata AP pada IoU 0,5 sampai 0,95', 'metrik utama COCO']] },
+      { t: 'info', teks: 'Karena prediksi diproses dari skor tertinggi, kurva precision–recall bisa dibangun dengan menyimpan status TP/FP berurutan lalu menghitung kumulatifnya; itulah dasar AP. Library seperti `torchmetrics` atau `pycocotools` melakukannya per kelas.' },
     ],
     starter: R`import numpy as np
 
@@ -296,14 +296,14 @@ def _():
     id: 'mp-512-efisien', minutes: 25, pkgs: PD,
     title: 'Efisiensi: hemat memori & jarak geografis tervektorisasi',
     kasus: 'Data titik AIS kapal berisi jutaan baris. Sebelum dianalisis, kurangi memori DataFrame dan hitung jarak tiap kapal ke pelabuhan tanpa loop.',
-    brief: ['`hemat_memori(df)` → salinan dengan kolom integer di-*downcast* ke tipe terkecil, float ke `float32`, dan kolom non-numerik yang jumlah nilai uniknya < 50% baris menjadi `category`. Nilai tidak boleh berubah.', '`haversine(lat1, lon1, lat2, lon2)` → jarak lingkaran besar dalam km (jari-jari 6371,0) yang bekerja untuk skalar maupun array (broadcasting), tanpa loop.'],
+    brief: ['`hemat_memori(df)` → copy dengan kolom integer di-*downcast* ke type terkecil, float ke `float32`, dan kolom non-numerik yang jumlah nilai uniknya < 50% baris menjadi `category`. Nilai tidak boleh berubah.', '`haversine(lat1, lon1, lat2, lon2)` → jarak lingkaran besar dalam km (jari-jari 6371,0) yang bekerja untuk skalar maupun array (broadcasting), tanpa loop.'],
     hints: ['[[pd.to_numeric(s, downcast="integer")]] dan [[downcast="float"]]', '[[df.select_dtypes(exclude="number")]]; [[s.nunique() < 0.5 * len(s)]]', 'Ubah ke radian: [[np.radians]]; a = sin²(Δφ/2) + cos φ₁ cos φ₂ sin²(Δλ/2); d = 2R·arcsin(√a).'],
     materi: [
-      { t: 'p', teks: 'pandas memakai `int64`, `float64`, dan objek string secara bawaan. Untuk data besar ini boros: kolom umur cukup `int8`, koordinat cukup `float32` (presisi sekitar 1 meter), dan kolom teks berulang seperti nama pelabuhan jauh lebih hemat sebagai `category`.' },
+      { t: 'p', teks: 'pandas memakai `int64`, `float64`, dan object string secara bawaan. Untuk data besar ini boros: kolom umur cukup `int8`, koordinat cukup `float32` (precision sekitar 1 meter), dan kolom teks berulang seperti nama pelabuhan jauh lebih hemat sebagai `category`.' },
       { t: 'kode', judul: 'Mengukur memori', kode: R`df.memory_usage(deep=True).sum() / 1e6
 df.info(memory_usage="deep")` , catatan: '`deep=True` menghitung isi string sesungguhnya, bukan hanya pointernya.' },
       { t: 'tabel', kolom: ['Tipe', 'Rentang', 'Byte'], baris: [['int8', '−128 … 127', '1'], ['int16', '−32 768 … 32 767', '2'], ['int32', '±2,1 miliar', '4'], ['float32', '~7 digit signifikan', '4'], ['float64', '~15 digit signifikan', '8']] },
-      { t: 'info', teks: 'Untuk data yang tidak muat di memori sama sekali, pertimbangkan membaca per potongan (`chunksize`), format kolumnar Parquet, atau pustaka seperti Polars/DuckDB.' },
+      { t: 'info', teks: 'Untuk data yang tidak muat di memori sama sekali, pertimbangkan membaca per potongan (`chunksize`), format kolumnar Parquet, atau library seperti Polars/DuckDB.' },
     ],
     starter: R`import numpy as np
 import pandas as pd

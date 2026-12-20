@@ -25,7 +25,8 @@ for (const m of MODUL.filter((x) => x.bahasa === 'python')) {
   for (const p of m.pelajaran) {
     const mt = p.modul?.materi ? perMateri.get(p.modul.materi.id) : undefined;
     if (mt && p.modul?.materi?.task === 1) for (const k of mt.ajarkan) diajarkan.add(k);
-    keluar.push(mt ? { ...p, _diajarkan: [...diajarkan] } : p);
+    const auto = mt?.ajarkan.includes('*');
+    keluar.push(mt ? { ...p, _diajarkan: [...diajarkan], ...(auto ? { _materiTeks: JSON.stringify(p.materi ?? []).toLowerCase() } : {}) } : p);
   }
   if (m.materiList) {
     const soal = m.ujian ?? [];

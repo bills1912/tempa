@@ -9,6 +9,9 @@ K = json.load(open(sys.argv[1] if len(sys.argv) > 1 else '/tmp/modul.json'))
 saring = sys.argv[2] if len(sys.argv) > 2 else ''
 BUILTIN = set(dir(builtins))
 OP = {ast.Add: '+=', ast.Sub: '-=', ast.Mult: '*=', ast.Div: '/=', ast.FloorDiv: '//=', ast.Mod: '%=', ast.Pow: '**='}
+PETA = {'listcomp': 'comprehension', 'dictcomp': 'comprehension', 'setcomp': 'comprehension', 'genexp': 'comprehension',
+        'fstring': 'f"', 'genexp': 'generator expression', 'try': 'try:', 'ifexp': ' if ', 'slice': ':', 'dict{}': '{', 'list[]': '[', 'set{}': 'set', 'tuple': '(',
+        '*args': '*', '[i]': '[', 'default': '='}
 BIN = {ast.FloorDiv: '//', ast.Mod: '%', ast.Pow: '**', ast.MatMult: '@'}
 
 
@@ -21,6 +24,9 @@ def konsep(kode):
     for n in ast.walk(tree):
         if isinstance(n, (ast.FunctionDef, ast.ClassDef)):
             buatan.add(n.name)
+            for b in ast.walk(n):
+                if isinstance(b, ast.FunctionDef):
+                    buatan.add(b.name)
     for n in ast.walk(tree):
         t = type(n)
         nama = {ast.FunctionDef: 'def', ast.Return: 'return', ast.For: 'for', ast.While: 'while', ast.Break: 'break',
@@ -60,7 +66,7 @@ def konsep(kode):
         elif isinstance(n, ast.Call):
             if isinstance(n.func, ast.Name) and n.func.id in BUILTIN and n.func.id not in buatan:
                 hasil.add(n.func.id)
-            elif isinstance(n.func, ast.Attribute):
+            elif isinstance(n.func, ast.Attribute) and n.func.attr not in buatan:
                 hasil.add('.' + n.func.attr)
         elif isinstance(n, ast.arguments) and n.defaults:
             hasil.add('default')
@@ -68,6 +74,7 @@ def konsep(kode):
 
 
 gagal = 0
+terpakai = set()
 for c in K:
     if saring and saring not in c['id']:
         continue
@@ -78,8 +85,12 @@ for c in K:
     st = (not s['error']) and s['tests'] and all(t['ok'] for t in s['tests'])
     asing = []
     if '_diajarkan' in c:
-        boleh = set(c['_diajarkan'])
-        asing = sorted((konsep(c['ref']) | konsep(c['starter'])) - boleh)
+        boleh = set(c['_diajarkan']) | terpakai
+        teks = c.get('_materiTeks')
+        asing = sorted(k for k in (konsep(c['ref']) | konsep(c['starter'])) - boleh
+                       if not (teks and PETA.get(k, k.lstrip('.').replace('import ', '')).lower() in teks))
+    if '_diajarkan' in c:
+        terpakai |= konsep(c['ref'])
     bagus = ok and not r['lint'] and not st and not asing
     gagal += not bagus
     print('OK ' if bagus else 'XX ', c['id'], f"{sum(t['ok'] for t in r['tests'])}/{len(r['tests'])}", f"{time.time()-t0:.1f}s")

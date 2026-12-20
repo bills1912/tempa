@@ -22,16 +22,16 @@ export const TAMBAH_SKLEARN: Pelajaran[] = [
   {
     id: 'mp-407-hutan', minutes: 25, pkgs: SK,
     title: 'Random Forest & permutation importance',
-    kasus: 'Model linear sudah ada, sekarang coba model pohon yang menangkap hubungan non-linear. Lalu jelaskan fitur mana yang benar-benar dipakai model dengan cara yang jujur.',
+    kasus: 'Model linear sudah ada, sekarang coba model pohon yang menangkap hubungan non-linear. Lalu jelaskan feature mana yang benar-benar dipakai model dengan cara yang jujur.',
     brief: ['`latih_hutan(X, y, seed=0)` → `RandomForestClassifier(n_estimators=150, min_samples_leaf=3, random_state=seed)` yang sudah di-fit.', '`kepentingan(model, X, y, seed=0)` → Series *permutation importance* (rata-rata penurunan skor, `n_repeats=5`, `random_state=seed`) ber-index nama kolom `X`, diurutkan turun.'],
     hints: ['[[from sklearn.ensemble import RandomForestClassifier]]', '[[from sklearn.inspection import permutation_importance]]', '[[pd.Series(hasil.importances_mean, index=X.columns).sort_values(ascending=False)]]'],
     materi: [
-      { t: 'p', teks: '**Decision tree** memecah data dengan pertanyaan ya/tidak (`Glukosa < 140?`). Satu pohon mudah overfit. **Random Forest** melatih banyak pohon pada sampel bootstrap dan subset fitur acak, lalu merata-ratakan suaranya, sehingga jauh lebih stabil.' },
-      { t: 'tabel', kolom: ['Hiperparameter', 'Efek'], baris: [['`n_estimators`', 'jumlah pohon; lebih banyak = lebih stabil, lebih lambat'], ['`max_depth`', 'kedalaman maksimum; membatasi overfit'], ['`min_samples_leaf`', 'minimal sampel di daun; menghaluskan prediksi'], ['`max_features`', 'jumlah fitur acak tiap pemecahan'], ['`class_weight`', 'menangani kelas timpang']] },
-      { t: 'info', teks: '`feature_importances_` bawaan Random Forest (berbasis impurity) cenderung melebih-lebihkan fitur numerik dengan banyak nilai unik, bahkan fitur acak. **Permutation importance** lebih jujur: acak nilai satu kolom, lalu lihat seberapa turun skornya. Idealnya dihitung di data validasi.' },
+      { t: 'p', teks: '**Decision tree** memecah data dengan pertanyaan ya/tidak (`Glukosa < 140?`). Satu pohon mudah overfit. **Random Forest** melatih banyak pohon pada sampel bootstrap dan subset feature acak, lalu merata-ratakan suaranya, sehingga jauh lebih stabil.' },
+      { t: 'tabel', kolom: ['Hiperparameter', 'Efek'], baris: [['`n_estimators`', 'jumlah pohon; lebih banyak = lebih stabil, lebih lambat'], ['`max_depth`', 'kedalaman maksimum; membatasi overfit'], ['`min_samples_leaf`', 'minimal sampel di daun; menghaluskan prediksi'], ['`max_features`', 'jumlah feature acak tiap pemecahan'], ['`class_weight`', 'menangani kelas timpang']] },
+      { t: 'info', teks: '`feature_importances_` bawaan Random Forest (berbasis impurity) cenderung melebih-lebihkan feature numerik dengan banyak nilai unik, bahkan feature acak. **Permutation importance** lebih jujur: acak nilai satu kolom, lalu lihat seberapa turun skornya. Idealnya dihitung di data validasi.' },
       { t: 'kode', judul: 'Model pohon tidak perlu scaling', kode: R`model = RandomForestClassifier(n_estimators=300, random_state=0, n_jobs=-1)
 model.fit(X_latih, y_latih)
-hasil = permutation_importance(model, X_uji, y_uji, n_repeats=10, random_state=0)`, catatan: 'Pohon membandingkan nilai dengan ambang, jadi skala fitur tidak berpengaruh. Imputasi tetap perlu untuk versi scikit-learn lama.' },
+hasil = permutation_importance(model, X_uji, y_uji, n_repeats=10, random_state=0)`, catatan: 'Pohon membandingkan nilai dengan ambang, jadi skala feature tidak berpengaruh. Imputation tetap perlu untuk versi scikit-learn lama.' },
     ],
     starter: R`from sklearn.tree import DecisionTreeClassifier
 
@@ -83,11 +83,11 @@ def _():
     title: 'Memilih ambang keputusan & ROC-AUC',
     kasus: 'Model memberi peluang, bukan keputusan. Ambang 0,5 jarang optimal untuk kelas timpang. Cari ambang yang memaksimalkan F1, dan laporkan ROC-AUC sebagai ukuran kualitas peringkat.',
     brief: ['`ambang_terbaik(y, peluang)` → tuple `(ambang, f1)` yang memaksimalkan F1, dihitung dari `precision_recall_curve`. Kedua nilai float.', '`ringkas_peluang(y, peluang)` → dict `roc_auc` dan `pr_auc` (average precision), float.'],
-    hints: ['[[presisi, recall, ambang = precision_recall_curve(y, peluang)]]; panjang ambang = panjang presisi − 1.', 'F1 = 2PR / (P + R); jaga pembagian nol: [[np.divide(..., where=(p + r) > 0)]]', '[[roc_auc_score]], [[average_precision_score]]'],
+    hints: ['[[presisi, recall, ambang = precision_recall_curve(y, peluang)]]; panjang ambang = panjang precision − 1.', 'F1 = 2PR / (P + R); jaga pembagian nol: [[np.divide(..., where=(p + r) > 0)]]', '[[roc_auc_score]], [[average_precision_score]]'],
     materi: [
-      { t: 'p', teks: '`predict()` memakai ambang 0,5 pada `predict_proba`. Menggeser ambang menukar presisi dengan recall: ambang rendah menangkap lebih banyak kasus positif (recall naik) tetapi lebih banyak alarm palsu (presisi turun).' },
-      { t: 'tabel', kolom: ['Metrik', 'Bergantung ambang?', 'Arti'], baris: [['Akurasi, presisi, recall, F1', 'ya', 'kualitas keputusan pada satu ambang'], ['ROC-AUC', 'tidak', 'peluang model memberi skor lebih tinggi ke kasus positif acak daripada negatif acak'], ['PR-AUC (average precision)', 'tidak', 'lebih informatif dari ROC-AUC saat kelas positif sangat sedikit']] },
-      { t: 'info', teks: 'Pilih ambang di data **validasi** (atau lewat cross-validation), lalu terapkan ke data uji. Memilih ambang di data uji sama saja dengan mengintip jawaban. scikit-learn ≥ 1.5 punya `TunedThresholdClassifierCV` yang melakukan ini otomatis.' },
+      { t: 'p', teks: '`predict()` memakai ambang 0,5 pada `predict_proba`. Menggeser ambang menukar precision dengan recall: ambang rendah menangkap lebih banyak kasus positif (recall naik) tetapi lebih banyak alarm palsu (precision turun).' },
+      { t: 'tabel', kolom: ['Metrik', 'Bergantung ambang?', 'Arti'], baris: [['Akurasi, precision, recall, F1', 'ya', 'kualitas keputusan pada satu ambang'], ['ROC-AUC', 'tidak', 'peluang model memberi skor lebih tinggi ke kasus positif acak daripada negatif acak'], ['PR-AUC (average precision)', 'tidak', 'lebih informatif dari ROC-AUC saat kelas positif sangat sedikit']] },
+      { t: 'info', teks: 'Pilih ambang di data **validasi** (atau lewat cross-validation), lalu terapkan ke test data. Memilih ambang di test data sama saja dengan mengintip jawaban. scikit-learn ≥ 1.5 punya `TunedThresholdClassifierCV` yang melakukan ini otomatis.' },
     ],
     starter: R`def ambang_terbaik(y, peluang):
     return 0.5, 0.0
@@ -141,8 +141,8 @@ def _():
   {
     id: 'mp-409-transformer', minutes: 25, pkgs: SK,
     title: 'Transformer kustom yang bisa masuk Pipeline',
-    kasus: 'Fitur turunan (rasio, log) sering ditulis di luar pipeline sehingga lupa diterapkan saat prediksi di produksi. Bungkus rekayasa fitur sebagai transformer scikit-learn sendiri.',
-    brief: ['Kelas `TambahRasio(BaseEstimator, TransformerMixin)` dengan parameter `pembilang`, `penyebut`, `nama="rasio"`.', '`fit(X, y=None)` menyimpan `n_fitur_` (= jumlah kolom) dan mengembalikan `self`.', '`transform(X)` mengembalikan **salinan** DataFrame dengan kolom baru `nama` = pembilang / penyebut; penyebut 0 menghasilkan NaN.', '`get_feature_names_out(input_features=None)` → array nama kolom asli + kolom baru.'],
+    kasus: 'Feature turunan (rasio, log) sering ditulis di luar pipeline sehingga lupa diterapkan saat prediksi di produksi. Bungkus rekayasa feature sebagai transformer scikit-learn sendiri.',
+    brief: ['Kelas `TambahRasio(BaseEstimator, TransformerMixin)` dengan parameter `pembilang`, `penyebut`, `nama="rasio"`.', '`fit(X, y=None)` menyimpan `n_fitur_` (= jumlah kolom) dan mengembalikan `self`.', '`transform(X)` mengembalikan **copy** DataFrame dengan kolom baru `nama` = pembilang / penyebut; penyebut 0 menghasilkan NaN.', '`get_feature_names_out(input_features=None)` → array nama kolom asli + kolom baru.'],
     hints: ['Simpan parameter di [[__init__]] apa adanya (tanpa logika) agar [[get_params]] / [[clone]] bekerja.', '[[X[self.penyebut].replace(0, np.nan)]]', '[[np.array([*X.columns, self.nama])]] — simpan [[self.kolom_ = list(X.columns)]] saat fit.'],
     materi: [
       { t: 'p', teks: 'Semua yang bisa masuk `Pipeline` cukup punya `fit` dan `transform`. Mewarisi `BaseEstimator` memberi `get_params`/`set_params` (dipakai GridSearchCV dan `clone`), dan `TransformerMixin` memberi `fit_transform` gratis.' },
@@ -156,8 +156,8 @@ def _():
     def transform(self, X):
         X = X.copy()
         X[self.kolom] = np.log1p(X[self.kolom])
-        return X`, catatan: 'Aturan scikit-learn: `__init__` hanya menyimpan argumen dengan nama yang sama; validasi dan perhitungan dilakukan di `fit`.' },
-      { t: 'info', teks: 'Untuk transformasi sederhana tanpa state, `FunctionTransformer(np.log1p)` sudah cukup. Kelas kustom diperlukan bila transformasi butuh parameter yang dipelajari dari data latih (misalnya batas capping).' },
+        return X`, catatan: 'Aturan scikit-learn: `__init__` hanya menyimpan argument dengan nama yang sama; validasi dan perhitungan dilakukan di `fit`.' },
+      { t: 'info', teks: 'Untuk transformasi sederhana tanpa state, `FunctionTransformer(np.log1p)` sudah cukup. Kelas kustom diperlukan bila transformasi butuh parameter yang dipelajari dari training data (misalnya batas capping).' },
       { t: 'pep8', aturan: ['nama_kelas', 'atribut_fit'], teks: 'Kelas transformer memakai CapWords; atribut yang dipelajari saat `fit` diberi akhiran `_` sesuai konvensi scikit-learn.' },
     ],
     starter: R`class TambahRasio:
@@ -222,9 +222,9 @@ def _():
   {
     id: 'mp-410-kebocoran-spasial', minutes: 25, pkgs: SK,
     title: 'Validasi tanpa bocor: GroupKFold untuk data spasial',
-    kasus: 'Beberapa citra satelit berasal dari kecamatan yang sama. Bila citra satu kecamatan ada di data latih dan uji sekaligus, skor CV terlalu optimis. Bandingkan KFold biasa dengan GroupKFold berbasis kecamatan.',
+    kasus: 'Beberapa citra satelit berasal dari kecamatan yang sama. Bila citra satu kecamatan ada di training data dan uji sekaligus, skor CV terlalu optimis. Bandingkan KFold biasa dengan GroupKFold berbasis kecamatan.',
     brief: ['`skor_cv(model, X, y, grup=None, seed=0)` → array skor R² 5-fold: bila `grup` diberikan pakai `GroupKFold(5)` (dengan `groups=grup`), bila tidak pakai `KFold(5, shuffle=True, random_state=seed)`.', '`lipatan_aman(grup, n=5)` → True bila di setiap lipatan `GroupKFold` tidak ada grup yang muncul di latih dan validasi sekaligus.'],
-    hints: ['[[cross_val_score(model, X, y, cv=cv, groups=grup, scoring="r2")]]', '[[for latih, val in GroupKFold(n).split(grup, groups=grup):]]', 'Bandingkan himpunan: [[set(grup[latih]) & set(grup[val])]]'],
+    hints: ['[[cross_val_score(model, X, y, cv=cv, groups=grup, scoring="r2")]]', '[[for latih, val in GroupKFold(n).split(grup, groups=grup):]]', 'Bandingkan set: [[set(grup[latih]) & set(grup[val])]]'],
     materi: [
       { t: 'p', teks: 'Cross-validation mengasumsikan sampel **independen**. Pada data spasial atau berulang (citra dari wilayah sama, beberapa kunjungan pasien yang sama, deret waktu) asumsi itu dilanggar: model bisa "menghafal" ciri wilayah lalu terlihat hebat di validasi padahal gagal di wilayah baru.' },
       { t: 'tabel', kolom: ['Splitter', 'Kapan dipakai'], baris: [['`KFold` / `StratifiedKFold`', 'sampel independen'], ['`GroupKFold`', 'sampel berkelompok (wilayah, pasien, sesi)'], ['`StratifiedGroupKFold`', 'berkelompok + kelas timpang'], ['`TimeSeriesSplit`', 'deret waktu: latih di masa lalu, validasi di masa depan'], ['`LeaveOneGroupOut`', 'sedikit grup, ingin uji tiap grup']] },

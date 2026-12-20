@@ -17,15 +17,15 @@ def _():
     assert not any(isinstance(n, (ast.For, ast.While, ast.ListComp)) for n in ast.walk(f)), "gunakan operasi array"
 `;
 
-export const PY_NUMPY = modul({ id: 'py-numpy', bahasa: 'python', level: 2, track: 'data', judul: 'NumPy: berpikir dalam array', ringkas: 'Vektorisasi, statistik deskriptif, boolean mask, dan broadcasting, fondasi semua pustaka data science.' }, [
+export const PY_NUMPY = modul({ id: 'py-numpy', bahasa: 'python', level: 2, track: 'data', judul: 'NumPy: berpikir dalam array', ringkas: 'Vektorisasi, descriptive statistics, boolean mask, dan broadcasting, fondasi semua library data science.' }, [
   {
     id: 'mp-201-vektorisasi', minutes: 18, pkgs: ['numpy'],
     title: 'Array & vektorisasi',
-    kasus: 'Sebelum dilatih, fitur numerik harus diskalakan. Kamu menulis dua scaler paling umum tanpa satu pun loop.',
-    brief: ['`minmax(x)` → array dengan rentang 0–1: `(x - min) / (max - min)`.', '`zscore(x)` → `(x - mean) / std` dengan **std sampel** (`ddof=1`).', 'Keduanya menerima list atau array dan **tanpa loop Python**.'],
-    hints: ['[[x = np.asarray(x, dtype=float)]]', '[[x.std(ddof=1)]] untuk simpangan baku sampel.'],
+    kasus: 'Sebelum dilatih, feature numerik harus diskalakan. Kamu menulis dua scaler paling umum tanpa satu pun loop.',
+    brief: ['`minmax(x)` → array dengan range 0–1: `(x - min) / (max - min)`.', '`zscore(x)` → `(x - mean) / std` dengan **std sampel** (`ddof=1`).', 'Keduanya menerima list atau array dan **tanpa loop Python**.'],
+    hints: ['[[x = np.asarray(x, dtype=float)]]', '[[x.std(ddof=1)]] untuk standard deviation sampel.'],
     materi: [
-      { t: 'p', teks: 'Array NumPy (`ndarray`) menyimpan angka bertipe sama secara berdampingan di memori. Operasi aritmetika diterapkan ke **seluruh elemen sekaligus** (vektorisasi) dan dijalankan di C, jadi jauh lebih cepat daripada loop Python.' },
+      { t: 'p', teks: 'Array NumPy (`ndarray`) menyimpan angka ber-type sama secara berdampingan di memori. Operasi aritmetika diterapkan ke **seluruh element sekaligus** (vektorisasi) dan dijalankan di C, jadi jauh lebih cepat daripada loop Python.' },
       { t: 'kode', judul: 'Membuat & mengoperasikan array', kode: R`import numpy as np
 
 x = np.array([3.0, 7.5, 1.2, 9.9])
@@ -35,7 +35,7 @@ print(x.mean(), x.std(ddof=1), np.median(x))
 print(np.arange(0, 1, 0.25), np.linspace(0, 1, 5))
 grid = np.zeros((3, 4))
 acak = np.random.default_rng(42).normal(size=(2, 3))`, catatan: 'Gunakan `np.random.default_rng(seed)` (API generator baru), bukan `np.random.seed`.' },
-      { t: 'tabel', kolom: ['Fungsi', 'Kegunaan'], baris: [['`np.asarray`', 'ubah list → array tanpa menyalin bila sudah array'], ['`.reshape(-1, 1)`', 'ubah vektor jadi kolom (sering untuk scikit-learn)'], ['`np.where(c, a, b)`', 'pilih nilai bersyarat secara vektor'], ['`np.clip(x, lo, hi)`', 'potong nilai ke rentang'], ['`np.nanmean`', 'rata-rata mengabaikan NaN']] },
+      { t: 'tabel', kolom: ['Fungsi', 'Kegunaan'], baris: [['`np.asarray`', 'ubah list → array tanpa meng-copy bila sudah array'], ['`.reshape(-1, 1)`', 'ubah vektor jadi kolom (sering untuk scikit-learn)'], ['`np.where(c, a, b)`', 'pilih nilai bersyarat secara vektor'], ['`np.clip(x, lo, hi)`', 'potong nilai ke range'], ['`np.nanmean`', 'rata-rata mengabaikan NaN']] },
       { t: 'pep8', aturan: ['alias_impor', 'impor_terpisah', 'impor_tak_terpakai'], teks: 'Konvensi import: `import numpy as np`, `import pandas as pd`. Satu import per baris (E401), dan hapus import yang tidak dipakai (F401).', buruk: 'import numpy, pandas', baik: R`import numpy as np
 import pandas as pd` },
     ],
@@ -87,7 +87,7 @@ def _():
     hints: ['[[q1, q3 = np.percentile(x, [25, 75])]]', 'Gabungkan dua mask dengan [[|]] (bukan [[or]]), dan beri kurung di tiap sisi.'],
     materi: [
       { t: 'p', teks: 'Perbandingan pada array menghasilkan **array boolean** (mask). Mask bisa dipakai untuk menyaring (`x[mask]`), menghitung (`mask.sum()`), atau mengganti nilai (`x[mask] = 0`).' },
-      { t: 'kode', judul: 'Mask dan operator logika elemen-per-elemen', kode: R`x = np.array([80, 95, 410, 120, 15, 600])
+      { t: 'kode', judul: 'Mask dan operator logika element-per-elemen', kode: R`x = np.array([80, 95, 410, 120, 15, 600])
 tinggi = x > 300
 print(tinggi, tinggi.sum(), x[tinggi])
 normal = (x >= 50) & (x <= 300)
@@ -151,19 +151,19 @@ def _():
   },
   {
     id: 'mp-203-broadcasting', minutes: 22, pkgs: ['numpy'],
-    title: 'Broadcasting: matriks jarak untuk KNN',
+    title: 'Broadcasting: matrix jarak untuk KNN',
     kasus: 'K-Nearest Neighbors membutuhkan jarak setiap titik uji ke setiap titik latih. Dengan broadcasting, satu baris kode menggantikan dua loop bersarang.',
-    brief: ['`jarak_euclid(A, B)` → matriks `(len(A), len(B))` jarak Euclidean, **tanpa loop**.', '`knn_prediksi(X_latih, y_latih, X_uji, k)` → label mayoritas dari k tetangga terdekat (seri: ambil label terkecil).'],
+    brief: ['`jarak_euclid(A, B)` → matrix `(len(A), len(B))` jarak Euclidean, **tanpa loop**.', '`knn_prediksi(X_latih, y_latih, X_uji, k)` → label mayoritas dari k tetangga terdekat (seri: ambil label terkecil).'],
     hints: ['[[diff = A[:, None, :] - B[None, :, :]]] berbentuk (n, m, d).', '[[np.sqrt((diff ** 2).sum(axis=2))]]', '[[idx = np.argsort(D, axis=1)[:, :k]]], lalu [[np.bincount(...).argmax()]] per baris.'],
     materi: [
-      { t: 'p', teks: '**Broadcasting**: saat dua array berbeda bentuk dioperasikan, NumPy "merentangkan" dimensi berukuran 1 agar cocok, tanpa menyalin data. Aturannya: bandingkan bentuk dari kanan; dimensi harus sama atau salah satunya 1.' },
-      { t: 'kode', judul: 'Bentuk berubah, data tidak disalin', kode: R`A = np.zeros((4, 3))
+      { t: 'p', teks: '**Broadcasting**: saat dua array berbeda bentuk dioperasikan, NumPy "merentangkan" dimensi berukuran 1 agar cocok, tanpa meng-copy data. Aturannya: bandingkan bentuk dari kanan; dimensi harus sama atau salah satunya 1.' },
+      { t: 'kode', judul: 'Bentuk berubah, data tidak di-copy', kode: R`A = np.zeros((4, 3))
 b = np.array([1.0, 2.0, 3.0])
 print((A + b).shape)
 print(A[:, None, :].shape)
 print(np.ones((4, 1, 3)) - np.ones((1, 5, 3)))`, catatan: '`None` (atau `np.newaxis`) menambah dimensi berukuran 1.' },
       { t: 'tabel', kolom: ['Bentuk a', 'Bentuk b', 'Hasil'], baris: [['(4, 3)', '(3,)', '(4, 3)'], ['(4, 1, 3)', '(1, 5, 3)', '(4, 5, 3)'], ['(4, 3)', '(4,)', 'error — tambah sumbu: (4, 1)']] },
-      { t: 'info', teks: 'Untuk data besar (jutaan titik), matriks jarak penuh memakan memori O(n·m). Di produksi gunakan `sklearn.neighbors.KNeighborsClassifier` (KD-tree/Ball-tree) atau pustaka ANN seperti FAISS.' },
+      { t: 'info', teks: 'Untuk data besar (jutaan titik), matrix jarak penuh memakan memori O(n·m). Di produksi gunakan `sklearn.neighbors.KNeighborsClassifier` (KD-tree/Ball-tree) atau library ANN seperti FAISS.' },
     ],
     starter: R`import numpy as np
 
@@ -213,7 +213,7 @@ def _():
   ...TAMBAH_NUMPY,
 ]);
 
-export const PY_PANDAS = modul({ id: 'py-pandas', bahasa: 'python', level: 2, track: 'data', judul: 'pandas: mengolah tabel', ringkas: 'Seleksi & filter, groupby dengan named aggregation, merge, dan penanganan missing value tanpa kebocoran data.' }, [
+export const PY_PANDAS = modul({ id: 'py-pandas', bahasa: 'python', level: 2, track: 'data', judul: 'pandas: mengolah tabel', ringkas: 'Seleksi & filter, groupby dengan named aggregation, merge, dan penanganan missing value tanpa data leakage.' }, [
   {
     id: 'mp-204-seleksi', minutes: 18, pkgs: ['pandas'],
     title: 'Seleksi, filter & sort',
@@ -222,7 +222,7 @@ export const PY_PANDAS = modul({ id: 'py-pandas', bahasa: 'python', level: 2, tr
     hints: ['[[df.sort_values([grup, nilai], ascending=[True, False])]]', '[[.groupby(grup).head(n).reset_index(drop=True)]]', '[[df[df["komoditas"].isin(daftar)]]]'],
     materi: [
       { t: 'p', teks: '`DataFrame` adalah tabel berlabel: kolom = `Series`. Pilih kolom dengan `df["a"]` atau `df[["a", "b"]]`, baris dengan label `df.loc[...]` atau posisi `df.iloc[...]`.' },
-      { t: 'kode', judul: 'Pola seleksi yang paling sering dipakai', kode: R`import pandas as pd
+      { t: 'kode', judul: 'Pattern seleksi yang paling sering dipakai', kode: R`import pandas as pd
 
 df = pd.DataFrame({"desa": ["A", "A", "B"], "kg": [120, 80, 95]})
 df.loc[df["kg"] > 90, ["desa", "kg"]]
@@ -236,7 +236,7 @@ df.assign(ton=df["kg"] / 1000)`, catatan: '`assign` dan method chaining menghind
     .head(2)
     .reset_index(drop=True)
 )` },
-      { t: 'info', teks: 'Hindari `SettingWithCopyWarning`: kalau ingin mengubah hasil filter, buat salinan eksplisit dengan `.copy()` atau gunakan `.loc[mask, kolom] = nilai` pada DataFrame asli.' },
+      { t: 'info', teks: 'Hindari `SettingWithCopyWarning`: kalau ingin mengubah hasil filter, buat copy eksplisit dengan `.copy()` atau gunakan `.loc[mask, kolom] = nilai` pada DataFrame asli.' },
     ],
     starter: R`import pandas as pd
 
@@ -289,7 +289,7 @@ def _():
     brief: ['`rekap_kecamatan(rt, wilayah)` → DataFrame dengan index `kecamatan` dan kolom: `jumlah_rt` (banyak baris), `rata_pendapatan` (mean), `total_anggota` (sum), diurutkan `jumlah_rt` turun.', 'Gabung memakai kolom `kode_desa` (left join, validasi relasi **many-to-one**).'],
     hints: ['[[rt.merge(wilayah, on="kode_desa", how="left", validate="m:1")]]', 'Named aggregation: [[.agg(jumlah_rt=("kode_desa", "size"), rata_pendapatan=("pendapatan", "mean"), ...)]]'],
     materi: [
-      { t: 'p', teks: '`groupby` memecah tabel per kelompok, menerapkan fungsi, lalu menggabungkan hasilnya (*split–apply–combine*). **Named aggregation** memberi nama kolom hasil langsung, sehingga tidak perlu kolom MultiIndex yang membingungkan.' },
+      { t: 'p', teks: '`groupby` memecah tabel per kelompok, menerapkan function, lalu menggabungkan hasilnya (*split–apply–combine*). **Named aggregation** memberi nama kolom hasil langsung, sehingga tidak perlu kolom MultiIndex yang membingungkan.' },
       { t: 'kode', judul: 'Named aggregation', kode: R`rekap = df.groupby("desa").agg(
     n=("id", "size"),
     rata=("pendapatan", "mean"),
@@ -349,17 +349,17 @@ def _():
   },
   {
     id: 'mp-206-missing', minutes: 22, pkgs: ['pandas'],
-    title: 'Missing value: nol palsu & imputasi tanpa bocor',
-    kasus: 'Pada data diabetes, nilai 0 untuk Glukosa, TekananDarah, atau IMT sebenarnya "tidak terukur". Imputasi median harus dihitung dari data latih saja agar tidak terjadi kebocoran (data leakage).',
-    brief: ['`nol_jadi_nan(df, kolom)` → salinan df dengan nilai 0 di kolom-kolom tsb diganti `NaN` (df asli tidak berubah).', '`imputasi_median(latih, uji, kolom)` → tuple `(latih_baru, uji_baru, median)`: median dihitung **dari latih saja**, lalu dipakai untuk mengisi kedua tabel. `median` berupa Series.'],
+    title: 'Missing value: nol palsu & imputation tanpa bocor',
+    kasus: 'Pada data diabetes, nilai 0 untuk Glukosa, TekananDarah, atau IMT sebenarnya "tidak terukur". Imputation median harus dihitung dari training data saja agar tidak terjadi kebocoran (data leakage).',
+    brief: ['`nol_jadi_nan(df, kolom)` → copy df dengan nilai 0 di kolom-kolom tsb diganti `NaN` (df asli tidak berubah).', '`imputasi_median(latih, uji, kolom)` → tuple `(latih_baru, uji_baru, median)`: median dihitung **dari latih saja**, lalu dipakai untuk mengisi kedua tabel. `median` berupa Series.'],
     hints: ['[[df = df.copy(); df[kolom] = df[kolom].replace(0, np.nan)]]', '[[median = latih[kolom].median()]] lalu [[uji[kolom].fillna(median)]]'],
     materi: [
-      { t: 'p', teks: 'Missing value tidak selalu berbentuk `NaN`. Di data lapangan sering muncul nol, `-1`, `999`, atau teks "-". Ubah dulu ke `NaN` supaya fungsi statistik pandas (yang otomatis mengabaikan NaN) memberi hasil benar.' },
+      { t: 'p', teks: 'Missing value tidak selalu berbentuk `NaN`. Di data lapangan sering muncul nol, `-1`, `999`, atau teks "-". Ubah dulu ke `NaN` supaya function statistik pandas (yang otomatis mengabaikan NaN) memberi hasil benar.' },
       { t: 'kode', judul: 'Diagnosis', kode: R`df.isna().sum()
 df.isna().mean().mul(100).round(1)
 (df[["Glukosa", "IMT"]] == 0).sum()` },
-      { t: 'info', teks: '**Data leakage**: menghitung median/mean dari seluruh data (atau dari data uji) sebelum split membuat model "mengintip" data uji, sehingga skor evaluasi terlalu optimis. Aturannya: *fit* di latih, *transform* di latih & uji. Di level Mahir ini otomatis lewat `SimpleImputer` di dalam `Pipeline`.' },
-      { t: 'tabel', kolom: ['Strategi', 'Kapan'], baris: [['Median', 'numerik miring / ada outlier'], ['Mean', 'numerik simetris'], ['Modus / "Tidak diketahui"', 'kategorik'], ['KNNImputer / IterativeImputer', 'fitur saling berkorelasi'], ['Tambah kolom penanda `is_missing`', 'bila "hilang" itu sendiri informatif']] },
+      { t: 'info', teks: '**Data leakage**: menghitung median/mean dari seluruh data (atau dari test data) sebelum split membuat model "mengintip" test data, sehingga skor evaluasi terlalu optimis. Aturannya: *fit* di latih, *transform* di latih & uji. Di level Mahir ini otomatis lewat `SimpleImputer` di dalam `Pipeline`.' },
+      { t: 'tabel', kolom: ['Strategi', 'Kapan'], baris: [['Median', 'numerik miring / ada outlier'], ['Mean', 'numerik simetris'], ['Modus / "Tidak diketahui"', 'kategorik'], ['KNNImputer / IterativeImputer', 'feature saling berkorelasi'], ['Tambah kolom penanda `is_missing`', 'bila "hilang" itu sendiri informatif']] },
     ],
     starter: R`import numpy as np
 import pandas as pd

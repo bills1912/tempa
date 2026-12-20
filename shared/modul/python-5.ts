@@ -13,18 +13,18 @@ def _():
 `;
 const TANPA_SKLEARN = ['sklearn', 'torch', 'tensorflow', 'keras'];
 
-export const PY_DARI_NOL = modul({ id: 'py-dari-nol', bahasa: 'python', level: 5, track: 'ml', judul: 'Model dari nol: ML & deep learning dengan NumPy', ringkas: 'Gradient descent, regresi logistik, jaringan saraf dengan backpropagation, dan operasi konvolusi, ditulis sendiri tanpa scikit-learn atau PyTorch.' }, [
+export const PY_DARI_NOL = modul({ id: 'py-dari-nol', bahasa: 'python', level: 5, track: 'ml', judul: 'Model dari nol: ML & deep learning dengan NumPy', ringkas: 'Gradient descent, regression logistik, jaringan saraf dengan backpropagation, dan operasi konvolusi, ditulis sendiri tanpa scikit-learn atau PyTorch.' }, [
   {
     id: 'mp-501-gd', minutes: 30, pkgs: NP, forbid: TANPA_SKLEARN,
-    title: 'Regresi linear dengan gradient descent',
-    kasus: 'Untuk benar-benar paham cara model "belajar", tulis regresi linear sendiri: hitung gradien MSE dan perbarui bobot berulang kali. Gaya API mengikuti scikit-learn (`fit` / `predict`).',
+    title: 'Linear regression dengan gradient descent',
+    kasus: 'Untuk benar-benar paham cara model "belajar", tulis linear regression sendiri: hitung gradien MSE dan perbarui bobot berulang kali. Gaya API mengikuti scikit-learn (`fit` / `predict`).',
     brief: ['Kelas `RegresiLinearGD(laju=0.05, epoch=2000)` dengan atribut `w_` (vektor bobot) dan `b_` (bias) setelah `fit`.', '`fit(X, y)` memakai batch gradient descent pada MSE dan mengembalikan `self`; simpan riwayat loss per epoch di `riwayat_` (list float, turun).', '`predict(X)` → `X @ w_ + b_`.', 'Tanpa scikit-learn.'],
-    hints: ['Galat [[e = X @ w + b - y]]; gradien [[dw = 2 / n * X.T @ e]], [[db = 2 / n * e.sum()]]', 'Inisialisasi [[self.w_ = np.zeros(X.shape[1])]]', 'Kembalikan [[self]] di akhir fit agar bisa dirangkai.'],
+    hints: ['Error [[e = X @ w + b - y]]; gradien [[dw = 2 / n * X.T @ e]], [[db = 2 / n * e.sum()]]', 'Inisialisasi [[self.w_ = np.zeros(X.shape[1])]]', 'Kembalikan [[self]] di akhir fit agar bisa dirangkai.'],
     materi: [
       { t: 'p', teks: 'Model linear: ŷ = Xw + b. Loss MSE = rata-rata (ŷ − y)². Gradient descent menggeser parameter ke arah yang menurunkan loss: w ← w − η·∂L/∂w, dengan η = laju belajar (*learning rate*).' },
       { t: 'tabel', kolom: ['Parameter', 'Gradien MSE'], baris: [['w', '(2/n) · Xᵀ (ŷ − y)'], ['b', '(2/n) · Σ (ŷ − y)']] },
-      { t: 'poin', item: ['Laju terlalu besar → loss meledak (divergen); terlalu kecil → lambat.', 'Fitur wajib berskala mirip (standardisasi), kalau tidak permukaan loss memanjang dan GD berzig-zag.', 'Varian: stochastic GD (satu sampel), mini-batch GD (sekelompok sampel, standar di deep learning), momentum, Adam.'] },
-      { t: 'pep8', aturan: ['nama_kelas', 'nama_fungsi', 'atribut_fit'], teks: 'Atribut hasil belajar diberi akhiran garis bawah (`coef_`, `w_`) mengikuti konvensi scikit-learn. Nama kelas memakai CapWords (N801), metode memakai snake_case.', buruk: R`class regresi_gd:
+      { t: 'poin', item: ['Laju terlalu besar → loss meledak (divergen); terlalu kecil → lambat.', 'Feature wajib berskala mirip (standardization), kalau tidak permukaan loss memanjang dan GD berzig-zag.', 'Varian: stochastic GD (satu sampel), mini-batch GD (sekelompok sampel, standar di deep learning), momentum, Adam.'] },
+      { t: 'pep8', aturan: ['nama_kelas', 'nama_fungsi', 'atribut_fit'], teks: 'Atribut hasil belajar diberi akhiran garis bawah (`coef_`, `w_`) mengikuti konvensi scikit-learn. Nama kelas memakai CapWords (N801), method memakai snake_case.', buruk: R`class regresi_gd:
     def Fit(self, X, y):
         self.W = ...`, baik: R`class RegresiLinearGD:
     def fit(self, X, y):
@@ -91,14 +91,14 @@ def _():
   },
   {
     id: 'mp-502-logistik', minutes: 30, pkgs: NP, forbid: TANPA_SKLEARN,
-    title: 'Regresi logistik & sigmoid yang stabil',
+    title: 'Regression logistik & sigmoid yang stabil',
     kasus: 'Klasifikasi biner dari nol. Jebakan klasik: `1 / (1 + np.exp(-z))` menghasilkan overflow untuk z sangat negatif, dan `log(0)` di loss. Tulis versi yang stabil secara numerik.',
-    brief: ['`sigmoid(z)` stabil: tanpa peringatan overflow untuk |z| sampai 1000.', '`bce(y, p)` → binary cross-entropy rata-rata, dengan `p` di-*clip* ke [1e-12, 1 − 1e-12].', 'Kelas `LogistikGD(laju=0.1, epoch=1000)` dengan `fit`, `predict_proba(X)` (vektor peluang kelas 1), dan `predict(X, ambang=0.5)`.'],
+    brief: ['`sigmoid(z)` stabil: tanpa warning overflow untuk |z| sampai 1000.', '`bce(y, p)` → binary cross-entropy rata-rata, dengan `p` di-*clip* ke [1e-12, 1 − 1e-12].', 'Kelas `LogistikGD(laju=0.1, epoch=1000)` dengan `fit`, `predict_proba(X)` (vektor peluang kelas 1), dan `predict(X, ambang=0.5)`.'],
     hints: ['Stabil: untuk z ≥ 0 pakai [[1 / (1 + exp(-z))]], untuk z < 0 pakai [[exp(z) / (1 + exp(z))]]. Gunakan [[np.where]] dengan [[np.exp(-np.abs(z))]].', 'Gradien BCE terhadap z sederhana: [[p - y]]. Jadi [[dw = X.T @ (p - y) / n]].'],
     materi: [
-      { t: 'p', teks: 'Regresi logistik memodelkan P(y=1|x) = σ(xᵀw + b), dengan σ(z) = 1 / (1 + e^(−z)). Loss-nya **binary cross-entropy**: −mean(y·log p + (1−y)·log(1−p)). Kombinasi sigmoid + BCE menghasilkan gradien yang elegan: ∂L/∂z = p − y.' },
+      { t: 'p', teks: 'Regression logistik memodelkan P(y=1|x) = σ(xᵀw + b), dengan σ(z) = 1 / (1 + e^(−z)). Loss-nya **binary cross-entropy**: −mean(y·log p + (1−y)·log(1−p)). Kombinasi sigmoid + BCE menghasilkan gradien yang elegan: ∂L/∂z = p − y.' },
       { t: 'kode', judul: 'Trik stabilitas numerik', kode: R`e = np.exp(-np.abs(z))
-p = np.where(z >= 0, 1 / (1 + e), e / (1 + e))`, catatan: '`exp` hanya pernah menerima bilangan ≤ 0, jadi tidak pernah overflow. Pustaka besar memakai `scipy.special.expit` atau `torch.nn.BCEWithLogitsLoss` dengan ide yang sama.' },
+p = np.where(z >= 0, 1 / (1 + e), e / (1 + e))`, catatan: '`exp` hanya pernah menerima bilangan ≤ 0, jadi tidak pernah overflow. Library besar memakai `scipy.special.expit` atau `torch.nn.BCEWithLogitsLoss` dengan ide yang sama.' },
       { t: 'info', teks: 'Mengapa tidak MSE untuk klasifikasi? Dengan sigmoid, MSE memberi permukaan loss non-konveks dan gradien yang lenyap saat prediksi sangat salah. BCE konveks untuk model logistik.' },
     ],
     starter: R`import numpy as np
@@ -186,11 +186,11 @@ def _():
   {
     id: 'mp-503-mlp', minutes: 40, pkgs: NP, forbid: TANPA_SKLEARN,
     title: 'Jaringan saraf (MLP) dengan backpropagation',
-    kasus: 'Data berbentuk XOR tidak bisa dipisahkan garis lurus. Bangun jaringan saraf dua lapis dari nol: ReLU di lapisan tersembunyi, softmax di keluaran, dan backpropagation yang diverifikasi dengan gradient checking.',
-    brief: ['Kelas `MLP(n_masuk, n_sembunyi, n_kelas, seed=0)` dengan parameter `W1 (n_masuk×n_sembunyi)`, `b1`, `W2 (n_sembunyi×n_kelas)`, `b2`; inisialisasi He: `normal * sqrt(2 / n_masuk)`, bias nol.', '`loss_dan_gradien(X, y)` → `(loss, grad)`: loss = cross-entropy rata-rata (y = label bilangan bulat), `grad` = dict dengan kunci `"W1", "b1", "W2", "b2"`.', '`fit(X, y, laju=0.5, epoch=500)` → `self`; `predict(X)` → label.'],
+    kasus: 'Data berbentuk XOR tidak bisa dipisahkan garis lurus. Bangun jaringan saraf dua lapis dari nol: ReLU di lapisan tersembunyi, softmax di output, dan backpropagation yang diverifikasi dengan gradient checking.',
+    brief: ['Kelas `MLP(n_masuk, n_sembunyi, n_kelas, seed=0)` dengan parameter `W1 (n_masuk×n_sembunyi)`, `b1`, `W2 (n_sembunyi×n_kelas)`, `b2`; inisialisasi He: `normal * sqrt(2 / n_masuk)`, bias nol.', '`loss_dan_gradien(X, y)` → `(loss, grad)`: loss = cross-entropy rata-rata (y = label integer), `grad` = dict dengan kunci `"W1", "b1", "W2", "b2"`.', '`fit(X, y, laju=0.5, epoch=500)` → `self`; `predict(X)` → label.'],
     hints: ['Maju: [[h = np.maximum(0, X @ W1 + b1)]], [[z = h @ W2 + b2]], softmax stabil: kurangi [[z.max(axis=1, keepdims=True)]].', 'Mundur: [[dz = p.copy(); dz[np.arange(n), y] -= 1; dz /= n]]', '[[dW2 = h.T @ dz]], [[dh = dz @ W2.T]], [[dh[h <= 0] = 0]], [[dW1 = X.T @ dh]]'],
     materi: [
-      { t: 'p', teks: 'Backpropagation = aturan rantai yang diterapkan dari keluaran ke masukan. Setiap lapisan menyimpan nilai maju (aktivasi), lalu saat mundur mengalikan gradien yang datang dengan turunan lokalnya. PyTorch melakukan ini otomatis (*autograd*); menulisnya sekali secara manual membuatmu paham apa yang terjadi di `loss.backward()`.' },
+      { t: 'p', teks: 'Backpropagation = aturan rantai yang diterapkan dari output ke input. Setiap lapisan menyimpan nilai maju (aktivasi), lalu saat mundur mengalikan gradien yang datang dengan turunan lokalnya. PyTorch melakukan ini otomatis (*autograd*); menulisnya sekali secara manual membuatmu paham apa yang terjadi di `loss.backward()`.' },
       { t: 'tabel', kolom: ['Lapisan', 'Maju', 'Mundur (gradien masuk = g)'], baris: [['Linear', 'z = xW + b', 'dW = xᵀg, db = Σg, dx = gWᵀ'], ['ReLU', 'max(0, z)', 'g · [z > 0]'], ['Softmax + CE', 'p = softmax(z)', '(p − onehot(y)) / n']] },
       { t: 'kode', judul: 'Gradient checking', kode: R`eps = 1e-5
 W[0, 0] += eps
@@ -311,15 +311,15 @@ def _():
   {
     id: 'mp-504-konvolusi', minutes: 30, pkgs: NP, forbid: TANPA_SKLEARN,
     title: 'Konvolusi & pooling: isi perut CNN',
-    kasus: 'Model CNN (ResNet, YOLO) yang dipakai untuk citra satelit pada dasarnya menumpuk konvolusi dan pooling. Tulis keduanya dengan NumPy untuk melihat bagaimana tepi dan pola terdeteksi.',
-    brief: ['`konv2d(citra, kernel)` → konvolusi *valid* (tanpa padding, stride 1) seperti `nn.Conv2d` (yang sebenarnya cross-correlation: kernel **tidak** dibalik). Keluaran berukuran (H − kh + 1, W − kw + 1).', '`maxpool(x, k=2)` → max pooling k×k dengan stride k; baris/kolom sisa yang tidak muat dibuang.', '`maxpool` tanpa loop Python.'],
+    kasus: 'Model CNN (ResNet, YOLO) yang dipakai untuk citra satelit pada dasarnya menumpuk konvolusi dan pooling. Tulis keduanya dengan NumPy untuk melihat bagaimana tepi dan pattern terdeteksi.',
+    brief: ['`konv2d(citra, kernel)` → konvolusi *valid* (tanpa padding, stride 1) seperti `nn.Conv2d` (yang sebenarnya cross-correlation: kernel **tidak** dibalik). Output berukuran (H − kh + 1, W − kw + 1).', '`maxpool(x, k=2)` → max pooling k×k dengan stride k; baris/kolom sisa yang tidak muat dibuang.', '`maxpool` tanpa loop Python.'],
     hints: ['[[np.lib.stride_tricks.sliding_window_view(citra, kernel.shape)]] berbentuk (H′, W′, kh, kw); lalu [[(jendela * kernel).sum(axis=(2, 3))]]', 'Pooling: potong [[x[:h // k * k, :w // k * k]]], [[reshape(h // k, k, w // k, k)]], lalu [[.max(axis=(1, 3))]]'],
     materi: [
-      { t: 'p', teks: 'Konvolusi menggeser kernel kecil ke seluruh citra dan menghitung jumlah perkalian elemen di tiap posisi. Kernel yang dipelajari CNN berperan sebagai detektor fitur: tepi, tekstur, lalu bentuk (atap rumah, lambung kapal) di lapisan yang lebih dalam.' },
-      { t: 'tabel', kolom: ['Konsep', 'Rumus ukuran keluaran'], baris: [['valid, stride 1', 'H − k + 1'], ['padding p, stride s', '⌊(H + 2p − k) / s⌋ + 1'], ['max pool k, stride k', '⌊H / k⌋']] },
+      { t: 'p', teks: 'Konvolusi menggeser kernel kecil ke seluruh citra dan menghitung jumlah perkalian element di tiap posisi. Kernel yang dipelajari CNN berperan sebagai detektor feature: tepi, tekstur, lalu bentuk (atap rumah, lambung kapal) di lapisan yang lebih dalam.' },
+      { t: 'tabel', kolom: ['Konsep', 'Rumus ukuran output'], baris: [['valid, stride 1', 'H − k + 1'], ['padding p, stride s', '⌊(H + 2p − k) / s⌋ + 1'], ['max pool k, stride k', '⌊H / k⌋']] },
       { t: 'kode', judul: 'Kernel deteksi tepi (Sobel)', kode: R`sobel_x = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]])
 tepi = konv2d(citra_abu, sobel_x)` },
-      { t: 'info', teks: 'Pada *transfer learning* (misalnya ResNet-18 pralatih untuk fitur kemiskinan dari citra), bobot konvolusi lapisan awal sudah mengenal tepi dan tekstur umum, sehingga cukup lapisan akhir yang dilatih ulang atau keluaran `avgpool` diambil sebagai vektor fitur.' },
+      { t: 'info', teks: 'Pada *transfer learning* (misalnya ResNet-18 pralatih untuk feature kemiskinan dari citra), bobot konvolusi lapisan awal sudah mengenal tepi dan tekstur umum, sehingga cukup lapisan akhir yang dilatih ulang atau output `avgpool` diambil sebagai vektor feature.' },
     ],
     starter: R`import numpy as np
 
@@ -387,11 +387,11 @@ def _():
   ...TAMBAH_DARI_NOL,
 ]);
 
-export const PY_INDUSTRI = modul({ id: 'py-industri', bahasa: 'python', level: 5, track: 'ml', judul: 'Praktik industri: dari debugging hingga proyek utuh', ringkas: 'Bug bentuk tensor, mini-batch, IoU & NMS untuk deteksi objek, kode siap produksi, dan proyek end-to-end dari EDA sampai model.' }, [
+export const PY_INDUSTRI = modul({ id: 'py-industri', bahasa: 'python', level: 5, track: 'ml', judul: 'Praktik industri: dari debugging hingga proyek utuh', ringkas: 'Bug bentuk tensor, mini-batch, IoU & NMS untuk deteksi object, kode siap produksi, dan proyek end-to-end dari EDA sampai model.' }, [
   {
     id: 'mp-505-bentuk', minutes: 25, pkgs: NP,
     title: 'Bug bentuk array & mini-batch',
-    kasus: 'Di notebook prediksi tekanan ventilator, loss tidak turun: prediksi berbentuk (n, 1) dikurangi target (n,) dan broadcasting diam-diam menghasilkan matriks (n, n). Buat fungsi loss yang menolak bentuk tak cocok, dan generator mini-batch yang benar.',
+    kasus: 'Di notebook prediksi tekanan ventilator, loss tidak turun: prediksi berbentuk (n, 1) dikurangi target (n,) dan broadcasting diam-diam menghasilkan matrix (n, n). Buat function loss yang menolak bentuk tak cocok, dan generator mini-batch yang benar.',
     brief: ['`mse_aman(pred, target)` → float MSE; lempar `ValueError` bila `pred.shape != target.shape` (pesan memuat kedua bentuk).', '`mini_batch(X, y, ukuran, acak=True, seed=0)` → **generator** yang menghasilkan pasangan `(Xb, yb)`; setiap baris muncul tepat sekali per epoch; batch terakhir boleh lebih kecil; `acak=False` mempertahankan urutan.'],
     hints: ['[[raise ValueError(f"bentuk tidak cocok: {pred.shape} vs {target.shape}")]]', '[[idx = np.random.default_rng(seed).permutation(n) if acak else np.arange(n)]]', 'Gunakan [[yield]] di dalam [[for awal in range(0, n, ukuran)]].'],
     materi: [
@@ -399,9 +399,9 @@ export const PY_INDUSTRI = modul({ id: 'py-industri', bahasa: 'python', level: 5
       { t: 'kode', judul: 'Gejala', kode: R`pred = model(X)
 target = y
 print(pred.shape, target.shape)
-loss = ((pred - target) ** 2).mean()`, catatan: 'Biasakan `assert pred.shape == target.shape` atau `pred.squeeze(-1)` sebelum menghitung loss. PyTorch `F.mse_loss` memberi peringatan untuk kasus ini; jangan diabaikan.' },
-      { t: 'poin', item: ['Generator (`yield`) menghasilkan batch satu per satu tanpa menyalin seluruh data, sehingga hemat memori untuk dataset besar.', 'Acak urutan setiap epoch agar gradien tidak bias urutan data; untuk deret waktu, acak per **urutan**, bukan per baris.', 'Di PyTorch: `DataLoader(dataset, batch_size=..., shuffle=True)`.'] },
-      { t: 'pep8', aturan: ['bare_except', 'assert_validasi'], teks: 'Pesan error yang baik menjelaskan nilai sebenarnya. Gunakan exception spesifik (`ValueError`, `TypeError`), bukan `Exception` umum atau `assert` untuk validasi masukan di kode produksi (assert bisa dimatikan dengan `python -O`).' },
+loss = ((pred - target) ** 2).mean()`, catatan: 'Biasakan `assert pred.shape == target.shape` atau `pred.squeeze(-1)` sebelum menghitung loss. PyTorch `F.mse_loss` memberi warning untuk kasus ini; jangan diabaikan.' },
+      { t: 'poin', item: ['Generator (`yield`) menghasilkan batch satu per satu tanpa meng-copy seluruh data, sehingga hemat memori untuk dataset besar.', 'Acak urutan setiap epoch agar gradien tidak bias urutan data; untuk deret waktu, acak per **urutan**, bukan per baris.', 'Di PyTorch: `DataLoader(dataset, batch_size=..., shuffle=True)`.'] },
+      { t: 'pep8', aturan: ['bare_except', 'assert_validasi'], teks: 'Pesan error yang baik menjelaskan nilai sebenarnya. Gunakan exception spesifik (`ValueError`, `TypeError`), bukan `Exception` umum atau `assert` untuk validasi input di kode produksi (assert bisa dimatikan dengan `python -O`).' },
     ],
     starter: R`import numpy as np
 
@@ -472,19 +472,19 @@ def _():
   },
   {
     id: 'mp-506-nms', minutes: 30, pkgs: NP,
-    title: 'IoU & Non-Maximum Suppression (deteksi objek)',
+    title: 'IoU & Non-Maximum Suppression (deteksi object)',
     kasus: 'Model YOLO pendeteksi kapal mengeluarkan banyak kotak yang saling tumpang tindih untuk satu kapal. Pasca-proses wajibnya: hitung IoU dan buang kotak duplikat dengan NMS.',
-    brief: ['Kotak berformat `[x1, y1, x2, y2]`.', '`iou(kotak, kotak_lain)` → array IoU antara satu kotak (4,) dan banyak kotak (m, 4), **tervektorisasi**.', '`nms(kotak, skor, ambang=0.5)` → list indeks kotak yang dipertahankan, diurutkan skor turun: ambil skor tertinggi, buang semua kotak tersisa dengan IoU > ambang terhadapnya, ulangi.'],
-    hints: ['Irisan: [[np.maximum(a[0], B[:, 0])]] dst., lebar/tinggi di-*clip* minimal 0.', 'IoU = irisan / (luas_a + luas_B − irisan).', 'NMS: [[urutan = np.argsort(skor)[::-1]]]; selama urutan tidak kosong, ambil [[i = urutan[0]]], lalu [[urutan = urutan[1:][iou(...) <= ambang]]].'],
+    brief: ['Kotak berformat `[x1, y1, x2, y2]`.', '`iou(kotak, kotak_lain)` → array IoU antara satu kotak (4,) dan banyak kotak (m, 4), **tervektorisasi**.', '`nms(kotak, skor, ambang=0.5)` → list index kotak yang dipertahankan, diurutkan skor turun: ambil skor tertinggi, buang semua kotak tersisa dengan IoU > ambang terhadapnya, ulangi.'],
+    hints: ['Intersection: [[np.maximum(a[0], B[:, 0])]] dst., lebar/tinggi di-*clip* minimal 0.', 'IoU = intersection / (luas_a + luas_B − intersection).', 'NMS: [[urutan = np.argsort(skor)[::-1]]]; selama urutan tidak kosong, ambil [[i = urutan[0]]], lalu [[urutan = urutan[1:][iou(...) <= ambang]]].'],
     materi: [
-      { t: 'p', teks: '**IoU** (*Intersection over Union*) mengukur seberapa besar dua kotak bertumpuk: 0 = terpisah, 1 = identik. IoU dipakai di tiga tempat: NMS, pencocokan prediksi dengan label saat evaluasi (mAP@0.5), dan loss regresi kotak (GIoU/CIoU).' },
+      { t: 'p', teks: '**IoU** (*Intersection over Union*) mengukur seberapa besar dua kotak bertumpuk: 0 = terpisah, 1 = identik. IoU dipakai di tiga tempat: NMS, pencocokan prediksi dengan label saat evaluasi (mAP@0.5), dan loss regression kotak (GIoU/CIoU).' },
       { t: 'tabel', kolom: ['Format', 'Isi', 'Dipakai di'], baris: [['xyxy', 'x1, y1, x2, y2', 'torchvision, NMS'], ['xywh (tengah)', 'cx, cy, w, h', 'label YOLO (dinormalkan 0–1)'], ['xywh (pojok)', 'x, y, w, h', 'COCO']] },
-      { t: 'kode', judul: 'Konversi format YOLO → xyxy piksel', kode: R`cx, cy, w, h = label[:, 1:].T
+      { t: 'kode', judul: 'Conversion format YOLO → xyxy piksel', kode: R`cx, cy, w, h = label[:, 1:].T
 x1 = (cx - w / 2) * lebar_citra
 y1 = (cy - h / 2) * tinggi_citra
 x2 = (cx + w / 2) * lebar_citra
 y2 = (cy + h / 2) * tinggi_citra` },
-      { t: 'info', teks: 'Di produksi gunakan `torchvision.ops.nms` atau `batched_nms` (per kelas). Untuk objek kecil berdempetan seperti kapal di pelabuhan, ambang NMS terlalu rendah bisa menghapus kapal yang benar-benar bersebelahan; uji beberapa nilai.' },
+      { t: 'info', teks: 'Di produksi gunakan `torchvision.ops.nms` atau `batched_nms` (per kelas). Untuk object kecil berdempetan seperti kapal di pelabuhan, ambang NMS terlalu rendah bisa menghapus kapal yang benar-benar bersebelahan; uji beberapa nilai.' },
     ],
     starter: R`import numpy as np
 
@@ -560,12 +560,12 @@ def _():
   {
     id: 'mp-507-produksi', minutes: 30, pkgs: SK,
     title: 'Kode siap produksi: konfigurasi, logging, reprodusibilitas',
-    kasus: 'Notebook penuh `print`, angka ajaib, dan seed yang lupa diset sulit dipindahkan ke server. Rapikan menjadi modul: konfigurasi terpusat yang divalidasi, logging terstruktur, dan hasil yang bisa diulang.',
-    brief: ['`@dataclass(frozen=True) class Konfigurasi` dengan field `uji: float = 0.2`, `seed: int = 42`, `C: float = 1.0`; `__post_init__` melempar `ValueError` bila `uji` tidak di (0, 1) atau `C <= 0`.', 'Logger modul: `logger = logging.getLogger("tempa.latih")`.', '`latih(cfg, X, y)` → dict `{"model": <pipeline fit>, "f1": float, "n_latih": int}`: split bertingkat dengan `cfg.seed`, pipeline `StandardScaler` + `LogisticRegression(C=cfg.C, max_iter=1000)`, F1 di data uji; catat ringkasan dengan `logger.info` (satu kali, memuat nilai F1).', 'Tanpa `print`.'],
+    kasus: 'Notebook penuh `print`, angka ajaib, dan seed yang lupa diset sulit di-move ke server. Rapikan menjadi modul: konfigurasi terpusat yang divalidasi, logging terstruktur, dan hasil yang bisa diulang.',
+    brief: ['`@dataclass(frozen=True) class Konfigurasi` dengan field `uji: float = 0.2`, `seed: int = 42`, `C: float = 1.0`; `__post_init__` melempar `ValueError` bila `uji` tidak di (0, 1) atau `C <= 0`.', 'Logger modul: `logger = logging.getLogger("tempa.latih")`.', '`latih(cfg, X, y)` → dict `{"model": <pipeline fit>, "f1": float, "n_latih": int}`: split bertingkat dengan `cfg.seed`, pipeline `StandardScaler` + `LogisticRegression(C=cfg.C, max_iter=1000)`, F1 di test data; catat ringkasan dengan `logger.info` (satu kali, memuat nilai F1).', 'Tanpa `print`.'],
     hints: ['[[from dataclasses import dataclass]]', '[[logger.info("f1=%.3f n_latih=%d", f1, n)]] (format lazy %-style, bukan f-string, adalah konvensi logging).'],
     materi: [
-      { t: 'poin', item: ['**Konfigurasi** di satu tempat (dataclass / pydantic / YAML), bukan angka ajaib tersebar. `frozen=True` mencegah perubahan tak sengaja di tengah eksekusi.', '**Logging** alih-alih print: punya level (DEBUG/INFO/WARNING), bisa diarahkan ke file atau sistem monitoring, dan bisa dimatikan tanpa mengubah kode.', '**Reprodusibilitas**: setiap sumber acak menerima seed dari konfigurasi; catat versi pustaka dan konfigurasi bersama hasil.', '**Type hints & docstring** membuat kode bisa diperiksa `mypy` dan dipahami rekan.'] },
-      { t: 'kode', judul: 'Pola dataclass tervalidasi', kode: R`@dataclass(frozen=True)
+      { t: 'poin', item: ['**Konfigurasi** di satu tempat (dataclass / pydantic / YAML), bukan angka ajaib tersebar. `frozen=True` mencegah perubahan tak sengaja di tengah eksekusi.', '**Logging** alih-alih print: punya level (DEBUG/INFO/WARNING), bisa diarahkan ke file atau sistem monitoring, dan bisa dimatikan tanpa mengubah kode.', '**Reprodusibilitas**: setiap sumber acak menerima seed dari konfigurasi; catat versi library dan konfigurasi bersama hasil.', '**Type hints & docstring** membuat kode bisa diperiksa `mypy` dan dipahami rekan.'] },
+      { t: 'kode', judul: 'Pattern dataclass tervalidasi', kode: R`@dataclass(frozen=True)
 class Konfigurasi:
     uji: float = 0.2
     seed: int = 42
@@ -577,8 +577,8 @@ class Konfigurasi:
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-logger.info("memuat %d baris dari %s", len(df), jalur)`, catatan: '`basicConfig` dipanggil sekali di titik masuk aplikasi (main/CLI), bukan di modul pustaka.' },
-      { t: 'pep8', aturan: ['konstanta', 'nama_kelas', 'nama_fungsi'], teks: 'Konstanta tingkat modul ditulis HURUF_BESAR, kelas CapWords, fungsi & variabel snake_case. Hindari singkatan satu huruf kecuali konvensi matematika (`X`, `y`, `i`).', buruk: R`def Train(c, d, t):
+logger.info("memuat %d baris dari %s", len(df), jalur)`, catatan: '`basicConfig` dipanggil sekali di titik masuk aplikasi (main/CLI), bukan di modul library.' },
+      { t: 'pep8', aturan: ['konstanta', 'nama_kelas', 'nama_fungsi'], teks: 'Constant tingkat modul ditulis HURUF_BESAR, kelas CapWords, function & variable snake_case. Hindari singkatan satu huruf kecuali konvensi matematika (`X`, `y`, `i`).', buruk: R`def Train(c, d, t):
     TestSize = 0.2`, baik: R`UKURAN_UJI = 0.2
 
 
@@ -684,17 +684,17 @@ def _():
   {
     id: 'mp-508-proyek', minutes: 45, pkgs: SK,
     title: 'Proyek akhir: dari data mentah sampai model',
-    kasus: 'Satu fungsi yang merangkum semua modul: data skrining diabetes mentah (nol palsu, missing, kolom kategorik) → EDA ringkas → pipeline → tuning CV → evaluasi di data uji → fitur terpenting. Ini kerangka yang bisa kamu bawa ke proyek nyata.',
-    brief: ['`proyek(df, target="Target", seed=42)` → dict berisi:', '`profil`: dict `{kolom: jumlah_hilang}` **setelah** nol palsu di `Glukosa`, `TekananDarah`, `IMT` diubah ke NaN.', '`model`: `GridSearchCV` yang sudah di-fit (pipeline numerik median+scaler, kategorik most_frequent+onehot `handle_unknown="ignore"`, `LogisticRegression(max_iter=1000)`; grid `model__C` = [0.1, 1, 10]; `StratifiedKFold(5, shuffle=True, random_state=seed)`; `scoring="f1"`).', '`f1_cv` (best_score_) dan `f1_uji` (pada 20% data uji bertingkat).', '`fitur_penting`: list 3 nama fitur hasil transformasi dengan |koefisien| terbesar, urut turun (`get_feature_names_out`).'],
-    hints: ['Gunakan kembali pola dari mp-206, mp-402, dan mp-403.', 'Nama fitur: [[gs.best_estimator_.named_steps["prep"].get_feature_names_out()]]; koefisien: [[.named_steps["model"].coef_[0]]].', '[[np.argsort(-np.abs(koef))[:3]]]'],
+    kasus: 'Satu function yang merangkum semua modul: data skrining diabetes mentah (nol palsu, missing, kolom kategorik) → EDA ringkas → pipeline → tuning CV → evaluasi di test data → feature terpenting. Ini kerangka yang bisa kamu bawa ke proyek nyata.',
+    brief: ['`proyek(df, target="Target", seed=42)` → dict berisi:', '`profil`: dict `{kolom: jumlah_hilang}` **setelah** nol palsu di `Glukosa`, `TekananDarah`, `IMT` diubah ke NaN.', '`model`: `GridSearchCV` yang sudah di-fit (pipeline numerik median+scaler, kategorik most_frequent+onehot `handle_unknown="ignore"`, `LogisticRegression(max_iter=1000)`; grid `model__C` = [0.1, 1, 10]; `StratifiedKFold(5, shuffle=True, random_state=seed)`; `scoring="f1"`).', '`f1_cv` (best_score_) dan `f1_uji` (pada 20% test data bertingkat).', '`fitur_penting`: list 3 nama feature hasil transformasi dengan |koefisien| terbesar, urut turun (`get_feature_names_out`).'],
+    hints: ['Gunakan kembali pattern dari mp-206, mp-402, dan mp-403.', 'Nama feature: [[gs.best_estimator_.named_steps["prep"].get_feature_names_out()]]; koefisien: [[.named_steps["model"].coef_[0]]].', '[[np.argsort(-np.abs(koef))[:3]]]'],
     materi: [
       { t: 'p', teks: 'Alur kerja standar proyek ML (mengikuti CRISP-DM yang disederhanakan):' },
-      { t: 'poin', item: ['**Pahami data**: profil, missing value tersembunyi, distribusi, korelasi (Level 3).', '**Split dulu**, sebelum transformasi apa pun yang belajar dari data.', '**Pipeline** untuk semua pra-pemrosesan + model, agar bebas kebocoran dan siap disimpan (Level 4).', '**Tuning** dengan CV pada data latih; data uji disentuh sekali di akhir.', '**Interpretasi**: koefisien / permutation importance / SHAP, lalu sampaikan ke pengguna dengan bahasa mereka.', '**Simpan** model (`joblib.dump(gs.best_estimator_, "model.joblib")`) bersama konfigurasi dan metriknya.'] },
+      { t: 'poin', item: ['**Pahami data**: profil, missing value tersembunyi, distribusi, correlation (Level 3).', '**Split dulu**, sebelum transformasi apa pun yang belajar dari data.', '**Pipeline** untuk semua pra-pemrosesan + model, agar bebas kebocoran dan siap disimpan (Level 4).', '**Tuning** dengan CV pada training data; test data disentuh sekali di akhir.', '**Interpretasi**: koefisien / permutation importance / SHAP, lalu sampaikan ke pengguna dengan bahasa mereka.', '**Simpan** model (`joblib.dump(gs.best_estimator_, "model.joblib")`) bersama konfigurasi dan metriknya.'] },
       { t: 'kode', judul: 'Kerangka', kode: R`df = bersihkan(df)
 X_latih, X_uji, y_latih, y_uji = train_test_split(...)
 gs = GridSearchCV(pipa, grid, cv=cv, scoring="f1").fit(X_latih, y_latih)
 f1_uji = f1_score(y_uji, gs.predict(X_uji))` },
-      { t: 'info', teks: 'Bila F1 CV jauh di atas F1 uji, curigai kebocoran atau overfitting pada tuning. Bila keduanya rendah, kembali ke fitur dan data, bukan langsung ke model yang lebih rumit.' },
+      { t: 'info', teks: 'Bila F1 CV jauh di atas F1 uji, curigai kebocoran atau overfitting pada tuning. Bila keduanya rendah, kembali ke feature dan data, bukan langsung ke model yang lebih rumit.' },
     ],
     starter: R`import pandas as pd
 from sklearn.linear_model import LogisticRegression
