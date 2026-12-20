@@ -61,6 +61,7 @@ KURSUS.push({
   deskripsi: 'Bedah RF-DETR Large dari dalam: patch embedding DINOv2, windowed attention, query two-stage, deformable decoder, Group DETR, Hungarian matching, IA-BCE, NWD, dan center-heatmap. Lalu modifikasi dari Colab tanpa mengedit package menjadi crown detector sawit dan satu model multi-task untuk kedewasaan, kesehatan, jarak tanam, dan proksi panen.',
   warna: 'from-emerald-500 to-aksen-600',
   labelCatatan: 'Catatan Bu Ratna',
+  jelajah: { judul: 'Buka RF-DETR Explainer', ke: '/eksplorasi/rfdetr' },
   pemeran: {
     ratna: { nama: 'Bu Ratna', peran: 'Kepala Lab GeoAI', emoji: '👩🏽‍🏫' },
     dika: { nama: 'Dika', peran: 'ML engineer', emoji: '🧑🏻‍💻' },

@@ -50,7 +50,7 @@ export type Langkah =
 /** Komponen panggung interaktif untuk langkah `visual` (didaftarkan di src/akademi/visual/index.tsx). */
 export const KOMPONEN_VISUAL = [
   'arsitektur', 'patch', 'atensi', 'tensor', 'kelaparan', 'deformable', 'grup',
-  'hungarian', 'iabce', 'kotak', 'heatmap', 'multitask', 'jarak', 'tiling',
+  'hungarian', 'iabce', 'kotak', 'heatmap', 'multitask', 'jarak', 'tiling', 'explainer',
 ] as const;
 export type KomponenVisual = typeof KOMPONEN_VISUAL[number];
 
@@ -74,4 +74,6 @@ export type Kursus = {
   pemeran: Partial<Record<Pemeran, { nama: string; peran: string; emoji: string }>>;
   /** label kartu catatan di langkah materi, mis. 'Catatan Bu Ratna' */
   labelCatatan?: string;
+  /** tautan ke halaman eksplorasi interaktif kursus */
+  jelajah?: { judul: string; ke: string };
 };

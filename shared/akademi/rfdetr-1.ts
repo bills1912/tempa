@@ -51,6 +51,17 @@ Varian **Large** (versi 2026) hasil Neural Architecture Search: DINOv2-S, patch 
       ],
       catatan: 'B = batch, Q = num_queries, G = group_detr (13). Saat training jumlah query aktif Q·G; saat inferensi hanya Q (grup pertama).',
     },
+    {
+      jenis: 'visual', judul: 'RF-DETR Explainer: data mengalir lewat setiap layer', komponen: 'explainer',
+      pengantar: 'Model mini di browser menjalankan alur RF-DETR sungguhan pada citra kebun: patch embedding, 12 blok ViT, projector, encoder two-stage, top-K, empat layer decoder, dan PostProcess. Aliran berjalan otomatis; **arahkan kursor** ke peta mana pun untuk melihat bentuk tensor dan fungsi kodenya, **klik** untuk membuka animasi detail (kernel bergeser, attention per token, pengurutan top-K, titik sampel decoder).',
+      tugas: [
+        'Biarkan aliran berjalan sekali penuh, lalu arahkan kursor ke peta **Patch embed** kanal 0.',
+        'Klik peta itu dan lihat kernel 16×16 bergeser mengisi peta token satu per satu.',
+        'Buka **Decoder × 4**, pilih query yang skornya turun, dan cari garis ungu penekannya.',
+        'Ganti citra ke **Rapat + sisipan**, lalu turunkan num_queries sampai pohon mulai terlewat.',
+      ],
+      catatan: 'Model mini memakai 256 px, 8 kanal dengan kernel yang bisa dibaca, dan satu grup query. Bentuk tensor model asli ada di setiap tooltip.',
+    },
     kuis('Kenapa RF-DETR tidak membutuhkan NMS?', ['Karena memakai anchor yang tidak pernah overlap', 'Karena setiap objek dipasangkan dengan tepat satu query saat training (Hungarian matching), sehingga model belajar tidak membuat duplikat', 'Karena threshold skornya sangat tinggi', 'Karena backbone DINOv2 sudah menghapus duplikat'], 1, 'Matching 1-ke-1 menghukum query kedua yang menunjuk pohon yang sama (ia dianggap no-object). Lama-lama query belajar "berbagi tugas" sendiri.'),
     kuis('Satu tile berisi 420 pohon, model memakai num_queries = 300. Berapa pohon paling banyak yang bisa terdeteksi?', ['420', '300', '150', 'Tidak terbatas, karena ada 13 grup'], 1, 'Saat inferensi hanya grup pertama (300 query) yang dipakai, dan setiap query paling banyak satu objek. 120 pohon pasti terlewat. Ini disebut query starvation.'),
   ],

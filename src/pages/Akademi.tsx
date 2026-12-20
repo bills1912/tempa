@@ -54,6 +54,11 @@ function KartuKursus({ k, progres }: { k: Kursus; progres: Progres }) {
                 {mulai ? 'Mulai belajar' : selesai === semua.length ? 'Ulangi dari awal' : `Lanjutkan: ${lanjut.judul}`} <ArrowRight className="size-4" />
               </motion.span>
             </Link>
+            {k.jelajah && (
+              <Link to={k.jelajah.ke}>
+                <motion.span whileHover={{ x: 4 }} whileTap={{ scale: 0.96 }} transition={pegas} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white/10 px-5 font-bold ring-1 ring-white/25">{k.jelajah.judul} <ArrowRight className="size-4" /></motion.span>
+              </Link>
+            )}
             <div className="min-w-48 flex-1">
               <div className="mb-1.5 flex justify-between text-xs font-semibold text-stone-300"><span>Progres kursus</span><span className="angka">{selesai}/{semua.length}</span></div>
               <div className="h-2.5 overflow-hidden rounded-full bg-white/15"><motion.div className="h-full rounded-full bg-gradient-to-r from-aksen-300 to-aksen-500" initial={{ width: 0 }} animate={{ width: `${(selesai / semua.length) * 100}%` }} transition={{ duration: 0.9 }} /></div>

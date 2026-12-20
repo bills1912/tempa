@@ -22,6 +22,7 @@ import { Panduan } from './pages/Panduan';
 const Akademi = lazy(() => import('./pages/Akademi').then((m) => ({ default: m.Akademi })));
 const Modul = lazy(() => import('./pages/Modul').then((m) => ({ default: m.Modul })));
 const Pelajaran = lazy(() => import('./pages/Pelajaran').then((m) => ({ default: m.Pelajaran })));
+const HalamanExplainer = lazy(() => import('./pages/Explainer').then((m) => ({ default: m.HalamanExplainer })));
 
 export default function App() {
   const { data, isLoading } = useSaya();
@@ -62,6 +63,7 @@ function Isi({ pengguna }: { pengguna: Pengguna }) {
           <Route path="/modul/:id" element={<Fitur kode="modul"><Tantangan /></Fitur>} />
           <Route path="/akademi" element={<Fitur kode="akademi"><Akademi /></Fitur>} />
           <Route path="/akademi/:id" element={<Fitur kode="akademi"><Pelajaran /></Fitur>} />
+          <Route path="/eksplorasi/rfdetr" element={<Fitur kode="akademi"><HalamanExplainer /></Fitur>} />
           <Route path="/penempatan" element={<Fitur kode="penempatan"><Penempatan /></Fitur>} />
           <Route path="/skor" element={<Fitur kode="skor"><Skor /></Fitur>} />
           <Route path="/pengingat" element={<Fitur kode="pengingat"><Pengingat /></Fitur>} />

@@ -1,7 +1,8 @@
 /** Langkah VISUAL: narasi + panggung interaktif besar (komponen dimuat lazy per kelompok). */
 import { lazy, Suspense, useEffect, type ComponentType, type LazyExoticComponent } from 'react';
 import { motion } from 'motion/react';
-import { Hand, MonitorPlay } from 'lucide-react';
+import { Hand, Maximize2, MonitorPlay } from 'lucide-react';
+import { Link } from 'react-router';
 import type { KomponenVisual, Langkah } from '../../../shared/akademi/tipe.ts';
 import { JudulLangkah, Panggung } from '../Langkah';
 import { TeksAkademi } from '../umum';
@@ -27,6 +28,7 @@ const KOMPONEN: Record<KomponenVisual, LazyExoticComponent<ComponentType>> = {
   multitask: ambil(sawit, 'MultiTask'),
   jarak: ambil(sawit, 'Jarak'),
   tiling: ambil(sawit, 'Tiling'),
+  explainer: lazy(() => import('../explainer/Explainer').then((m) => ({ default: () => <div className="gulir-gelap h-full overflow-auto p-3"><m.default ringkas /></div> }))),
 };
 
 export function LangkahVisual({ data, selesai, tandai }: { data: Extract<Langkah, { jenis: 'visual' }>; selesai: boolean; tandai: () => void }) {
@@ -55,6 +57,7 @@ export function LangkahVisual({ data, selesai, tandai }: { data: Extract<Langkah
           <Isi />
         </Suspense>
       </Panggung>
+      {data.komponen === 'explainer' && <Link to="/eksplorasi/rfdetr" className="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-stone-900 px-4 text-sm font-bold text-permukaan">Buka layar penuh <Maximize2 className="size-4" /></Link>}
       {data.catatan && <TeksAkademi teks={data.catatan} className="mt-4 max-w-4xl text-[14px] text-stone-500" />}
     </div>
   );
