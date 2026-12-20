@@ -30,21 +30,22 @@ export function normalisasi(data: Float32Array, skema: Skema) {
   return (v: number) => (v - lo) / (hi - lo || 1);
 }
 
-export function Peta({ data, sisi, skema, className, sorot }: { data: Float32Array; sisi: number; skema: Skema; className?: string; sorot?: Float32Array }) {
+export function Peta({ data, sisi, tinggi, skema, className, sorot }: { data: Float32Array; sisi: number; tinggi?: number; skema: Skema; className?: string; sorot?: Float32Array }) {
+  const h = tinggi ?? sisi;
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current?.getContext('2d');
     if (!c) return;
-    const img = c.createImageData(sisi, sisi);
+    const img = c.createImageData(sisi, h);
     const f = normalisasi(data, skema);
-    for (let i = 0; i < sisi * sisi; i++) {
+    for (let i = 0; i < sisi * h; i++) {
       const [r, g, b] = warnaSkema(f(data[i]), skema);
       const s = sorot ? sorot[i] : 1;
       img.data[i * 4] = r * s + 214 * (1 - s); img.data[i * 4 + 1] = g * s + 211 * (1 - s); img.data[i * 4 + 2] = b * s + 209 * (1 - s); img.data[i * 4 + 3] = 255;
     }
     c.putImageData(img, 0, 0);
-  }, [data, sisi, skema, sorot]);
-  return <canvas ref={ref} width={sisi} height={sisi} className={className} style={{ imageRendering: 'pixelated' }} />;
+  }, [data, sisi, h, skema, sorot]);
+  return <canvas ref={ref} width={sisi} height={h} className={className} style={{ imageRendering: 'pixelated' }} />;
 }
 
 export function GambarKotak({ url, kotak, className, warna = '#f97316', tebal = 2, children }: { url: string; kotak: { k: Kotak; skor?: number; warna?: string }[]; className?: string; warna?: string; tebal?: number; children?: React.ReactNode }) {

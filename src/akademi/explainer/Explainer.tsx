@@ -11,11 +11,12 @@ import { buatKebun, lukisKebun, type Pohon } from '../visual/kebun';
 import { KOLOM, type InfoKolom } from './data';
 import { D, KANAL, KANAL_PROYEKTOR, N, T, TAP, jalankan, type Hasil } from './mesin';
 import { GambarKotak, Peta, type Skema } from './Peta';
+import { PopupMelayang } from './Popup';
 
 const Detail = lazy(() => import('./Detail'));
 const ArsitekturModel = lazy(() => import('./ArsitekturModel'));
 
-const PRESET = [
+export const PRESET = [
   { nama: 'Kebun dewasa', benih: 12, o: {} },
   { nama: 'Rapat + sisipan', benih: 31, o: { sisipan: 0.12, jarak: 8 } },
   { nama: 'TBM muda', benih: 7, o: { muda: 0.75 } },
@@ -25,7 +26,7 @@ const SKALA = 4.5;
 
 export type Citra = { url: string; data: Uint8ClampedArray; pohon: Pohon[] | null; s: number };
 
-function citraPreset(i: number): Citra {
+export function citraPreset(i: number): Citra {
   const p = PRESET[i];
   const kanvas = document.createElement('canvas');
   kanvas.width = N; kanvas.height = N;
@@ -35,7 +36,7 @@ function citraPreset(i: number): Citra {
   return { url: kanvas.toDataURL(), data: c.getImageData(0, 0, N, N).data, pohon, s: SKALA };
 }
 
-async function citraUnggah(f: File): Promise<Citra> {
+export async function citraUnggah(f: File): Promise<Citra> {
   const bmp = await createImageBitmap(f);
   const kanvas = document.createElement('canvas');
   kanvas.width = N; kanvas.height = N;
@@ -97,6 +98,7 @@ function ExplainerLapisan({ ringkas = false }: { ringkas?: boolean }) {
   const [hover, setHover] = useState<{ k: number; i: number } | null>(null);
   const [detail, setDetail] = useState<{ k: number; i: number } | null>(null);
   const berkas = useRef<HTMLInputElement>(null);
+  const sel = useRef(new Map<string, HTMLElement>());
   useEffect(() => { setCitra(citraPreset(preset)); setTahap(0); }, [preset]);
   const hasil = useHasil(citra, K);
   useEffect(() => {
@@ -190,7 +192,7 @@ function ExplainerLapisan({ ringkas = false }: { ringkas?: boolean }) {
           {POSISI.map((kolom, k) => kolom.map((p, i) => {
             const { node } = isiSel(k, i);
             return (
-              <motion.button key={`${k}-${i}`} className={cx('absolute overflow-hidden rounded-[4px] bg-stone-100 ring-offset-1', aktifKolom === k ? 'ring-2 ring-aksen-400' : hover?.k === k && hover.i === i ? 'ring-2 ring-aksen-500' : 'ring-1 ring-stone-300')}
+              <motion.button key={`${k}-${i}`} ref={(el: HTMLButtonElement | null) => { if (el) sel.current.set(`${k}-${i}`, el); else sel.current.delete(`${k}-${i}`); }} className={cx('absolute overflow-hidden rounded-[4px] bg-stone-100 ring-offset-1', aktifKolom === k ? 'ring-2 ring-aksen-400' : hover?.k === k && hover.i === i ? 'ring-2 ring-aksen-500' : 'ring-1 ring-stone-300')}
                 style={{ left: p.x, top: p.y, width: p.s, height: p.s }}
                 animate={{ opacity: tampil(k) ? 1 : 0.12, scale: aktifKolom === k ? [1, 1.06, 1] : 1 }} transition={{ duration: 0.5 }}
                 onMouseEnter={() => setHover({ k, i })} onFocus={() => setHover({ k, i })} onClick={() => setDetail({ k, i })} aria-label={`${KOLOM[k].judul} ${i}`}>
@@ -200,7 +202,7 @@ function ExplainerLapisan({ ringkas = false }: { ringkas?: boolean }) {
           }))}
           <AnimatePresence>
             {infoHover && posHover && hover && (
-              <Tooltip key={`${hover.k}-${hover.i}`} info={infoHover} nama={isiSel(hover.k, hover.i).nama} x={posHover.x + posHover.s + 12 > LEBAR - 340 ? posHover.x - 332 : posHover.x + posHover.s + 12} y={Math.min(TINGGI - 300, Math.max(8, posHover.y - 30))} />
+              <Tooltip key={`${hover.k}-${hover.i}`} info={infoHover} nama={isiSel(hover.k, hover.i).nama} jangkar={sel.current.get(`${hover.k}-${hover.i}`) ?? null} />
             )}
           </AnimatePresence>
         </div>
@@ -222,10 +224,9 @@ function ExplainerLapisan({ ringkas = false }: { ringkas?: boolean }) {
   );
 }
 
-function Tooltip({ info, nama, x, y }: { info: InfoKolom; nama: string; x: number; y: number }) {
+function Tooltip({ info, nama, jangkar }: { info: InfoKolom; nama: string; jangkar: HTMLElement | null }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
-      className="pointer-events-none absolute z-20 w-[320px] rounded-2xl bg-permukaan p-3.5 text-left shadow-melayang ring-1 ring-stone-200" style={{ left: x, top: y }}>
+    <PopupMelayang jangkar={jangkar} lebar={330}>
       <div className="text-[11px] font-bold uppercase tracking-wider text-aksen-600">{info.judul}</div>
       <div className="text-[14px] font-extrabold leading-snug text-stone-900">{nama}</div>
       <div className="mt-2 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 font-mono text-[11.5px]">
@@ -236,7 +237,7 @@ function Tooltip({ info, nama, x, y }: { info: InfoKolom; nama: string; x: numbe
       <KodeSorot kode={info.kode} bahasa="python" nomor={false} className="mt-2 !rounded-xl !py-2 !text-[11.5px] !leading-[1.6]" />
       <TeksAkademi teks={info.teks} className="mt-2 text-[12.5px] text-stone-600" />
       <div className="mt-1.5 text-[11px] font-semibold text-aksen-600">Klik untuk tampilan detail</div>
-    </motion.div>
+    </PopupMelayang>
   );
 }
 

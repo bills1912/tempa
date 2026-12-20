@@ -2,12 +2,13 @@
  * Explainer ARSITEKTUR: graf modul RF-DETR Large yang bisa di-drill-down (LWDETR → decoder → layer → MSDeformAttn, dst.).
  * Titik data mengalir di setiap sisi, sorotan otomatis mengikuti urutan forward, popup berisi kode & bentuk tensor.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronRight, FileCode2, Layers, MousePointerClick, Pause, Play } from 'lucide-react';
 import { cx } from '../../components/ui';
 import { KodeSorot, TeksAkademi } from '../umum';
-import { GRAF, type JenisSimpul, type Simpul } from './arsitektur-data';
+import { GRAF as GRAF_RFDETR, type Graf, type JenisSimpul, type Simpul } from './arsitektur-data';
+import { PopupMelayang } from './Popup';
 
 const W0 = 130, H0 = 64;
 const ukuran = (s: Simpul) => ({ w: s.w ?? W0, h: s.h ?? H0 });
@@ -22,9 +23,13 @@ const GAYA: Record<JenisSimpul, { kotak: string; teks: string; titik: string }> 
   sawit: { kotak: 'bg-emerald-50 ring-emerald-400', teks: 'text-emerald-900', titik: '#10b981' },
 };
 
-function jalur(a: Simpul, b: Simpul, atas?: boolean) {
+function jalur(a: Simpul, b: Simpul, gaya?: 'atas' | 'bawah') {
   const A = ukuran(a), B = ukuran(b);
-  if (atas) {
+  if (gaya === 'bawah') {
+    const x1 = a.x + A.w / 2, x2 = b.x + B.w / 2, y1 = a.y + A.h, y2 = b.y + B.h, dasar = Math.max(y1, y2) + 46;
+    return { d: `M${x1},${y1} C${x1},${dasar} ${x2},${dasar} ${x2},${y2}`, lx: (x1 + x2) / 2, ly: dasar - 8 };
+  }
+  if (gaya === 'atas') {
     const x1 = a.x + A.w / 2, x2 = b.x + B.w / 2, y1 = a.y, y2 = b.y, puncak = Math.min(y1, y2) - 46;
     return { d: `M${x1},${y1} C${x1},${puncak} ${x2},${puncak} ${x2},${y2}`, lx: (x1 + x2) / 2, ly: puncak + 14 };
   }
@@ -36,19 +41,22 @@ function jalur(a: Simpul, b: Simpul, atas?: boolean) {
   return { d: `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`, lx: m, ly: (y1 + y2) / 2 };
 }
 
-export default function ArsitekturModel() {
-  const [tumpuk, setTumpuk] = useState<string[]>(['utama']);
-  const [latih, setLatih] = useState(false);
+export default function ArsitekturModel({ graf: GRAF = GRAF_RFDETR, akar = 'utama' }: { graf?: Record<string, Graf>; akar?: string }) {
+  const [tumpuk, setTumpuk] = useState<string[]>([akar]);
+  useEffect(() => setTumpuk([akar]), [akar]);
+  const adaLatih = GRAF[akar].simpul.some((s) => s.jenis === 'latih');
+  const [latih, setLatih] = useState(true);
   const [sawit, setSawit] = useState(false);
   const [putar, setPutar] = useState(true);
   const [k, setK] = useState(0);
   const [hover, setHover] = useState<string | null>(null);
   const [pin, setPin] = useState<string | null>(null);
-  const g = GRAF[tumpuk[tumpuk.length - 1]];
+  const elemen = useRef(new Map<string, HTMLElement>());
+  const g = GRAF[tumpuk[tumpuk.length - 1]] ?? GRAF[akar];
   const tampak = (s: Simpul) => s.jenis !== 'sawit' || sawit;
   const simpul = g.simpul.filter(tampak);
   const per = useMemo(() => new Map(g.simpul.map((s) => [s.id, s])), [g]);
-  const redup = (s: Simpul) => g.id === 'utama' && !latih && s.jenis === 'latih';
+  const redup = (s: Simpul) => g.id === akar && !latih && s.jenis === 'latih';
   const urutan = g.urutan.filter((id) => { const s = per.get(id); return s && tampak(s) && !redup(s); });
   useEffect(() => { setK(0); setPin(null); }, [g.id]);
   useEffect(() => {
@@ -76,10 +84,10 @@ export default function ArsitekturModel() {
             </span>
           ))}
         </div>
-        {g.id === 'utama' && (
+        {(
           <>
-            <button onClick={() => setLatih(!latih)} className={cx('h-9 rounded-xl px-3 text-[12.5px] font-bold ring-1', latih ? 'bg-violet-600 text-white ring-violet-600' : 'bg-permukaan text-stone-600 ring-stone-200')}>{latih ? 'Mode: training (matcher & loss aktif)' : 'Mode: inferensi · klik untuk training'}</button>
-            <button onClick={() => setSawit(!sawit)} className={cx('h-9 rounded-xl px-3 text-[12.5px] font-bold ring-1', sawit ? 'bg-emerald-600 text-white ring-emerald-600' : 'bg-permukaan text-stone-600 ring-stone-200')}>{sawit ? 'Modifikasi sawit: tampil' : 'Tampilkan modifikasi sawit'}</button>
+            {g.id === akar && adaLatih && <button onClick={() => setLatih(!latih)} className={cx('h-9 rounded-xl px-3 text-[12.5px] font-bold ring-1', latih ? 'bg-violet-600 text-white ring-violet-600' : 'bg-permukaan text-stone-600 ring-stone-200')}>{latih ? 'Mode: training (matcher & loss aktif)' : 'Mode: inferensi · klik untuk training'}</button>}
+            {g.simpul.some((x) => x.jenis === 'sawit') && <button onClick={() => setSawit(!sawit)} className={cx('h-9 rounded-xl px-3 text-[12.5px] font-bold ring-1', sawit ? 'bg-emerald-600 text-white ring-emerald-600' : 'bg-permukaan text-stone-600 ring-stone-200')}>{sawit ? 'Modifikasi sawit: tampil' : 'Tampilkan modifikasi sawit'}</button>}
           </>
         )}
         <button onClick={() => { if (!putar) setK(0); setPutar(!putar); }} className="ml-auto flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-stone-900 px-3.5 text-[13px] font-bold text-permukaan">
@@ -108,7 +116,7 @@ export default function ArsitekturModel() {
               ))}
               {sisi.map(([a, b, lbl, gaya], i) => {
                 const A = per.get(a)!, B = per.get(b)!;
-                const { d, lx, ly } = jalur(A, B, gaya === 'atas');
+                const { d, lx, ly } = jalur(A, B, gaya);
                 const mati = redup(A) || redup(B);
                 const terang = aktif === b || fokus === a || fokus === b;
                 const hidup = !mati && sudah.has(a);
@@ -131,7 +139,7 @@ export default function ArsitekturModel() {
               const gy = GAYA[s.jenis ?? 'modul'];
               const on = aktif === s.id || fokus === s.id;
               return (
-                <motion.button key={s.id} style={{ left: s.x, top: s.y, width: w, height: h }}
+                <motion.button key={s.id} ref={(el: HTMLButtonElement | null) => { if (el) elemen.current.set(s.id, el); else elemen.current.delete(s.id); }} style={{ left: s.x, top: s.y, width: w, height: h }}
                   className={cx('absolute flex flex-col items-center justify-center rounded-2xl px-2 text-center ring-1', gy.kotak, on && 'ring-2 !ring-aksen-500 shadow-melayang')}
                   animate={{ opacity: redup(s) ? 0.35 : sudah.has(s.id) || !putar ? 1 : 0.45, scale: aktif === s.id ? [1, 1.07, 1] : 1 }} transition={{ duration: 0.5 }}
                   onMouseEnter={() => setHover(s.id)} onFocus={() => setHover(s.id)}
@@ -149,32 +157,27 @@ export default function ArsitekturModel() {
                 </motion.button>
               );
             })}
-            <AnimatePresence>
-              {infoS && (() => {
-                const { w } = ukuran(infoS);
-                const kanan = infoS.x + w + 350 < g.lebar;
-                return (
-                  <motion.div key={infoS.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
-                    className={cx('absolute z-20 w-[330px] rounded-2xl bg-permukaan p-3.5 text-left shadow-melayang ring-1 ring-stone-200', !pin && 'pointer-events-none')}
-                    style={{ left: kanan ? infoS.x + w + 12 : Math.max(8, infoS.x - 342), top: Math.min(g.tinggi - 260, Math.max(6, infoS.y - 20)) }}>
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-aksen-600">{infoS.kelas ?? (infoS.jenis === 'data' ? 'tensor' : 'operasi')}</div>
-                    <div className="text-[15px] font-extrabold text-stone-900">{infoS.label}</div>
-                    {infoS.path && <div className="mt-0.5 flex items-start gap-1 break-all font-mono text-[11px] text-stone-500"><FileCode2 className="mt-0.5 size-3 shrink-0" />{infoS.path}</div>}
-                    <div className="mt-2 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 font-mono text-[11.5px]">
-                      {infoS.param !== undefined && <><span className="text-stone-400">param</span><span className="font-bold text-stone-800">{infoS.param.toLocaleString('id-ID')}</span></>}
-                      {infoS.masuk && <><span className="text-stone-400">masuk</span><span className="text-stone-800">{infoS.masuk}</span></>}
-                      {infoS.keluar && <><span className="text-stone-400">keluar</span><span className="font-bold text-aksen-700">{infoS.keluar}</span></>}
-                      {infoS.latih && <><span className="text-stone-400">training</span><span className="text-violet-700">{infoS.latih}</span></>}
-                    </div>
-                    {infoS.kode && <KodeSorot kode={infoS.kode} bahasa="python" nomor={false} className="mt-2 !rounded-xl !py-2 !text-[11.5px] !leading-[1.6]" />}
-                    <TeksAkademi teks={infoS.teks} className="mt-2 text-[12.5px] text-stone-600" />
-                    {infoS.rinci ? <button onClick={masuk} className="pointer-events-auto mt-2 text-[12px] font-bold text-aksen-600">Klik modul untuk masuk ke dalamnya ⤵</button> : pin ? <div className="mt-2 text-[11px] text-stone-400">Klik lagi untuk melepas.</div> : <div className="mt-2 text-[11px] text-stone-400">Klik untuk menahan popup.</div>}
-                  </motion.div>
-                );
-              })()}
-            </AnimatePresence>
           </div>
         </motion.div>
+      </AnimatePresence>
+      <AnimatePresence>
+        {infoS && (
+          <PopupMelayang key={infoS.id + g.id} jangkar={elemen.current.get(infoS.id) ?? null} interaktif={!!pin}>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-aksen-600">{infoS.kelas ?? (infoS.jenis === 'data' ? 'tensor' : 'operasi')}</div>
+            <div className="text-[15px] font-extrabold text-stone-900">{infoS.label}</div>
+            {infoS.path && <div className="mt-0.5 flex items-start gap-1 break-all font-mono text-[11px] text-stone-500"><FileCode2 className="mt-0.5 size-3 shrink-0" />{infoS.path}</div>}
+            <div className="mt-2 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 font-mono text-[11.5px]">
+              {infoS.param !== undefined && <><span className="text-stone-400">param</span><span className="font-bold text-stone-800">{infoS.param.toLocaleString('id-ID')}</span></>}
+              {infoS.masuk && <><span className="text-stone-400">masuk</span><span className="text-stone-800">{infoS.masuk}</span></>}
+              {infoS.keluar && <><span className="text-stone-400">keluar</span><span className="font-bold text-aksen-700">{infoS.keluar}</span></>}
+              {infoS.latih && <><span className="text-stone-400">training</span><span className="text-violet-700">{infoS.latih}</span></>}
+            </div>
+            {infoS.rumus && <div className="mt-2 space-y-1 rounded-xl bg-aksen-50 px-3 py-2 font-mono text-[11.5px] leading-relaxed text-aksen-900 ring-1 ring-aksen-100">{infoS.rumus.map((r) => <div key={r}>{r}</div>)}</div>}
+            {infoS.kode && <KodeSorot kode={infoS.kode} bahasa="python" nomor={false} className="mt-2 !rounded-xl !py-2 !text-[11.5px] !leading-[1.6]" />}
+            <TeksAkademi teks={infoS.teks} className="mt-2 text-[12.5px] text-stone-600" />
+            {infoS.rinci ? <button onClick={masuk} className="mt-2 text-[12px] font-bold text-aksen-600">Klik modul untuk masuk ke dalamnya ⤵</button> : pin ? <button onClick={() => setPin(null)} className="mt-2 text-[11px] font-semibold text-stone-400">Tutup popup ✕</button> : <div className="mt-2 text-[11px] text-stone-400">Klik untuk menahan popup.</div>}
+          </PopupMelayang>
+        )}
       </AnimatePresence>
     </div>
   );

@@ -63,7 +63,7 @@ function Isi({ pengguna }: { pengguna: Pengguna }) {
           <Route path="/modul/:id" element={<Fitur kode="modul"><Tantangan /></Fitur>} />
           <Route path="/akademi" element={<Fitur kode="akademi"><Akademi /></Fitur>} />
           <Route path="/akademi/:id" element={<Fitur kode="akademi"><Pelajaran /></Fitur>} />
-          <Route path="/eksplorasi/rfdetr" element={<Fitur kode="akademi"><HalamanExplainer /></Fitur>} />
+          <Route path="/eksplorasi/:model" element={<Fitur kode="akademi"><HalamanExplainer /></Fitur>} />
           <Route path="/penempatan" element={<Fitur kode="penempatan"><Penempatan /></Fitur>} />
           <Route path="/skor" element={<Fitur kode="skor"><Skor /></Fitur>} />
           <Route path="/pengingat" element={<Fitur kode="pengingat"><Pengingat /></Fitur>} />
