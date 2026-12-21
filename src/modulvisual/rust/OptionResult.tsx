@@ -15,14 +15,14 @@ function Kado({ isi, terbuka, kosong }: { isi?: string; terbuka?: boolean; koson
     <g>
       <rect x={-56} y={-20} width={112} height={78} rx={8} fill={kosong ? '#334155' : '#be185d'} />
       <rect x={-8} y={-20} width={16} height={78} fill={kosong ? '#64748b' : '#fbcfe8'} />
-      <motion.g initial={false} animate={terbuka ? { y: -54, rotate: -18, x: -30 } : { y: 0, rotate: 0, x: 0 }} transition={{ type: 'spring', stiffness: 160, damping: 12 }}>
+      <motion.g initial={false} animate={terbuka ? { y: -54, rotate: -18, x: -30 } : { y: 0, rotate: 0, x: 0 }} transition={{ type: 'spring', stiffness: 95, damping: 12 }}>
         <rect x={-62} y={-40} width={124} height={24} rx={6} fill={kosong ? '#475569' : '#db2777'} />
         <rect x={-8} y={-40} width={16} height={24} fill={kosong ? '#64748b' : '#fbcfe8'} />
         {!kosong && <path d="M0 -40 C-20 -64 -36 -44 0 -40 C36 -44 20 -64 0 -40" fill="#fbcfe8" />}
       </motion.g>
       <AnimatePresence>
         {terbuka && (isi ? (
-          <motion.g initial={{ y: 0, opacity: 0, scale: 0.4 }} animate={{ y: -78, opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ type: 'spring', stiffness: 140, damping: 10 }}>
+          <motion.g initial={{ y: 0, opacity: 0, scale: 0.4 }} animate={{ y: -78, opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ type: 'spring', stiffness: 75, damping: 10 }}>
             <circle r={30} fill="#ffd08a" stroke="#fff" strokeWidth={3} />
             <text textAnchor="middle" y={7} fontSize={20} fontWeight={900} fill="#2a1a0c" fontFamily="ui-monospace,monospace">{isi}</text>
           </motion.g>
@@ -61,7 +61,7 @@ function GambarOption({ s }: { s: SO }) {
           </g>
         ))}
       </g>
-      <foreignObject x={600} y={170} width={180} height={90}><TerminalMini baris={s.keluar} /></foreignObject>
+      <foreignObject x={596} y={166} width={190} height={110}><TerminalMini baris={s.keluar} /></foreignObject>
     </svg>
   );
 }
@@ -93,7 +93,7 @@ function GambarResult({ s }: { s: SR }) {
           </motion.g>
         )}
       </AnimatePresence>
-      <foreignObject x={300} y={392} width={250} height={56}><TerminalMini baris={s.keluar.slice(-1)} /></foreignObject>
+      <foreignObject x={300} y={374} width={250} height={74}><TerminalMini baris={s.keluar.slice(-1)} /></foreignObject>
     </svg>
   );
 }

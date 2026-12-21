@@ -13,6 +13,12 @@ function Gambar({ s }: { s: S }) {
   const W = s.pipa || s.brankas ? 300 : 400;
   return (
     <svg viewBox="0 0 800 450" className="size-full">
+      <defs>
+        <pattern id="garis-kerja" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <rect width="7" height="16" fill="#ffffff" opacity="0.22" />
+          <animateTransform attributeName="patternTransform" type="translate" from="0 0" to="16 0" dur="0.6s" repeatCount="indefinite" additive="sum" />
+        </pattern>
+      </defs>
       <text x={24} y={34} fill="#94a3b8" fontSize={11} fontWeight={800}>WAKTU →</text>
       {s.jalur.map((j, i) => {
         const w = i === 0 ? 'var(--a-300)' : WARNA[(i - 1) % 3]!;
@@ -21,7 +27,16 @@ function Gambar({ s }: { s: S }) {
             <text x={24} y={yJ(i) + 30} fill={w} fontSize={13} fontWeight={900} fontFamily="ui-monospace,monospace">{j.nama}</text>
             <rect x={120} y={yJ(i) + 10} width={W} height={30} rx={15} fill="#ffffff0a" stroke="#ffffff1a" />
             <motion.rect x={120} y={yJ(i) + 10} height={30} rx={15} fill={w} fillOpacity={j.status === 'tunggu' ? 0.25 : 0.55} initial={false} animate={{ width: W * j.progres }} transition={{ duration: 0.9, ease: 'easeInOut' }} />
-            {j.status === 'kerja' && <motion.g animate={{ x: [0, 6, 0] }} transition={{ duration: 0.4, repeat: Infinity }}><text x={120 + W * j.progres - 18} y={yJ(i) + 31} fontSize={16}>⚒</text></motion.g>}
+            {(j.status === 'kerja' || j.status === 'kunci') && <motion.rect x={120} y={yJ(i) + 10} height={30} rx={15} fill="url(#garis-kerja)" initial={false} animate={{ width: W * j.progres }} transition={{ duration: 0.9, ease: 'easeInOut' }} />}
+            <motion.g initial={false} animate={{ x: 120 + W * Math.max(j.progres, 0.04), y: yJ(i) + 25 }} transition={{ duration: 0.9, ease: 'easeInOut' }}>
+              <motion.g animate={j.status === 'kerja' || j.status === 'kunci' ? { y: [0, -5, 0], rotate: [0, -8, 0] } : { y: 0 }} transition={{ duration: 0.45, repeat: Infinity }}>
+                <circle r={14} fill={w} stroke="#0d1020" strokeWidth={3} />
+                <circle cx={-4} cy={-2} r={2.2} fill="#0d1020" /><circle cx={4} cy={-2} r={2.2} fill="#0d1020" />
+                <path d={j.status === 'tunggu' ? 'M-4 6 h8' : 'M-4 5 Q0 9 4 5'} stroke="#0d1020" strokeWidth={1.8} fill="none" strokeLinecap="round" />
+                {j.status === 'selesai' && <text x={12} y={-10} fontSize={12}>✨</text>}
+                {j.status === 'tunggu' && <text x={10} y={-10} fontSize={11}>💤</text>}
+              </motion.g>
+            </motion.g>
             <text x={130 + W} y={yJ(i) + 30} fill="#cbd5e1" fontSize={11} fontFamily="ui-monospace,monospace">{j.status === 'tunggu' ? '⏳ menunggu' : j.status === 'selesai' ? '✓ selesai' : j.status === 'kunci' ? '🔒 memegang kunci' : j.status === 'tidur' ? '' : 'bekerja…'}{j.catatan ? ` ${j.catatan}` : ''}</text>
           </g>
         );
@@ -32,7 +47,7 @@ function Gambar({ s }: { s: S }) {
           <text x={630} y={50} textAnchor="middle" fill="#7dd3fc" fontSize={11} fontWeight={900}>channel</text>
           <AnimatePresence>
             {s.pipa.isi.map((p, k) => (
-              <motion.g key={p} initial={{ x: 560, y: yJ(s.pipa!.dari ?? 1) + 25, opacity: 0 }} animate={{ x: 630, y: 320 - k * 44, opacity: 1 }} exit={{ x: 720, y: 400, opacity: 0 }} transition={{ type: 'spring', stiffness: 100, damping: 14 }}>
+              <motion.g key={p} initial={{ x: 560, y: yJ(s.pipa!.dari ?? 1) + 25, opacity: 0 }} animate={{ x: 630, y: 320 - k * 44, opacity: 1 }} exit={{ x: 720, y: 400, opacity: 0 }} transition={{ type: 'spring', stiffness: 75, damping: 14 }}>
                 <rect x={-24} y={-16} width={48} height={32} rx={8} fill="#0e3a52" stroke="#38bdf8" />
                 <text textAnchor="middle" y={5} fill="#e0f2fe" fontSize={11} fontWeight={800} fontFamily="ui-monospace,monospace">{p}</text>
               </motion.g>
@@ -57,7 +72,7 @@ function Gambar({ s }: { s: S }) {
           )}
         </g>
       )}
-      <foreignObject x={120} y={340} width={300} height={104}><TerminalMini baris={s.keluar.slice(-4)} /></foreignObject>
+      <foreignObject x={120} y={340} width={300} height={104}><TerminalMini baris={s.keluar.slice(-3)} /></foreignObject>
     </svg>
   );
 }

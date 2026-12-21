@@ -61,12 +61,12 @@ function Gambar({ s }: { s: S }) {
         }
         const w = p.jenis === 'milik' ? '#ffd08a' : p.jenis === 'baca' ? '#38bdf8' : '#fbbf24';
         return <motion.path key={`${p.dari}-${p.ke}`} d={d} stroke={w} strokeWidth={3} fill="none" markerEnd={`url(#ujung-${p.jenis})`} strokeDasharray={p.jenis === 'milik' ? undefined : '7 5'}
-          initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ duration: 0.7 }} />;
+          initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ duration: 1.1, ease: [0.45, 0, 0.25, 1] }} />;
       })}
       {/* kartu stack */}
       <AnimatePresence>
         {s.kartu.map((k, i) => (
-          <motion.g key={k.id} initial={{ opacity: 0, x: -40 }} animate={{ opacity: k.status === 'pindah' || k.status === 'drop' ? 0.35 : 1, x: 0, y: ky(i) }} exit={{ opacity: 0, x: -60 }} transition={{ type: 'spring', stiffness: 160, damping: 18 }}>
+          <motion.g key={k.id} initial={{ opacity: 0, x: -40 }} animate={{ opacity: k.status === 'pindah' || k.status === 'drop' ? 0.35 : 1, x: 0, y: ky(i) }} exit={{ opacity: 0, x: -60 }} transition={{ type: 'spring', stiffness: 95, damping: 18 }}>
             <rect x={KX} width={KW} height={KH} rx={14} fill="#1b2040" stroke={warnaKartu(k.status)} strokeWidth={k.status ? 3 : 1.5} />
             <text x={KX + 14} y={26} fill="#f6efe2" fontSize={15} fontWeight={900} fontFamily="ui-monospace,monospace">{k.nama}</text>
             <text x={KX + KW - 14} y={26} textAnchor="end" fill="#7dd3fc" fontSize={12} fontWeight={700} fontFamily="ui-monospace,monospace">{k.tipe}</text>
@@ -87,7 +87,7 @@ function Gambar({ s }: { s: S }) {
           const huruf = [...b.isi];
           const w = 22;
           return (
-            <motion.g key={b.id} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: b.status === 'drop' ? 0.25 : 1, scale: 1, y: by(j) }} exit={{ opacity: 0, y: by(j) + 60, transition: { duration: 0.6 } }} transition={{ type: 'spring', stiffness: 160, damping: 16 }}>
+            <motion.g key={b.id} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: b.status === 'drop' ? 0.25 : 1, scale: 1, y: by(j) }} exit={{ opacity: 0, y: by(j) + 60, transition: { duration: 0.6 } }} transition={{ type: 'spring', stiffness: 95, damping: 16 }}>
               <text x={BX + 4} y={-6} fill="#a78bfa" fontSize={11} fontWeight={800} fontFamily="ui-monospace,monospace">alokasi {b.cap} byte</text>
               {Array.from({ length: b.cap }, (_, k) => (
                 <g key={k}>
@@ -101,7 +101,7 @@ function Gambar({ s }: { s: S }) {
         })}
       </AnimatePresence>
       <AnimatePresence>{s.error && <foreignObject x={448} y={200} width={340} height={90}><div className="flex justify-center"><GelembungError kode={s.error.kode} teks={s.error.teks} /></div></foreignObject>}</AnimatePresence>
-      {s.keluar.length > 0 && <foreignObject x={600} y={300} width={180} height={70}><TerminalMini baris={s.keluar} /></foreignObject>}
+      {s.keluar.length > 0 && <foreignObject x={596} y={296} width={186} height={100}><TerminalMini baris={s.keluar} /></foreignObject>}
     </svg>
   );
 }

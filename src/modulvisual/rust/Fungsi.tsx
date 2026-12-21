@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Geser, PanggungLangkah, type Skenario } from '../Panggung';
-import { GelembungError, TerminalMini } from './bersama';
+import { GelembungError, TerminalMini, useLintasan } from './bersama';
 
 type Fase = 'diam' | 'panggil' | 'masuk' | 'proses' | 'keluar' | 'simpan' | 'cetak' | 'gagal' | 'tolak-arg';
 type S = { fase: Fase; layar: string; keluar: string[]; error?: { kode: string; teks: string }; hasil?: string; salah?: boolean };
@@ -23,8 +23,10 @@ function Roda({ x, y, r, putar, arah = 1, warna }: { x: number; y: number; r: nu
 }
 
 function Bola({ x, y, teks, warna, tampil = true }: { x: number; y: number; teks: string; warna: string; tampil?: boolean }) {
+  const lintas = useLintasan({ x, y }, 'busur', 1.15);
   return (
-    <motion.g initial={false} animate={{ x, y, opacity: tampil ? 1 : 0, scale: tampil ? 1 : 0.4 }} transition={{ type: 'spring', stiffness: 120, damping: 15 }}>
+    <motion.g initial={false} animate={{ ...lintas.animate, opacity: tampil ? 1 : 0, scale: tampil ? 1 : 0.4 }} transition={{ ...lintas.transition, opacity: { duration: 0.4 }, scale: { duration: 0.4 } }}>
+      <motion.g animate={{ rotate: [0, 360] }} transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}><circle r={26} fill="none" stroke={warna} strokeOpacity={0.35} strokeDasharray="4 6" /></motion.g>
       <circle r={22} fill={warna} stroke="#fff" strokeOpacity={0.4} strokeWidth={2} />
       <circle r={22} fill="url(#kilau-bola)" />
       <text textAnchor="middle" y={6} fontSize={teks.length > 3 ? 13 : 17} fontWeight={800} fill="#14101f" fontFamily="ui-monospace,monospace">{teks}</text>
@@ -86,7 +88,7 @@ function Gambar({ s, p, l, salahType }: { s: S; p: number; l: number; salahType:
       <Bola {...pos(1)} teks={String(l)} warna="#ffd08a" tampil={!(k >= 4) || f === 'gagal'} />
       <Bola {...keluarPos} teks={s.hasil ?? ''} warna="#7ef0b4" tampil={tampilHasil && !!s.hasil} />
       <AnimatePresence>{s.error && <foreignObject x={150} y={14} width={500} height={60}><div className="flex justify-center"><GelembungError kode={s.error.kode} teks={s.error.teks} /></div></foreignObject>}</AnimatePresence>
-      <foreignObject x={610} y={18} width={170} height={80}><TerminalMini baris={s.keluar} /></foreignObject>
+      <foreignObject x={606} y={14} width={180} height={110}><TerminalMini baris={s.keluar} /></foreignObject>
     </svg>
   );
 }

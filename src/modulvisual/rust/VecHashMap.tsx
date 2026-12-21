@@ -42,7 +42,7 @@ function PanelVec({ bicara }: { bicara: (p: Pesan) => void }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        <TombolPanggung onClick={push} warna="hijau">v.push(…)</TombolPanggung>
+        <TombolPanggung onClick={push} warna="hijau" sorot={cap === 0 && isi.length === 0}>v.push(…)</TombolPanggung>
         <TombolPanggung onClick={pop}>v.pop()</TombolPanggung>
         <TombolPanggung onClick={susut} mati={cap === isi.length}>v.shrink_to_fit()</TombolPanggung>
         <TombolPanggung onClick={() => { setIsi([]); setCap(0); setRealokasi(0); setBlok((b) => b + 1); bicara({ kata: 'Mulai lagi dengan `Vec::new()`: belum ada alokasi sama sekali.', mood: 'senang' }); }} warna="merah">reset</TombolPanggung>
@@ -62,11 +62,11 @@ function PanelVec({ bicara }: { bicara: (p: Pesan) => void }) {
           <div className="relative min-h-[170px] rounded-2xl border-2 border-dashed border-violet-300/40 p-3">
             <div className="mb-3 text-[11px] font-black tracking-[0.18em] text-violet-300">HEAP</div>
             <AnimatePresence mode="popLayout">
-              <motion.div key={blok} initial={{ opacity: 0, y: 30, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -30, filter: 'blur(4px)' }} transition={{ type: 'spring', stiffness: 160, damping: 18 }}
+              <motion.div key={blok} initial={{ opacity: 0, y: 30, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -30, filter: 'blur(4px)' }} transition={{ type: 'spring', stiffness: 95, damping: 18 }}
                 className="flex flex-wrap gap-1.5">
                 {Array.from({ length: cap }, (_, k) => (
                   <motion.div key={k} layout className={cx('grid place-items-center rounded-lg font-mono text-sm font-black ring-1', k < isi.length ? 'bg-violet-900/70 text-violet-100 ring-violet-300/60' : 'bg-[#15182c] text-stone-600 ring-white/10')} style={{ width: w, height: w }} translate="no">
-                    <AnimatePresence>{k < isi.length && <motion.span initial={{ y: pindah ? -50 : -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 18, delay: pindah ? k * 0.05 : 0 }}>{isi[k]}</motion.span>}</AnimatePresence>
+                    <AnimatePresence>{k < isi.length && <motion.span initial={{ y: pindah ? -50 : -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }} transition={{ type: 'spring', stiffness: 140, damping: 18, delay: pindah ? k * 0.05 : 0 }}>{isi[k]}</motion.span>}</AnimatePresence>
                   </motion.div>
                 ))}
                 {cap === 0 && <div className="text-xs text-stone-500">belum ada alokasi</div>}
@@ -110,7 +110,7 @@ function PanelMap({ bicara }: { bicara: (p: Pesan) => void }) {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-xs text-stone-400">insert:</span>
-        {KUNCI.map((k) => <TombolPanggung key={k} onClick={() => masukkan(k)} aktif={k === terakhir}>"{k}"</TombolPanggung>)}
+        {KUNCI.map((k, n) => <TombolPanggung key={k} onClick={() => masukkan(k)} aktif={k === terakhir} sorot={n === 0 && !Object.keys(isi).length}>"{k}"</TombolPanggung>)}
         <TombolPanggung warna="merah" onClick={() => { setIsi({}); setTerakhir(null); bicara({ kata: 'HashMap kosong lagi.', mood: 'senang' }); }}>clear</TombolPanggung>
       </div>
       <div className="relative rounded-3xl bg-gradient-to-b from-[#161a33] to-[#0b0e1c] p-4 ring-1 ring-white/10">

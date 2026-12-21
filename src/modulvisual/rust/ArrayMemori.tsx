@@ -19,7 +19,7 @@ function Gambar({ s }: { s: S }) {
         const dalamPotong = s.potong && k >= s.potong[0] && k < s.potong[1];
         const aktif = s.tunjuk === k || s.baca?.includes(k);
         return (
-          <motion.g key={k} initial={false} animate={{ opacity: muncul ? 1 : 0, y: muncul ? 0 : -40 }} transition={{ type: 'spring', stiffness: 200, damping: 16, delay: k * 0.06 }}>
+          <motion.g key={k} initial={false} animate={{ opacity: muncul ? 1 : 0, y: muncul ? 0 : -40 }} transition={{ type: 'spring', stiffness: 95, damping: 16, delay: k * 0.06 }}>
             <rect x={xs(k)} y={y0} width={w - 6} height={86} rx={12} fill={aktif ? '#3a2a14' : '#1b2040'} stroke={aktif ? '#ffd08a' : dalamPotong ? '#38bdf8' : '#ffffff33'} strokeWidth={aktif || dalamPotong ? 3 : 1.5} />
             <text x={xs(k) + (w - 6) / 2} y={y0 + 52} textAnchor="middle" fill="#ffd08a" fontSize={26} fontWeight={900} fontFamily="ui-monospace,monospace">{v}</text>
             <text x={xs(k) + (w - 6) / 2} y={y0 + 108} textAnchor="middle" fill="#94a3b8" fontSize={12} fontWeight={800} fontFamily="ui-monospace,monospace">[{k}]</text>
@@ -40,7 +40,7 @@ function Gambar({ s }: { s: S }) {
       {/* penunjuk index */}
       <AnimatePresence>
         {s.tunjuk !== undefined && (
-          <motion.g key="tunjuk" initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0, x: xs(Math.min(s.tunjuk, 5)) + 49 }} exit={{ opacity: 0 }} transition={{ type: 'spring', stiffness: 160, damping: 16 }}>
+          <motion.g key="tunjuk" initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0, x: xs(Math.min(s.tunjuk, 5)) + 49 }} exit={{ opacity: 0 }} transition={{ type: 'spring', stiffness: 95, damping: 16 }}>
             <path d={`M0 ${y0 - 8} L-12 ${y0 - 30} L12 ${y0 - 30} Z`} fill={s.panic ? '#f43f5e' : '#ffd08a'} />
           </motion.g>
         )}
@@ -62,7 +62,7 @@ function Gambar({ s }: { s: S }) {
           </motion.g>
         )}
       </AnimatePresence>
-      <foreignObject x={600} y={340} width={180} height={100}><TerminalMini baris={s.keluar} /></foreignObject>
+      <foreignObject x={596} y={318} width={190} height={128}><TerminalMini baris={s.keluar} /></foreignObject>
     </svg>
   );
 }

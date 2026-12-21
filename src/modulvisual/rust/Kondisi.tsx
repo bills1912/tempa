@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Geser, PanggungLangkah, type Langkah, type Skenario } from '../Panggung';
-import { GelembungError } from './bersama';
+import { GelembungError, useLintasan } from './bersama';
 
 type Gerbang = { label: string; hasil?: boolean };
 type S = { gerbang: Gerbang[]; keluaran: string[]; posisi: number; keluarDi?: number; nilai: string; hasil?: string; error?: { kode: string; teks: string } };
@@ -15,6 +15,7 @@ function Gambar({ s, judulHasil }: { s: S; judulHasil: string }) {
   const jarak = 330 / Math.max(n, 1);
   const yG = (i: number) => 70 + i * jarak + jarak / 2 - 20;
   const token = s.keluarDi !== undefined ? { x: 640, y: yG(s.keluarDi) } : s.posisi < 0 ? { x: 120, y: 40 } : { x: 230, y: yG(s.posisi) };
+  const lintas = useLintasan(token, 'jalan', 1.2);
   return (
     <svg viewBox="0 0 800 450" className="size-full">
       <defs>
@@ -22,7 +23,7 @@ function Gambar({ s, judulHasil }: { s: S; judulHasil: string }) {
       </defs>
       {/* jalan utama */}
       <path d={`M120 40 L230 40 L230 ${yG(n - 1) + 40}`} stroke="#2b3157" strokeWidth={34} fill="none" strokeLinecap="round" />
-      <path d={`M120 40 L230 40 L230 ${yG(n - 1) + 40}`} stroke="#ffffff22" strokeWidth={2} strokeDasharray="10 12" fill="none" />
+      <motion.path d={`M120 40 L230 40 L230 ${yG(n - 1) + 40}`} stroke="#ffffff33" strokeWidth={2} strokeDasharray="10 12" fill="none" animate={{ strokeDashoffset: [0, -44] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'linear' }} />
       {s.gerbang.map((g, i) => {
         const y = yG(i);
         const w = g.hasil === undefined ? '#7d97ff' : g.hasil ? '#34d399' : '#f43f5e';
@@ -53,7 +54,8 @@ function Gambar({ s, judulHasil }: { s: S; judulHasil: string }) {
         );
       })}
       {/* token */}
-      <motion.g initial={false} animate={token} transition={{ type: 'spring', stiffness: 90, damping: 15 }}>
+      <motion.g initial={false} {...lintas}>
+        <motion.circle r={34} fill="#ffd08a" opacity={0.18} animate={{ r: [30, 40, 30] }} transition={{ duration: 1.6, repeat: Infinity }} />
         <circle r={26} fill="#ffd08a" stroke="#fff" strokeOpacity={0.5} strokeWidth={3} filter="url(#glow-k)" />
         <text textAnchor="middle" y={6} fontSize={16} fontWeight={900} fill="#2a1a0c" fontFamily="ui-monospace,monospace">{s.nilai}</text>
       </motion.g>

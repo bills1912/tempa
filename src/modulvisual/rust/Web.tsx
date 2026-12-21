@@ -18,12 +18,14 @@ function Gambar({ s }: { s: S }) {
       <motion.path d={`M70 110 H630`} stroke={s.kembali ? (s.status && s.status >= 400 ? '#f43f5e' : '#4ade80') : '#38bdf8'} strokeWidth={3} strokeDasharray="10 12" animate={{ strokeDashoffset: s.kembali ? [0, 44] : [0, -44] }} transition={{ duration: 1, repeat: Infinity, ease: 'linear' }} />
       {NODE.map((n, i) => (
         <g key={n.id} transform={`translate(${n.x} 110)`}>
+          {i === s.di && <motion.circle r={34} fill="none" stroke="var(--a-300)" strokeWidth={2} animate={{ r: [34, 52], opacity: [0.7, 0] }} transition={{ duration: 1.4, repeat: Infinity }} />}
           <circle r={34} fill={i === s.di ? '#1d2445' : '#13172b'} stroke={i === s.di ? 'var(--a-300)' : '#ffffff33'} strokeWidth={i === s.di ? 3 : 1.5} />
           <text textAnchor="middle" y={5} fontSize={20}>{['🌐', '🔌', '✂️', '🧭', '⚙️'][i]}</text>
           <text textAnchor="middle" y={56} fill="#cbd5e1" fontSize={11} fontWeight={800} fontFamily="ui-monospace,monospace">{n.label}</text>
         </g>
       ))}
-      <motion.g initial={false} animate={{ x, y: 46 }} transition={{ type: 'spring', stiffness: 90, damping: 15 }}>
+      <motion.g initial={false} animate={{ x, y: 46 }} transition={{ duration: 1.1, ease: [0.45, 0, 0.25, 1] }}>
+        <motion.circle cy={64} r={7} fill={s.kembali ? '#4ade80' : '#38bdf8'} animate={{ opacity: [1, 0.4, 1], r: [6, 9, 6] }} transition={{ duration: 0.8, repeat: Infinity }} />
         <rect x={-62} y={-20} width={124} height={30} rx={8} fill={s.kembali ? (s.status && s.status >= 400 ? '#7f1d1d' : '#14532d') : '#0e3a52'} stroke="#fff" strokeOpacity={0.3} />
         <text textAnchor="middle" y={0} fill="#fff" fontSize={10.5} fontWeight={800} fontFamily="ui-monospace,monospace">{s.kembali ? `HTTP ${s.status}` : 'request'}</text>
       </motion.g>

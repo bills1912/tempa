@@ -32,7 +32,7 @@ function GambarStruct({ s }: { s: Extract<S, { jenis: 'struct' }> }) {
       {/* instance */}
       <AnimatePresence>
         {s.instance && (
-          <motion.g key="inst" initial={{ opacity: 0, y: -60, rotate: -6 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ type: 'spring', stiffness: 180, damping: 14 }}>
+          <motion.g key="inst" initial={{ opacity: 0, y: -60, rotate: -6 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ type: 'spring', stiffness: 95, damping: 14 }}>
             <g transform="translate(450 60)">
               <rect width={310} height={220} rx={18} fill="#3a2614" stroke="var(--a-300)" strokeWidth={2.5} />
               <text x={18} y={34} fill="#fcd9a8" fontSize={12} fontWeight={900} letterSpacing={2}>INSTANCE · let kapal</text>

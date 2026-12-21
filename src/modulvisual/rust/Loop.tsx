@@ -15,16 +15,20 @@ function Pelari({ s, kunci }: { s: S; kunci: number }) {
   const awal = titik(0);
   if (s.keluar) {
     return (
-      <motion.g key={`keluar-${kunci}`} initial={{ x: awal.x, y: awal.y }} animate={{ x: [awal.x, awal.x + 120, 700], y: [awal.y, awal.y + 30, awal.y + 30] }} transition={{ duration: 1.2, ease: 'easeInOut' }}>
-        <MiniBara />
+      <motion.g key={`keluar-${kunci}`} initial={{ x: awal.x, y: awal.y }} animate={{ x: [awal.x, awal.x + 120, 700], y: [awal.y, awal.y + 30, awal.y + 30] }} transition={{ duration: 1.6, ease: [0.45, 0, 0.25, 1] }}>
+        <MiniBara lari />
       </motion.g>
     );
   }
   if (s.lari) {
     return (
-      <motion.g key={`lari-${kunci}`} initial={{ x: awal.x, y: awal.y }} animate={{ x: JALUR.map((p) => p.x), y: JALUR.map((p) => p.y) }} transition={{ duration: 1.5, ease: 'linear' }}>
-        <MiniBara lari />
-      </motion.g>
+      <g>
+        <motion.path key={`jejak-${kunci}`} d={`M${CX} ${CY + RY} A ${RX} ${RY} 0 1 1 ${CX} ${CY - RY} A ${RX} ${RY} 0 1 1 ${CX} ${CY + RY}`} fill="none" stroke="#ffd08a" strokeWidth={6} strokeLinecap="round"
+          initial={{ pathLength: 0, opacity: 0.9 }} animate={{ pathLength: 1, opacity: [0.9, 0.9, 0] }} transition={{ duration: 2.2, ease: [0.45, 0, 0.55, 1], opacity: { duration: 2.8, times: [0, 0.75, 1] } }} />
+        <motion.g key={`lari-${kunci}`} initial={{ x: awal.x, y: awal.y }} animate={{ x: JALUR.map((p) => p.x), y: JALUR.map((p) => p.y) }} transition={{ duration: 2.2, ease: [0.45, 0, 0.55, 1] }}>
+          <MiniBara lari />
+        </motion.g>
+      </g>
     );
   }
   return <motion.g initial={false} animate={{ x: awal.x, y: awal.y }}><MiniBara /></motion.g>;
@@ -53,6 +57,9 @@ function Gambar({ s, i }: { s: S; i: number }) {
       <ellipse cx={CX} cy={CY} rx={RX} ry={RY} fill="none" stroke="url(#trek)" strokeWidth={40} />
       <ellipse cx={CX} cy={CY} rx={RX} ry={RY} fill="none" stroke="#fff" strokeOpacity={0.35} strokeWidth={2} strokeDasharray="12 14" />
       <ellipse cx={CX} cy={CY} rx={RX - 60} ry={RY - 50} fill="#12301f" opacity={0.6} />
+      <ellipse cx={CX} cy={CY} rx={RX + 14} ry={RY + 14} fill="none" stroke="#fff" strokeOpacity={0.12} strokeWidth={1.5} />
+      <ellipse cx={CX} cy={CY} rx={RX - 14} ry={RY - 14} fill="none" stroke="#fff" strokeOpacity={0.12} strokeWidth={1.5} />
+      {Array.from({ length: 22 }, (_, k) => { const p = titik(k / 22); const dx = (p.x - CX) * 0.22, dy = (p.y - CY) * 0.3; return <motion.circle key={k} cx={p.x + dx} cy={p.y + dy} r={3} fill={['#f472b6', '#38bdf8', '#fbbf24', '#a3e635'][k % 4]} opacity={0.5} animate={{ cy: [p.y + dy, p.y + dy - 4, p.y + dy] }} transition={{ duration: 0.6 + (k % 3) * 0.2, repeat: Infinity, delay: k * 0.05 }} />; })}
       {/* garis start + gerbang */}
       <rect x={start.x - 4} y={start.y - 24} width={8} height={48} fill="#fff" />
       {s.gerbang && (
@@ -68,7 +75,7 @@ function Gambar({ s, i }: { s: S; i: number }) {
       <text x={CX} y={CY - 18} textAnchor="middle" fill="#9fe3bd" fontSize={12} fontWeight={800} letterSpacing={2}>ITERASI</text>
       <motion.text key={s.putaran} x={CX} y={CY + 30} textAnchor="middle" fill="#fff" fontSize={52} fontWeight={900} fontFamily="ui-monospace,monospace" initial={{ scale: 1.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>{s.putaran}</motion.text>
       {s.aksi && (
-        <g key={`${s.aksi}-${i}`} transform={`translate(${CX} ${CY + 80})`}><motion.g initial={{ scale: 0, rotate: -12 }} animate={{ scale: 1, rotate: -6 }} transition={{ type: 'spring', stiffness: 400, damping: 14 }}>
+        <g key={`${s.aksi}-${i}`} transform={`translate(${CX} ${CY + 80})`}><motion.g initial={{ scale: 0, rotate: -12 }} animate={{ scale: 1, rotate: -6 }} transition={{ type: 'spring', stiffness: 220, damping: 14 }}>
           <rect x={-62} y={-18} width={124} height={34} rx={10} fill={s.aksi === 'break' ? '#f43f5e' : '#fbbf24'} />
           <text textAnchor="middle" y={6} fontSize={16} fontWeight={900} fill="#14101f" fontFamily="ui-monospace,monospace">{s.aksi};</text>
         </motion.g></g>

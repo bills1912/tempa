@@ -504,4 +504,8 @@ export const KAMUS_EN: Record<string, string> = {
   "Kode": "Code",
   "Tips: klik panggung lalu pakai ← → untuk melangkah, spasi untuk putar/jeda.": "Tip: click the stage, then use ← → to step and space to play/pause.",
   "Menyiapkan visual…": "Preparing visual…",
+  "Klik Play untuk memulai animasi": "Click Play to start the animation",
+  "atau melangkah sendiri dengan tombol ‹ › di bawah": "or step through it yourself with the ‹ › buttons below",
+  "Mulai di sini": "Start here",
+  "Putar animasi": "Play animation",
 };

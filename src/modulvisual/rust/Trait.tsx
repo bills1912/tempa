@@ -55,7 +55,7 @@ function Gambar({ s }: { s: S }) {
           {/* salinan hasil monomorphization */}
           <AnimatePresence>
             {s.salinan.map((b, i) => (
-              <motion.g key={b} initial={{ opacity: 0, x: 400, y: 120 }} animate={{ opacity: 1, x: 540, y: 40 + i * 110 }} transition={{ type: 'spring', stiffness: 110, damping: 14 }}>
+              <motion.g key={b} initial={{ opacity: 0, x: 400, y: 120 }} animate={{ opacity: 1, x: 540, y: 40 + i * 110 }} transition={{ type: 'spring', stiffness: 75, damping: 14 }}>
                 <rect width={240} height={92} rx={14} fill="#141830" stroke={s.aktif === b ? WARNA[b] : '#ffffff22'} strokeWidth={s.aktif === b ? 3 : 1.5} />
                 <text x={14} y={24} fill={WARNA[b]} fontSize={12} fontWeight={800} fontFamily="ui-monospace,monospace">cetak::&lt;{b}&gt;</text>
                 <text x={14} y={48} fill="#94a3b8" fontSize={11} fontFamily="ui-monospace,monospace">langsung memanggil</text>
@@ -92,7 +92,7 @@ function Gambar({ s }: { s: S }) {
           {s.aktif && s.tahap === 'vtable' && <motion.path key={s.aktif} d={`M${20 + URUT.indexOf(s.aktif) * 160 + 112} 314 C ${400} ${250}, 470 ${110 + URUT.indexOf(s.aktif) * 112}, 540 ${105 + URUT.indexOf(s.aktif) * 112}`} stroke="#fde68a" strokeWidth={3} strokeDasharray="7 5" fill="none" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.8 }} />}
         </g>
       )}
-      <foreignObject x={300} y={190} width={220} height={100}><TerminalMini baris={s.keluar} /></foreignObject>
+      <foreignObject x={296} y={180} width={226} height={124}><TerminalMini baris={s.keluar} /></foreignObject>
     </svg>
   );
 }

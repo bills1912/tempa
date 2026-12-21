@@ -15,7 +15,7 @@ type KF = keyof typeof FILTER; type KM = keyof typeof MAP; type KU = keyof typeo
 
 function Token({ it }: { it: Item }) {
   return (
-    <motion.div layoutId={`it-${it.id}`} layout transition={{ type: 'spring', stiffness: 220, damping: 22 }}
+    <motion.div layoutId={`it-${it.id}`} layout transition={{ type: 'spring', stiffness: 95, damping: 22 }}
       className={cx('grid size-10 shrink-0 place-items-center rounded-full font-mono text-sm font-black shadow-lg ring-2 sm:size-11',
         it.pos === 'buang' ? 'bg-stone-600 text-stone-300 ring-stone-500 opacity-60' : it.nilai !== it.asli ? 'bg-emerald-300 text-emerald-950 ring-emerald-100' : 'bg-[#ffd08a] text-[#2a1a0c] ring-white/50')}
       translate="no">
@@ -103,7 +103,7 @@ export default function Iterator() {
       }>
       <div className="space-y-3">
         <div className="flex flex-wrap gap-2">
-          <TombolPanggung warna="hijau" onClick={tarik} mati={sibuk}>next() ▸</TombolPanggung>
+          <TombolPanggung warna="hijau" onClick={tarik} mati={sibuk} sorot={!items.some((x) => x.pos !== 'sumber') && !sibuk}>next() ▸</TombolPanggung>
           <TombolPanggung onClick={() => setAuto(true)} mati={auto || sibuk}>jalankan semua</TombolPanggung>
           <TombolPanggung warna="merah" onClick={reset}>reset</TombolPanggung>
         </div>

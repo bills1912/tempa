@@ -28,6 +28,7 @@ export default function Regresi() {
   const [titik, setTitik] = useState<T[]>(AWAL);
   const [residual, setResidual] = useState(true);
   const [tarik, setTarik] = useState<number | null>(null);
+  const [pernah, setPernah] = useState(false);
   const svg = useRef<SVGSVGElement>(null);
   const h = useMemo(() => hitung(titik), [titik]);
   const keData = (e: PointerEvent) => {
@@ -61,13 +62,22 @@ let prediksi = |x: f64| b0 + b1 * x; // prediksi(9.0) = ${(h.b0 + h.b1 * 9).toFi
                 <text x={sx(h.mx) + 4} y={sy(MAXY) + 12} fill="#c4b5fd" fontSize={11}>x̄</text>
                 <text x={sx(MAXX) - 14} y={sy(h.my) - 6} fill="#c4b5fd" fontSize={11}>ȳ</text>
                 {residual && titik.map((p, i) => <line key={`r${i}`} x1={sx(p.x)} x2={sx(p.x)} y1={sy(p.y)} y2={sy(h.b0 + h.b1 * p.x)} stroke="#f43f5e" strokeWidth={2} opacity={0.75} />)}
-                <motion.line initial={false} animate={{ x1: sx(0), y1: sy(h.b0), x2: sx(MAXX), y2: sy(h.b0 + h.b1 * MAXX) }} transition={{ type: 'spring', stiffness: 260, damping: 26 }} stroke="var(--a-300)" strokeWidth={3.5} />
+                <motion.line initial={false} animate={{ x1: sx(0), y1: sy(h.b0), x2: sx(MAXX), y2: sy(h.b0 + h.b1 * MAXX) }} transition={{ type: 'spring', stiffness: 140, damping: 26 }} stroke="var(--a-300)" strokeWidth={3.5} />
               </>
+            )}
+            {!pernah && titik[3] && (
+              <g transform={`translate(${sx(titik[3].x)} ${sy(titik[3].y)})`} pointerEvents="none">
+                <motion.circle r={10} fill="none" stroke="#7ef0b4" strokeWidth={2.5} animate={{ r: [10, 30], opacity: [0.9, 0] }} transition={{ duration: 1.3, repeat: Infinity }} />
+                <motion.g animate={{ y: [0, -6, 0] }} transition={{ duration: 1.1, repeat: Infinity }}>
+                  <rect x={-58} y={-52} width={116} height={24} rx={12} fill="#7ef0b4" />
+                  <text y={-35} textAnchor="middle" fontSize={12} fontWeight={800} fill="#052e1c">seret titik ini ↕</text>
+                </motion.g>
+              </g>
             )}
             {titik.map((p, i) => (
               <motion.circle key={i} cx={sx(p.x)} cy={sy(p.y)} r={tarik === i ? 11 : 8} fill="#ffd08a" stroke="#fff" strokeWidth={2} style={{ cursor: 'grab' }}
                 initial={{ scale: 0 }} animate={{ scale: 1 }}
-                onPointerDown={(e) => { e.stopPropagation(); if (e.button === 2) { setTitik((t) => t.filter((_, k) => k !== i)); return; } (e.target as Element).setPointerCapture?.(e.pointerId); setTarik(i); }} />
+                onPointerDown={(e) => { e.stopPropagation(); setPernah(true); if (e.button === 2) { setTitik((t) => t.filter((_, k) => k !== i)); return; } (e.target as Element).setPointerCapture?.(e.pointerId); setTarik(i); }} />
             ))}
           </svg>
           <div className="px-4 pb-3 text-[11px] text-stone-500">Seret titik · klik area kosong untuk menambah · klik kanan untuk menghapus</div>
