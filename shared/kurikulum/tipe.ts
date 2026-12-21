@@ -57,7 +57,9 @@ export type BlokMateri =
   | { t: 'tabel'; kolom: string[]; baris: string[][] }
   | { t: 'info'; teks: string }
   | { t: 'langkah'; item: string[] }
-  | { t: 'awas'; teks: string };
+  | { t: 'awas'; teks: string }
+  /** Panggung visual interaktif (src/modulvisual): `id` komponen, `skenario` awal opsional. */
+  | { t: 'visual'; id: string; skenario?: string };
 
 export type Adegan = 'bengkel-diagnosa' | 'bengkel-busi' | 'bengkel-pengapian' | 'bengkel-ecu' | 'detektif-lineup';
 

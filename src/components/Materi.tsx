@@ -1,5 +1,5 @@
 /** Renderer materi Modul Belajar: paragraf, subjudul, poin, blok kode Python bersorot, perbandingan PEP 8, tabel, catatan. */
-import { Suspense, lazy, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { motion } from 'motion/react';
 import { AlertTriangle, Check, ExternalLink, Info, Play, X } from 'lucide-react';
 import type { BlokMateri } from '../../shared/kurikulum/tipe.ts';
@@ -7,44 +7,10 @@ import { SEMUA_ATURAN, labelAturan, type Aturan } from '../../shared/modul/pep8.
 import { TeksKaya, cx, Konten } from './ui';
 import { bisaDicoba, programContoh } from '../../shared/modul/rust-contoh.ts';
 import { tx } from '../lib/bahasa';
+import { warnaiPy, warnaiRs } from '../lib/sorot';
 
 const ContohRust = lazy(() => import('./ContohRust'));
-
-const KATA = 'False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield';
-const POLA_PY = new RegExp(String.raw`("""[\s\S]*?"""|'''[\s\S]*?'''|[rbfRBF]{0,2}"(?:[^"\\\n]|\\.)*"|[rbfRBF]{0,2}'(?:[^'\\\n]|\\.)*')|(#[^\n]*)|(@[\w.]+)|\b(${KATA})\b|\b(print|len|range|sum|min|max|abs|round|sorted|zip|enumerate|isinstance|float|int|str|list|dict|set|tuple|self)\b|\b(\d+(?:\.\d+)?(?:e-?\d+)?)\b|(\b[A-Za-z_]\w*(?=\())`, 'g');
-
-const KATA_RS = 'as|async|await|break|const|continue|crate|dyn|else|enum|extern|false|fn|for|if|impl|in|let|loop|match|mod|move|mut|pub|ref|return|self|Self|static|struct|super|trait|true|type|unsafe|use|where|while';
-const POLA_RS = new RegExp(String.raw`("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)')|(\/\/[^\n]*)|(#!?\[[^\]]*\])|\b(${KATA_RS})\b|('[a-z_]\w*\b)|\b(\w+!)|\b(\d[\d_]*(?:\.\d+)?(?:[eE]-?\d+)?(?:[iuf](?:8|16|32|64|128|size))?)\b|\b([A-Z]\w*)\b|(\b[a-z_]\w*(?=\())`, 'g');
-
-function warnaiRs(baris: string): ReactNode[] {
-  const out: ReactNode[] = [];
-  let akhir = 0, k = 0;
-  for (const m of baris.matchAll(POLA_RS)) {
-    if (m.index! > akhir) out.push(baris.slice(akhir, m.index));
-    const [teks, str, kom, atr, kata, umur, makro, angka, tipe, fungsi] = m;
-    const kelas = str ? 'text-[#a7d98a]' : kom ? 'italic text-[#7b8394]' : atr ? 'text-[#e7c6ff]' : kata ? 'font-semibold text-[var(--a-300)]'
-      : umur ? 'text-[#f9a8d4]' : makro ? 'text-[#7cc7ff]' : angka ? 'text-[#f7c873]' : tipe ? 'text-[#ffd08a]' : fungsi ? 'text-[#93e1d8]' : '';
-    out.push(<span key={k++} className={kelas}>{teks}</span>);
-    akhir = m.index! + teks.length;
-  }
-  if (akhir < baris.length) out.push(baris.slice(akhir));
-  return out;
-}
-
-function warnaiPy(baris: string): ReactNode[] {
-  const out: ReactNode[] = [];
-  let akhir = 0, k = 0;
-  for (const m of baris.matchAll(POLA_PY)) {
-    if (m.index! > akhir) out.push(baris.slice(akhir, m.index));
-    const [teks, str, kom, dek, kata, bawaan, angka, fungsi] = m;
-    const kelas = str ? 'text-[#a7d98a]' : kom ? 'italic text-[#7b8394]' : dek ? 'text-[#e7c6ff]' : kata ? 'font-semibold text-[var(--a-300)]'
-      : bawaan ? 'text-[#7cc7ff]' : angka ? 'text-[#f7c873]' : fungsi ? 'text-[#ffd08a]' : '';
-    out.push(<span key={k++} className={kelas}>{teks}</span>);
-    akhir = m.index! + teks.length;
-  }
-  if (akhir < baris.length) out.push(baris.slice(akhir));
-  return out;
-}
+const VisualModul = lazy(() => import('../modulvisual'));
 
 export function KodePython({ kode, judul, className, bahasa }: { kode: string; judul?: string; className?: string; bahasa?: string }) {
   const baris = kode.replace(/\n$/, '').split('\n');
@@ -133,6 +99,7 @@ function Blok({ b, bahasa }: { b: BlokMateri; bahasa?: string }) {
       ))}</ol>
     );
     case 'awas': return <div className="flex gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-[14px] text-amber-950"><AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" /><span><TeksKaya teks={b.teks} /></span></div>;
+    case 'visual': return <Suspense fallback={<div className="grid h-72 place-items-center rounded-3xl bg-arang-900 text-sm text-stone-400 permukaan-gelap">{tx('Menyiapkan visual…')}</div>}><VisualModul id={b.id} skenario={b.skenario} /></Suspense>;
     case 'info': return <div className="flex gap-2.5 rounded-2xl bg-sky-50 p-3.5 text-[14px] text-sky-950"><Info className="mt-0.5 size-4 shrink-0 text-sky-600" /><span><TeksKaya teks={b.teks} /></span></div>;
   }
 }

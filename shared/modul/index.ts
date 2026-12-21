@@ -62,6 +62,67 @@ for (const m of MODUL) {
   }
 }
 
+/** Visual interaktif (src/modulvisual) per materi: disisipkan setelah daftar "Yang akan kamu kuasai". */
+export const VISUAL_MATERI: Record<string, { id: string; skenario?: string }[]> = {
+  'rs-l1-m3': [{ id: 'rs-variable', skenario: 'mut' }],
+  'rs-l1-m5': [{ id: 'rs-variable', skenario: 'mut' }],
+  'rs-l1-m6': [{ id: 'rs-variable', skenario: 'bayang' }],
+  'rs-l1f-m2': [{ id: 'rs-fungsi', skenario: 'type' }],
+  'rs-l1f-m3': [{ id: 'rs-fungsi', skenario: 'return' }],
+  'rs-l1f-m4': [{ id: 'rs-fungsi', skenario: 'titikkoma' }],
+  'rs-l1k-m3': [{ id: 'rs-kondisi', skenario: 'if' }],
+  'rs-l1k-m4': [{ id: 'rs-kondisi', skenario: 'if' }],
+  'rs-l1k-m5': [{ id: 'rs-kondisi', skenario: 'match' }],
+  'rs-l1u-m1': [{ id: 'rs-loop', skenario: 'loop' }],
+  'rs-l1u-m2': [{ id: 'rs-loop', skenario: 'while' }],
+  'rs-l1u-m3': [{ id: 'rs-loop', skenario: 'for' }],
+  'rs-l1u-m4': [{ id: 'rs-loop', skenario: 'for' }],
+  'rs-l1d-m2': [{ id: 'rs-array', skenario: 'index' }],
+  'rs-l1d-m3': [{ id: 'rs-array', skenario: 'slice' }],
+  'rs-l2m-m1': [{ id: 'rs-ownership', skenario: 'string' }],
+  'rs-l2m-m2': [{ id: 'rs-ownership', skenario: 'move' }],
+  'rs-l2m-m3': [{ id: 'rs-ownership', skenario: 'borrow' }],
+  'rs-l2m-m5': [{ id: 'rs-ownership', skenario: 'borrow' }],
+  'rs-l2s-m2': [{ id: 'rs-enum', skenario: 'struct' }],
+  'rs-l2s-m4': [{ id: 'rs-enum', skenario: 'enum' }],
+  'rs-l2s-m5': [{ id: 'rs-enum', skenario: 'enum' }],
+  'rs-l2o-m1': [{ id: 'rs-option', skenario: 'option' }],
+  'rs-l2o-m3': [{ id: 'rs-option', skenario: 'tanya' }],
+  'rs-l2o-m4': [{ id: 'rs-option', skenario: 'tanya' }],
+  'rs-l2k-m1': [{ id: 'rs-vec', skenario: 'vec' }],
+  'rs-l2k-m3': [{ id: 'rs-vec', skenario: 'map' }],
+  'rs-l2i-m2': [{ id: 'rs-iterator' }],
+  'rs-l2i-m3': [{ id: 'rs-iterator' }],
+  'rs-l3t-m2': [{ id: 'rs-trait', skenario: 'generic' }],
+  'rs-l3t-m4': [{ id: 'rs-trait', skenario: 'dyn' }],
+  'rs-l3l-m1': [{ id: 'rs-lifetime', skenario: 'lifetime' }],
+  'rs-l3l-m3': [{ id: 'rs-lifetime', skenario: 'rc' }],
+  'rs-l4k-m1': [{ id: 'rs-konkurensi', skenario: 'thread' }],
+  'rs-l4k-m2': [{ id: 'rs-konkurensi', skenario: 'channel' }],
+  'rs-l4k-m3': [{ id: 'rs-konkurensi', skenario: 'mutex' }],
+  'rs-l5d-m3': [{ id: 'rs-regresi' }],
+  'rs-l5d-m4': [{ id: 'rs-regresi' }],
+  'rs-l5w-m1': [{ id: 'rs-web' }],
+  'rs-l5w-m2': [{ id: 'rs-web' }],
+  'rs-l5w-m5': [{ id: 'rs-web' }],
+};
+{
+  const sudah = new Map<Tantangan['materi'], Tantangan['materi']>();
+  for (const m of MODUL) for (const p of m.pelajaran) {
+    const v = p.modul?.materi && VISUAL_MATERI[p.modul.materi.id];
+    if (!v || !p.materi) continue;
+    let baru = sudah.get(p.materi);
+    if (!baru) {
+      const blok = v.map((x) => ({ t: 'visual' as const, ...x }));
+      const i = p.materi.findIndex((b) => b.t === 'h' && b.teks === 'Yang akan kamu kuasai');
+      const pos = i >= 0 && p.materi[i + 1]?.t === 'poin' ? i + 2 : 0;
+      baru = [...p.materi.slice(0, pos), ...blok, ...p.materi.slice(pos)];
+      sudah.set(p.materi, baru);
+    }
+    p.materi = baru;
+  }
+}
+
 export const MODUL_PER_BAHASA = (b: Bahasa) => MODUL.filter((m) => m.bahasa === b);
 export const PELAJARAN_MODUL: Tantangan[] = MODUL.flatMap((m) => m.pelajaran);
 export const MODUL_PER_ID = new Map(MODUL.map((m) => [m.id, m]));
