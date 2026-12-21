@@ -209,11 +209,12 @@ export function TeksKaya({ teks: asli, mentah }: { teks: string; mentah?: boolea
   // [[kode]] atau `kode` → kode sebaris, **tebal** → huruf tebal, *miring* → huruf miring
   const terjemah = useKonten(mentah ? undefined : asli);
   const teks = mentah ? asli : terjemah;
+  const dk = mentah ? undefined : '';
   const bagian = teks.split(/(\[\[.+?\]\]|`[^`\n]+`|\*\*[^*]+\*\*|\*(?=\S)[^*\n]+?(?<=\S)\*)/g);
   return <>{bagian.map((b, i) => (b.startsWith('[[') && b.endsWith(']]') ? <code key={i} className="kode-inline">{b.slice(2, -2)}</code>
     : b.length > 2 && b.startsWith('`') && b.endsWith('`') ? <code key={i} className="kode-inline">{b.slice(1, -1)}</code>
-    : b.startsWith('**') && b.endsWith('**') && b.length > 4 ? <b key={i} className="font-bold text-stone-900">{b.slice(2, -2)}</b>
-    : b.length > 2 && b.startsWith('*') && b.endsWith('*') ? <i key={i}><TeksKaya mentah teks={b.slice(1, -1)} /></i> : <span key={i}>{b}</span>))}</>;
+    : b.startsWith('**') && b.endsWith('**') && b.length > 4 ? <b key={i} data-konten={dk} className="font-bold text-stone-900">{b.slice(2, -2)}</b>
+    : b.length > 2 && b.startsWith('*') && b.endsWith('*') ? <i key={i} data-konten={dk}><TeksKaya mentah teks={b.slice(1, -1)} /></i> : <span key={i} data-konten={dk}>{b}</span>))}</>;
 }
 
 /** Teks isi (judul materi, soal, cerita) yang ikut diterjemahkan otomatis saat antarmuka English. */

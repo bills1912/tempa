@@ -62,7 +62,7 @@ function Akun({ pengguna }: { pengguna: Pengguna }) {
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <div className="kartu p-6">
-        <div className="flex items-center gap-4"><Avatar besar nama={pengguna.nama} /><div><div className="text-lg font-extrabold">{pengguna.nama}</div><div className="text-sm text-stone-500">@{pengguna.username} · <span className="capitalize">{pengguna.peran}</span></div></div></div>
+        <div className="flex items-center gap-4"><Avatar besar nama={pengguna.nama} /><div><div className="text-lg font-extrabold" translate="no">{pengguna.nama}</div><div className="text-sm text-stone-500">@{pengguna.username} · <span className="capitalize">{pengguna.peran}</span></div></div></div>
         {pengguna.lewat ? <p className="mt-6 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">{tx("Sesi ini dibuka dari Master Admin. Kata sandi dan verifikasi 2 langkah hanya bisa diubah oleh pemilik akun.")}</p> : (
         <form className="mt-6 space-y-3" onSubmit={(e) => { e.preventDefault(); ganti.mutate(); }}>
           <h3 className="flex items-center gap-2 font-bold"><KeyRound className="size-4 text-aksen-500" />{" "}{tx("Ganti kata sandi")}</h3>

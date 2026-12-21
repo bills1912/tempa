@@ -18,7 +18,7 @@ const PILIHAN: { kode: KodeBahasa; label: string; nama: string }[] = [
 export function PemilihBahasa({ className }: { className?: string }) {
   const bahasa = useBahasa();
   return (
-    <div role="radiogroup" aria-label={tx('Bahasa antarmuka')} title={tx('Ganti bahasa')}
+    <div translate="no" role="radiogroup" aria-label={tx('Bahasa antarmuka')} title={tx('Ganti bahasa')}
       className={cx('relative flex h-10 shrink-0 items-center gap-0.5 rounded-full border border-stone-200 bg-permukaan p-1 text-xs font-extrabold', className)}>
       <Languages className="ml-1.5 mr-0.5 hidden size-4 text-stone-400 sm:block" aria-hidden />
       {PILIHAN.map((p) => (
@@ -42,7 +42,7 @@ export function PanelBahasa() {
         {PILIHAN.map((p) => (
           <button key={p.kode} type="button" onClick={() => pilihBahasa(p.kode)} aria-pressed={bahasa === p.kode}
             className={cx('rounded-2xl border px-4 py-3 text-left transition', bahasa === p.kode ? 'border-aksen-400 bg-aksen-50 ring-2 ring-aksen-200' : 'border-stone-200 bg-permukaan hover:border-stone-300')}>
-            <div className="text-sm font-extrabold text-stone-900">{p.nama}</div>
+            <div className="text-sm font-extrabold text-stone-900" translate="no">{p.nama}</div>
             <div className="text-xs text-stone-500">{p.label}</div>
           </button>
         ))}

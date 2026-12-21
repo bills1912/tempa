@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { Link, Route, Routes } from 'react-router';
 import { Compass, Lock } from 'lucide-react';
 import { useFitur, useSaya } from './lib/hooks';
@@ -20,12 +20,22 @@ const Pengaturan = lazy(() => import('./pages/Pengaturan').then((m) => ({ defaul
 const Tim = lazy(() => import('./pages/Tim').then((m) => ({ default: m.Tim })));
 import { Panduan } from './pages/Panduan';
 import { tx, useBahasa } from './lib/bahasa';
+import { terapkanBahasaDom, segarkanDom } from './lib/terjemahDom';
+import { useStatusTerjemah } from './lib/terjemahKonten';
 const Akademi = lazy(() => import('./pages/Akademi').then((m) => ({ default: m.Akademi })));
 const Modul = lazy(() => import('./pages/Modul').then((m) => ({ default: m.Modul })));
 const Pelajaran = lazy(() => import('./pages/Pelajaran').then((m) => ({ default: m.Pelajaran })));
 const HalamanExplainer = lazy(() => import('./pages/Explainer').then((m) => ({ default: m.HalamanExplainer })));
 const HalamanVisualizer = lazy(() => import('./pages/Explainer').then((m) => ({ default: m.HalamanVisualizer })));
 const AlihEksplorasi = lazy(() => import('./pages/Explainer').then((m) => ({ default: m.AlihEksplorasi })));
+
+function LapisanBahasa() {
+  const bahasa = useBahasa();
+  const tahap = useStatusTerjemah().tahap;
+  useEffect(() => { terapkanBahasaDom(bahasa); }, [bahasa]);
+  useEffect(() => { if (tahap === 'siap') segarkanDom(); }, [tahap]);
+  return null;
+}
 
 export default function App() {
   useBahasa();
@@ -37,9 +47,10 @@ export default function App() {
         <Logo className="size-16" animate={{ rotate: [0, -14, 0], scale: [1, 1.08, 1] }} transition={{ repeat: Infinity, duration: 1.1 }} />
       </div>
     );
-  if (!data.pengguna) return <Masuk info={data} />;
+  if (!data.pengguna) return <><LapisanBahasa /><Masuk info={data} /></>;
   return (
     <PenyediaBelajar idPengguna={data.pengguna.id} beritahu={(p) => beritahu('info', p)}>
+      <LapisanBahasa />
       <Isi pengguna={data.pengguna} />
     </PenyediaBelajar>
   );

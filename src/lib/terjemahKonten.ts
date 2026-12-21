@@ -61,6 +61,14 @@ export function siapkanPenerjemah(dariKlik = false): Promise<Penerjemah | null> 
 
 /* ---------- cache (memori + IndexedDB) ---------- */
 const memori = new Map<string, string>();
+/** Hasil terjemahan yang sudah berbahasa English (agar lapisan DOM tidak menerjemahkan ulang). */
+const hasilEnglish = new Set<string>();
+export function cacheSinkron(teks: string): string | undefined {
+  return memori.get(teks);
+}
+export function sudahEnglish(teks: string): boolean {
+  return hasilEnglish.has(teks);
+}
 let db: Promise<IDBDatabase | null> | null = null;
 function bukaDb(): Promise<IDBDatabase | null> {
   if (db) return db;
@@ -135,13 +143,14 @@ export function terjemahkan(teks: string): Promise<string> {
   const p = (async () => {
     try {
       const c = await bacaCache(teks);
-      if (c !== undefined) { memori.set(teks, c); return c; }
+      if (c !== undefined) { memori.set(teks, c); hasilEnglish.add(c); return c; }
       const t = await siapkanPenerjemah();
       if (!t) return teks;
       const giliran = jalan.then(() => terjemahKaya(t, teks));
       jalan = giliran.then(() => undefined, () => undefined);
       const hasil = await giliran;
       memori.set(teks, hasil);
+      hasilEnglish.add(hasil);
       void tulisCache(teks, hasil);
       return hasil;
     } catch {

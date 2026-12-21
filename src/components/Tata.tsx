@@ -91,7 +91,7 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
       </nav>
       <div className={cx('m-3 flex items-center gap-3 rounded-2xl bg-permukaan p-3 shadow-lembut', r && 'flex-col p-2')}>
         <Avatar nama={pengguna.nama} />
-        {!r && <div className="min-w-0 flex-1"><div className="truncate text-sm font-bold text-stone-800">{pengguna.nama}</div><div className="truncate text-xs capitalize text-stone-400">{pengguna.peran} · @{pengguna.username}</div></div>}
+        {!r && <div className="min-w-0 flex-1" translate="no"><div className="truncate text-sm font-bold text-stone-800">{pengguna.nama}</div><div className="truncate text-xs capitalize text-stone-400">{pengguna.peran} · @{pengguna.username}</div></div>}
         <button onClick={keluar} title={tx("Keluar")} aria-label={tx("Keluar")} className="rounded-lg p-2 text-stone-400 transition hover:bg-rose-50 hover:text-rose-600"><LogOut className="size-4" /></button>
       </div>
     </div>
@@ -123,7 +123,7 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
         <main key={lokasi.pathname} className="masuk-halaman mx-auto w-full max-w-[1320px] flex-1 px-4 pb-10 pt-4 sm:px-6 lg:px-10">
           {pengguna.lewat && (
             <div className="mb-5 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200/70">
-              {tx("Dibuka dari")} <b>Master Admin</b>{" "}{tx("oleh")}{" "}{pengguna.lewat}{" "}{tx("sebagai")}{" "}<b>{pengguna.nama}</b>{tx(". Kata sandi dan verifikasi 2 langkah akun ini tidak bisa diubah dari sesi ini.")}{" "}</div>
+              {tx("Dibuka dari")} <b>Master Admin</b>{" "}{tx("oleh")}{" "}{pengguna.lewat}{" "}{tx("sebagai")}{" "}<b translate="no">{pengguna.nama}</b>{tx(". Kata sandi dan verifikasi 2 langkah akun ini tidak bisa diubah dari sesi ini.")}{" "}</div>
           )}
           {children}
         </main>
