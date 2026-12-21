@@ -38,3 +38,8 @@ Perangkat ada di `src/modulvisual/python/kurz.tsx`; panggung memakai `<PanggungL
 - `Benda`: sisi malam hampir hitam (default `malam` 0.92), terminator lembut, rim krem di sisi terang, pita planet berupa sapuan tebal berwarna-warni, kilau berupa lengkung.
 - `Cahaya`: starburst besar (inti putih, cincin kuning, 22 sinar runcing beda panjang, bloom, kilau kecil berkedip).
 - `Layar`: monitor ilustratif datar dua nada (bukan jendela UI).
+
+## v4 (2.36.0)
+- Permukaan planet (`pita`, `bercak`, `benua`) digambar dua kali dan digeser linear sehingga planet tampak berputar pelan. Pita = 22 sapuan + bintik badai, bercak = kawah dengan bayangan sabit dan tepi terang, benua = daratan + awan putih.
+- Titik-titik halus (stipple) di garis terminator, cincin tiga lapis.
+- Bloom: halo blur besar di `Cahaya`, glow blur di `Neon`. Depth of field: siluet latar diburamkan, bentuk gelap buram di sudut depan.
