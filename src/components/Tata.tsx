@@ -12,12 +12,13 @@ import { useDetik, useFitur } from '../lib/hooks';
 import type { Pengguna } from '../lib/types';
 import { BAHASA, JALUR, KESULITAN, KISAH, TANTANGAN } from '../../shared/kurikulum/index.ts';
 import { LEVEL, PELAJARAN_MODUL } from '../../shared/modul/index.ts';
-import { Avatar, LencanaTier, cx, pegas } from './ui';
+import { Avatar, LencanaTier, cx, pegas, Konten } from './ui';
 import { Kredit } from './Kredit';
 import { Logo } from './Logo';
 import { JamDunia } from './JamDunia';
 import { PemilihTampilan } from './PemilihTampilan';
 import { PemilihBahasa } from './PemilihBahasa';
+import { IndikatorTerjemah } from './IndikatorTerjemah';
 import { tx, useBahasa } from '../lib/bahasa';
 
 export function Tata({ pengguna, children }: { pengguna: Pengguna; children: ReactNode }) {
@@ -154,6 +155,7 @@ function BilahAtas({ bukaLaci }: { bukaLaci: () => void }) {
         <span className="relative angka whitespace-nowrap">{fokus.mulai ? `${String(Math.floor(detik / 60)).padStart(2, '0')}:${String(detik % 60).padStart(2, '0')}` : <><span className="sm:hidden">{tx("Fokus")}</span><span className="hidden sm:inline">{tx("Mulai sesi fokus")}</span></>}{fokus.mulai && <span className="hidden sm:inline"> / {progres.pengingat.durasi}m</span>}</span>
       </motion.button>
       <PemilihBahasa />
+      <IndikatorTerjemah />
       <PemilihTampilan />
     </header>
   );
@@ -193,7 +195,7 @@ function CariCepat({ buka, tutup }: { buka: boolean; tutup: () => void }) {
                   <button onMouseEnter={() => setPilih(i)} onClick={() => pergi(c.id)} className="relative flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left">
                     {pilih === i && <motion.span layoutId="cari-pilih" transition={pegas} className="absolute inset-0 rounded-2xl bg-aksen-50" />}
                     <LencanaTier tier={c.tier} className="relative" />
-                    <span className="relative min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-stone-800">{c.title}</span><span className="block text-xs text-stone-400">{BAHASA[c.lang]} · {c.mode === 'cerita' ? `Mode Cerita · ${tx(KESULITAN[c.kesulitan!].nama)}` : c.mode === 'modul' ? `Modul · Level ${c.tier} ${tx(LEVEL[c.tier].nama)}` : JALUR[c.track]}</span></span>
+                    <span className="relative min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-stone-800"><Konten teks={c.title} /></span><span className="block text-xs text-stone-400">{BAHASA[c.lang]} · {c.mode === 'cerita' ? `Mode Cerita · ${tx(KESULITAN[c.kesulitan!].nama)}` : c.mode === 'modul' ? `Modul · Level ${c.tier} ${tx(LEVEL[c.tier].nama)}` : JALUR[c.track]}</span></span>
                     {pilih === i && <CornerDownLeft className="relative size-4 text-aksen-500" />}
                   </button>
                 </li>

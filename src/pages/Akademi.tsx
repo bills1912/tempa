@@ -6,7 +6,7 @@ import { useBelajar } from '../lib/belajar';
 import { JENIS_SOAL, bacaSkorUji } from '../lib/uji';
 import { KURSUS, pelajaranKursus, type Kursus, type Pelajaran } from '../../shared/akademi/index.ts';
 import type { Progres } from '../../shared/progres.ts';
-import { JudulHalaman, bertahap, cx, muncul, pegas } from '../components/ui';
+import { JudulHalaman, bertahap, cx, muncul, pegas, Konten } from '../components/ui';
 import { AvatarPemeran, KonteksPemeran, PEMERAN } from '../akademi/umum';
 import { tx } from '../lib/bahasa';
 
@@ -43,8 +43,8 @@ function KartuKursus({ k, progres }: { k: Kursus; progres: Progres }) {
         <GrafHias />
         <div className="relative max-w-2xl">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-aksen-200"><Sparkles className="size-3.5" />{" "}{tx("Kursus baru")}</span>
-          <h2 className="mt-3 font-judul text-[32px] font-extrabold leading-tight tracking-tight sm:text-[40px]">{k.judul}</h2>
-          <p className="mt-1 text-[15px] font-semibold text-aksen-200">{k.sub}</p>
+          <h2 className="mt-3 font-judul text-[32px] font-extrabold leading-tight tracking-tight sm:text-[40px]"><Konten teks={k.judul} /></h2>
+          <p className="mt-1 text-[15px] font-semibold text-aksen-200"><Konten teks={k.sub} /></p>
           <p className="mt-4 text-[15px] leading-relaxed text-stone-300">{k.deskripsi}</p>
           <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-stone-200">
             {[`${semua.filter((l) => !l.uji).length} pelajaran`, `${semua.filter((l) => l.uji).length} uji bab`, `${k.bab.length} bab`, `±${Math.round(menit / 60)} jam`, ...[['latihan', tx("latihan kode")], ['walkthrough', 'walkthrough'], ['visual', tx("visual interaktif")], ['bedah', tx("bedah kode")]].map(([j, n]) => [semua.reduce((s, l) => s + l.langkah.filter((x) => x.jenis === j).length, 0), n] as const).filter(([c]) => c > 0).map(([c, n]) => `${c} ${n}`)].map((t) => <span key={t} className="rounded-full border border-white/20 px-2.5 py-0.5">{t}</span>)}
@@ -57,7 +57,7 @@ function KartuKursus({ k, progres }: { k: Kursus; progres: Progres }) {
             </Link>
             {k.jelajah && (
               <Link to={k.jelajah.ke}>
-                <motion.span whileHover={{ x: 4 }} whileTap={{ scale: 0.96 }} transition={pegas} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white/10 px-5 font-bold ring-1 ring-white/25">{k.jelajah.judul} <ArrowRight className="size-4" /></motion.span>
+                <motion.span whileHover={{ x: 4 }} whileTap={{ scale: 0.96 }} transition={pegas} className="inline-flex h-12 items-center gap-2 rounded-xl bg-white/10 px-5 font-bold ring-1 ring-white/25"><Konten teks={k.jelajah.judul} /> <ArrowRight className="size-4" /></motion.span>
               </Link>
             )}
             <div className="min-w-48 flex-1">
@@ -82,7 +82,7 @@ function KartuKursus({ k, progres }: { k: Kursus; progres: Progres }) {
           <motion.section key={bi} variants={muncul}>
             <div className="mb-3 flex items-baseline gap-3">
               <span className="font-judul text-sm font-extrabold uppercase tracking-wider text-aksen-600">{tx("Bab")}{" "}{bi + 1}</span>
-              <h3 className="text-xl font-extrabold text-stone-900">{b.judul}</h3>
+              <h3 className="text-xl font-extrabold text-stone-900"><Konten teks={b.judul} /></h3>
               <span className="hidden text-sm text-stone-500 sm:inline">· {b.sub}</span>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -101,8 +101,8 @@ function KartuKursus({ k, progres }: { k: Kursus; progres: Progres }) {
                           {st.selesai ? <CheckCircle2 className="size-5" /> : l.uji ? <ClipboardCheck className="size-5" /> : nomor}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <div className="font-bold leading-snug text-stone-900">{l.judul}</div>
-                          <p className="mt-1 line-clamp-2 text-[13px] text-stone-500">{l.ringkas}</p>
+                          <div className="font-bold leading-snug text-stone-900"><Konten teks={l.judul} /></div>
+                          <p className="mt-1 line-clamp-2 text-[13px] text-stone-500"><Konten teks={l.ringkas} /></p>
                         </div>
                       </div>
                       <div className="mt-4 flex items-center gap-3 text-[11px] font-semibold text-stone-400">

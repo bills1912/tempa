@@ -5,7 +5,7 @@ import { BookOpen, CheckCircle2, Clock, Layers } from 'lucide-react';
 import { useBelajar } from '../lib/belajar';
 import { BAHASA, BAHASA_KURIKULUM, DAFTAR_TIER, JALUR, POIN, TANTANGAN, TIER, poinMaks, type Bahasa, type Jalur } from '../../shared/kurikulum/index.ts';
 import { penguasaanJalur } from '../../shared/progres.ts';
-import { JudulHalaman, LencanaTier, Segmen, cx, pegas } from '../components/ui';
+import { JudulHalaman, LencanaTier, Segmen, cx, pegas, Konten } from '../components/ui';
 import { PetaCerita } from './PetaCerita';
 import { KISAH } from '../../shared/kurikulum/index.ts';
 import { tx } from '../lib/bahasa';
@@ -83,7 +83,7 @@ function PetaTier() {
                               <span>{BAHASA[c.lang]} · <span className="lg:hidden">T{c.tier} · </span>{c.lang === 'javascript' && c.sim ? 'simulasi' : 'from scratch'}</span>
                               {kuasai ? <CheckCircle2 className="size-3.5 text-emerald-500" /> : <span className="flex items-center gap-1"><Clock className="size-3" />{c.minutes}m</span>}
                             </div>
-                            <div className="mt-1 text-[13px] font-bold leading-snug text-stone-800">{c.title}</div>
+                            <div className="mt-1 text-[13px] font-bold leading-snug text-stone-800"><Konten teks={c.title} /></div>
                             {b && <div className="mt-1.5 text-[11px] font-semibold text-stone-500 angka">{b.s}/{poinMaks(c)}{" "}{tx("poin")}</div>}
                           </motion.div>
                         </Link>

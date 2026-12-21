@@ -7,6 +7,7 @@ import { kunciTriple, tampilTerm } from '../../shared/rdf/model.ts';
 import { cx } from '../components/ui';
 import { GrafRDF } from './Graf';
 import { Gelembung, KodeSorot, KonteksLabel, KotakGalat, TeksAkademi, useTurtle, warnai, warnaiPython } from './umum';
+import { Konten } from '../components/ui';
 
 export type PropsLangkah<J extends Langkah['jenis']> = { data: Extract<Langkah, { jenis: J }>; selesai: boolean; tandai: () => void; /** dipanggil saat jawaban salah (dipakai skor Uji Bab) */ salah?: () => void };
 
@@ -31,7 +32,7 @@ export function JudulLangkah({ ikon, label, judul }: { ikon: ReactNode; label: s
   return (
     <div className="mb-4">
       <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-aksen-600">{ikon}{label}</div>
-      {judul && <h2 className="mt-1.5 font-judul text-[26px] font-extrabold leading-tight tracking-tight text-stone-900">{judul}</h2>}
+      {judul && <h2 className="mt-1.5 font-judul text-[26px] font-extrabold leading-tight tracking-tight text-stone-900"><Konten teks={judul} /></h2>}
     </div>
   );
 }

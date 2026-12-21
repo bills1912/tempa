@@ -7,9 +7,11 @@ import { GalatRDF, Graf, tampilTerm } from '../../shared/rdf/model.ts';
 import type { Baris } from '../../shared/rdf/sparql.ts';
 import type { Pemeran } from '../../shared/akademi/tipe.ts';
 import { cx, pegas } from '../components/ui';
+import { useKonten } from '../lib/terjemahKonten';
 
 /* ---------- teks: [[kode]] dan **tebal**, paragraf dipisah baris kosong ---------- */
-function Sebaris({ teks }: { teks: string }) {
+function Sebaris({ teks: asli }: { teks: string }) {
+  const teks = useKonten(asli);
   const bagian = teks.split(/(\[\[.+?\]\]|\*\*.+?\*\*)/g);
   return <>{bagian.map((b, i) => b.startsWith('[[') ? <code key={i} className="kode-inline whitespace-pre-wrap">{b.slice(2, -2)}</code>
     : b.startsWith('**') ? <strong key={i} className="font-bold text-stone-900">{b.slice(2, -2)}</strong> : <span key={i}>{b}</span>)}</>;

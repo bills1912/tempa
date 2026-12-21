@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import { AlertTriangle, Check, ExternalLink, Info, Play, X } from 'lucide-react';
 import type { BlokMateri } from '../../shared/kurikulum/tipe.ts';
 import { SEMUA_ATURAN, labelAturan, type Aturan } from '../../shared/modul/pep8.ts';
-import { TeksKaya, cx } from './ui';
+import { TeksKaya, cx, Konten } from './ui';
 import { bisaDicoba, programContoh } from '../../shared/modul/rust-contoh.ts';
 import { tx } from '../lib/bahasa';
 
@@ -50,7 +50,7 @@ export function KodePython({ kode, judul, className, bahasa }: { kode: string; j
   const baris = kode.replace(/\n$/, '').split('\n');
   return (
     <div className={cx('permukaan-gelap overflow-hidden rounded-2xl bg-arang-900 ring-1 ring-arang-800', className)}>
-      {judul && <div className="border-b border-white/10 px-4 py-2 text-xs font-semibold text-stone-400">{judul}</div>}
+      {judul && <div className="border-b border-white/10 px-4 py-2 text-xs font-semibold text-stone-400"><Konten teks={judul} /></div>}
       <div translate="no" className="notranslate gulir-gelap overflow-x-auto py-3 font-mono text-[13px] leading-[1.7] text-[#eef0f4]">
         {baris.map((b, i) => (
           <div key={i} className="flex pr-4">
@@ -102,7 +102,7 @@ function BlokKode({ b, bahasa }: { b: Extract<BlokMateri, { t: 'kode' }>; bahasa
 
 function Blok({ b, bahasa }: { b: BlokMateri; bahasa?: string }) {
   switch (b.t) {
-    case 'h': return <h3 className="pt-1 text-base font-extrabold text-stone-900">{b.teks}</h3>;
+    case 'h': return <h3 className="pt-1 text-base font-extrabold text-stone-900"><Konten teks={b.teks} /></h3>;
     case 'p': return <p><TeksKaya teks={b.teks} /></p>;
     case 'poin': return <ul className="space-y-1.5">{b.item.map((x, i) => <li key={i} className="flex gap-2.5"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-aksen-500" /><span><TeksKaya teks={x} /></span></li>)}</ul>;
     case 'kode': return <BlokKode b={b} bahasa={bahasa} />;

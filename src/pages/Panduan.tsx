@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { BookOpen, Code2, Gauge, Medal, PartyPopper, ShieldCheck } from 'lucide-react';
-import { JudulHalaman, bertahap, muncul } from '../components/ui';
+import { JudulHalaman, bertahap, muncul, Konten } from '../components/ui';
 import { tx } from '../lib/bahasa';
 
 const BAGIAN = [
@@ -20,7 +20,7 @@ export function Panduan() {
         {BAGIAN.map((b) => (
           <motion.div key={b.judul} variants={muncul} whileHover={{ y: -3 }} className="kartu flex gap-4 p-5">
             <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-aksen-50 text-aksen-600"><b.ikon className="size-5" /></span>
-            <div><h3 className="font-extrabold text-stone-900">{b.judul}</h3><p className="mt-1 text-sm text-stone-600">{b.isi}</p></div>
+            <div><h3 className="font-extrabold text-stone-900"><Konten teks={b.judul} /></h3><p className="mt-1 text-sm text-stone-600">{b.isi}</p></div>
           </motion.div>
         ))}
       </motion.div>

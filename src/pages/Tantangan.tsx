@@ -19,7 +19,7 @@ import { Materi } from '../components/Materi';
 import { LEVEL, MODUL_PER_ID, pelajaranBerikut } from '../../shared/modul/index.ts';
 import { ATURAN_PER_KODE, labelAturan, type Aturan } from '../../shared/modul/pep8.ts';
 import { ReplaySimulasi, VizHasil } from '../components/Visual';
-import { AngkaNaik, Kosong, Label, LencanaTier, Tab, TeksKaya, Tombol, cx, pegas } from '../components/ui';
+import { AngkaNaik, Kosong, Label, LencanaTier, Tab, TeksKaya, Tombol, cx, pegas, Konten } from '../components/ui';
 import { persen } from '../lib/format';
 import { tx } from '../lib/bahasa';
 
@@ -105,18 +105,18 @@ export function Tantangan() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           {cerita && c.kesulitan ? (
-            <div className="mb-2 flex flex-wrap items-center gap-2"><LencanaKesulitan k={c.kesulitan} /><Label warna="aksen"><IkonSaga id={cerita.kisah} className="size-4" />{saga?.judul}{" "}{tx("· Bab")}{" "}{cerita.bab}</Label><Label>{BAHASA[c.lang]}</Label><Label>{GAYA[cerita.gaya].label}</Label><Label>±{c.minutes}{" "}{tx("menit")}</Label></div>
+            <div className="mb-2 flex flex-wrap items-center gap-2"><LencanaKesulitan k={c.kesulitan} /><Label warna="aksen"><IkonSaga id={cerita.kisah} className="size-4" /><Konten teks={saga?.judul} />{" "}{tx("· Bab")}{" "}{cerita.bab}</Label><Label>{BAHASA[c.lang]}</Label><Label>{GAYA[cerita.gaya].label}</Label><Label>±{c.minutes}{" "}{tx("menit")}</Label></div>
           ) : mdl ? (
             c.modul?.materi ? (<>
-              <div className="mb-2 flex flex-wrap items-center gap-2"><Label warna="aksen">Level {mdl.level} · {tx(LEVEL[mdl.level].nama)}</Label><Label>{mdl.judul}</Label><Label>{tx("Materi")}{" "}{c.modul.materi.urut}: {c.modul.materi.judul}</Label>{c.modul?.tugas && <Label warna="biru">{tx("Tugas modul")}</Label>}<Label>±{c.minutes}{" "}{tx("menit")}</Label></div>
+              <div className="mb-2 flex flex-wrap items-center gap-2"><Label warna="aksen">Level {mdl.level} · {tx(LEVEL[mdl.level].nama)}</Label><Label><Konten teks={mdl.judul} /></Label><Label>{tx("Materi")}{" "}{c.modul.materi.urut}: <Konten teks={c.modul.materi.judul} /></Label>{c.modul?.tugas && <Label warna="biru">{tx("Tugas modul")}</Label>}<Label>±{c.minutes}{" "}{tx("menit")}</Label></div>
               <LangkahTask mdl={mdl} c={c} />
             </>) : (
-            <div className="mb-2 flex flex-wrap items-center gap-2"><Label warna="aksen">Level {mdl.level} · {tx(LEVEL[mdl.level].nama)}</Label><Label>{mdl.judul} · {c.modul!.urut}/{mdl.pelajaran.length}</Label>{c.modul?.tugas && <Label warna="biru">{tx("Tugas modul")}</Label>}<Label>{BAHASA[c.lang]}</Label><Label>±{c.minutes}{" "}{tx("menit")}</Label></div>
+            <div className="mb-2 flex flex-wrap items-center gap-2"><Label warna="aksen">Level {mdl.level} · {tx(LEVEL[mdl.level].nama)}</Label><Label><Konten teks={mdl.judul} /> · {c.modul!.urut}/{mdl.pelajaran.length}</Label>{c.modul?.tugas && <Label warna="biru">{tx("Tugas modul")}</Label>}<Label>{BAHASA[c.lang]}</Label><Label>±{c.minutes}{" "}{tx("menit")}</Label></div>
             )
           ) : (
             <div className="mb-2 flex flex-wrap items-center gap-2"><LencanaTier tier={c.tier} /><Label warna="aksen">{BAHASA[c.lang]}</Label><Label>{tx(JALUR[c.track])}</Label><Label>±{c.minutes}{" "}{tx("menit")}</Label></div>
           )}
-          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-stone-900 sm:text-[30px]">{c.title}</h1>
+          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-stone-900 sm:text-[30px]"><Konten teks={c.title} /></h1>
         </div>
         <div className="kartu px-4 py-2.5 text-right">
           <div className="text-xs font-semibold text-stone-400">{tx("Skor terbaik")}</div>
@@ -217,7 +217,7 @@ export function Tantangan() {
                 <p className="relative mt-2 pr-16 text-[15px] leading-relaxed">{cerita.penutup.split(/\n\s*\n/).map((p, i) => <span key={i} className="mb-2 block last:mb-0">{p}</span>)}</p>
                 {babBerikut ? (
                   <Link to={`/tantangan/${babBerikut.id}`}><motion.span whileHover={{ x: 4 }} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white/20 px-4 py-2 text-sm font-bold backdrop-blur">{tx("Lanjut Bab")}{" "}{babBerikut.cerita!.bab}: {babBerikut.title} <ArrowRight className="size-4" /></motion.span></Link>
-                ) : <p className="mt-3 text-sm font-bold">🎉 Saga {saga?.judul}{" "}{tx("tamat!")}</p>}
+                ) : <p className="mt-3 text-sm font-bold">🎉 Saga <Konten teks={saga?.judul} />{" "}{tx("tamat!")}</p>}
               </motion.div>
             )}
           </AnimatePresence>
@@ -234,7 +234,7 @@ export function Tantangan() {
         </div>}
       </div>
       {mdl ? (
-        <p className="mt-8 text-center text-xs text-stone-400">{berikut ? <>{tx("Pelajaran berikutnya:")}{" "}<Link to={`/modul/${berikut.id}`} className="font-semibold text-aksen-600">{berikut.title}</Link> · </> : null}<Link to={kembali.ke} className="font-semibold text-aksen-600">{tx("Semua modul")}{" "}{BAHASA[c.lang]}</Link></p>
+        <p className="mt-8 text-center text-xs text-stone-400">{berikut ? <>{tx("Pelajaran berikutnya:")}{" "}<Link to={`/modul/${berikut.id}`} className="font-semibold text-aksen-600"><Konten teks={berikut.title} /></Link> · </> : null}<Link to={kembali.ke} className="font-semibold text-aksen-600">{tx("Semua modul")}{" "}{BAHASA[c.lang]}</Link></p>
       ) : cerita ? (
         <p className="mt-8 text-center text-xs text-stone-400">{babBerikut ? <>{tx("Bab berikutnya:")}{" "}<Link to={`/tantangan/${babBerikut.id}`} className="font-semibold text-aksen-600">{babBerikut.title}</Link> · </> : null}<Link to="/peta?mode=cerita" className="font-semibold text-aksen-600">{tx("Semua saga Mode Cerita")}</Link></p>
       ) : (

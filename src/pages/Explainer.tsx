@@ -3,7 +3,7 @@ import { lazy, Suspense } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, Boxes, FileUp, ScanSearch } from 'lucide-react';
-import { JudulHalaman, cx, pegas } from '../components/ui';
+import { JudulHalaman, cx, pegas, Konten } from '../components/ui';
 import { tx } from '../lib/bahasa';
 
 const ExplainerRf = lazy(() => import('../akademi/explainer/Explainer'));
@@ -41,9 +41,9 @@ export function HalamanVisualizer() {
             <motion.div key={k} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...pegas, delay: i * 0.06 }}>
               <Link to={`/visualizer/${k}`} className={cx('group flex h-full flex-col rounded-[26px] p-6 ring-1 transition hover:-translate-y-1', k === 'model-saya' ? 'permukaan-gelap bg-stone-900 text-white ring-stone-900' : 'bg-permukaan ring-stone-200/80 hover:ring-aksen-300')}>
                 <div className={cx('grid size-12 place-items-center rounded-2xl', k === 'model-saya' ? 'bg-white/10' : 'bg-aksen-100 text-aksen-700')}><Ikon className="size-6" /></div>
-                <div className="mt-4 text-[22px] font-extrabold">{m.judul}</div>
+                <div className="mt-4 text-[22px] font-extrabold"><Konten teks={m.judul} /></div>
                 <div className={cx('text-[12.5px] font-bold uppercase tracking-wider', k === 'model-saya' ? 'text-white/60' : 'text-aksen-600')}>{m.label2}</div>
-                <p className={cx('mt-3 flex-1 text-[14px] leading-relaxed', k === 'model-saya' ? 'text-white/75' : 'text-stone-600')}>{m.ringkas}</p>
+                <p className={cx('mt-3 flex-1 text-[14px] leading-relaxed', k === 'model-saya' ? 'text-white/75' : 'text-stone-600')}><Konten teks={m.ringkas} /></p>
                 <span className="mt-5 inline-flex items-center gap-2 text-[14px] font-bold">{tx("Buka")}{" "}<ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
               </Link>
             </motion.div>

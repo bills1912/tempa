@@ -6,7 +6,7 @@ import { BookOpen, Clock, Gamepad2, Puzzle, Star, Swords, Wrench } from 'lucide-
 import { useBelajar } from '../lib/belajar';
 import { useSimpanLokal } from '../lib/hooks';
 import { BAHASA, KESULITAN, KISAH, SAGA, bintang, poinMaks, type GayaKisah, type Kesulitan } from '../../shared/kurikulum/index.ts';
-import { Segmen, cx, pegas } from '../components/ui';
+import { Segmen, cx, pegas, Konten } from '../components/ui';
 import { IkonSaga, latarSaga } from '../components/IkonSaga';
 import { tx } from '../lib/bahasa';
 
@@ -98,11 +98,11 @@ export function PetaCerita() {
                 <div className="relative flex items-center gap-3 pr-24">
                   <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-white/30 bg-white/15 p-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] backdrop-blur-md"><IkonSaga id={saga.id} className="size-full" /></span>
                   <div className="min-w-0">
-                    <h3 className="truncate text-lg font-extrabold">{saga.judul}</h3>
+                    <h3 className="truncate text-lg font-extrabold"><Konten teks={saga.judul} /></h3>
                     <div className="text-xs font-semibold text-white/80">{tx("bersama")}{" "}{saga.tokoh} · {saga.peran}</div>
                   </div>
                 </div>
-                <p className="relative mt-3 pr-20 text-sm text-white/90">{saga.ringkas}</p>
+                <p className="relative mt-3 pr-20 text-sm text-white/90"><Konten teks={saga.ringkas} /></p>
                 <div className="relative mt-3 flex items-center gap-3">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/25"><motion.div className="h-full rounded-full bg-white" initial={{ width: 0 }} animate={{ width: `${(bDapat / (misi.length * 3)) * 100}%` }} transition={pegas} /></div>
                   <span className="flex items-center gap-1 text-xs font-bold angka"><Star className="size-3.5 fill-white" />{bDapat}/{misi.length * 3}</span>
@@ -129,7 +129,7 @@ export function PetaCerita() {
                             <span className="text-[11px] font-semibold text-stone-400">{BAHASA[c.lang]} · <Clock className="inline size-3" /> {c.minutes}m</span>
                             {rekom && <span className="rounded-full bg-aksen-500 px-2 py-0.5 text-[10px] font-bold text-white">{tx("Berikutnya")}</span>}
                           </div>
-                          <div className="mt-1 flex items-start gap-3"><span className="flex-1 font-bold leading-snug text-stone-800">{c.title}</span><span className="pt-0.5"><Bintang n={b} /></span></div>
+                          <div className="mt-1 flex items-start gap-3"><span className="flex-1 font-bold leading-snug text-stone-800"><Konten teks={c.title} /></span><span className="pt-0.5"><Bintang n={b} /></span></div>
                         </motion.div>
                       </Link>
                     </li>

@@ -10,7 +10,7 @@ import { useBelajar } from '../lib/belajar';
 import { BAHASA, type Bahasa, type Tantangan } from '../../shared/kurikulum/index.ts';
 import { LEVEL, MODUL_PER_BAHASA, POIN_MODUL, ringkasLevel, type Level, type Modul as DataModul, type Soal } from '../../shared/modul/index.ts';
 import type { Progres } from '../../shared/progres.ts';
-import { JudulHalaman, Tombol, bertahap, cx, muncul, pegas } from '../components/ui';
+import { JudulHalaman, Tombol, bertahap, cx, muncul, pegas, Konten } from '../components/ui';
 import { LogoBahasa } from '../components/LogoBahasa';
 import { tx } from '../lib/bahasa';
 
@@ -143,8 +143,8 @@ function KartuModul({ m, progres }: { m: DataModul; progres: Progres }) {
       <div className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-aksen-50 text-aksen-600"><BookOpen className="size-5" /></span>
         <div className="min-w-0 flex-1">
-          <h4 className="font-extrabold leading-snug text-stone-900">{m.judul}</h4>
-          <p className="mt-0.5 text-sm text-stone-500">{m.ringkas}</p>
+          <h4 className="font-extrabold leading-snug text-stone-900"><Konten teks={m.judul} /></h4>
+          <p className="mt-0.5 text-sm text-stone-500"><Konten teks={m.ringkas} /></p>
         </div>
         <span className="angka shrink-0 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-bold text-stone-600">{tuntas}/{m.pelajaran.length}</span>
       </div>
@@ -158,7 +158,7 @@ function KartuModul({ m, progres }: { m: DataModul; progres: Progres }) {
               <Link to={`/modul/${c.id}`} className="group flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-stone-50">
                 {ok ? <CheckCircle2 className="size-[18px] shrink-0 text-emerald-500" /> : skor ? <Hammer className="size-[18px] shrink-0 text-amber-500" /> : <Circle className="size-[18px] shrink-0 text-stone-300" />}
                 <span className="w-6 shrink-0 text-xs font-bold text-stone-400 angka">{m.level}.{i + 1}</span>
-                <span className={cx('min-w-0 flex-1 truncate text-sm font-semibold', ok ? 'text-stone-500' : 'text-stone-800')}>{c.title}</span>
+                <span className={cx('min-w-0 flex-1 truncate text-sm font-semibold', ok ? 'text-stone-500' : 'text-stone-800')}><Konten teks={c.title} /></span>
                 {c.modul?.tugas && <span className="shrink-0 rounded-md bg-violet-100 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-violet-700">{tx("Tugas")}</span>}
                 <span className="hidden shrink-0 items-center gap-1 text-xs text-stone-400 sm:inline-flex"><Clock className="size-3" />{c.minutes}m</span>
                 {skor !== undefined && <span className="angka shrink-0 text-xs font-semibold text-stone-500">{skor}/{POIN_MODUL[m.level]}</span>}
@@ -185,7 +185,7 @@ function DaftarMateri({ m, progres }: { m: DataModul; progres: Progres }) {
             <Link to={`/modul/${task[0].id}`} className="group flex items-center gap-3 rounded-xl px-1 py-1 transition-colors hover:bg-stone-50">
               {ok === task.length ? <CheckCircle2 className="size-[18px] shrink-0 text-emerald-500" /> : ok ? <Hammer className="size-[18px] shrink-0 text-amber-500" /> : <Circle className="size-[18px] shrink-0 text-stone-300" />}
               <span className="w-7 shrink-0 text-xs font-bold text-stone-400 angka">{m.level}.{i + 1}</span>
-              <span className="min-w-0 flex-1"><span className={cx('block truncate text-sm font-semibold', ok === task.length ? 'text-stone-500' : 'text-stone-800')}>{mt.judul}</span></span>
+              <span className="min-w-0 flex-1"><span className={cx('block truncate text-sm font-semibold', ok === task.length ? 'text-stone-500' : 'text-stone-800')}><Konten teks={mt.judul} /></span></span>
               {tugas && <span className="shrink-0 rounded-md bg-violet-100 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-violet-700">{tx("Tugas")}</span>}
               <span className="angka shrink-0 text-xs font-semibold text-stone-500">{ok}/{task.length}</span>
               <ArrowRight className="size-4 shrink-0 text-stone-300 transition-transform group-hover:translate-x-0.5 group-hover:text-aksen-500" />

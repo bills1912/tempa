@@ -4,7 +4,7 @@ import { Award, CheckCircle2 } from 'lucide-react';
 import { useBelajar } from '../lib/belajar';
 import { BAHASA, BAHASA_KURIKULUM, DAFTAR_TIER, PER_ID, POIN, TIER } from '../../shared/kurikulum/index.ts';
 import { ratingTempa, statistikBahasa, statistikTier } from '../../shared/progres.ts';
-import { AngkaNaik, Bilah, JudulHalaman, LencanaTier, bertahap, cx, muncul } from '../components/ui';
+import { AngkaNaik, Bilah, JudulHalaman, LencanaTier, bertahap, cx, muncul, Konten } from '../components/ui';
 import { fmt, waktu } from '../lib/format';
 import { tx } from '../lib/bahasa';
 
@@ -74,7 +74,7 @@ export function Skor() {
                   return (
                     <motion.tr key={`${a.id}${a.t}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: Math.min(0.4, k * 0.02) }} className="border-t border-stone-100 first:border-t-0 hover:bg-aksen-50/40">
                       <td className="whitespace-nowrap px-6 py-2.5 text-stone-500">{waktu(a.t)}</td>
-                      <td className="px-3 py-2.5"><Link to={c.mode === 'modul' ? `/modul/${c.id}` : `/tantangan/${c.id}`} className="font-semibold text-stone-800 hover:text-aksen-700">{c.title}</Link> <span className="text-xs text-stone-400">{BAHASA[c.lang]}{c.mode === 'cerita' ? ' · Mode Cerita' : c.mode === 'modul' ? ' · Modul Belajar' : ''}</span></td>
+                      <td className="px-3 py-2.5"><Link to={c.mode === 'modul' ? `/modul/${c.id}` : `/tantangan/${c.id}`} className="font-semibold text-stone-800 hover:text-aksen-700"><Konten teks={c.title} /></Link> <span className="text-xs text-stone-400">{BAHASA[c.lang]}{c.mode === 'cerita' ? ' · Mode Cerita' : c.mode === 'modul' ? ' · Modul Belajar' : ''}</span></td>
                       <td className="px-3 py-2.5 text-right angka">{a.p === a.n ? <CheckCircle2 className="inline size-4 text-emerald-500" /> : `${a.p}/${a.n}`}</td>
                       <td className="px-6 py-2.5 text-right font-bold angka">{a.s}</td>
                     </motion.tr>

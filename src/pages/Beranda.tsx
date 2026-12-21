@@ -5,7 +5,7 @@ import { KURSUS, pelajaranKursus } from '../../shared/akademi/index.ts';
 import { useBelajar } from '../lib/belajar';
 import { BAHASA, BAHASA_KURIKULUM, JALUR, TANTANGAN, TIER, poinMaks } from '../../shared/kurikulum/index.ts';
 import { hariBeruntun, menitMingguIni, ratingTempa, rekomendasi, statistikBahasa, statistikTier, sudahDikuasai } from '../../shared/progres.ts';
-import { AngkaNaik, Bilah, Kartu, LencanaTier, bertahap, muncul, pegas } from '../components/ui';
+import { AngkaNaik, Bilah, Kartu, LencanaTier, bertahap, muncul, pegas, Konten } from '../components/ui';
 import { KalenderAktivitas, TanggaTier } from '../components/Visual';
 import type { Pengguna } from '../lib/types';
 import { tx } from '../lib/bahasa';
@@ -67,7 +67,7 @@ export function Beranda({ pengguna }: { pengguna: Pengguna }) {
                 <span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-aksen-500 to-violet-600 text-white shadow-aksen"><GraduationCap className="size-6" /></span>
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-bold uppercase tracking-wider text-aksen-600">{tx("Akademi · kursus interaktif")}</div>
-                  <div className="font-extrabold text-stone-900">{k.judul}</div>
+                  <div className="font-extrabold text-stone-900"><Konten teks={k.judul} /></div>
                   <div className="text-sm text-stone-500">{beres ? `${beres}/${semua.length} pelajaran selesai · berikutnya: ${lanjutL.judul}` : k.sub}</div>
                 </div>
                 <span className="inline-flex h-10 items-center gap-2 rounded-xl bg-stone-900 px-4 text-sm font-bold text-permukaan">{beres ? tx("Lanjutkan") : tx("Mulai")} <ArrowRight className="size-4" /></span>
@@ -119,7 +119,7 @@ export function Beranda({ pengguna }: { pengguna: Pengguna }) {
                 <Link to={`/tantangan/${c.id}`}>
                   <motion.div whileHover={{ x: 4 }} transition={pegas} className="flex items-center gap-3 rounded-2xl border border-stone-200/80 p-3.5 transition-colors hover:bg-aksen-50">
                     <LencanaTier tier={c.tier} />
-                    <div className="min-w-0 flex-1"><div className="truncate text-sm font-bold text-stone-800">{c.title}</div><div className="text-xs text-stone-500">{BAHASA[c.lang]} · {tx(JALUR[c.track])}</div></div>
+                    <div className="min-w-0 flex-1"><div className="truncate text-sm font-bold text-stone-800"><Konten teks={c.title} /></div><div className="text-xs text-stone-500">{BAHASA[c.lang]} · {tx(JALUR[c.track])}</div></div>
                     <span className="text-xs font-semibold text-stone-500 angka">{progres.terbaik[c.id] ? `${progres.terbaik[c.id]!.s}/${poinMaks(c)}` : `${poinMaks(c)} poin`}</span>
                     <ArrowRight className="size-4 text-stone-300" />
                   </motion.div>

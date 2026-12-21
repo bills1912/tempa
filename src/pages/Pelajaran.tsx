@@ -7,7 +7,7 @@ import { useBelajar } from '../lib/belajar';
 import { JENIS_SOAL, simpanSkorUji, type SkorUji } from '../lib/uji';
 import { useRayakan } from '../perayaan/Perayaan';
 import { PELAJARAN, pelajaranKursus, type Langkah } from '../../shared/akademi/index.ts';
-import { Kosong, Tombol, cx, pegas } from '../components/ui';
+import { Kosong, Tombol, cx, pegas, Konten } from '../components/ui';
 import { LangkahCelah, LangkahCerita, LangkahJelajah, LangkahKuis, LangkahMateri, LangkahRakit } from '../akademi/Langkah';
 import { LangkahWalkthrough } from '../akademi/Walkthrough';
 import { LangkahLatihan } from '../akademi/Latihan';
@@ -86,8 +86,8 @@ export function Pelajaran() {
       <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3">
         <Link to="/akademi" className="-ml-2 flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-sm font-semibold text-stone-500 hover:bg-stone-100 hover:text-stone-800"><ArrowLeft className="size-4" />{" "}{tx("Akademi")}</Link>
         <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-aksen-600 sm:text-xs">{tx("Bab")}{" "}{info.bab + 1} · {p.uji ? tx("Uji Bab") : `Pelajaran ${info.urut}`} — {info.kursus.bab[info.bab].judul}</div>
-          <h1 className="text-balance font-judul text-[22px] font-extrabold leading-tight tracking-tight text-stone-900 sm:truncate sm:text-[28px]">{p.judul}</h1>
+          <div className="text-[11px] font-bold uppercase tracking-wider text-aksen-600 sm:text-xs">{tx("Bab")}{" "}{info.bab + 1} · {p.uji ? tx("Uji Bab") : `Pelajaran ${info.urut}`} — <Konten teks={info.kursus.bab[info.bab].judul} /></div>
+          <h1 className="text-balance font-judul text-[22px] font-extrabold leading-tight tracking-tight text-stone-900 sm:truncate sm:text-[28px]"><Konten teks={p.judul} /></h1>
         </div>
         {selesaiPelajaran && <span className="flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700"><CheckCircle2 className="size-3.5" />{" "}{tx("Sudah selesai")}</span>}
       </div>
@@ -173,8 +173,8 @@ function LayarTamat({ judul, uji, skor, sesudah, ulang, kembali }: { judul: stri
         <Link to={`/akademi/${sesudah.id}`} className="mt-8 block">
           <motion.div whileHover={{ y: -4 }} transition={pegas} className="permukaan-gelap rounded-3xl bg-arang-900 p-6 text-left text-white shadow-melayang">
             <div className="text-xs font-bold uppercase tracking-wider text-aksen-300">{tx("Pelajaran berikutnya")}</div>
-            <div className="mt-1.5 text-xl font-extrabold">{sesudah.judul}</div>
-            <p className="mt-1 text-sm text-stone-300">{sesudah.ringkas}</p>
+            <div className="mt-1.5 text-xl font-extrabold"><Konten teks={sesudah.judul} /></div>
+            <p className="mt-1 text-sm text-stone-300"><Konten teks={sesudah.ringkas} /></p>
             <span className="mt-4 inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-aksen-400 to-aksen-600 px-5 text-sm font-bold shadow-aksen">{tx("Lanjutkan")}{" "}<ArrowRight className="size-4" /></span>
           </motion.div>
         </Link>
