@@ -47,3 +47,8 @@ Perangkat ada di `src/modulvisual/python/kurz.tsx`; panggung memakai `<PanggungL
 ## v5 (2.37.0): latar terkomposisi
 - Latar TIDAK lagi berisi gumpalan acak. Langit gelap bersih + bintang halus, lalu satu elemen besar per tema: `toska` cakrawala planet raksasa dengan atmosfer bercahaya (Cetak), `ungu` raksasa gas bercincin jauh di sudut + pita nebula (Nama, Operator), `malam` jaringan neuron buram (pohon operator). Bokeh sedikit dan buram.
 - Teks/ubin pakai `Balok` (balok dua nada dengan bayangan) di atas rel `Neon`; label penjelas sebagai `Pil` ber-ekor di bawah, bukan di dalam balok.
+
+## v6 (2.38.0)
+- `Pil` mengukur lebar teks sungguhan (`getComputedTextLength`) dan mengukur ulang saat teks berubah (mis. diterjemahkan ke EN oleh lapisan DOM), jadi teks tidak pernah meluber.
+- `LatarKurz` prop `raksasa` ({x,y,r} atau false) untuk menaruh raksasa gas agar tidak menimpa konten. Variasi latar: galaksi spiral jauh, bintang jatuh berkala, sabuk asteroid (toska), wahana kecil melintas, jalur debu gelap di nebula.
+- Makhluk bulan: badan polos, mata di tengah, pipi merona, mulut, antena; kristal bersegi dengan glow, dibagi membentuk kipas di atas kepala; sisa jatuh ke mangkuk.

@@ -4,7 +4,7 @@
  * Ciri: latar gradien pekat (indigo → biru/toska), lapisan partikel & bokeh dengan parallax, grain halus,
  * benda bercahaya dari kanan dengan terminator lembut + rim light + kilau mengilap, bloom, garis neon,
  * awan bergerigi di latar depan, label pil ber-ekor, mata besar yang lucu, kamera selalu bergerak pelan. */
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { motion, useSpring } from 'motion/react';
 import '@fontsource/poppins/500.css';
 import '@fontsource/poppins/600.css';
@@ -96,7 +96,9 @@ function cabang(q: () => number, x: number, y: number, sudut: number, panjang: n
 /** Latar terkomposisi (bukan acak): langit gelap bersih + bintang halus, lalu SATU elemen besar sesuai tema:
  * `toska` = cakrawala planet raksasa di bawah dengan atmosfer bercahaya, `ungu` = raksasa gas bercincin jauh di
  * sudut kiri atas + pita nebula lembut, `malam` = jaringan neuron buram di kedalaman. Semua ber-parallax. */
-export function LatarKurz({ benih = 11, tema = 'ungu', kam = { x: 400, y: 225, z: 1 } }: { benih?: number; tema?: Tema; kam?: Kam; planetJauh?: boolean }) {
+export type Raksasa = { x: number; y: number; r: number } | false;
+export function LatarKurz({ benih = 11, tema = 'ungu', kam = { x: 400, y: 225, z: 1 }, raksasa }: { benih?: number; tema?: Tema; kam?: Kam; planetJauh?: boolean; raksasa?: Raksasa }) {
+  const gas = raksasa === undefined ? { x: 70, y: 46, r: 74 } : raksasa;
   const id = useId().replace(/:/g, '');
   const t = TEMA[tema];
   const sangatJauh = useKameraTransform(kam, 0.06);
@@ -138,9 +140,10 @@ export function LatarKurz({ benih = 11, tema = 'ungu', kam = { x: 400, y: 225, z
         {tema === 'ungu' && (
           <g>
             <rect x={-200} y={-60} width={1200} height={260} fill={`url(#neb${id})`} transform="rotate(18 400 225)" style={{ filter: 'blur(40px)' }} />
-            <g transform="translate(110 70)" style={{ filter: 'blur(1.2px)' }} opacity={0.85}>
-              <Benda x={0} y={0} r={92} palet={['#7a4bff', '#3a1a9e', '#c9b4ff']} jenis="pita" cincin halo={false} kilap={false} />
-            </g>
+            <path d="M -100 330 C 150 250, 420 300, 900 120" stroke="#07021c" strokeWidth={34} strokeLinecap="round" fill="none" opacity={0.45} style={{ filter: 'blur(14px)' }} />
+            {gas && <g transform={`translate(${gas.x} ${gas.y})`} style={{ filter: 'blur(1px)' }} opacity={0.72}>
+              <Benda x={0} y={0} r={gas.r} palet={['#7a4bff', '#3a1a9e', '#c9b4ff']} jenis="pita" cincin halo={false} kilap={false} />
+            </g>}
           </g>
         )}
       </g>
@@ -163,6 +166,10 @@ export function LatarKurz({ benih = 11, tema = 'ungu', kam = { x: 400, y: 225, z
             {simpul.map((n, k) => <circle key={k} cx={n.x} cy={n.y} r={n.r} fill="#2fd6c4" />)}
           </g>
         )}
+        {tema !== 'toska' && <Galaksi x={tema === 'malam' ? 690 : 640} y={tema === 'malam' ? 380 : 400} />}
+        {tema === 'toska' && <Asteroid benih={benih} />}
+        <Meteor benih={benih} />
+        <Wahana benih={benih} />
         {kilau.map((k, j) => <path key={j} className="kz-b" d={`M${k.x},${k.y - k.s} Q${k.x},${k.y} ${k.x + k.s},${k.y} Q${k.x},${k.y} ${k.x},${k.y + k.s} Q${k.x},${k.y} ${k.x - k.s},${k.y} Q${k.x},${k.y} ${k.x},${k.y - k.s}Z`} fill="#fff4c4" style={{ ['--o' as string]: 0.85, ['--d' as string]: '2.6s', ['--t' as string]: `${k.t}s`, opacity: 0.85 }} />)}
       </g>
       <g ref={tengah}>
@@ -173,6 +180,69 @@ export function LatarKurz({ benih = 11, tema = 'ungu', kam = { x: 400, y: 225, z
       </g>
       <Grain id={id} opacity={0.07} />
     </g>
+  );
+}
+
+/** Galaksi spiral kecil yang jauh, berputar sangat pelan. */
+function Galaksi({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(-24) scale(1 0.42)`} opacity={0.7} style={{ filter: 'blur(0.8px)' }}>
+      <circle r={30} fill="#7a5cff" opacity={0.18} style={{ filter: 'blur(8px)' }} />
+      <motion.g animate={{ rotate: 360 }} transition={{ duration: 160, repeat: Infinity, ease: 'linear' }}>
+        {[0, 180].map((a) => <path key={a} d="M 0 0 C 10 -12, 26 -8, 30 6 C 33 18, 22 28, 8 26" stroke="#c9b9ff" strokeWidth={4} strokeLinecap="round" fill="none" opacity={0.55} transform={`rotate(${a})`} />)}
+        {[90, 270].map((a) => <path key={a} d="M 0 0 C 8 -6, 18 -4, 20 4" stroke="#ff9ed2" strokeWidth={2.5} strokeLinecap="round" fill="none" opacity={0.45} transform={`rotate(${a})`} />)}
+      </motion.g>
+      <circle r={6} fill="#fff4d6" />
+      <circle r={11} fill="#ffd9a8" opacity={0.35} />
+    </g>
+  );
+}
+
+/** Bintang jatuh: garis cahaya meruncing yang melintas sesekali. */
+function Meteor({ benih }: { benih: number }) {
+  const m = useMemo(() => { const q = acak(benih * 5 + 1); return Array.from({ length: 2 }, (_, k) => ({ x: 120 + q() * 520, y: 20 + q() * 120, jeda: 5 + q() * 6 + k * 4, d: 0.9 + q() * 0.4 })); }, [benih]);
+  return (
+    <g pointerEvents="none">
+      <defs><linearGradient id={`met${benih}`} x1="1" y1="0" x2="0" y2="0"><stop offset="0" stopColor="#fff" /><stop offset=".15" stopColor="#d9ccff" /><stop offset="1" stopColor="#d9ccff" stopOpacity="0" /></linearGradient></defs>
+      {m.map((t, k) => (
+        <motion.g key={k} initial={{ x: t.x, y: t.y, opacity: 0 }} animate={{ x: [t.x, t.x + 220], y: [t.y, t.y + 90], opacity: [0, 1, 1, 0] }}
+          transition={{ duration: t.d, repeat: Infinity, repeatDelay: t.jeda, ease: 'easeIn', times: [0, 0.2, 0.7, 1] }}>
+          <g transform="rotate(22)"><rect x={-90} y={-1.2} width={90} height={2.4} rx={1.2} fill={`url(#met${benih})`} /><circle r={2.2} fill="#fff" /></g>
+        </motion.g>
+      ))}
+    </g>
+  );
+}
+
+/** Sabuk asteroid di kejauhan: batu-batu kecil dua nada yang hanyut pelan. */
+function Asteroid({ benih }: { benih: number }) {
+  const b = useMemo(() => { const q = acak(benih * 11 + 3); return Array.from({ length: 16 }, (_, k) => { const t = k / 16; return { x: -40 + t * 880, y: 300 - t * 230 + (q() - 0.5) * 40, r: 2 + q() * 5, a: q() * 360, d: 20 + q() * 20 }; }); }, [benih]);
+  return (
+    <g opacity={0.8}>
+      {b.map((a, k) => (
+        <motion.g key={k} animate={{ x: [0, 18, 0], rotate: [a.a, a.a + 40, a.a] }} transition={{ duration: a.d, repeat: Infinity, ease: 'easeInOut' }}>
+          <g transform={`translate(${a.x} ${a.y})`}>
+            <path d={`M ${-a.r} 0 Q ${-a.r} ${-a.r} 0 ${-a.r * 0.9} Q ${a.r} ${-a.r * 0.8} ${a.r} 0 Q ${a.r * 0.8} ${a.r} 0 ${a.r * 0.85} Q ${-a.r * 0.9} ${a.r} ${-a.r} 0 Z`} fill="#3b3f8f" />
+            <path d={`M 0 ${-a.r * 0.9} Q ${a.r} ${-a.r * 0.8} ${a.r} 0 Q ${a.r * 0.6} ${a.r * 0.5} 0 ${a.r * 0.3} Z`} fill="#7f86d6" opacity={0.8} />
+          </g>
+        </motion.g>
+      ))}
+    </g>
+  );
+}
+
+/** Wahana kecil (orisinal) yang melintas sangat pelan di kejauhan dengan lampu berkedip. */
+function Wahana({ benih }: { benih: number }) {
+  const y = 60 + (benih % 5) * 18;
+  return (
+    <motion.g initial={{ x: -60 }} animate={{ x: [-60, 860] }} transition={{ duration: 70, repeat: Infinity, ease: 'linear', delay: -(benih % 7) * 9 }}>
+      <g transform={`translate(0 ${y}) scale(0.9)`}>
+        <rect x={-10} y={-3} width={20} height={6} rx={3} fill="#6b5fc8" />
+        <rect x={-4} y={-8} width={8} height={16} rx={2} fill="#4a3fa0" />
+        <rect x={-18} y={-2} width={7} height={4} fill="#3d6bff" opacity={0.8} /><rect x={11} y={-2} width={7} height={4} fill="#3d6bff" opacity={0.8} />
+        <motion.circle cx={0} cy={-9} r={1.6} fill="#ff5f8e" animate={{ opacity: [1, 0.1, 1] }} transition={{ duration: 1.2, repeat: Infinity }} />
+      </g>
+    </motion.g>
   );
 }
 
@@ -369,7 +439,19 @@ export function Pil({ x, y, teks, warna = warnaPil.magenta, arah = 'kiri', besar
   x: number; y: number; teks: string; warna?: string; arah?: 'kiri' | 'kanan' | 'tengah'; besar?: boolean; tinta?: string; ikon?: string; mono?: boolean; tunda?: number; ekor?: 'bawah' | 'atas';
 }) {
   const uk = besar ? 17 : 12.5;
-  const lebar = teks.length * uk * (mono ? 0.62 : 0.58) + (besar ? 34 : 22) + (ikon ? uk + 10 : 0);
+  const tRef = useRef<SVGTextElement>(null);
+  const [ukur, setUkur] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = tRef.current;
+    if (!el) return;
+    const f = () => { try { const w = el.getComputedTextLength(); if (w > 0) setUkur(w); } catch { /* belum dirender */ } };
+    f();
+    const mo = new MutationObserver(f);
+    mo.observe(el, { characterData: true, subtree: true, childList: true });
+    void document.fonts?.ready.then(f);
+    return () => mo.disconnect();
+  }, [teks]);
+  const lebar = (ukur ?? teks.length * uk * (mono ? 0.62 : 0.58)) + (besar ? 30 : 20) + (ikon ? uk + 10 : 0);
   const tinggi = besar ? 38 : 26;
   const x0 = arah === 'kiri' ? 0 : arah === 'kanan' ? -lebar : -lebar / 2;
   const ex = x0 + lebar / 2;
@@ -382,7 +464,7 @@ export function Pil({ x, y, teks, warna = warnaPil.magenta, arah = 'kiri', besar
         <rect x={x0} y={-tinggi / 2} width={lebar} height={tinggi} rx={besar ? 12 : 8} fill={warna} />
         <rect x={x0 + 4} y={-tinggi / 2 + 3} width={lebar - 8} height={tinggi * 0.32} rx={6} fill="#fff" opacity={0.14} />
         {ikon && <g transform={`translate(${x0 + 12 + uk / 2} 0)`}><circle r={uk * 0.72} fill="#ffcc33" /><text textAnchor="middle" y={uk * 0.36} fontSize={uk * 0.95} fontWeight={700} fill="#2a1250" fontFamily={POP}>{ikon}</text></g>}
-        <text x={x0 + lebar / 2 + (ikon ? (uk + 10) / 2 : 0)} y={uk * 0.36} textAnchor="middle" fontSize={uk} fontWeight={600} fill={tinta} fontFamily={mono ? KODE : POP}>{teks}</text>
+        <text ref={tRef} x={x0 + lebar / 2 + (ikon ? (uk + 10) / 2 : 0)} y={uk * 0.36} textAnchor="middle" fontSize={uk} fontWeight={600} fill={tinta} fontFamily={mono ? KODE : POP} style={{ whiteSpace: 'pre' }}>{teks}</text>
       </motion.g>
     </g>
   );

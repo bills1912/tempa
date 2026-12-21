@@ -18,54 +18,72 @@ const N = 17, ORANG = 5;
 const XT = (k: number) => 92 + k * 96;
 const WAJAH: Palet[] = [PALET.list, PALET.merah, PALET.str, PALET.bool, PALET.float];
 
-function Kristal({ warna = '#ffc93b', sisa }: { warna?: string; sisa?: boolean }) {
+function Kristal({ sisa }: { sisa?: boolean }) {
+  const [w, g, t] = sisa ? ['#ff4f8e', '#b3165e', '#ffc2dc'] : ['#ffd21f', '#c98a0a', '#fff4b8'];
   return (
     <g>
-      <motion.path d="M0 -13 L9 0 L0 13 L-9 0 Z" fill={warna} opacity={0.35} animate={sisa ? { scale: [1, 1.8, 1], opacity: [0.35, 0.1, 0.35] } : {}} transition={{ duration: 1.2, repeat: Infinity }} />
-      <path d="M0 -10 L7 0 L0 10 L-7 0 Z" fill={warna} />
-      <path d="M0 -10 L-7 0 L0 10 Z" fill="#1c1653" opacity={0.25} />
-      <path d="M0 -10 L3 -2 L0 0 Z" fill="#fff" opacity={0.7} />
+      <motion.circle r={14} fill={w} opacity={0.25} style={{ filter: 'blur(5px)' }} animate={sisa ? { scale: [1, 1.5, 1], opacity: [0.35, 0.1, 0.35] } : {}} transition={{ duration: 1.4, repeat: Infinity }} />
+      <path d="M -8 -5 L -4 -11 L 4 -11 L 8 -5 L 0 11 Z" fill={w} />
+      <path d="M -8 -5 L 0 11 L -3 -5 Z" fill={g} opacity={0.75} />
+      <path d="M 3 -5 L 0 11 L 8 -5 Z" fill={g} opacity={0.4} />
+      <path d="M -8 -5 L -4 -11 L 4 -11 L 8 -5 Z" fill={t} opacity={0.85} />
+      <path d="M -4 -11 L -1 -5 L -6 -5 Z" fill="#fff" opacity={0.7} />
     </g>
   );
 }
 
-function Makhluk({ k, holo }: { k: number; holo?: string }) {
+function Makhluk({ k, holo, senang }: { k: number; holo?: string; senang?: boolean }) {
+  const p = WAJAH[k]!;
   return (
-    <g transform={`translate(${XT(k)} 338)`}>
-      <motion.g animate={{ y: [0, -4, 0], rotate: [-2, 2, -2] }} transition={{ duration: 2 + k * 0.25, repeat: Infinity, ease: 'easeInOut' }}>
-        <Benda x={0} y={0} r={29} palet={WAJAH[k]!} jenis="gelembung" malam={0.45}>
-          <Mata x={-9} y={6} r={9} lirik={0.2} benih={k} />
-          <Mata x={11} y={6} r={9} lirik={0.2} benih={k + 2} />
+    <g transform={`translate(${XT(k)} 350)`}>
+      <ellipse cx={0} cy={36} rx={24} ry={5} fill="#02010a" opacity={0.5} />
+      <motion.g animate={{ y: [0, -5, 0], rotate: [-2, 2, -2] }} transition={{ duration: 2 + k * 0.25, repeat: Infinity, ease: 'easeInOut' }}>
+        <path d="M -12 -26 Q -16 -40 -10 -44" stroke={p[1]} strokeWidth={3} strokeLinecap="round" fill="none" />
+        <circle cx={-10} cy={-45} r={4} fill={p[2]} />
+        <Benda x={0} y={0} r={30} palet={p} jenis="polos" malam={0.5}>
+          <ellipse cx={-14} cy={10} rx={5} ry={3} fill="#ff7aa8" opacity={0.55} />
+          <ellipse cx={15} cy={10} rx={5} ry={3} fill="#ff7aa8" opacity={0.55} />
+          <Mata x={-8} y={-2} r={8.5} lirik={0.2} benih={k} />
+          <Mata x={9} y={-2} r={8.5} lirik={0.2} benih={k + 2} />
+          <path d={senang ? 'M -5 10 Q 0 16 5 10' : 'M -4 11 Q 0 13 4 11'} stroke="#1d0f5c" strokeWidth={2.4} strokeLinecap="round" fill="none" />
         </Benda>
       </motion.g>
-      {holo && <Pil key={holo} x={0} y={-122} teks={holo} warna={warnaPil.magenta} arah="tengah" mono tunda={0.1 + k * 0.08} ekor="bawah" />}
+      {holo && <Pil key={holo} x={0} y={-118} teks={holo} warna={warnaPil.magenta} arah="tengah" mono tunda={0.1 + k * 0.08} ekor="bawah" />}
     </g>
   );
 }
 
 function Bagi({ tahap, holo }: { tahap: 'awal' | 'bagi' | 'sisa'; holo?: string }) {
   const per = Math.floor(N / ORANG);
+  const KIPAS = [{ dx: -20, dy: 6 }, { dx: 0, dy: -4 }, { dx: 20, dy: 6 }];
   return (
     <g>
-      <text x={60} y={92} fontSize={12} fontWeight={600} fill="#b9aaff" fontFamily={POP}>17 kristal untuk 5 teman</text>
+      <Pil x={64} y={92} teks="17 kristal untuk 5 teman" warna={warnaPil.ungu} />
+      {tahap !== 'awal' && (
+        <g transform="translate(608 330)">
+          <ellipse cx={0} cy={22} rx={46} ry={9} fill="#02010a" opacity={0.45} />
+          <path d="M -44 4 Q 0 34 44 4 Z" fill="#3a2a9e" />
+          <path d="M -44 4 Q 0 22 44 4 Z" fill="#5a48d0" />
+        </g>
+      )}
       {Array.from({ length: N }, (_, k) => {
         const ke = k < per * ORANG ? k % ORANG : -1;
         const lapis = Math.floor(k / ORANG);
-        const awal = { x: 76 + (k % 9) * 34, y: 124 + Math.floor(k / 9) * 36 };
-        const tujuan = ke >= 0 ? { x: XT(ke), y: 290 - lapis * 24 } : { x: 548 + (k - per * ORANG) * 34, y: 250 };
+        const awal = { x: 96 + (k % 9) * 36, y: 140 + Math.floor(k / 9) * 40 };
+        const tujuan = ke >= 0 ? { x: XT(ke) + KIPAS[lapis]!.dx, y: 286 + KIPAS[lapis]!.dy } : { x: 590 + (k - per * ORANG) * 36, y: 318 };
         const pindah = tahap === 'bagi' ? ke >= 0 : tahap === 'sisa';
         return (
           <motion.g key={k} initial={false}
             animate={pindah ? { x: [awal.x, (awal.x + tujuan.x) / 2, tujuan.x], y: [awal.y, Math.min(awal.y, tujuan.y) - 60, tujuan.y] } : { x: awal.x, y: awal.y }}
             transition={pindah ? { duration: 0.9, delay: ke >= 0 ? lapis * 0.35 + ke * 0.06 : 0.2, ease: [0.45, 0, 0.25, 1] } : { duration: 0.6 }}>
-            <motion.g animate={{ rotate: [-8, 8, -8] }} transition={{ duration: 2 + (k % 4) * 0.4, repeat: Infinity }}>
-              <Kristal warna={ke < 0 && tahap === 'sisa' ? '#ff3d6e' : '#ffc93b'} sisa={ke < 0 && tahap === 'sisa'} />
+            <motion.g animate={{ y: [0, -3, 0], rotate: [-6, 6, -6] }} transition={{ duration: 2 + (k % 4) * 0.4, repeat: Infinity, ease: 'easeInOut' }}>
+              <Kristal sisa={ke < 0 && tahap === 'sisa'} />
             </motion.g>
           </motion.g>
         );
       })}
-      {Array.from({ length: ORANG }, (_, k) => <Makhluk key={k} k={k} holo={holo} />)}
-      {tahap === 'sisa' && <Pil x={565} y={218} teks="sisa 2" warna={warnaPil.merah} arah="tengah" ekor="bawah" />}
+      {Array.from({ length: ORANG }, (_, k) => <Makhluk key={k} k={k} holo={holo} senang={tahap !== 'awal'} />)}
+      {tahap === 'sisa' && <Pil x={608} y={272} teks="sisa 2" warna={warnaPil.merah} arah="tengah" ekor="bawah" />}
     </g>
   );
 }
@@ -155,7 +173,7 @@ function Reaktor({ r, kunci }: { r: Reaksi; kunci: number }) {
 function Gambar({ s, i }: { s: S; i: number }) {
   return (
     <svg viewBox="0 0 800 450" className="size-full">
-      <LatarKurz benih={31} tema={s.pohon ? 'malam' : 'ungu'} kam={s.kam} />
+      <LatarKurz benih={31} tema={s.pohon ? 'malam' : 'ungu'} kam={s.kam} raksasa={s.kristal ? { x: 470, y: 58, r: 30 } : undefined} />
       <Kamera fx={s.kam.x} fy={s.kam.y} z={s.kam.z} denyut={s.tag}>
         {s.kristal && <Bagi tahap={s.kristal.tahap} holo={s.kristal.hologram} />}
         {s.pohon && <Rasi p={s.pohon} />}
@@ -174,8 +192,8 @@ const SEMUA = { x: 400, y: 225, z: 1 };
 function skBagi(): Skenario<S> {
   const L: Langkah<S>[] = [
     { baris: [1, 2], kata: '17 kristal dibagi rata ke 5 teman. Python punya **tiga** cara menjawab "17 dibagi 5".', s: { kam: SEMUA, ket: '17 kristal, 5 teman', kristal: { tahap: 'awal' }, layar: [] } },
-    { baris: [3], kata: '`/` adalah pembagian biasa: hasilnya **selalu float**, `3.4`. Cocok untuk rata-rata, tetapi kristal tidak bisa dipotong 0.4.', mood: 'mikir', s: { kam: { x: 290, y: 260, z: 1.12 }, ket: '17 / 5 = 3.4 (float)', kristal: { tahap: 'awal', hologram: '3.4' }, layar: ['3.4'] } },
-    { baris: [4], kata: '`//` (*floor division*) = berapa kristal **utuh** per orang: 3. Lihat, setiap teman menerima tiga.', efek: 'percik', s: { kam: { x: 290, y: 280, z: 1.15 }, ket: '17 // 5 = 3', kristal: { tahap: 'bagi', hologram: '3' }, layar: ['3.4', '3'] } },
+    { baris: [3], kata: '`/` adalah pembagian biasa: hasilnya **selalu float**, `3.4`. Cocok untuk rata-rata, tetapi kristal tidak bisa dipotong 0.4.', mood: 'mikir', s: { kam: { x: 300, y: 240, z: 1.1 }, ket: '17 / 5 = 3.4 (float)', kristal: { tahap: 'awal', hologram: '3.4' }, layar: ['3.4'] } },
+    { baris: [4], kata: '`//` (*floor division*) = berapa kristal **utuh** per orang: 3. Lihat, setiap teman menerima tiga.', efek: 'percik', s: { kam: { x: 300, y: 250, z: 1.1 }, ket: '17 // 5 = 3', kristal: { tahap: 'bagi', hologram: '3' }, layar: ['3.4', '3'] } },
     { baris: [5], kata: '`%` (*modulo*) = **sisa** yang tidak terbagi: 2 kristal merah. Rumus kuncinya `17 == 5 * 3 + 2`.', mood: 'bangga', efek: 'sukses', s: { kam: SEMUA, ket: '17 % 5 = 2', tag: '17 = 5 × 3 + 2', kristal: { tahap: 'sisa' }, layar: ['3.4', '3', '2'] } },
     { baris: [6], kata: '`%` sering dipakai untuk mengecek genap/ganjil: `n % 2 == 0` berarti genap. 17 menyisakan 1 → ganjil.', mood: 'jelas', s: { kam: SEMUA, ket: '17 % 2 == 0 → False', kristal: { tahap: 'sisa' }, layar: ['3.4', '3', '2', 'False'] } },
   ];
