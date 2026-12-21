@@ -4,7 +4,7 @@
  * konversi type = gerbang cincin yang mengubah planet (atau menolaknya dengan ValueError); constant = label emas. */
 import { AnimatePresence, motion } from 'motion/react';
 import { PanggungLangkah, type Langkah, type Skenario } from '../Panggung';
-import { Awan, Benda, DepanKurz, KODE, Kamera, Keterangan, LatarKurz, Layar, PALET, Penunjuk, Pil, POP, Semburat, warnaPil, type BarisLayar } from './kurz';
+import { Awan, Benda, DepanKurz, KODE, Kamera, Keterangan, LatarKurz, Layar, PALET, Penunjuk, Pil, Semburat, warnaPil, type BarisLayar } from './kurz';
 
 type Tipe = 'str' | 'int' | 'float';
 type O = { id: string; nilai: string; tipe: Tipe; x: number; y: number; mati?: boolean; sorot?: boolean };
@@ -21,15 +21,15 @@ const GC = { x: 478, y: 336 };
 const WARNA_TAG = [warnaPil.biru, warnaPil.magenta, warnaPil.ungu, warnaPil.toska];
 
 function Planet({ o }: { o: O }) {
-  const r = 34;
+  const r = 42;
   const jenis = o.tipe === 'int' ? 'bercak' : o.tipe === 'float' ? 'pita' : 'benua';
-  const uk = Math.min(18, (r * 2.3) / Math.max(o.nilai.length, 1));
+  const uk = Math.min(20, (r * 2.2) / Math.max(o.nilai.length, 1));
   return (
     <motion.g initial={{ x: o.x, y: o.y - 90, scale: 0, opacity: 0 }}
       animate={o.mati ? { x: [o.x, (o.x + GC.x) / 2 + 40, GC.x], y: [o.y, (o.y + GC.y) / 2 - 10, GC.y], scale: [1, 0.6, 0], rotate: [0, 200, 520], opacity: [1, 1, 0] } : { x: o.x, y: o.y, scale: o.sorot ? 1.12 : 1, opacity: 1, rotate: 0 }}
       exit={{ scale: 0, opacity: 0 }} transition={o.mati ? { duration: 1.6, delay: 0.5, ease: [0.5, 0, 0.6, 1] } : { type: 'spring', stiffness: 130, damping: 12 }}>
       <motion.g animate={{ y: [0, -4, 0] }} transition={{ duration: 3 + o.nilai.length * 0.2, repeat: Infinity, ease: 'easeInOut' }}>
-        <Benda x={0} y={0} r={r} palet={PALET[o.tipe]} jenis={jenis} cincin={o.tipe === 'int'} malam={0.55}>
+        <Benda x={0} y={0} r={r} palet={PALET[o.tipe]} jenis={jenis} cincin={o.tipe === 'int'} malam={0.88}>
           <text textAnchor="middle" y={uk * 0.36} fontSize={uk} fontWeight={700} fill="#fff" fontFamily={KODE} style={{ paintOrder: 'stroke', stroke: '#140c3f', strokeWidth: 4 }}>{o.nilai}</text>
         </Benda>
         <Pil x={0} y={r + 24} teks={o.tipe} warna={PALET[o.tipe][1]} arah="tengah" mono ekor="atas" />
@@ -123,7 +123,6 @@ function Gambar({ s }: { s: S }) {
         {/* awan memori */}
         <ellipse cx={290} cy={300} rx={270} ry={100} fill="#5a2fd6" opacity={0.22} style={{ filter: 'blur(18px)' }} />
         <ellipse cx={290} cy={300} rx={190} ry={60} fill="#7a3cff" opacity={0.18} style={{ filter: 'blur(14px)' }} />
-        <text x={48} y={392} fontSize={11} fontWeight={600} fill="#8d7dff" fontFamily={POP}>ruang objek (memori)</text>
         {s.gc && <LubangHitam />}
         <AnimatePresence>{s.obj.map((o) => <Planet key={o.id} o={o} />)}</AnimatePresence>
         {s.label.map((t, k) => {
@@ -194,9 +193,9 @@ function skFstring(): Skenario<S> {
   const kp = (a?: string, b?: string): Slot[] => [{ ekspr: 'nama', isi: a, tipe: 'str' }, { teks: ' bayar Rp' }, { ekspr: 'harga:,', isi: b, tipe: 'int' }];
   const L: Langkah<S>[] = [
     { baris: [1, 2], kata: 'Dua objek: sebuah nama dan sebuah harga.', s: { kam: { x: 260, y: 270, z: 1.2 }, ket: 'dua objek di memori', obj: o, label: lb, layar: [] } },
-    { baris: [3], kata: 'Huruf `f` di depan kutip membuat **f-string**: kapal kargo berisi teks dengan slot `{ }` yang masih kosong.', mood: 'mikir', s: { kam: { x: 400, y: 150, z: 1.3 }, ket: 'f-string = teks + slot { }', obj: o, label: lb, layar: [], kapal: kp() } },
-    { baris: [3], kata: 'Slot pertama: ekspresi `nama` dihitung → `Bima` dimuat.', efek: 'percik', s: { kam: { x: 400, y: 150, z: 1.3 }, ket: '{nama} → Bima', obj: [{ ...o[0]!, sorot: true }, o[1]!], label: lb, layar: [], kapal: kp('Bima') } },
-    { baris: [3], kata: 'Slot kedua memakai *format spec* `:,` → angka diberi pemisah ribuan: `12,500`.', mood: 'kaget', efek: 'percik', s: { kam: { x: 400, y: 150, z: 1.3 }, ket: '{harga:,} → 12,500', obj: [o[0]!, { ...o[1]!, sorot: true }], label: lb, layar: [], kapal: kp('Bima', '12,500') } },
+    { baris: [3], kata: 'Huruf `f` di depan kutip membuat **f-string**: kapal kargo berisi teks dengan slot `{ }` yang masih kosong.', mood: 'mikir', s: { kam: { x: 400, y: 195, z: 1.12 }, ket: 'f-string = teks + slot { }', obj: o, label: lb, layar: [], kapal: kp() } },
+    { baris: [3], kata: 'Slot pertama: ekspresi `nama` dihitung → `Bima` dimuat.', efek: 'percik', s: { kam: { x: 400, y: 195, z: 1.12 }, ket: '{nama} → Bima', obj: [{ ...o[0]!, sorot: true }, o[1]!], label: lb, layar: [], kapal: kp('Bima') } },
+    { baris: [3], kata: 'Slot kedua memakai *format spec* `:,` → angka diberi pemisah ribuan: `12,500`.', mood: 'kaget', efek: 'percik', s: { kam: { x: 400, y: 195, z: 1.12 }, ket: '{harga:,} → 12,500', obj: [o[0]!, { ...o[1]!, sorot: true }], label: lb, layar: [], kapal: kp('Bima', '12,500') } },
     { baris: [4], kata: 'Hasilnya satu string utuh. Di dalam `{ }` boleh ekspresi apa saja: `{harga * 2}`, atau `{nilai:.2f}` untuk dua desimal.', mood: 'bangga', efek: 'sukses', s: { kam: SEMUA, ket: 'satu string utuh', tag: 'f-string', obj: o, label: lb, layar: ['Bima bayar Rp12,500'], kapal: kp('Bima', '12,500') } },
   ];
   return { id: 'fstring', nama: 'f-string', kode: `nama = "Bima"

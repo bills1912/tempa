@@ -32,3 +32,9 @@ Perangkat ada di `src/modulvisual/python/kurz.tsx`; panggung memakai `<PanggungL
 - `Benda`: gradien radial, terminator lembut + grain di sisi malam, rim light, kilau. `Mata`: mata besar berkedip (karakter orisinal).
 - `Cahaya`: starburst untuk simpul. `Neon`: garis tebal bercahaya. `Pil` boleh ber-ekor (`ekor="atas" | "bawah"`).
 - Gerak besar pakai `HALUS_K`.
+
+## v3 (2.35.0)
+- Latar jauh lebih gelap (hampir hitam ke indigo), medan bintang rapat, siluet tonal organik yang melayang, bokeh dengan blur beragam. `DepanKurz` sekarang juga memberi vignette dan grain di atas seluruh adegan.
+- `Benda`: sisi malam hampir hitam (default `malam` 0.92), terminator lembut, rim krem di sisi terang, pita planet berupa sapuan tebal berwarna-warni, kilau berupa lengkung.
+- `Cahaya`: starburst besar (inti putih, cincin kuning, 22 sinar runcing beda panjang, bloom, kilau kecil berkedip).
+- `Layar`: monitor ilustratif datar dua nada (bukan jendela UI).

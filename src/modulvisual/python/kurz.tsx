@@ -27,10 +27,11 @@ export const warnaPil = { biru: '#2f7dff', ungu: '#8b5cff', hijau: '#1fcf8f', me
 
 export type Tema = 'ungu' | 'toska' | 'malam';
 const TEMA: Record<Tema, { atas: string; tengah: string; bawah: string; cahaya: string; bokeh: string[]; partikel: string[] }> = {
-  ungu: { atas: '#14073f', tengah: '#2c1290', bawah: '#2a63d6', cahaya: '#6c4bff', bokeh: ['#7a3cff', '#3d7bff', '#c13cff'], partikel: ['#ff3f8e', '#8f7bff', '#4fb2ff'] },
-  toska: { atas: '#0d1747', tengah: '#124a86', bawah: '#29d3b8', cahaya: '#4ef0d0', bokeh: ['#1fd1c4', '#3d7bff', '#7a3cff'], partikel: ['#7ff5e0', '#ff3f8e', '#4fb2ff'] },
-  malam: { atas: '#05030f', tengah: '#130a3c', bawah: '#2b0f5c', cahaya: '#7a3cff', bokeh: ['#7a3cff', '#2f7dff', '#e0338a'], partikel: ['#b8a6ff', '#ffffff', '#ff3f8e'] },
+  ungu: { atas: '#0b0424', tengah: '#1b0b52', bawah: '#2c1890', cahaya: '#5b3cff', bokeh: ['#6a2cff', '#3d5bff', '#a12cd6'], partikel: ['#ff4f9e', '#a99bff', '#7fc8ff'] },
+  toska: { atas: '#060d26', tengah: '#0b2550', bawah: '#11697a', cahaya: '#2fe0c4', bokeh: ['#1fd1c4', '#3d6bff', '#5a2cd6'], partikel: ['#9ff7e6', '#ff5fa8', '#8fd0ff'] },
+  malam: { atas: '#020108', tengah: '#0a0526', bawah: '#1c0a48', cahaya: '#5a2cd6', bokeh: ['#5a2cd6', '#2f5bff', '#c0257a'], partikel: ['#c8bcff', '#ffffff', '#ff5fa8'] },
 };
+const SILUET: Record<Tema, string[]> = { ungu: ['#22106a', '#2a147e'], toska: ['#0d2f5e', '#0f3d6a'], malam: ['#120838', '#180b46'] };
 
 /** PRNG kecil deterministik. */
 export function acak(benih: number) {
@@ -90,57 +91,75 @@ export function LatarKurz({ benih = 11, tema = 'ungu', kam = { x: 400, y: 225, z
   const t = TEMA[tema];
   const jauh = useKameraTransform(kam, 0.18);
   const tengah = useKameraTransform(kam, 0.45);
-  const { blob, partikel, kilau } = useMemo(() => {
+  const { blob, partikel, kilau, bintang, siluet } = useMemo(() => {
     const r = acak(benih);
     return {
-      blob: Array.from({ length: 6 }, (_, k) => ({ x: r() * 800, y: r() * 450, rx: 140 + r() * 160, ry: 60 + r() * 90, rot: r() * 180, c: t.bokeh[k % t.bokeh.length]!, o: 0.18 + r() * 0.16, d: 18 + r() * 14 })),
-      partikel: Array.from({ length: 40 }, () => ({ x: r() * 900 - 50, y: r() * 520 - 35, r: r() < 0.75 ? 1.6 + r() * 2.6 : 4 + r() * 4, c: t.partikel[Math.floor(r() * t.partikel.length)]!, o: 0.35 + r() * 0.55, d: 9 + r() * 12, dy: 10 + r() * 22, ring: r() < 0.12 })),
-      kilau: Array.from({ length: 6 }, () => ({ x: r() * 800, y: r() * 450, s: 3 + r() * 4, t: r() * 3 })),
+      blob: Array.from({ length: 5 }, (_, k) => ({ x: r() * 800, y: 120 + r() * 330, rx: 150 + r() * 170, ry: 70 + r() * 90, rot: r() * 180, c: t.bokeh[k % t.bokeh.length]!, o: 0.16 + r() * 0.14, d: 18 + r() * 14 })),
+      partikel: Array.from({ length: 26 }, () => {
+        const besar = r() < 0.3;
+        return { x: r() * 900 - 50, y: r() * 520 - 35, r: besar ? 4 + r() * 6 : 1.4 + r() * 2.2, kabur: besar ? 1.5 + r() * 3 : 0, c: t.partikel[Math.floor(r() * t.partikel.length)]!, o: besar ? 0.35 + r() * 0.3 : 0.55 + r() * 0.4, d: 9 + r() * 12, dy: 10 + r() * 22, ring: !besar && r() < 0.1 };
+      }),
+      kilau: Array.from({ length: 9 }, () => ({ x: r() * 800, y: r() * 450, s: 3 + r() * 5, t: r() * 3 })),
+      bintang: Array.from({ length: 140 }, () => ({ x: r() * 1000 - 100, y: r() * 650 - 100, r: 0.4 + r() * 1.1, o: 0.25 + r() * 0.6 })),
+      siluet: Array.from({ length: 4 }, (_, k) => {
+        const x0 = -120 + k * 260 + r() * 80, y0 = 80 + r() * 300, w = 260 + r() * 220, h = 120 + r() * 160;
+        return { d: `M ${x0} ${y0 + h * 0.6} C ${x0 + w * 0.1} ${y0 - h * 0.2}, ${x0 + w * 0.55} ${y0 - h * 0.35}, ${x0 + w * 0.7} ${y0 + h * 0.15} S ${x0 + w * 1.1} ${y0 + h * 0.9}, ${x0 + w * 0.6} ${y0 + h} S ${x0 - w * 0.1} ${y0 + h * 1.1}, ${x0} ${y0 + h * 0.6} Z`, c: SILUET[tema][k % 2]!, dur: 24 + r() * 12 };
+      }),
     };
-  }, [benih, t]);
+  }, [benih, t, tema]);
   return (
     <g>
       <defs>
         <linearGradient id={`bg${id}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={t.atas} /><stop offset=".55" stopColor={t.tengah} /><stop offset="1" stopColor={t.bawah} />
+          <stop offset="0" stopColor={t.atas} /><stop offset=".6" stopColor={t.tengah} /><stop offset="1" stopColor={t.bawah} />
         </linearGradient>
-        <radialGradient id={`ca${id}`} cx=".5" cy="1" r=".75"><stop offset="0" stopColor={t.cahaya} stopOpacity=".55" /><stop offset="1" stopColor={t.cahaya} stopOpacity="0" /></radialGradient>
+        <radialGradient id={`ca${id}`} cx=".5" cy="1" r=".7"><stop offset="0" stopColor={t.cahaya} stopOpacity=".45" /><stop offset="1" stopColor={t.cahaya} stopOpacity="0" /></radialGradient>
         <style>{`@keyframes kz-kedip{0%,100%{opacity:var(--o)}50%{opacity:.08}}.kz-b{animation:kz-kedip var(--d) ease-in-out infinite;animation-delay:var(--t)}`}</style>
       </defs>
       <rect x={-300} y={-300} width={1400} height={1050} fill={`url(#bg${id})`} />
       <rect x={-300} y={0} width={1400} height={700} fill={`url(#ca${id})`} />
       <g ref={jauh}>
+        {bintang.map((b, k) => <circle key={`s${k}`} cx={b.x} cy={b.y} r={b.r} fill="#cfc6ff" opacity={b.o} />)}
         {blob.map((b, k) => (
           <g key={k} transform={`rotate(${b.rot} ${b.x} ${b.y})`}>
             <motion.ellipse cx={b.x} cy={b.y} rx={b.rx} ry={b.ry} fill={b.c} opacity={b.o}
-              animate={{ cx: [b.x, b.x + 30, b.x], cy: [b.y, b.y - 18, b.y] }} transition={{ duration: b.d, repeat: Infinity, ease: 'easeInOut' }} style={{ filter: 'blur(30px)' }} />
+              animate={{ cx: [b.x, b.x + 30, b.x], cy: [b.y, b.y - 18, b.y] }} transition={{ duration: b.d, repeat: Infinity, ease: 'easeInOut' }} style={{ filter: 'blur(34px)' }} />
           </g>
         ))}
+        {siluet.map((g, k) => (
+          <motion.path key={`g${k}`} d={g.d} fill={g.c} opacity={0.75} animate={{ x: [0, 14, 0], y: [0, -8, 0] }} transition={{ duration: g.dur, repeat: Infinity, ease: 'easeInOut' }} />
+        ))}
         {planetJauh && <motion.g animate={{ y: [0, 8, 0] }} transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }} opacity={0.6}><Benda x={720} y={70} r={62} palet={PALET.toska} jenis="pita" cincin /></motion.g>}
-        {kilau.map((k, j) => <path key={j} className="kz-b" d={`M${k.x},${k.y - k.s} Q${k.x},${k.y} ${k.x + k.s},${k.y} Q${k.x},${k.y} ${k.x},${k.y + k.s} Q${k.x},${k.y} ${k.x - k.s},${k.y} Q${k.x},${k.y} ${k.x},${k.y - k.s}Z`} fill="#d9ccff" style={{ ['--o' as string]: 0.8, ['--d' as string]: '2.4s', ['--t' as string]: `${k.t}s`, opacity: 0.8 }} />)}
+        {kilau.map((k, j) => <path key={j} className="kz-b" d={`M${k.x},${k.y - k.s} Q${k.x},${k.y} ${k.x + k.s},${k.y} Q${k.x},${k.y} ${k.x},${k.y + k.s} Q${k.x},${k.y} ${k.x - k.s},${k.y} Q${k.x},${k.y} ${k.x},${k.y - k.s}Z`} fill="#fff2b0" style={{ ['--o' as string]: 0.9, ['--d' as string]: '2.4s', ['--t' as string]: `${k.t}s`, opacity: 0.9 }} />)}
       </g>
       <g ref={tengah}>
         {partikel.map((p, k) => (
           <motion.g key={k} animate={{ y: [0, -p.dy, 0], x: [0, p.dy * 0.4, 0] }} transition={{ duration: p.d, repeat: Infinity, ease: 'easeInOut', delay: -k * 0.7 }}>
-            {p.ring ? <circle cx={p.x} cy={p.y} r={p.r + 2} fill="none" stroke={p.c} strokeWidth={2} opacity={p.o * 0.7} /> : <circle cx={p.x} cy={p.y} r={p.r} fill={p.c} opacity={p.o} />}
+            {p.ring ? <circle cx={p.x} cy={p.y} r={p.r + 2} fill="none" stroke={p.c} strokeWidth={2} opacity={p.o * 0.7} /> : <circle cx={p.x} cy={p.y} r={p.r} fill={p.c} opacity={p.o} style={p.kabur ? { filter: `blur(${p.kabur}px)` } : undefined} />}
           </motion.g>
         ))}
       </g>
-      <Grain id={id} opacity={0.07} />
+      <Grain id={id} opacity={0.08} />
     </g>
   );
 }
 
 /** Lapisan paling depan: bokeh besar buram yang bergerak lebih cepat dari kamera (kedalaman ruang). */
 export function DepanKurz({ benih = 5, kam = { x: 400, y: 225, z: 1 }, warna = ['#ff3f8e', '#7a3cff', '#22e0d5'] }: { benih?: number; kam?: Kam; warna?: string[] }) {
+  const id = useId().replace(/:/g, '');
   const ref = useKameraTransform(kam, 1.5);
-  const b = useMemo(() => { const r = acak(benih); return Array.from({ length: 5 }, (_, k) => ({ x: k % 2 ? 770 + r() * 70 : -30 + r() * 60, y: 40 + r() * 380, r: 16 + r() * 26, c: warna[k % warna.length]!, d: 10 + r() * 8 })); }, [benih, warna]);
+  const b = useMemo(() => { const r = acak(benih); return Array.from({ length: 4 }, (_, k) => ({ x: k % 2 ? 780 + r() * 60 : -20 + r() * 50, y: 40 + r() * 380, r: 18 + r() * 28, c: warna[k % warna.length]!, d: 10 + r() * 8 })); }, [benih, warna]);
   return (
-    <g ref={ref} pointerEvents="none">
-      {b.map((p, k) => (
-        <motion.circle key={k} cx={p.x} cy={p.y} r={p.r} fill={p.c} opacity={0.55} style={{ filter: 'blur(9px)' }}
-          animate={{ cy: [p.y, p.y - 24, p.y] }} transition={{ duration: p.d, repeat: Infinity, ease: 'easeInOut' }} />
-      ))}
+    <g pointerEvents="none">
+      <g ref={ref}>
+        {b.map((p, k) => (
+          <motion.circle key={k} cx={p.x} cy={p.y} r={p.r} fill={p.c} opacity={0.5} style={{ filter: 'blur(12px)' }}
+            animate={{ cy: [p.y, p.y - 24, p.y] }} transition={{ duration: p.d, repeat: Infinity, ease: 'easeInOut' }} />
+        ))}
+      </g>
+      <defs><radialGradient id={`v${id}`} cx=".5" cy=".5" r=".72"><stop offset=".55" stopColor="#030110" stopOpacity="0" /><stop offset="1" stopColor="#030110" stopOpacity=".72" /></radialGradient></defs>
+      <rect width={800} height={450} fill={`url(#v${id})`} />
+      <Grain id={`d${id}`} opacity={0.05} />
     </g>
   );
 }
@@ -160,7 +179,7 @@ export function Awan({ y = 400, warna = '#0d0a3a', tepi = '#e0338a', benih = 3, 
 /* ------------------------------------------------------------------ benda */
 /** Benda bulat bercahaya dari kanan-atas: gradien radial, terminator lembut ke sisi malam (kiri) dengan grain,
  * rim light di tepi terang, kilau mengilap, halo radial (tanpa blur filter agar ringan). */
-export function Benda({ x, y, r, palet, jenis = 'bercak', cincin, halo = true, children, redup, malam = 0.8, kilap = true }: {
+export function Benda({ x, y, r, palet, jenis = 'bercak', cincin, halo = true, children, redup, malam = 0.92, kilap = true }: {
   x: number; y: number; r: number; palet: Palet; jenis?: 'bercak' | 'pita' | 'benua' | 'polos' | 'gelembung'; cincin?: boolean; halo?: boolean; children?: ReactNode; redup?: boolean; malam?: number; kilap?: boolean;
 }) {
   const id = useId().replace(/:/g, '');
@@ -174,7 +193,7 @@ export function Benda({ x, y, r, palet, jenis = 'bercak', cincin, halo = true, c
       <defs>
         <clipPath id={`k${id}`}><circle r={r} /></clipPath>
         <radialGradient id={`d${id}`} cx=".66" cy=".32" r=".85"><stop offset="0" stopColor={palet[2]} /><stop offset=".38" stopColor={palet[0]} /><stop offset="1" stopColor={palet[1]} /></radialGradient>
-        <linearGradient id={`m${id}`} x1="0" y1=".3" x2="1" y2=".7"><stop offset="0" stopColor="#0a0530" stopOpacity={malam} /><stop offset=".42" stopColor="#0a0530" stopOpacity={malam * 0.55} /><stop offset=".62" stopColor="#0a0530" stopOpacity="0" /></linearGradient>
+        <linearGradient id={`m${id}`} x1="0" y1=".25" x2="1" y2=".75"><stop offset="0" stopColor="#030110" stopOpacity={malam} /><stop offset=".3" stopColor="#030110" stopOpacity={malam * 0.92} /><stop offset=".5" stopColor="#0a0530" stopOpacity={malam * 0.45} /><stop offset=".64" stopColor="#0a0530" stopOpacity="0" /></linearGradient>
         <radialGradient id={`h${id}`}><stop offset=".55" stopColor={palet[0]} stopOpacity=".55" /><stop offset="1" stopColor={palet[0]} stopOpacity="0" /></radialGradient>
         <filter id={`g${id}`} x="-50%" y="-50%" width="200%" height="200%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" /><feColorMatrix values="0 0 0 0 0.05  0 0 0 0 0.02  0 0 0 0 0.2  0 0 0 2.2 -1" /></filter>
         <mask id={`mm${id}`}><rect x={-r} y={-r} width={2 * r} height={2 * r} fill={`url(#m${id})`} /></mask>
@@ -184,9 +203,14 @@ export function Benda({ x, y, r, palet, jenis = 'bercak', cincin, halo = true, c
       {cincin && <path d={cincinD(false)} fill="none" stroke={palet[2]} strokeWidth={r * 0.06} opacity={0.9} transform="rotate(-16) translate(0 -3)" />}
       <g clipPath={`url(#k${id})`}>
         <circle r={r} fill={`url(#d${id})`} />
-        {jenis === 'pita' && pola.map((p, k) => (
-          <path key={k} d={`M ${-r * 1.1} ${(k - 3) * r * 0.28} Q 0 ${(k - 3) * r * 0.28 + r * 0.18} ${r * 1.1} ${(k - 3) * r * 0.28 - r * 0.05}`} stroke={k % 2 ? palet[1] : palet[2]} strokeWidth={r * (0.06 + p.k * 0.1)} strokeLinecap="round" strokeDasharray={p.k > 0.6 ? `${r * 0.5} ${r * 0.2}` : undefined} fill="none" opacity={0.8} />
-        ))}
+        {jenis === 'pita' && Array.from({ length: 11 }, (_, k) => {
+          const p = pola[k % pola.length]!;
+          const yy = -r * 0.95 + k * r * 0.19;
+          const x1 = -r * (0.4 + p.k * 0.8), x2 = r * (0.3 + ((p.a * 7) % 1) * 0.9);
+          const w = r * (0.05 + ((p.b * 13) % 1) * 0.1);
+          const c = [palet[1], palet[2], '#ffffff', palet[1]][k % 4]!;
+          return <path key={k} d={`M ${x1} ${yy} Q ${(x1 + x2) / 2} ${yy + r * 0.14} ${x2} ${yy - r * 0.04}`} stroke={c} strokeWidth={w} strokeLinecap="round" fill="none" opacity={c === '#ffffff' ? 0.35 : 0.85} />;
+        })}
         {jenis === 'bercak' && pola.slice(0, 5).map((p, k) => (
           <g key={k}>
             <ellipse cx={p.dx * r} cy={p.dy * r} rx={p.a * r} ry={p.b * r * 1.2} fill={palet[1]} opacity={0.75} />
@@ -205,10 +229,10 @@ export function Benda({ x, y, r, palet, jenis = 'bercak', cincin, halo = true, c
         <rect x={-r} y={-r} width={2 * r} height={2 * r} fill={`url(#m${id})`} />
         <rect x={-r} y={-r} width={2 * r} height={2 * r} filter={`url(#g${id})`} mask={`url(#mm${id})`} opacity={0.55} />
       </g>
-      <path d={`M ${r * Math.cos(-1.25)} ${r * Math.sin(-1.25)} A ${r} ${r} 0 0 1 ${r * Math.cos(0.75)} ${r * Math.sin(0.75)}`} stroke={palet[2]} strokeWidth={Math.max(1.5, r * 0.06)} fill="none" strokeLinecap="round" opacity={0.9} />
+      <path d={`M ${r * Math.cos(-1.35)} ${r * Math.sin(-1.35)} A ${r} ${r} 0 0 1 ${r * Math.cos(1.05)} ${r * Math.sin(1.05)}`} stroke="#fff4d6" strokeWidth={Math.max(1.6, r * 0.045)} fill="none" strokeLinecap="round" opacity={0.85} />
       {kilap && <>
-        <ellipse cx={r * 0.32} cy={-r * 0.42} rx={r * 0.24} ry={r * 0.14} fill="#fff" opacity={0.42} transform={`rotate(-28 ${r * 0.32} ${-r * 0.42})`} />
-        <circle cx={r * 0.55} cy={-r * 0.2} r={r * 0.06} fill="#fff" opacity={0.7} />
+        <path d={`M ${r * 0.18} ${-r * 0.72} Q ${r * 0.5} ${-r * 0.66} ${r * 0.66} ${-r * 0.42}`} stroke="#fff" strokeWidth={r * 0.09} strokeLinecap="round" fill="none" opacity={0.5} />
+        <circle cx={r * 0.74} cy={-r * 0.24} r={r * 0.05} fill="#fff" opacity={0.75} />
       </>}
       {cincin && <path d={cincinD(true)} fill="none" stroke={palet[1]} strokeWidth={r * 0.2} opacity={0.95} transform="rotate(-16)" />}
       {cincin && <path d={cincinD(true)} fill="none" stroke={palet[2]} strokeWidth={r * 0.06} transform="rotate(-16) translate(0 -3)" />}
@@ -232,17 +256,32 @@ export function Mata({ x, y, r = 10, lirik = 0.3, kedip = true, benih = 1 }: { x
   );
 }
 
-/** Ledakan cahaya: inti terang, sinar berputar, bloom (seperti percikan neuron). */
-export function Cahaya({ x, y, r = 22, warna = '#ffe14d', hidup = true }: { x: number; y: number; r?: number; warna?: string; hidup?: boolean }) {
+/** Starburst bercahaya: inti putih, lingkar kuning, sinar runcing beragam panjang, bloom, kilau kecil di sekitar. */
+export function Cahaya({ x, y, r = 22, warna = '#ffd21f', hidup = true, benih = 7 }: { x: number; y: number; r?: number; warna?: string; hidup?: boolean; benih?: number }) {
   const id = useId().replace(/:/g, '');
+  const { sinar, kilau } = useMemo(() => {
+    const q = acak(benih * 31 + Math.round(x + y));
+    return {
+      sinar: Array.from({ length: 22 }, (_, k) => ({ a: (k / 22) * 360 + q() * 10, p: r * (1.3 + q() * 1.9), l: r * (0.1 + q() * 0.12) })),
+      kilau: Array.from({ length: 7 }, () => ({ a: q() * Math.PI * 2, d: r * (1.6 + q() * 1.6), s: 2.5 + q() * 3.5, t: q() * 2 })),
+    };
+  }, [benih, r, x, y]);
   return (
     <g transform={`translate(${x} ${y})`} pointerEvents="none">
-      <defs><radialGradient id={`c${id}`}><stop offset="0" stopColor="#fff" /><stop offset=".25" stopColor="#fffbe0" /><stop offset=".45" stopColor={warna} stopOpacity=".9" /><stop offset="1" stopColor={warna} stopOpacity="0" /></radialGradient></defs>
-      <motion.g animate={hidup ? { rotate: 360 } : {}} transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}>
-        {Array.from({ length: 10 }, (_, k) => <path key={k} d={`M ${-r * 0.12} 0 L 0 ${-r * (1.5 + (k % 3) * 0.5)} L ${r * 0.12} 0 Z`} fill={warna} opacity={hidup ? 0.55 : 0.15} transform={`rotate(${k * 36})`} />)}
+      <defs>
+        <radialGradient id={`c${id}`}><stop offset="0" stopColor="#fff" /><stop offset=".22" stopColor="#fffbe0" /><stop offset=".4" stopColor={warna} stopOpacity=".85" /><stop offset="1" stopColor={warna} stopOpacity="0" /></radialGradient>
+        <linearGradient id={`s${id}`} x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#fff6c0" /><stop offset=".4" stopColor={warna} /><stop offset="1" stopColor={warna} stopOpacity="0" /></linearGradient>
+      </defs>
+      <motion.circle r={r * 2.6} fill={`url(#c${id})`} opacity={hidup ? 0.55 : 0.15} animate={hidup ? { scale: [1, 1.08, 1] } : { scale: 0.5 }} transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }} />
+      <motion.g animate={hidup ? { rotate: 360, scale: [1, 1.06, 1] } : { scale: 0.4 }} transition={{ rotate: { duration: 26, repeat: Infinity, ease: 'linear' }, scale: { duration: 1.8, repeat: Infinity } }}>
+        {sinar.map((s, k) => <path key={k} d={`M ${-s.l} 0 L 0 ${-s.p} L ${s.l} 0 Z`} fill={`url(#s${id})`} opacity={hidup ? 0.9 : 0.25} transform={`rotate(${s.a})`} />)}
       </motion.g>
-      <motion.circle r={r * 1.5} fill={`url(#c${id})`} animate={hidup ? { scale: [1, 1.12, 1] } : { scale: 0.6 }} transition={{ duration: 1.6, repeat: Infinity }} />
-      <circle r={r * 0.42} fill="#fff" opacity={hidup ? 1 : 0.4} />
+      <circle r={r * 0.78} fill={warna} opacity={hidup ? 1 : 0.4} />
+      <circle r={r * 0.58} fill="#fff" opacity={hidup ? 1 : 0.5} />
+      {hidup && kilau.map((k, j) => (
+        <motion.path key={j} d={`M0 ${-k.s} Q0 0 ${k.s} 0 Q0 0 0 ${k.s} Q0 0 ${-k.s} 0 Q0 0 0 ${-k.s}Z`} fill={j % 2 ? '#fff' : warna}
+          transform={`translate(${Math.cos(k.a) * k.d} ${Math.sin(k.a) * k.d})`} animate={{ opacity: [0.2, 1, 0.2], scale: [0.6, 1.1, 0.6] }} transition={{ duration: 1.6 + k.t, repeat: Infinity, delay: k.t }} />
+      ))}
     </g>
   );
 }
@@ -344,26 +383,27 @@ function BarisKetik({ teks, y, baru: baruAwal }: { teks: string; y: number; baru
 /** Layar monitor melayang berpendar; baris yang dipecah tampil sebagai keping (argumen, sep kuning, end biru). */
 export function Layar({ x, y, w = 210, h = 150, baris, judul = 'python main.py' }: { x: number; y: number; w?: number; h?: number; baris: BarisLayar[]; judul?: string }) {
   const id = useId().replace(/:/g, '');
-  const maks = Math.floor((h - 42) / 21);
+  const maks = Math.floor((h - 46) / 21);
   const tampil = baris.slice(-maks);
   const geser = baris.length - tampil.length;
   return (
     <g transform={`translate(${x} ${y})`}>
       <defs>
         <radialGradient id={`lg${id}`}><stop offset=".5" stopColor="#2f7dff" stopOpacity=".45" /><stop offset="1" stopColor="#2f7dff" stopOpacity="0" /></radialGradient>
-        <linearGradient id={`lb${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0b0838" /><stop offset="1" stopColor="#05031a" /></linearGradient>
+        <linearGradient id={`lb${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0d0a3e" /><stop offset="1" stopColor="#050218" /></linearGradient>
       </defs>
       <motion.g animate={{ y: [0, -4, 0] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}>
         <ellipse cx={w / 2} cy={h / 2} rx={w * 0.85} ry={h * 0.85} fill={`url(#lg${id})`} />
-        <rect x={w / 2 - 14} y={h} width={28} height={20} fill="#3b2a8f" />
-        <rect x={w / 2 - 44} y={h + 16} width={88} height={10} rx={5} fill="#5040b8" />
-        <rect x={4} y={6} width={w} height={h} rx={16} fill="#06031c" opacity={0.5} />
-        <rect width={w} height={h} rx={16} fill="#2a1f86" />
-        <rect x={w * 0.55} y={3} width={w * 0.4} height={6} rx={3} fill="#fff" opacity={0.18} />
-        <rect x={6} y={6} width={w - 12} height={h - 12} rx={11} fill={`url(#lb${id})`} />
-        <rect x={6} y={6} width={w - 12} height={22} rx={11} fill="#1c1660" />
-        {['#ff5f87', '#ffcc33', '#2ee6a6'].map((c, k) => <circle key={c} cx={20 + k * 12} cy={17} r={3.6} fill={c} />)}
-        <text x={60} y={21} fontSize={9.5} fontWeight={600} fill="#9d8bff" fontFamily={KODE}>{judul}</text>
+        <path d={`M ${w / 2 - 16} ${h - 2} L ${w / 2 + 16} ${h - 2} L ${w / 2 + 22} ${h + 18} L ${w / 2 - 22} ${h + 18} Z`} fill="#2a1c78" />
+        <path d={`M ${w / 2} ${h - 2} L ${w / 2 + 16} ${h - 2} L ${w / 2 + 22} ${h + 18} L ${w / 2} ${h + 18} Z`} fill="#3a2a9e" />
+        <rect x={w / 2 - 50} y={h + 15} width={100} height={11} rx={5.5} fill="#4a38c0" />
+        <rect x={w / 2} y={h + 15} width={50} height={11} rx={5.5} fill="#5c4ad6" />
+        <rect width={w} height={h} rx={18} fill="#3b2aa8" />
+        <path d={`M ${w * 0.5} 0 L ${w - 18} 0 Q ${w} 0 ${w} 18 L ${w} ${h - 18} Q ${w} ${h} ${w - 18} ${h} L ${w * 0.5} ${h} Z`} fill="#4a38c8" />
+        <rect x={10} y={10} width={w - 20} height={h - 20} rx={10} fill={`url(#lb${id})`} />
+        <path d={`M ${w * 0.55} 10 L ${w * 0.75} 10 L ${w * 0.45} ${h - 10} L ${w * 0.25} ${h - 10} Z`} fill="#fff" opacity={0.035} />
+        <text x={22} y={27} fontSize={9.5} fontWeight={600} fill="#7d6bff" fontFamily={KODE}>{judul}</text>
+        <rect x={w - 30} y={20} width={8} height={8} rx={4} fill="#2ee6a6" />
         {tampil.map((b, k) => {
           const yy = 48 + k * 21;
           if (typeof b === 'string') return <BarisKetik key={`${k + geser}-${b}`} teks={b} y={yy} baru={k + geser === baris.length - 1} />;

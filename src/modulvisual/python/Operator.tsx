@@ -86,7 +86,7 @@ function Rasi({ p }: { p: Simpul[] }) {
             transition={{ type: 'spring', stiffness: 170, damping: 12, delay: n.baru ? 0.45 : 0 }}>
             {n.op ? (
               <g>
-                <Cahaya x={0} y={0} r={18} warna="#ffd84d" />
+                <Cahaya x={0} y={0} r={16} warna="#ffd21f" />
                 <text textAnchor="middle" y={7} fontSize={19} fontWeight={700} fill="#3a1d00" fontFamily={KODE}>{n.label}</text>
               </g>
             ) : (
