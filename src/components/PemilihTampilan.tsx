@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Check, Monitor, Moon, Palette, Sun } from 'lucide-react';
 import { DAFTAR_TEMA, aturTampilan, useTampilan, type ModeTampilan } from '../lib/tema';
 import { Mengambang, cx, pegas } from './ui';
+import { tx } from '../lib/bahasa';
 
 const MODE: { id: ModeTampilan; label: string; ikon: typeof Sun }[] = [
   { id: 'terang', label: 'Terang', ikon: Sun },
@@ -17,7 +18,7 @@ export function PemilihTampilan() {
   const jangkar = useRef<HTMLButtonElement>(null);
   return (
     <>
-      <motion.button ref={jangkar} whileTap={{ scale: 0.92 }} onClick={() => setBuka((v) => !v)} aria-label="Tampilan & tema" aria-expanded={buka}
+      <motion.button ref={jangkar} whileTap={{ scale: 0.92 }} onClick={() => setBuka((v) => !v)} aria-label={tx("Tampilan & tema")} aria-expanded={buka}
         className="relative grid size-10 place-items-center rounded-full border border-stone-200 bg-permukaan text-stone-600 transition-colors hover:border-stone-300 hover:text-stone-900">
         <AnimatePresence mode="wait" initial={false}>
           <motion.span key={t.gelap ? 'g' : 't'} initial={{ rotate: -90, scale: 0.4, opacity: 0 }} animate={{ rotate: 0, scale: 1, opacity: 1 }} exit={{ rotate: 90, scale: 0.4, opacity: 0 }} transition={pegas}>
@@ -43,11 +44,11 @@ export function PanelTampilan({ besar }: { besar?: boolean }) {
         {MODE.map((m) => (
           <button key={m.id} onClick={() => aturTampilan({ mode: m.id })} className={cx('relative flex items-center justify-center gap-1.5 rounded-xl py-2 text-sm font-semibold transition-colors', t.mode === m.id ? 'text-stone-900' : 'text-stone-500 hover:text-stone-800')}>
             {t.mode === m.id && <motion.span layoutId={besar ? 'mode-besar' : 'mode-kecil'} transition={pegas} className="absolute inset-0 rounded-xl bg-permukaan shadow-sm" />}
-            <m.ikon className="relative size-4" /><span className="relative">{m.label}</span>
+            <m.ikon className="relative size-4" /><span className="relative">{tx(m.label)}</span>
           </button>
         ))}
       </div>
-      <div className="mb-2 mt-5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stone-400"><Palette className="size-3.5" /> Palet warna</div>
+      <div className="mb-2 mt-5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stone-400"><Palette className="size-3.5" />{" "}{tx("Palet warna")}</div>
       <div className={cx('grid gap-2', besar ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2')}>
         {DAFTAR_TEMA.map((p) => {
           const aktif = t.tema === p.id;
@@ -65,7 +66,7 @@ export function PanelTampilan({ besar }: { besar?: boolean }) {
           );
         })}
       </div>
-      <p className="mt-4 text-[11px] leading-relaxed text-stone-400">Tersimpan di perangkat ini. Mode "Sistem" mengikuti pengaturan terang/gelap sistem operasi secara otomatis.</p>
+      <p className="mt-4 text-[11px] leading-relaxed text-stone-400">{tx("Tersimpan di perangkat ini. Mode \"Sistem\" mengikuti pengaturan terang/gelap sistem operasi secara otomatis.")}</p>
     </div>
   );
 }

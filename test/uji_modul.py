@@ -5,13 +5,19 @@ src = open('public/runner/py-worker.js').read()
 harness = src.split('const HARNESS = String.raw`', 1)[1].split('`;', 1)[0]
 ns = {}
 exec(harness, ns)
+TORCH_MINI = src.split('const TORCH_MINI = String.raw`', 1)[1].split('`;', 1)[0]
+TORCH_ASLI = '--torch-asli' in sys.argv
+if TORCH_ASLI:
+    sys.argv.remove('--torch-asli')
+elif TORCH_MINI.strip():
+    exec(TORCH_MINI, {'__name__': 'torch_mini'})
 K = json.load(open(sys.argv[1] if len(sys.argv) > 1 else '/tmp/modul.json'))
 saring = sys.argv[2] if len(sys.argv) > 2 else ''
 BUILTIN = set(dir(builtins))
 OP = {ast.Add: '+=', ast.Sub: '-=', ast.Mult: '*=', ast.Div: '/=', ast.FloorDiv: '//=', ast.Mod: '%=', ast.Pow: '**='}
 PETA = {'listcomp': 'comprehension', 'dictcomp': 'comprehension', 'setcomp': 'comprehension', 'genexp': 'comprehension',
         'fstring': 'f"', 'genexp': 'generator expression', 'try': 'try:', 'ifexp': ' if ', 'slice': ':', 'dict{}': '{', 'list[]': '[', 'set{}': 'set', 'tuple': '(',
-        '*args': '*', '[i]': '[', 'default': '='}
+        '*args': '*', '[i]': '[', 'default': '=', 'augassign': 'augmented assignment'}
 BIN = {ast.FloorDiv: '//', ast.Mod: '%', ast.Pow: '**', ast.MatMult: '@'}
 
 

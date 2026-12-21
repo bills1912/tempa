@@ -48,7 +48,11 @@ export function modul(m: { id: string; bahasa: Bahasa; level: Level; track: Jalu
 }
 
 /** Satu task latihan di bawah sebuah materi (materi dibaca sekali, lalu dipraktikkan lewat beberapa task). */
-export type Task = Omit<Masukan, 'track' | 'materi' | 'konsep' | 'kasus'> & { kasus?: string; konsep?: string[] };
+export type Task = Omit<Masukan, 'track' | 'materi' | 'konsep' | 'kasus'> & {
+  kasus?: string; konsep?: string[];
+  /** Penjelasan materi khusus task ini (menggantikan bacaan materi bersama; tab Materi dibuka otomatis). */
+  materiTask?: BlokMateri[];
+};
 
 /** Materi = bacaan + daftar konsep yang diajarkannya + beberapa task bertingkat. */
 export type MateriMasukan = {
@@ -68,12 +72,12 @@ export function modulTask(m: { id: string; bahasa: Bahasa; level: Level; track: 
   const materiList: MateriModul[] = [];
   daftar.forEach((mt, im) => {
     const ids: string[] = [];
-    mt.task.forEach(({ tugas, kasus, konsep, ...t }, it) => {
+    mt.task.forEach(({ tugas, kasus, konsep, materiTask, ...t }, it) => {
       ids.push(t.id);
       pelajaran.push({
         konsep: konsep ?? [], standar: STANDAR[m.bahasa] ?? ['Semua tes lulus'], kasus: kasus ?? mt.ringkas, ...t,
-        materi: mt.materi, lang: m.bahasa, track: m.track, tier: m.level, mode: 'modul' as const,
-        modul: { id: m.id, urut: pelajaran.length + 1, tugas, materi: { id: mt.id, judul: mt.judul, urut: im + 1, task: it + 1, jumlah: mt.task.length } },
+        materi: materiTask ?? mt.materi, lang: m.bahasa, track: m.track, tier: m.level, mode: 'modul' as const,
+        modul: { id: m.id, urut: pelajaran.length + 1, tugas, materi: { id: mt.id, judul: mt.judul, urut: im + 1, task: it + 1, jumlah: mt.task.length, ...(materiTask ? { sendiri: true } : {}) } },
       });
     });
     materiList.push({ id: mt.id, judul: mt.judul, ringkas: mt.ringkas, menit: mt.task.reduce((s, t) => s + t.minutes, 0), task: ids, ajarkan: mt.ajarkan });

@@ -4,6 +4,7 @@ import { BellRing, CalendarPlus, Copy, Download, Laptop, MonitorSmartphone } fro
 import { useBelajar } from '../lib/belajar';
 import { useUmpan } from '../components/umpan';
 import { JudulHalaman, Kolom, Masukan, Saklar, Tombol, cx, pegas } from '../components/ui';
+import { tx } from '../lib/bahasa';
 
 const HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 const ICS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
@@ -47,15 +48,15 @@ export function Pengingat() {
     a.download = 'tempa-pengingat.ics'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
-  const salin = async (t: string) => { try { await navigator.clipboard.writeText(t); beritahu('sukses', 'Perintah disalin.'); } catch { beritahu('galat', 'Gagal menyalin — pilih teks manual.'); } };
+  const salin = async (t: string) => { try { await navigator.clipboard.writeText(t); beritahu('sukses', tx("Perintah disalin.")); } catch { beritahu('galat', tx("Gagal menyalin — pilih teks manual.")); } };
 
   return (
     <div>
-      <JudulHalaman judul="Pengingat belajar" sub="Tiga lapis pengingat: notifikasi saat Tempa terbuka, acara berulang di kalender laptop (.ics), dan tugas terjadwal sistem operasi yang membuka Tempa otomatis — tetap jalan walau browser tertutup." />
+      <JudulHalaman judul={tx("Pengingat belajar")} sub={tx("Tiga lapis pengingat: notifikasi saat Tempa terbuka, acara berulang di kalender laptop (.ics), dan tugas terjadwal sistem operasi yang membuka Tempa otomatis — tetap jalan walau browser tertutup.")} />
       <div className="grid gap-5 lg:grid-cols-2">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="kartu p-6">
-          <h2 className="flex items-center gap-2 text-lg font-extrabold"><BellRing className="size-5 text-aksen-500" /> Jadwal</h2>
-          <div className="mt-4 text-[13px] font-semibold text-stone-600">Hari</div>
+          <h2 className="flex items-center gap-2 text-lg font-extrabold"><BellRing className="size-5 text-aksen-500" />{" "}{tx("Jadwal")}</h2>
+          <div className="mt-4 text-[13px] font-semibold text-stone-600">{tx("Hari")}</div>
           <div className="mt-2 flex flex-wrap gap-2">
             {HARI.map((h, i) => {
               const on = r.hari.includes(i);
@@ -66,31 +67,31 @@ export function Pengingat() {
             })}
           </div>
           <div className="mt-5 grid grid-cols-2 gap-4">
-            <Kolom label="Jam"><Masukan type="time" value={r.jam} onChange={(e) => /^\d{2}:\d{2}$/.test(e.target.value) && simpan((x) => { x.jam = e.target.value; })} /></Kolom>
-            <Kolom label="Durasi sesi (menit)"><Masukan type="number" min={5} max={240} step={5} value={r.durasi} onChange={(e) => simpan((x) => { x.durasi = Math.min(240, Math.max(5, Number(e.target.value) || 45)); })} /></Kolom>
+            <Kolom label={tx("Jam")}><Masukan type="time" value={r.jam} onChange={(e) => /^\d{2}:\d{2}$/.test(e.target.value) && simpan((x) => { x.jam = e.target.value; })} /></Kolom>
+            <Kolom label={tx("Durasi sesi (menit)")}><Masukan type="number" min={5} max={240} step={5} value={r.durasi} onChange={(e) => simpan((x) => { x.durasi = Math.min(240, Math.max(5, Number(e.target.value) || 45)); })} /></Kolom>
           </div>
           <div className="mt-6 space-y-4">
-            <Saklar aktif={r.aktif} label="Notifikasi saat Tempa terbuka" keterangan={`Izin browser: ${izin === 'granted' ? 'diizinkan' : izin === 'denied' ? 'diblokir (ubah di pengaturan situs)' : 'belum diminta'}`}
+            <Saklar aktif={r.aktif} label={tx("Notifikasi saat Tempa terbuka")} keterangan={`Izin browser: ${izin === 'granted' ? 'diizinkan' : izin === 'denied' ? tx("diblokir (ubah di pengaturan situs)") : tx("belum diminta")}`}
               ubah={async (v) => { if (v && typeof Notification !== 'undefined' && Notification.permission === 'default') setIzin(await Notification.requestPermission()); simpan((x) => { x.aktif = v; }); }} />
           </div>
-          {pasang ? <Tombol varian="lembut" className="mt-6" ikon={<MonitorSmartphone className="size-4" />} onClick={() => { pasang.prompt(); setPasang(null); }}>Pasang Tempa sebagai aplikasi laptop</Tombol>
-            : <p className="mt-6 rounded-xl bg-stone-50 p-3 text-xs text-stone-500">Tip: pasang Tempa sebagai aplikasi (menu browser → "Install app") agar terbuka di jendela sendiri.</p>}
+          {pasang ? <Tombol varian="lembut" className="mt-6" ikon={<MonitorSmartphone className="size-4" />} onClick={() => { pasang.prompt(); setPasang(null); }}>{tx("Pasang Tempa sebagai aplikasi laptop")}</Tombol>
+            : <p className="mt-6 rounded-xl bg-stone-50 p-3 text-xs text-stone-500">{tx("Tip: pasang Tempa sebagai aplikasi (menu browser → \"Install app\") agar terbuka di jendela sendiri.")}</p>}
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.06 }} className="kartu p-6">
-          <h2 className="flex items-center gap-2 text-lg font-extrabold"><CalendarPlus className="size-5 text-aksen-500" /> Kalender & laptop</h2>
-          <Tombol varian="kedua" className="mt-4" ikon={<Download className="size-4" />} onClick={unduhIcs}>Unduh acara kalender (.ics)</Tombol>
-          <p className="mt-2 text-xs text-stone-500">Buka dengan Google Calendar, Outlook, atau Apple Calendar — berulang sesuai jadwal, alarm 5 menit sebelumnya.</p>
+          <h2 className="flex items-center gap-2 text-lg font-extrabold"><CalendarPlus className="size-5 text-aksen-500" />{" "}{tx("Kalender & laptop")}</h2>
+          <Tombol varian="kedua" className="mt-4" ikon={<Download className="size-4" />} onClick={unduhIcs}>{tx("Unduh acara kalender (.ics)")}</Tombol>
+          <p className="mt-2 text-xs text-stone-500">{tx("Buka dengan Google Calendar, Outlook, atau Apple Calendar — berulang sesuai jadwal, alarm 5 menit sebelumnya.")}</p>
           <div className="mt-5 space-y-4">
             {Object.entries(skrip).map(([os, s]) => (
               <div key={os}>
                 <div className="mb-1.5 flex items-center justify-between"><span className="flex items-center gap-1.5 text-sm font-bold text-stone-700"><Laptop className="size-4" /> {os}</span>
-                  <Tombol kecil varian="hantu" ikon={<Copy className="size-3.5" />} onClick={() => salin(s)}>Salin</Tombol></div>
+                  <Tombol kecil varian="hantu" ikon={<Copy className="size-3.5" />} onClick={() => salin(s)}>{tx("Salin")}</Tombol></div>
                 <pre className="permukaan-gelap overflow-x-auto rounded-xl bg-arang-900 p-3 font-mono text-[12px] text-stone-200">{s}</pre>
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs text-stone-500">Perintah membuka Tempa dengan sesi fokus otomatis. Hapus: <code className="kode-inline">schtasks /Delete /TN "Tempa Belajar" /F</code> atau <code className="kode-inline">crontab -e</code>.</p>
+          <p className="mt-3 text-xs text-stone-500">{tx("Perintah membuka Tempa dengan sesi fokus otomatis. Hapus:")}{" "}<code className="kode-inline">schtasks /Delete /TN "Tempa Belajar" /F</code>{" "}{tx("atau")}{" "}<code className="kode-inline">crontab -e</code>.</p>
         </motion.div>
       </div>
     </div>

@@ -14,6 +14,7 @@ import { LangkahLatihan } from '../akademi/Latihan';
 import { LangkahBedah } from '../akademi/Bedah';
 import { LangkahVisual } from '../akademi/visual';
 import { KonteksLabel, KonteksPemeran } from '../akademi/umum';
+import { tx } from '../lib/bahasa';
 
 const IKON: Record<Langkah['jenis'], typeof BookMarked> = {
   cerita: BookMarked, materi: Lightbulb, walkthrough: Clapperboard, rakit: Footprints, kuis: MousePointerClick, celah: MousePointerClick, jelajah: Compass, latihan: Hammer, visual: MonitorPlay, bedah: Microscope,
@@ -48,7 +49,7 @@ export function Pelajaran() {
     });
   }, [id, ubah, tandaiAktif]);
 
-  if (!info || !p) return <Kosong ikon={<GraduationCap className="size-7" />} judul="Pelajaran tidak ditemukan" aksi={<Link to="/akademi"><Tombol>Kembali ke Akademi</Tombol></Link>} />;
+  if (!info || !p) return <Kosong ikon={<GraduationCap className="size-7" />} judul={tx("Pelajaran tidak ditemukan")} aksi={<Link to="/akademi"><Tombol>{tx("Kembali ke Akademi")}</Tombol></Link>} />;
 
   const n = p.langkah.length;
   const l = p.langkah[i];
@@ -83,12 +84,12 @@ export function Pelajaran() {
     <div>
       {/* kepala pelajaran */}
       <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3">
-        <Link to="/akademi" className="-ml-2 flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-sm font-semibold text-stone-500 hover:bg-stone-100 hover:text-stone-800"><ArrowLeft className="size-4" /> Akademi</Link>
+        <Link to="/akademi" className="-ml-2 flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-sm font-semibold text-stone-500 hover:bg-stone-100 hover:text-stone-800"><ArrowLeft className="size-4" />{" "}{tx("Akademi")}</Link>
         <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-aksen-600 sm:text-xs">Bab {info.bab + 1} · {p.uji ? 'Uji Bab' : `Pelajaran ${info.urut}`} — {info.kursus.bab[info.bab].judul}</div>
+          <div className="text-[11px] font-bold uppercase tracking-wider text-aksen-600 sm:text-xs">{tx("Bab")}{" "}{info.bab + 1} · {p.uji ? tx("Uji Bab") : `Pelajaran ${info.urut}`} — {info.kursus.bab[info.bab].judul}</div>
           <h1 className="text-balance font-judul text-[22px] font-extrabold leading-tight tracking-tight text-stone-900 sm:truncate sm:text-[28px]">{p.judul}</h1>
         </div>
-        {selesaiPelajaran && <span className="flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700"><CheckCircle2 className="size-3.5" /> Sudah selesai</span>}
+        {selesaiPelajaran && <span className="flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700"><CheckCircle2 className="size-3.5" />{" "}{tx("Sudah selesai")}</span>}
       </div>
       <div className="mb-8 flex gap-1.5">
         {p.langkah.map((x, k) => {
@@ -120,16 +121,16 @@ export function Pelajaran() {
       {/* navigasi bawah */}
       <div className="sticky bottom-0 z-30 -mx-4 mt-10 border-t border-stone-200/70 bg-kanvas/90 backdrop-blur sm:-mx-6 lg:-mx-10">
         <div className="flex items-center gap-3 px-4 py-3 sm:px-6 lg:px-10">
-          <button onClick={() => ke(i - 1)} disabled={i === 0} className="flex h-11 items-center gap-2 rounded-xl border border-stone-200 bg-permukaan px-4 text-sm font-bold text-stone-600 disabled:opacity-40"><ArrowLeft className="size-4" /> <span className="hidden sm:inline">Sebelumnya</span></button>
+          <button onClick={() => ke(i - 1)} disabled={i === 0} className="flex h-11 items-center gap-2 rounded-xl border border-stone-200 bg-permukaan px-4 text-sm font-bold text-stone-600 disabled:opacity-40"><ArrowLeft className="size-4" /> <span className="hidden sm:inline">{tx("Sebelumnya")}</span></button>
           <div className="flex-1 text-center text-xs font-semibold text-stone-400">
-            <span className="angka">Langkah {i + 1} dari {n}</span>
-            {!sudah && l.jenis !== 'cerita' && l.jenis !== 'materi' && l.jenis !== 'visual' && <span className="ml-2 hidden text-amber-600 sm:inline">· selesaikan interaksi di atas untuk lanjut</span>}
+            <span className="angka">{tx("Langkah")}{" "}{i + 1}{" "}{tx("dari")}{" "}{n}</span>
+            {!sudah && l.jenis !== 'cerita' && l.jenis !== 'materi' && l.jenis !== 'visual' && <span className="ml-2 hidden text-amber-600 sm:inline">{tx("· selesaikan interaksi di atas untuk lanjut")}</span>}
           </div>
           {i < n - 1
             ? <motion.button whileTap={{ scale: 0.96 }} animate={sudah ? { scale: [1, 1.05, 1] } : {}} transition={{ duration: 0.5 }} onClick={() => ke(i + 1)} disabled={!sudah}
-                className="flex h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-aksen-500 to-aksen-600 px-5 text-sm font-bold text-white shadow-aksen disabled:from-stone-300 disabled:to-stone-400 disabled:shadow-none">Lanjut <ArrowRight className="size-4" /></motion.button>
+                className="flex h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-aksen-500 to-aksen-600 px-5 text-sm font-bold text-white shadow-aksen disabled:from-stone-300 disabled:to-stone-400 disabled:shadow-none">{tx("Lanjut")}{" "}<ArrowRight className="size-4" /></motion.button>
             : <motion.button whileTap={{ scale: 0.96 }} onClick={selesaikan} disabled={!sudah}
-                className="flex h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-600 px-5 text-sm font-bold text-white shadow-lg disabled:from-stone-300 disabled:to-stone-400"><Trophy className="size-4" /> {p.uji ? 'Selesaikan uji' : 'Selesaikan pelajaran'}</motion.button>}
+                className="flex h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-600 px-5 text-sm font-bold text-white shadow-lg disabled:from-stone-300 disabled:to-stone-400"><Trophy className="size-4" /> {p.uji ? tx("Selesaikan uji") : tx("Selesaikan pelajaran")}</motion.button>}
         </div>
       </div>
     </div>
@@ -157,30 +158,30 @@ function LayarTamat({ judul, uji, skor, sesudah, ulang, kembali }: { judul: stri
     <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={pegas} className="mx-auto max-w-2xl py-10 text-center">
       <motion.div initial={{ rotate: -20, scale: 0.4 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.1 }}
         className="mx-auto grid size-24 place-items-center rounded-[28px] bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-lg"><Trophy className="size-11" /></motion.div>
-      <h1 className="mt-6 font-judul text-[32px] font-extrabold tracking-tight text-stone-900">{uji ? 'Uji bab selesai!' : 'Pelajaran selesai!'}</h1>
-      <p className="mt-2 text-[15px] text-stone-500">Kamu menuntaskan <b className="text-stone-800">{judul}</b>. Progresmu tersimpan, dan setiap langkah bisa diulang kapan saja.</p>
+      <h1 className="mt-6 font-judul text-[32px] font-extrabold tracking-tight text-stone-900">{uji ? tx("Uji bab selesai!") : tx("Pelajaran selesai!")}</h1>
+      <p className="mt-2 text-[15px] text-stone-500">{tx("Kamu menuntaskan")}{" "}<b className="text-stone-800">{judul}</b>{tx(". Progresmu tersimpan, dan setiap langkah bisa diulang kapan saja.")}</p>
       {uji && skor && (
         <div className="mx-auto mt-6 max-w-md rounded-3xl bg-permukaan p-5 ring-1 ring-stone-200/80">
-          <div className="text-xs font-bold uppercase tracking-wider text-stone-400">Benar pada percobaan pertama</div>
+          <div className="text-xs font-bold uppercase tracking-wider text-stone-400">{tx("Benar pada percobaan pertama")}</div>
           <div className="mt-1 font-judul text-4xl font-extrabold text-stone-900 angka">{skor.kini}<span className="text-xl text-stone-400">/{skor.total}</span></div>
           <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-stone-100"><motion.div initial={{ width: 0 }} animate={{ width: `${persen}%` }} transition={{ duration: 0.8, ease: 'easeOut' }} className={cx('h-full rounded-full', persen >= 80 ? 'bg-emerald-500' : persen >= 60 ? 'bg-amber-500' : 'bg-rose-500')} /></div>
-          <p className="mt-3 text-sm text-stone-600">{persen >= 80 ? 'Konsep bab ini sudah matang. Mantap!' : persen >= 60 ? 'Sudah cukup baik. Ulangi soal yang keliru agar makin melekat.' : 'Coba baca ulang pelajaran bab ini, lalu ulangi uji untuk memperbaiki skor.'}</p>
-          <p className="mt-1 text-xs text-stone-400 angka">Skor terbaik: {skor.terbaik.skor}/{skor.terbaik.total}</p>
+          <p className="mt-3 text-sm text-stone-600">{persen >= 80 ? tx("Konsep bab ini sudah matang. Mantap!") : persen >= 60 ? tx("Sudah cukup baik. Ulangi soal yang keliru agar makin melekat.") : tx("Coba baca ulang pelajaran bab ini, lalu ulangi uji untuk memperbaiki skor.")}</p>
+          <p className="mt-1 text-xs text-stone-400 angka">{tx("Skor terbaik:")}{" "}{skor.terbaik.skor}/{skor.terbaik.total}</p>
         </div>
       )}
       {sesudah ? (
         <Link to={`/akademi/${sesudah.id}`} className="mt-8 block">
           <motion.div whileHover={{ y: -4 }} transition={pegas} className="permukaan-gelap rounded-3xl bg-arang-900 p-6 text-left text-white shadow-melayang">
-            <div className="text-xs font-bold uppercase tracking-wider text-aksen-300">Pelajaran berikutnya</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-aksen-300">{tx("Pelajaran berikutnya")}</div>
             <div className="mt-1.5 text-xl font-extrabold">{sesudah.judul}</div>
             <p className="mt-1 text-sm text-stone-300">{sesudah.ringkas}</p>
-            <span className="mt-4 inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-aksen-400 to-aksen-600 px-5 text-sm font-bold shadow-aksen">Lanjutkan <ArrowRight className="size-4" /></span>
+            <span className="mt-4 inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-aksen-400 to-aksen-600 px-5 text-sm font-bold shadow-aksen">{tx("Lanjutkan")}{" "}<ArrowRight className="size-4" /></span>
           </motion.div>
         </Link>
-      ) : <div className="mt-8 rounded-3xl bg-aksen-50 p-6 text-aksen-900 ring-1 ring-aksen-200">🎓 Ini pelajaran terakhir kursus. Luar biasa!</div>}
+      ) : <div className="mt-8 rounded-3xl bg-aksen-50 p-6 text-aksen-900 ring-1 ring-aksen-200">{tx("🎓 Ini pelajaran terakhir kursus. Luar biasa!")}</div>}
       <div className="mt-5 flex justify-center gap-3">
-        <button onClick={ulang} className="rounded-xl border border-stone-200 bg-permukaan px-4 py-2.5 text-sm font-bold text-stone-600">{uji ? 'Ulangi uji' : 'Ulangi pelajaran'}</button>
-        <button onClick={kembali} className="rounded-xl border border-stone-200 bg-permukaan px-4 py-2.5 text-sm font-bold text-stone-600">Ke daftar kursus</button>
+        <button onClick={ulang} className="rounded-xl border border-stone-200 bg-permukaan px-4 py-2.5 text-sm font-bold text-stone-600">{uji ? tx("Ulangi uji") : tx("Ulangi pelajaran")}</button>
+        <button onClick={kembali} className="rounded-xl border border-stone-200 bg-permukaan px-4 py-2.5 text-sm font-bold text-stone-600">{tx("Ke daftar kursus")}</button>
       </div>
     </motion.div>
   );

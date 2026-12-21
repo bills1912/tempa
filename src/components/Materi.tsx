@@ -6,6 +6,7 @@ import type { BlokMateri } from '../../shared/kurikulum/tipe.ts';
 import { SEMUA_ATURAN, labelAturan, type Aturan } from '../../shared/modul/pep8.ts';
 import { TeksKaya, cx } from './ui';
 import { bisaDicoba, programContoh } from '../../shared/modul/rust-contoh.ts';
+import { tx } from '../lib/bahasa';
 
 const ContohRust = lazy(() => import('./ContohRust'));
 
@@ -50,7 +51,7 @@ export function KodePython({ kode, judul, className, bahasa }: { kode: string; j
   return (
     <div className={cx('permukaan-gelap overflow-hidden rounded-2xl bg-arang-900 ring-1 ring-arang-800', className)}>
       {judul && <div className="border-b border-white/10 px-4 py-2 text-xs font-semibold text-stone-400">{judul}</div>}
-      <div className="gulir-gelap overflow-x-auto py-3 font-mono text-[13px] leading-[1.7] text-[#eef0f4]">
+      <div translate="no" className="notranslate gulir-gelap overflow-x-auto py-3 font-mono text-[13px] leading-[1.7] text-[#eef0f4]">
         {baris.map((b, i) => (
           <div key={i} className="flex pr-4">
             <span className="w-9 shrink-0 select-none pr-3 text-right text-[#5b6372]">{i + 1}</span>
@@ -90,12 +91,11 @@ function BlokKode({ b, bahasa }: { b: Extract<BlokMateri, { t: 'kode' }>; bahasa
         <KodePython kode={b.kode} judul={b.judul} bahasa={bahasa} />
         {bisa && !buka && (
           <button type="button" onClick={() => setBuka(true)} className="absolute right-2 top-1.5 inline-flex items-center gap-1 rounded-lg bg-aksen-600 px-2.5 py-1 text-xs font-bold text-white shadow hover:bg-aksen-700">
-            <Play className="size-3.5" /> Jalankan
-          </button>
+            <Play className="size-3.5" />{" "}{tx("Jalankan")}{" "}</button>
         )}
       </div>
       {b.catatan && <p className="mt-1.5 px-1 text-[13px] text-stone-500"><TeksKaya teks={b.catatan} /></p>}
-      {buka && <Suspense fallback={<div className="mt-2 text-xs text-stone-500">Memuat editor…</div>}><ContohRust awal={programContoh(b)} tutup={() => setBuka(false)} /></Suspense>}
+      {buka && <Suspense fallback={<div className="mt-2 text-xs text-stone-500">{tx("Memuat editor…")}</div>}><ContohRust awal={programContoh(b)} tutup={() => setBuka(false)} /></Suspense>}
     </div>
   );
 }
@@ -108,13 +108,13 @@ function Blok({ b, bahasa }: { b: BlokMateri; bahasa?: string }) {
     case 'kode': return <BlokKode b={b} bahasa={bahasa} />;
     case 'pep8': return (
       <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3.5">
-        <div className="mb-1.5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-emerald-700"><span className="rounded-md bg-emerald-600 px-1.5 py-0.5 text-[10px] text-white">{bahasa === 'rust' ? 'Gaya Rust' : 'PEP 8'}</span> Gaya penulisan</div>
+        <div className="mb-1.5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-emerald-700"><span className="rounded-md bg-emerald-600 px-1.5 py-0.5 text-[10px] text-white">{bahasa === 'rust' ? tx("Gaya Rust") : 'PEP 8'}</span>{" "}{tx("Gaya penulisan")}</div>
         <p className="text-[14px]"><TeksKaya teks={b.teks} /></p>
         {!!b.aturan?.length && <div className="mt-3 space-y-2">{b.aturan.map((id) => SEMUA_ATURAN[id] && <KartuAturan key={id} a={SEMUA_ATURAN[id]} />)}</div>}
         {(b.buruk || b.baik) && (
           <div className="mt-3 grid gap-2 lg:grid-cols-2">
-            {b.buruk && <div><div className="mb-1 flex items-center gap-1 text-xs font-bold text-rose-600"><X className="size-3.5" /> Hindari</div><KodePython kode={b.buruk} className="ring-rose-400/40" bahasa={bahasa} /></div>}
-            {b.baik && <div><div className="mb-1 flex items-center gap-1 text-xs font-bold text-emerald-700"><Check className="size-3.5" /> Lebih baik</div><KodePython kode={b.baik} className="ring-emerald-400/40" bahasa={bahasa} /></div>}
+            {b.buruk && <div><div className="mb-1 flex items-center gap-1 text-xs font-bold text-rose-600"><X className="size-3.5" />{" "}{tx("Hindari")}</div><KodePython kode={b.buruk} className="ring-rose-400/40" bahasa={bahasa} /></div>}
+            {b.baik && <div><div className="mb-1 flex items-center gap-1 text-xs font-bold text-emerald-700"><Check className="size-3.5" />{" "}{tx("Lebih baik")}</div><KodePython kode={b.baik} className="ring-emerald-400/40" bahasa={bahasa} /></div>}
           </div>
         )}
       </div>

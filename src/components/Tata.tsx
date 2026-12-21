@@ -17,22 +17,25 @@ import { Kredit } from './Kredit';
 import { Logo } from './Logo';
 import { JamDunia } from './JamDunia';
 import { PemilihTampilan } from './PemilihTampilan';
+import { PemilihBahasa } from './PemilihBahasa';
+import { tx, useBahasa } from '../lib/bahasa';
 
 export function Tata({ pengguna, children }: { pengguna: Pengguna; children: ReactNode }) {
   const fitur = useFitur();
+  const bahasa = useBahasa();
   const MENU = useMemo(() => [
-    { ke: '/', label: 'Beranda', ikon: House },
-    { ke: '/peta', label: 'Peta Skill', ikon: Compass, fitur: 'peta' },
-    { ke: '/modul', label: 'Modul Belajar', ikon: Books, fitur: 'modul' },
-    { ke: '/akademi', label: 'Akademi', ikon: GraduationCap, fitur: 'akademi' },
-    { ke: '/visualizer', label: 'Visualizer Model', ikon: TreeStructure, fitur: 'visualizer' },
-    { ke: '/penempatan', label: 'Tes Penempatan', ikon: Medal, fitur: 'penempatan' },
-    { ke: '/skor', label: 'Skor & Riwayat', ikon: ChartLineUp, fitur: 'skor' },
-    { ke: '/pengingat', label: 'Pengingat', ikon: BellRinging, fitur: 'pengingat' },
-    ...(pengguna.peran !== 'pelajar' ? [{ ke: '/tim', label: 'Tim', ikon: UsersThree, fitur: 'tim' }] : []),
-    { ke: '/pengaturan', label: 'Pengaturan', ikon: GearSix },
-    { ke: '/panduan', label: 'Panduan', ikon: BookOpenText },
-  ].filter((m) => fitur(m.fitur)), [pengguna.peran, fitur]);
+    { ke: '/', label: tx("Beranda"), ikon: House },
+    { ke: '/peta', label: tx("Peta Skill"), ikon: Compass, fitur: 'peta' },
+    { ke: '/modul', label: tx("Modul Belajar"), ikon: Books, fitur: 'modul' },
+    { ke: '/akademi', label: tx("Akademi"), ikon: GraduationCap, fitur: 'akademi' },
+    { ke: '/visualizer', label: tx("Visualizer Model"), ikon: TreeStructure, fitur: 'visualizer' },
+    { ke: '/penempatan', label: tx("Tes Penempatan"), ikon: Medal, fitur: 'penempatan' },
+    { ke: '/skor', label: tx("Skor & Riwayat"), ikon: ChartLineUp, fitur: 'skor' },
+    { ke: '/pengingat', label: tx("Pengingat"), ikon: BellRinging, fitur: 'pengingat' },
+    ...(pengguna.peran !== 'pelajar' ? [{ ke: '/tim', label: tx("Tim"), ikon: UsersThree, fitur: 'tim' }] : []),
+    { ke: '/pengaturan', label: tx("Pengaturan"), ikon: GearSix },
+    { ke: '/panduan', label: tx("Panduan"), ikon: BookOpenText },
+  ].filter((m) => fitur(m.fitur)), [pengguna.peran, fitur, bahasa]);
   const [laci, setLaci] = useState(false);
   const [ringkas, setRingkas] = useState(() => { try { return localStorage.getItem('tempa-menu-ringkas') === '1'; } catch { return false; } });
   const ubahRingkas = (v: boolean) => { setRingkas(v); try { localStorage.setItem('tempa-menu-ringkas', v ? '1' : '0'); } catch { /* */ } };
@@ -64,13 +67,13 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
         {!r && (
           <motion.div initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} className="min-w-0 whitespace-nowrap">
             <div className="text-[19px] font-extrabold leading-tight tracking-tight text-stone-900">Tempa</div>
-            <div className="text-xs font-medium text-stone-400">Bengkel skill coding</div>
+            <div className="text-xs font-medium text-stone-400">{tx("Bengkel skill coding")}</div>
           </motion.div>
         )}
       </div>
       <button onClick={() => setCari(true)} className={cx('mb-4 flex items-center gap-2.5 rounded-xl border border-stone-200 bg-permukaan text-sm text-stone-400 transition hover:border-stone-300', r ? 'mx-auto size-11 justify-center' : 'mx-4 px-3 py-2.5')}
-        aria-label="Cari cepat">
-        <Search className="size-4" />{!r && <><span className="flex-1 text-left">Cari tantangan…</span><kbd className="rounded-md bg-stone-100 px-1.5 py-0.5 text-[11px] font-semibold text-stone-500">Ctrl K</kbd></>}
+        aria-label={tx("Cari cepat")}>
+        <Search className="size-4" />{!r && <><span className="flex-1 text-left">{tx("Cari tantangan…")}</span><kbd className="rounded-md bg-stone-100 px-1.5 py-0.5 text-[11px] font-semibold text-stone-500">Ctrl K</kbd></>}
       </button>
       <nav className="flex-1 space-y-0.5 px-3">
         {MENU.map((m) => (
@@ -88,7 +91,7 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
       <div className={cx('m-3 flex items-center gap-3 rounded-2xl bg-permukaan p-3 shadow-lembut', r && 'flex-col p-2')}>
         <Avatar nama={pengguna.nama} />
         {!r && <div className="min-w-0 flex-1"><div className="truncate text-sm font-bold text-stone-800">{pengguna.nama}</div><div className="truncate text-xs capitalize text-stone-400">{pengguna.peran} · @{pengguna.username}</div></div>}
-        <button onClick={keluar} title="Keluar" aria-label="Keluar" className="rounded-lg p-2 text-stone-400 transition hover:bg-rose-50 hover:text-rose-600"><LogOut className="size-4" /></button>
+        <button onClick={keluar} title={tx("Keluar")} aria-label={tx("Keluar")} className="rounded-lg p-2 text-stone-400 transition hover:bg-rose-50 hover:text-rose-600"><LogOut className="size-4" /></button>
       </div>
     </div>
   );
@@ -99,7 +102,7 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
       <motion.div aria-hidden animate={{ width: ringkas ? 88 : 264 }} transition={pegas} className="hidden shrink-0 lg:block" />
       <motion.aside animate={{ width: ringkas ? 88 : 264 }} transition={pegas} className="fixed inset-y-0 left-0 z-40 hidden h-dvh border-r border-stone-200/70 bg-kanvas/80 backdrop-blur lg:block">
         {isi(ringkas)}
-        <button onClick={() => ubahRingkas(!ringkas)} aria-label={ringkas ? 'Lebarkan menu' : 'Ringkas menu'}
+        <button onClick={() => ubahRingkas(!ringkas)} aria-label={ringkas ? tx("Lebarkan menu") : tx("Ringkas menu")}
           className="absolute -right-3 top-8 z-10 grid size-6 place-items-center rounded-full border border-stone-200 bg-permukaan text-stone-500 shadow-sm transition hover:text-stone-800">
           <motion.span animate={{ rotate: ringkas ? 180 : 0 }} transition={pegas}><ChevronsLeft className="size-3.5" /></motion.span>
         </button>
@@ -119,8 +122,7 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
         <main key={lokasi.pathname} className="masuk-halaman mx-auto w-full max-w-[1320px] flex-1 px-4 pb-10 pt-4 sm:px-6 lg:px-10">
           {pengguna.lewat && (
             <div className="mb-5 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200/70">
-              Dibuka dari <b>Master Admin</b> oleh {pengguna.lewat} sebagai <b>{pengguna.nama}</b>. Kata sandi dan verifikasi 2 langkah akun ini tidak bisa diubah dari sesi ini.
-            </div>
+              {tx("Dibuka dari")} <b>Master Admin</b>{" "}{tx("oleh")}{" "}{pengguna.lewat}{" "}{tx("sebagai")}{" "}<b>{pengguna.nama}</b>{tx(". Kata sandi dan verifikasi 2 langkah akun ini tidak bisa diubah dari sesi ini.")}{" "}</div>
           )}
           {children}
         </main>
@@ -138,19 +140,20 @@ function BilahAtas({ bukaLaci }: { bukaLaci: () => void }) {
   const target = progres.pengingat.durasi * 60;
   return (
     <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-stone-200/60 bg-kanvas/80 px-4 py-3 backdrop-blur sm:px-6 lg:px-10">
-      <button onClick={bukaLaci} className="rounded-xl p-2 text-stone-600 hover:bg-stone-100 lg:hidden" aria-label="Buka menu"><Menu className="size-5" /></button>
+      <button onClick={bukaLaci} className="rounded-xl p-2 text-stone-600 hover:bg-stone-100 lg:hidden" aria-label={tx("Buka menu")}><Menu className="size-5" /></button>
       <JamDunia />
       <div className="flex-1" />
       <motion.span key={status} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="hidden items-center gap-1.5 text-xs font-semibold text-stone-400 sm:flex">
-        {status === 'menyimpan' ? <><Loader2 className="size-3.5 animate-spin" /> Menyimpan…</> : status === 'gagal' ? <><CloudOff className="size-3.5 text-rose-500" /> Belum tersinkron</> : <><CloudCheck className="size-3.5 text-emerald-500" /> Tersimpan</>}
+        {status === 'menyimpan' ? <><Loader2 className="size-3.5 animate-spin" />{" "}{tx("Menyimpan…")}</> : status === 'gagal' ? <><CloudOff className="size-3.5 text-rose-500" />{" "}{tx("Belum tersinkron")}</> : <><CloudCheck className="size-3.5 text-emerald-500" />{" "}{tx("Tersimpan")}</>}
       </motion.span>
-      <motion.button layout whileTap={{ scale: 0.95 }} transition={pegas} onClick={() => { if (!fokus.mulai) fokus.nyalakan(); else if (window.confirm('Akhiri sesi fokus sekarang?')) fokus.matikan(); }}
-        title={fokus.mulai ? 'Sesi fokus berjalan: dijeda otomatis saat kamu pindah tab/aplikasi, lanjut saat kembali. Klik untuk mengakhiri.' : 'Mulai sesi fokus'}
+      <motion.button layout whileTap={{ scale: 0.95 }} transition={pegas} onClick={() => { if (!fokus.mulai) fokus.nyalakan(); else if (window.confirm(tx("Akhiri sesi fokus sekarang?"))) fokus.matikan(); }}
+        title={fokus.mulai ? tx("Sesi fokus berjalan: dijeda otomatis saat kamu pindah tab/aplikasi, lanjut saat kembali. Klik untuk mengakhiri.") : tx("Mulai sesi fokus")}
         className={cx('relative flex h-10 shrink-0 items-center gap-2 overflow-hidden rounded-full px-3 text-sm font-bold sm:px-4', fokus.mulai ? 'bg-stone-900 text-permukaan' : 'border border-stone-200 bg-permukaan text-stone-700 hover:border-stone-300')}>
         {fokus.mulai && <motion.span className="absolute inset-y-0 left-0 bg-aksen-500/30" animate={{ width: `${Math.min(100, (detik / target) * 100)}%` }} />}
         <Timer className={cx('relative size-4', fokus.mulai !== null && 'text-aksen-300')} />
-        <span className="relative angka whitespace-nowrap">{fokus.mulai ? `${String(Math.floor(detik / 60)).padStart(2, '0')}:${String(detik % 60).padStart(2, '0')}` : <><span className="sm:hidden">Fokus</span><span className="hidden sm:inline">Mulai sesi fokus</span></>}{fokus.mulai && <span className="hidden sm:inline"> / {progres.pengingat.durasi}m</span>}</span>
+        <span className="relative angka whitespace-nowrap">{fokus.mulai ? `${String(Math.floor(detik / 60)).padStart(2, '0')}:${String(detik % 60).padStart(2, '0')}` : <><span className="sm:hidden">{tx("Fokus")}</span><span className="hidden sm:inline">{tx("Mulai sesi fokus")}</span></>}{fokus.mulai && <span className="hidden sm:inline"> / {progres.pengingat.durasi}m</span>}</span>
       </motion.button>
+      <PemilihBahasa />
       <PemilihTampilan />
     </header>
   );
@@ -163,7 +166,7 @@ function CariCepat({ buka, tutup }: { buka: boolean; tutup: () => void }) {
   const fitur = useFitur();
   const hasil = useMemo(() => {
     const k = q.trim().toLowerCase();
-    return [...TANTANGAN, ...KISAH, ...(fitur('modul') ? PELAJARAN_MODUL : [])].filter((c) => !k || [c.title, c.kasus, BAHASA[c.lang], JALUR[c.track], c.mode === 'cerita' ? `cerita ${KESULITAN[c.kesulitan!].nama}` : c.mode === 'modul' ? `modul ${LEVEL[c.tier].nama}` : `t${c.tier}`].join(' ').toLowerCase().includes(k)).slice(0, 8);
+    return [...TANTANGAN, ...KISAH, ...(fitur('modul') ? PELAJARAN_MODUL : [])].filter((c) => !k || [c.title, c.kasus, BAHASA[c.lang], JALUR[c.track], c.mode === 'cerita' ? `cerita ${tx(KESULITAN[c.kesulitan!].nama)}` : c.mode === 'modul' ? `modul ${tx(LEVEL[c.tier].nama)}` : `t${c.tier}`].join(' ').toLowerCase().includes(k)).slice(0, 8);
   }, [q, fitur]);
   useEffect(() => { if (buka) { setQ(''); setPilih(0); } }, [buka]);
   const pergi = (id: string) => { tutup(); nav(PELAJARAN_MODUL.some((p) => p.id === id) ? `/modul/${id}` : `/tantangan/${id}`); };
@@ -175,14 +178,14 @@ function CariCepat({ buka, tutup }: { buka: boolean; tutup: () => void }) {
           <motion.div initial={{ y: -20, scale: 0.97 }} animate={{ y: 0, scale: 1 }} exit={{ y: -10, opacity: 0 }} transition={pegas} className="relative w-full max-w-xl overflow-hidden rounded-3xl bg-permukaan shadow-melayang">
             <div className="flex items-center gap-3 border-b border-stone-100 px-5">
               <Search className="size-5 text-stone-400" />
-              <input autoFocus value={q} onChange={(e) => { setQ(e.target.value); setPilih(0); }} placeholder="Cari tantangan, misi cerita, bahasa, atau bidang…" className="h-14 flex-1 bg-transparent text-[15px] outline-none"
+              <input autoFocus value={q} onChange={(e) => { setQ(e.target.value); setPilih(0); }} placeholder={tx("Cari tantangan, misi cerita, bahasa, atau bidang…")} className="h-14 flex-1 bg-transparent text-[15px] outline-none"
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') tutup();
                   if (e.key === 'ArrowDown') { e.preventDefault(); setPilih((p) => Math.min(hasil.length - 1, p + 1)); }
                   if (e.key === 'ArrowUp') { e.preventDefault(); setPilih((p) => Math.max(0, p - 1)); }
                   if (e.key === 'Enter' && hasil[pilih]) pergi(hasil[pilih].id);
                 }} />
-              <button onClick={tutup} className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100" aria-label="Tutup"><X className="size-4" /></button>
+              <button onClick={tutup} className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100" aria-label={tx("Tutup")}><X className="size-4" /></button>
             </div>
             <ul className="max-h-[50vh] overflow-y-auto p-2">
               {hasil.map((c, i) => (
@@ -190,12 +193,12 @@ function CariCepat({ buka, tutup }: { buka: boolean; tutup: () => void }) {
                   <button onMouseEnter={() => setPilih(i)} onClick={() => pergi(c.id)} className="relative flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left">
                     {pilih === i && <motion.span layoutId="cari-pilih" transition={pegas} className="absolute inset-0 rounded-2xl bg-aksen-50" />}
                     <LencanaTier tier={c.tier} className="relative" />
-                    <span className="relative min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-stone-800">{c.title}</span><span className="block text-xs text-stone-400">{BAHASA[c.lang]} · {c.mode === 'cerita' ? `Mode Cerita · ${KESULITAN[c.kesulitan!].nama}` : c.mode === 'modul' ? `Modul · Level ${c.tier} ${LEVEL[c.tier].nama}` : JALUR[c.track]}</span></span>
+                    <span className="relative min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-stone-800">{c.title}</span><span className="block text-xs text-stone-400">{BAHASA[c.lang]} · {c.mode === 'cerita' ? `Mode Cerita · ${tx(KESULITAN[c.kesulitan!].nama)}` : c.mode === 'modul' ? `Modul · Level ${c.tier} ${tx(LEVEL[c.tier].nama)}` : JALUR[c.track]}</span></span>
                     {pilih === i && <CornerDownLeft className="relative size-4 text-aksen-500" />}
                   </button>
                 </li>
               ))}
-              {!hasil.length && <li className="px-3 py-8 text-center text-sm text-stone-400">Tidak ada yang cocok.</li>}
+              {!hasil.length && <li className="px-3 py-8 text-center text-sm text-stone-400">{tx("Tidak ada yang cocok.")}</li>}
             </ul>
           </motion.div>
         </motion.div>

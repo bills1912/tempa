@@ -6,6 +6,7 @@ import type { Soal } from '../../shared/modul/index.ts';
 import { bacaSkorUji, simpanSkorUji } from '../lib/uji';
 import { KodePython } from './Materi';
 import { Jendela, TeksKaya, Tombol, cx, pegas } from './ui';
+import { tx } from '../lib/bahasa';
 
 type Disiapkan = Soal & { urutan: number[] };
 
@@ -50,9 +51,9 @@ export function UjianModul({ id, judul, soal, jumlah, bahasa, buka, tutup }: {
       {i < daftar.length && s && (
           <div>
             <div className="mb-3 flex items-center gap-3 text-xs font-semibold text-stone-500">
-              <span>Soal {i + 1} dari {daftar.length}</span>
+              <span>{tx("Soal")}{" "}{i + 1}{" "}{tx("dari")}{" "}{daftar.length}</span>
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-100"><motion.div className="h-full rounded-full bg-aksen-500" animate={{ width: `${((i + (pilih !== null ? 1 : 0)) / daftar.length) * 100}%` }} /></div>
-              <span className="angka">{skor} benar</span>
+              <span className="angka">{skor}{" "}{tx("benar")}</span>
             </div>
             <AnimatePresence mode="wait">
               <motion.div key={i + '-' + percobaan} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.18 }}>
@@ -81,8 +82,8 @@ export function UjianModul({ id, judul, soal, jumlah, bahasa, buka, tutup }: {
                     <b>{pilih === s.jawab ? 'Benar. ' : 'Belum tepat. '}</b><TeksKaya teks={s.alasan} />
                   </motion.div>
                 )}
-                {pilih !== null && i < daftar.length - 1 && <div className="mt-4 flex justify-end"><Tombol ikon={<ArrowRight className="size-4" />} onClick={lanjut}>Soal berikutnya</Tombol></div>}
-                {pilih !== null && i === daftar.length - 1 && <div className="mt-4 flex justify-end"><Tombol ikon={<Trophy className="size-4" />} onClick={() => setI(daftar.length)}>Lihat hasil</Tombol></div>}
+                {pilih !== null && i < daftar.length - 1 && <div className="mt-4 flex justify-end"><Tombol ikon={<ArrowRight className="size-4" />} onClick={lanjut}>{tx("Soal berikutnya")}</Tombol></div>}
+                {pilih !== null && i === daftar.length - 1 && <div className="mt-4 flex justify-end"><Tombol ikon={<Trophy className="size-4" />} onClick={() => setI(daftar.length)}>{tx("Lihat hasil")}</Tombol></div>}
               </motion.div>
             </AnimatePresence>
           </div>
@@ -91,20 +92,20 @@ export function UjianModul({ id, judul, soal, jumlah, bahasa, buka, tutup }: {
         <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={pegas} className="text-center">
           <div className="mx-auto grid size-20 place-items-center rounded-3xl bg-amber-50 text-amber-500"><Trophy className="size-10" /></div>
           <div className="mt-3 text-3xl font-extrabold text-stone-900 angka">{skor} / {daftar.length}</div>
-          <p className="mt-1 text-sm text-stone-500">{skor / daftar.length >= 0.8 ? 'Lulus! Konsep modul ini sudah kamu kuasai.' : 'Belum mencapai 80%. Baca ulang materi soal yang salah, lalu coba lagi.'}</p>
-          {terbaik && <p className="mt-1 text-xs text-stone-400">Skor terbaik: {terbaik.skor}/{terbaik.total}</p>}
+          <p className="mt-1 text-sm text-stone-500">{skor / daftar.length >= 0.8 ? tx("Lulus! Konsep modul ini sudah kamu kuasai.") : tx("Belum mencapai 80%. Baca ulang materi soal yang salah, lalu coba lagi.")}</p>
+          {terbaik && <p className="mt-1 text-xs text-stone-400">{tx("Skor terbaik:")}{" "}{terbaik.skor}/{terbaik.total}</p>}
           <div className="mt-5 space-y-2 text-left">
             {daftar.map((d, k) => !benar[k] && (
               <div key={k} className="rounded-2xl border border-amber-200 bg-amber-50/60 p-3 text-sm">
                 <div className="font-semibold text-stone-800"><TeksKaya teks={d.tanya} /></div>
-                <div className="mt-1 text-stone-700">Jawaban: <TeksKaya teks={d.opsi[d.jawab]} /></div>
+                <div className="mt-1 text-stone-700">{tx("Jawaban:")}{" "}<TeksKaya teks={d.opsi[d.jawab]} /></div>
                 <div className="mt-1 text-stone-500"><TeksKaya teks={d.alasan} /></div>
               </div>
             ))}
           </div>
           <div className="mt-5 flex justify-center gap-2">
-            <Tombol varian="kedua" ikon={<RotateCcw className="size-4" />} onClick={ulang}>Ulangi ujian</Tombol>
-            <Tombol onClick={tutup}>Selesai</Tombol>
+            <Tombol varian="kedua" ikon={<RotateCcw className="size-4" />} onClick={ulang}>{tx("Ulangi ujian")}</Tombol>
+            <Tombol onClick={tutup}>{tx("Selesai")}</Tombol>
           </div>
         </motion.div>
       )}

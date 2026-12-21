@@ -7,6 +7,7 @@ import { api } from '../lib/api';
 import { BAHASA, BAHASA_KURIKULUM, type Bahasa } from '../../shared/kurikulum/index.ts';
 import { AngkaNaik, Avatar, JudulHalaman, Kosong, Label, Masukan, bertahap, muncul } from '../components/ui';
 import { fmt, relatif } from '../lib/format';
+import { tx } from '../lib/bahasa';
 
 type Anggota = { id: number; username: string; nama: string; peran: string; rating: number; dikuasai: number; total: number; beruntun: number; menit7: number; tierSertifikat: number; terakhir: number | null; bahasa: Record<Bahasa, number> };
 
@@ -17,17 +18,17 @@ export function Tim() {
   const rata = data.length ? data.reduce((s, a) => s + a.rating, 0) / data.length : 0;
   return (
     <div>
-      <JudulHalaman judul="Tim" sub="Ringkasan kemampuan setiap anggota — rating, tantangan dikuasai, dan kebiasaan latihan 7 hari terakhir." aksi={<div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" /><Masukan className="pl-9" placeholder="Cari anggota" value={cari} onChange={(e) => setCari(e.target.value)} /></div>} />
+      <JudulHalaman judul={tx("Tim")} sub={tx("Ringkasan kemampuan setiap anggota — rating, tantangan dikuasai, dan kebiasaan latihan 7 hari terakhir.")} aksi={<div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" /><Masukan className="pl-9" placeholder={tx("Cari anggota")} value={cari} onChange={(e) => setCari(e.target.value)} /></div>} />
       <div className="mb-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <div className="kartu p-5"><div className="text-xs font-semibold text-stone-500">Anggota aktif</div><div className="text-3xl font-extrabold"><AngkaNaik nilai={data.length} /></div></div>
-        <div className="kartu p-5"><div className="text-xs font-semibold text-stone-500">Rata-rata rating</div><div className="text-3xl font-extrabold text-aksen-600"><AngkaNaik nilai={rata} /></div></div>
-        <div className="kartu p-5"><div className="text-xs font-semibold text-stone-500">Latihan minggu ini</div><div className="text-3xl font-extrabold"><AngkaNaik nilai={data.reduce((s, a) => s + a.menit7, 0)} /> <span className="text-sm text-stone-400">menit</span></div></div>
+        <div className="kartu p-5"><div className="text-xs font-semibold text-stone-500">{tx("Anggota aktif")}</div><div className="text-3xl font-extrabold"><AngkaNaik nilai={data.length} /></div></div>
+        <div className="kartu p-5"><div className="text-xs font-semibold text-stone-500">{tx("Rata-rata rating")}</div><div className="text-3xl font-extrabold text-aksen-600"><AngkaNaik nilai={rata} /></div></div>
+        <div className="kartu p-5"><div className="text-xs font-semibold text-stone-500">{tx("Latihan minggu ini")}</div><div className="text-3xl font-extrabold"><AngkaNaik nilai={data.reduce((s, a) => s + a.menit7, 0)} /> <span className="text-sm text-stone-400">{tx("menit")}</span></div></div>
       </div>
-      {!data.length && !q.isLoading ? <Kosong ikon={<Users className="size-7" />} judul="Belum ada anggota" teks="Undang anggota dari Pengaturan → Undangan & pendaftaran." /> : (
+      {!data.length && !q.isLoading ? <Kosong ikon={<Users className="size-7" />} judul={tx("Belum ada anggota")} teks={tx("Undang anggota dari Pengaturan → Undangan & pendaftaran.")} /> : (
         <motion.div variants={bertahap(0.04)} initial="hidden" animate="show" className="kartu overflow-x-auto">
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs text-stone-500"><th className="px-5 py-3 font-semibold">#</th><th className="px-3 py-3 font-semibold">Anggota</th><th className="px-3 py-3 text-right font-semibold">Rating</th><th className="px-3 py-3 text-right font-semibold">Dikuasai</th>
-              {BAHASA_KURIKULUM.map((l) => <th key={l} className="px-3 py-3 text-right font-semibold">{BAHASA[l]}</th>)}<th className="px-3 py-3 text-right font-semibold">7 hari</th><th className="px-5 py-3 font-semibold">Terakhir</th></tr></thead>
+            <thead><tr className="text-left text-xs text-stone-500"><th className="px-5 py-3 font-semibold">#</th><th className="px-3 py-3 font-semibold">{tx("Anggota")}</th><th className="px-3 py-3 text-right font-semibold">Rating</th><th className="px-3 py-3 text-right font-semibold">{tx("Dikuasai")}</th>
+              {BAHASA_KURIKULUM.map((l) => <th key={l} className="px-3 py-3 text-right font-semibold">{BAHASA[l]}</th>)}<th className="px-3 py-3 text-right font-semibold">{tx("7 hari")}</th><th className="px-5 py-3 font-semibold">{tx("Terakhir")}</th></tr></thead>
             <tbody>
               {data.map((a, i) => (
                 <motion.tr key={a.id} variants={muncul} className="border-t border-stone-100 hover:bg-aksen-50/40">

@@ -4,6 +4,7 @@ import { Link, Navigate, useParams } from 'react-router';
 import { motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, Boxes, FileUp, ScanSearch } from 'lucide-react';
 import { JudulHalaman, cx, pegas } from '../components/ui';
+import { tx } from '../lib/bahasa';
 
 const ExplainerRf = lazy(() => import('../akademi/explainer/Explainer'));
 const ExplainerYolo = lazy(() => import('../akademi/explainer/ExplainerYolo'));
@@ -31,7 +32,7 @@ type Kunci = keyof typeof MODEL;
 export function HalamanVisualizer() {
   return (
     <div>
-      <JudulHalaman judul="Visualizer Model" sub="Bedah model deteksi objek secara interaktif: lihat data mengalir dari piksel sampai kotak deteksi, buka arsitekturnya modul demi modul, atau unggah model Anda sendiri untuk melihat isi dan hasil evaluasinya." />
+      <JudulHalaman judul={tx("Visualizer Model")} sub={tx("Bedah model deteksi objek secara interaktif: lihat data mengalir dari piksel sampai kotak deteksi, buka arsitekturnya modul demi modul, atau unggah model Anda sendiri untuk melihat isi dan hasil evaluasinya.")} />
       <div className="grid gap-4 md:grid-cols-3">
         {(Object.keys(MODEL) as Kunci[]).map((k, i) => {
           const m = MODEL[k];
@@ -43,7 +44,7 @@ export function HalamanVisualizer() {
                 <div className="mt-4 text-[22px] font-extrabold">{m.judul}</div>
                 <div className={cx('text-[12.5px] font-bold uppercase tracking-wider', k === 'model-saya' ? 'text-white/60' : 'text-aksen-600')}>{m.label2}</div>
                 <p className={cx('mt-3 flex-1 text-[14px] leading-relaxed', k === 'model-saya' ? 'text-white/75' : 'text-stone-600')}>{m.ringkas}</p>
-                <span className="mt-5 inline-flex items-center gap-2 text-[14px] font-bold">Buka <ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
+                <span className="mt-5 inline-flex items-center gap-2 text-[14px] font-bold">{tx("Buka")}{" "}<ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
               </Link>
             </motion.div>
           );
@@ -59,14 +60,14 @@ export function HalamanExplainer() {
   const m = MODEL[k];
   return (
     <div>
-      <Link to="/visualizer" className="-ml-2 mb-3 inline-flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-sm font-semibold text-stone-500 hover:bg-stone-100 hover:text-stone-800"><ArrowLeft className="size-4" /> Visualizer Model</Link>
+      <Link to="/visualizer" className="-ml-2 mb-3 inline-flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-sm font-semibold text-stone-500 hover:bg-stone-100 hover:text-stone-800"><ArrowLeft className="size-4" />{" "}{tx("Visualizer Model")}</Link>
       <div className="mb-3 flex flex-wrap gap-1.5">
         {(Object.keys(MODEL) as Kunci[]).map((x) => (
           <Link key={x} to={`/visualizer/${x}`} className={cx('rounded-xl px-3.5 py-2 text-[13px] font-extrabold', x === k ? 'bg-stone-900 text-permukaan' : 'bg-permukaan text-stone-600 ring-1 ring-stone-200 hover:ring-aksen-300')}>{MODEL[x].label}</Link>
         ))}
       </div>
       <JudulHalaman judul={m.judul} sub={m.sub} />
-      <Suspense fallback={<div className="grid h-64 place-items-center text-sm text-stone-400">Menyiapkan…</div>}>
+      <Suspense fallback={<div className="grid h-64 place-items-center text-sm text-stone-400">{tx("Menyiapkan…")}</div>}>
         {k === 'rfdetr' ? <ExplainerRf /> : k === 'yolo26' ? <ExplainerYolo /> : <VisualizerModel />}
       </Suspense>
     </div>

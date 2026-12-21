@@ -7,6 +7,7 @@ import { JALUR, SOAL_PENEMPATAN, TIER, type Jalur } from '../../shared/kurikulum
 import { rekomendasi, type Penempatan as HasilPenempatan } from '../../shared/progres.ts';
 import { JudulHalaman, LencanaTier, Tombol, cx, pegas } from '../components/ui';
 import { useRayakan } from '../perayaan/Perayaan';
+import { tx } from '../lib/bahasa';
 
 function acakUrut(n: number, benih: number) {
   let a = benih >>> 0;
@@ -35,7 +36,7 @@ export function Penempatan() {
     const mulai = Math.min(5, lulus + 1);
     ubah((p) => { p.penempatan = { at: Date.now(), mulai, perTier, perJalur }; });
     setI(null);
-    rayakan({ jenis: 'rekor', judul: 'Tes penempatan', skor: Object.values(perTier).reduce((s, [c]) => s + c, 0), sebelumnya: 0, pengaturan: { gaya: 'konfeti', intensitas: 1 } });
+    rayakan({ jenis: 'rekor', judul: tx("Tes penempatan"), skor: Object.values(perTier).reduce((s, [c]) => s + c, 0), sebelumnya: 0, pengaturan: { gaya: 'konfeti', intensitas: 1 } });
   };
 
   if (i === null) {
@@ -43,21 +44,21 @@ export function Penempatan() {
     const pertama = p ? rekomendasi(progres, 1)[0] : undefined;
     return (
       <div>
-        <JudulHalaman judul="Tes penempatan" sub={`${total} soal dari Tier 1 sampai 5 — memetakan posisimu yang sebenarnya, terutama setelah lama tidak ngoding from scratch. Jawab tanpa mencari di internet.`} />
+        <JudulHalaman judul={tx("Tes penempatan")} sub={`${total} soal dari Tier 1 sampai 5 — memetakan posisimu yang sebenarnya, terutama setelah lama tidak ngoding from scratch. Jawab tanpa mencari di internet.`} />
         {p ? (
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="kartu overflow-hidden">
             <div className="flex flex-wrap items-center gap-5 bg-gradient-to-r from-arang-900 to-arang-800 p-6 text-white">
               <motion.span initial={{ rotate: -30, scale: 0 }} animate={{ rotate: 0, scale: 1 }} transition={pegas} className="grid size-16 place-items-center rounded-2xl bg-aksen-500"><Medal className="size-8" /></motion.span>
-              <div className="flex-1"><div className="text-sm text-stone-300">Rekomendasi titik mulai</div><div className="text-3xl font-extrabold">Tier {p.mulai} · {TIER[p.mulai as 1].nama}</div></div>
-              {pertama && <Link to={`/tantangan/${pertama.id}`}><Tombol besar ikon={<ArrowRight className="size-4" />}>Mulai: {pertama.title}</Tombol></Link>}
+              <div className="flex-1"><div className="text-sm text-stone-300">{tx("Rekomendasi titik mulai")}</div><div className="text-3xl font-extrabold">Tier {p.mulai} · {tx(TIER[p.mulai as 1].nama)}</div></div>
+              {pertama && <Link to={`/tantangan/${pertama.id}`}><Tombol besar ikon={<ArrowRight className="size-4" />}>{tx("Mulai:")}{" "}{pertama.title}</Tombol></Link>}
             </div>
             <div className="grid gap-6 p-6 md:grid-cols-2">
-              <TabelHasil judul="Per tier" baris={Object.entries(p.perTier).map(([t, v]) => [<span key={t} className="flex items-center gap-2"><LencanaTier tier={Number(t)} /> {TIER[Number(t) as 1].nama}</span>, v])} />
-              <TabelHasil judul="Per bidang" baris={Object.entries(p.perJalur).map(([j, v]) => [JALUR[j as Jalur], v])} />
+              <TabelHasil judul={tx("Per tier")} baris={Object.entries(p.perTier).map(([t, v]) => [<span key={t} className="flex items-center gap-2"><LencanaTier tier={Number(t)} /> {tx(TIER[Number(t) as 1].nama)}</span>, v])} />
+              <TabelHasil judul={tx("Per bidang")} baris={Object.entries(p.perJalur).map(([j, v]) => [tx(JALUR[j as Jalur]), v])} />
             </div>
           </motion.div>
         ) : null}
-        <Tombol besar className="mt-6" onClick={() => { setJawab({}); setI(0); }}>{p ? 'Ulangi tes' : 'Mulai tes'}</Tombol>
+        <Tombol besar className="mt-6" onClick={() => { setJawab({}); setI(0); }}>{p ? tx("Ulangi tes") : tx("Mulai tes")}</Tombol>
       </div>
     );
   }
@@ -67,7 +68,7 @@ export function Penempatan() {
   const dijawab = jawab[i] !== undefined;
   return (
     <div className="mx-auto max-w-3xl">
-      <div className="mb-2 flex items-center justify-between text-sm font-semibold text-stone-500"><span>Soal {i + 1} dari {total}</span><span className="flex items-center gap-2"><LencanaTier tier={q.tier} /> {JALUR[q.track]}</span></div>
+      <div className="mb-2 flex items-center justify-between text-sm font-semibold text-stone-500"><span>{tx("Soal")}{" "}{i + 1}{" "}{tx("dari")}{" "}{total}</span><span className="flex items-center gap-2"><LencanaTier tier={q.tier} /> {tx(JALUR[q.track])}</span></div>
       <div className="mb-6 h-2 overflow-hidden rounded-full bg-stone-200"><motion.div className="h-full rounded-full bg-gradient-to-r from-aksen-400 to-aksen-600" animate={{ width: `${((i + (dijawab ? 1 : 0)) / total) * 100}%` }} transition={pegas} /></div>
       <AnimatePresence mode="wait">
         <motion.div key={i} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={pegas} className="kartu p-6">
@@ -92,7 +93,7 @@ export function Penempatan() {
             {dijawab && (
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="overflow-hidden">
                 <p className="mt-5 rounded-2xl border-l-4 border-aksen-500 bg-aksen-50/70 p-4 text-sm text-stone-700">{q.why}</p>
-                <Tombol besar className="mt-4" ikon={<ArrowRight className="size-4" />} onClick={() => (i + 1 < total ? setI(i + 1) : selesai())}>{i + 1 < total ? 'Soal berikutnya' : 'Lihat hasil'}</Tombol>
+                <Tombol besar className="mt-4" ikon={<ArrowRight className="size-4" />} onClick={() => (i + 1 < total ? setI(i + 1) : selesai())}>{i + 1 < total ? tx("Soal berikutnya") : tx("Lihat hasil")}</Tombol>
               </motion.div>
             )}
           </AnimatePresence>

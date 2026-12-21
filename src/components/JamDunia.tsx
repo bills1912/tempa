@@ -10,6 +10,7 @@ import { getTimezone } from 'countries-and-timezones';
 import { polyfillCountryFlagEmojis } from 'country-flag-emoji-polyfill';
 import { useDetik, useSimpanLokal } from '../lib/hooks';
 import { Mengambang, cx, pegas } from './ui';
+import { tx } from '../lib/bahasa';
 
 // Windows tidak punya emoji bendera — muat font bendera lokal hanya bila perlu.
 polyfillCountryFlagEmojis('Twemoji Country Flags', '/fonts/TwemojiCountryFlags.woff2');
@@ -27,7 +28,7 @@ export function infoZona(zona: string): InfoZona {
   const tz = getTimezone(zona);
   const kode = tz?.countries?.[0] ?? null;
   const kota = (zona.split('/').pop() || zona).replace(/_/g, ' ');
-  const negara = kode ? (namaNegara?.of(kode) ?? kode) : zona.startsWith('Etc/') || zona === 'UTC' ? 'Waktu universal' : '—';
+  const negara = kode ? (namaNegara?.of(kode) ?? kode) : zona.startsWith('Etc/') || zona === 'UTC' ? tx("Waktu universal") : '—';
   const bendera = kode ? String.fromCodePoint(...[...kode.toUpperCase()].map((h) => 0x1f1e6 + h.charCodeAt(0) - 65)) : '🌐';
   const info = { zona, kota, kode, negara, bendera };
   cache.set(zona, info);
@@ -105,7 +106,7 @@ function PanelJam({ utama, t, s, setS }: { utama: string; t: number; s: Simpan; 
         <motion.div aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-white/10" animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 6, repeat: Infinity }} />
         <div className="relative flex items-center gap-2 text-sm font-semibold text-white/85">
           <span className="bendera text-lg leading-none">{info.bendera}</span>{info.negara} · {info.kota}
-          {utama === ZONA_PERANGKAT && <span className="ml-auto flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[11px]"><MapPin className="size-3" />Perangkat</span>}
+          {utama === ZONA_PERANGKAT && <span className="ml-auto flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[11px]"><MapPin className="size-3" />{tx("Perangkat")}</span>}
         </div>
         <div className="relative mt-1 font-mono text-[44px] font-bold leading-none tracking-tight angka">{w.jam}</div>
         <div className="relative mt-2 text-sm text-white/85">{w.tanggal}</div>
@@ -115,24 +116,24 @@ function PanelJam({ utama, t, s, setS }: { utama: string; t: number; s: Simpan; 
       <div className="p-4">
         <label className="relative block">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" />
-          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari kota, negara, atau zona (mis. Tokyo, Jerman)…" className="input !py-2 pl-9 text-sm" />
+          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx("Cari kota, negara, atau zona (mis. Tokyo, Jerman)…")} className="input !py-2 pl-9 text-sm" />
         </label>
 
         <AnimatePresence mode="wait" initial={false}>
           {q.trim() ? (
             <motion.ul key="cari" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-3 max-h-72 space-y-0.5 overflow-y-auto">
               {hasil.map((z) => <BarisZona key={z.zona} z={z.zona} t={t} acuan={w.offsetMenit} aktif={z.zona === utama} tersemat={s.sematan.includes(z.zona)} pilih={() => pilihUtama(z.zona)} sematkan={() => sematkan(z.zona)} />)}
-              {!hasil.length && <li className="py-6 text-center text-sm text-stone-400">Zona tidak ditemukan.</li>}
+              {!hasil.length && <li className="py-6 text-center text-sm text-stone-400">{tx("Zona tidak ditemukan.")}</li>}
             </motion.ul>
           ) : (
             <motion.div key="semat" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <div className="mb-1.5 mt-4 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-stone-400">
-                <span>Jam tersemat</span>
-                {utama !== ZONA_PERANGKAT && <button onClick={() => pilihUtama(null)} className="flex items-center gap-1 normal-case tracking-normal text-aksen-600 hover:underline"><MapPin className="size-3" />Pakai zona perangkat</button>}
+                <span>{tx("Jam tersemat")}</span>
+                {utama !== ZONA_PERANGKAT && <button onClick={() => pilihUtama(null)} className="flex items-center gap-1 normal-case tracking-normal text-aksen-600 hover:underline"><MapPin className="size-3" />{tx("Pakai zona perangkat")}</button>}
               </div>
               <ul className="space-y-0.5">
                 {s.sematan.map((z) => <BarisZona key={z} z={z} t={t} acuan={w.offsetMenit} aktif={z === utama} tersemat pilih={() => pilihUtama(z)} sematkan={() => sematkan(z)} />)}
-                {!s.sematan.length && <li className="py-5 text-center text-sm text-stone-400">Cari kota lalu tekan ikon pin untuk menyematkan.</li>}
+                {!s.sematan.length && <li className="py-5 text-center text-sm text-stone-400">{tx("Cari kota lalu tekan ikon pin untuk menyematkan.")}</li>}
               </ul>
             </motion.div>
           )}
@@ -149,7 +150,7 @@ function BarisZona({ z, t, acuan, aktif, tersemat, pilih, sematkan }: { z: strin
   const beda = (w.offsetMenit - acuan) / 60;
   return (
     <li className={cx('group flex items-center gap-2 rounded-2xl px-2 py-1.5 transition-colors', aktif ? 'bg-aksen-50' : 'hover:bg-stone-50')}>
-      <button onClick={pilih} className="flex min-w-0 flex-1 items-center gap-3 text-left" title="Jadikan jam utama">
+      <button onClick={pilih} className="flex min-w-0 flex-1 items-center gap-3 text-left" title={tx("Jadikan jam utama")}>
         <span className="bendera grid size-8 shrink-0 place-items-center rounded-full bg-stone-100 text-base leading-none">{i.bendera}</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-stone-800">{i.kota}</span>
@@ -160,7 +161,7 @@ function BarisZona({ z, t, acuan, aktif, tersemat, pilih, sematkan }: { z: strin
           <span className={cx('block text-[10px] font-semibold angka', beda === 0 ? 'text-stone-400' : 'text-aksen-600')}>{beda === 0 ? 'sama' : `${beda > 0 ? '+' : '−'}${Math.abs(beda)} jam`}</span>
         </span>
       </button>
-      <motion.button whileTap={{ scale: 0.85 }} transition={pegas} onClick={sematkan} aria-label={tersemat ? 'Lepas sematan' : 'Sematkan'}
+      <motion.button whileTap={{ scale: 0.85 }} transition={pegas} onClick={sematkan} aria-label={tersemat ? tx("Lepas sematan") : tx("Sematkan")}
         className={cx('grid size-7 shrink-0 place-items-center rounded-lg transition', tersemat ? 'text-aksen-500 hover:bg-aksen-100' : 'text-stone-300 hover:bg-stone-100 hover:text-stone-600')}>
         {tersemat ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
       </motion.button>

@@ -8,6 +8,7 @@ import { useSimpanLokal } from '../lib/hooks';
 import { BAHASA, KESULITAN, KISAH, SAGA, bintang, poinMaks, type GayaKisah, type Kesulitan } from '../../shared/kurikulum/index.ts';
 import { Segmen, cx, pegas } from '../components/ui';
 import { IkonSaga, latarSaga } from '../components/IkonSaga';
+import { tx } from '../lib/bahasa';
 
 export const WARNA_KESULITAN: Record<Kesulitan, string> = {
   1: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -23,7 +24,7 @@ export const GAYA: Record<GayaKisah, { label: string; ikon: typeof Puzzle }> = {
 };
 
 export function LencanaKesulitan({ k, className }: { k: Kesulitan; className?: string }) {
-  return <span className={cx('inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-bold', WARNA_KESULITAN[k], className)}>{KESULITAN[k].nama}</span>;
+  return <span className={cx('inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-bold', WARNA_KESULITAN[k], className)}>{tx(KESULITAN[k].nama)}</span>;
 }
 
 export function Bintang({ n, besar }: { n: number; besar?: boolean }) {
@@ -54,21 +55,20 @@ export function PetaCerita() {
           <div className="relative flex items-start gap-4">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-aksen-400 to-aksen-600 text-white shadow-aksen"><BookOpen className="size-6" /></span>
             <div>
-              <h2 className="text-lg font-extrabold text-stone-900">Belajar lewat cerita & game</h2>
+              <h2 className="text-lg font-extrabold text-stone-900">{tx("Belajar lewat cerita & game")}</h2>
               <p className="mt-1 max-w-2xl text-sm text-stone-600">
-                {KISAH.length} misi dalam {SAGA.length} saga. Mulai dari <b>Advanced-Easy</b> — cukup lengkapi beberapa baris kode di tengah cerita — lalu naik pelan-pelan sampai teka-teki <b>Very Hard</b>. Modul ini terpisah dari kurikulum bertier dan tidak memengaruhi Tempa Rating.
-              </p>
+                {KISAH.length}{" "}{tx("misi dalam")}{" "}{SAGA.length}{" "}{tx("saga. Mulai dari")}{" "}<b>Advanced-Easy</b>{" "}{tx("— cukup lengkapi beberapa baris kode di tengah cerita — lalu naik pelan-pelan sampai teka-teki")}{" "}<b>Very Hard</b>{tx(". Modul ini terpisah dari kurikulum bertier dan tidak memengaruhi Tempa Rating.")}{" "}</p>
             </div>
           </div>
         </div>
         <div className="kartu flex items-center gap-5 px-6 py-4">
           <div>
-            <div className="text-xs font-semibold text-stone-400">Bintang terkumpul</div>
+            <div className="text-xs font-semibold text-stone-400">{tx("Bintang terkumpul")}</div>
             <div className="mt-0.5 flex items-baseline gap-1.5"><Star className="size-5 self-center fill-amber-400 text-amber-400" /><span className="text-3xl font-extrabold text-stone-900 angka">{total.dapat}</span><span className="text-sm font-semibold text-stone-400">/ {total.maks}</span></div>
           </div>
           <div className="h-10 w-px bg-stone-200" />
           <div>
-            <div className="text-xs font-semibold text-stone-400">Misi selesai</div>
+            <div className="text-xs font-semibold text-stone-400">{tx("Misi selesai")}</div>
             <div className="mt-0.5 text-3xl font-extrabold text-stone-900 angka">{total.selesai}<span className="text-sm font-semibold text-stone-400"> / {KISAH.length}</span></div>
           </div>
         </div>
@@ -76,11 +76,11 @@ export function PetaCerita() {
 
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <Segmen id="filter-kesulitan" nilai={filter} ubah={setFilter} opsi={[
-          { nilai: 'semua' as const, label: 'Semua tingkat', jumlah: KISAH.length },
-          ...([1, 2, 3, 4] as Kesulitan[]).map((k) => ({ nilai: k, label: KESULITAN[k].nama, jumlah: KISAH.filter((c) => c.kesulitan === k).length })),
+          { nilai: 'semua' as const, label: tx("Semua tingkat"), jumlah: KISAH.length },
+          ...([1, 2, 3, 4] as Kesulitan[]).map((k) => ({ nilai: k, label: tx(KESULITAN[k].nama), jumlah: KISAH.filter((c) => c.kesulitan === k).length })),
         ]} />
         <AnimatePresence mode="wait">
-          {filter !== 'semua' && <motion.span key={filter} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="text-sm text-stone-500">{KESULITAN[filter].sub}</motion.span>}
+          {filter !== 'semua' && <motion.span key={filter} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="text-sm text-stone-500">{tx(KESULITAN[filter].sub)}</motion.span>}
         </AnimatePresence>
       </div>
 
@@ -99,7 +99,7 @@ export function PetaCerita() {
                   <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-white/30 bg-white/15 p-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] backdrop-blur-md"><IkonSaga id={saga.id} className="size-full" /></span>
                   <div className="min-w-0">
                     <h3 className="truncate text-lg font-extrabold">{saga.judul}</h3>
-                    <div className="text-xs font-semibold text-white/80">bersama {saga.tokoh} · {saga.peran}</div>
+                    <div className="text-xs font-semibold text-white/80">{tx("bersama")}{" "}{saga.tokoh} · {saga.peran}</div>
                   </div>
                 </div>
                 <p className="relative mt-3 pr-20 text-sm text-white/90">{saga.ringkas}</p>
@@ -127,7 +127,7 @@ export function PetaCerita() {
                             <LencanaKesulitan k={c.kesulitan!} />
                             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-500"><G.ikon className="size-3.5" />{G.label}</span>
                             <span className="text-[11px] font-semibold text-stone-400">{BAHASA[c.lang]} · <Clock className="inline size-3" /> {c.minutes}m</span>
-                            {rekom && <span className="rounded-full bg-aksen-500 px-2 py-0.5 text-[10px] font-bold text-white">Berikutnya</span>}
+                            {rekom && <span className="rounded-full bg-aksen-500 px-2 py-0.5 text-[10px] font-bold text-white">{tx("Berikutnya")}</span>}
                           </div>
                           <div className="mt-1 flex items-start gap-3"><span className="flex-1 font-bold leading-snug text-stone-800">{c.title}</span><span className="pt-0.5"><Bintang n={b} /></span></div>
                         </motion.div>

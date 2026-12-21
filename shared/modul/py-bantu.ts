@@ -48,13 +48,19 @@ def _tanpa_komentar(s):
 type IsianPy = {
   id: string; title: string; minutes?: number; kasus?: string; brief: string[]; hints: string[];
   starter?: string; ref: string; keluaran?: string; wajib?: [string, string][]; tests?: string; panduan: string[]; tugas?: boolean;
+  pkgs?: string[]; forbid?: string[]; materiTask?: BlokMateri[];
+  /** Nama function/class yang wajib dibuat pengguna (starter hanya berisi comment): dicek lebih dulu agar pesannya jelas. */
+  fungsi?: string[]; prelude?: string;
 };
 
 const CARA_KELUARAN = 'Tempa menjalankan programmu, lalu membandingkan output-nya baris demi baris dengan output yang diminta.';
 const CARA_TES = 'Tempa memanggil function-mu lewat test. Kamu boleh menambahkan `print(...)` untuk mencoba-coba; hasilnya tampil di panel Output.';
 
 export function taskPy(t: IsianPy): Task {
-  let tes = '';
+  let tes = t.prelude ? t.prelude.trim() + '\n' : '';
+  if (t.fungsi?.length) {
+    tes += `\n@test(${JSON.stringify('Sudah membuat ' + t.fungsi.map((f) => '`' + f + '`').join(', '))})\ndef _():\n    for _nama in ${JSON.stringify(t.fungsi)}:\n        assert _nama in globals(), f"Belum ada {_nama}. Tulis sendiri berdasarkan comment di editor."\n`;
+  }
   if (t.wajib?.length) {
     tes += CEK_WAJIB;
     for (const [re, pesan] of t.wajib) {
@@ -69,6 +75,7 @@ export function taskPy(t: IsianPy): Task {
     : [...t.brief, CARA_TES];
   return {
     id: t.id, title: t.title, minutes: t.minutes ?? 8, kasus: t.kasus, tugas: t.tugas,
+    ...(t.pkgs ? { pkgs: t.pkgs } : {}), ...(t.forbid ? { forbid: t.forbid } : {}), ...(t.materiTask ? { materiTask: t.materiTask } : {}),
     brief, hints: t.hints, starter: (t.starter ?? '').trimEnd() + '\n', ref: t.ref.trimEnd() + '\n', tests: tes,
     panduan: [h('Langkah demi langkah'), langkah(...t.panduan)],
   };

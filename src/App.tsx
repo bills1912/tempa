@@ -19,6 +19,7 @@ import { Pengingat } from './pages/Pengingat';
 const Pengaturan = lazy(() => import('./pages/Pengaturan').then((m) => ({ default: m.Pengaturan })));
 const Tim = lazy(() => import('./pages/Tim').then((m) => ({ default: m.Tim })));
 import { Panduan } from './pages/Panduan';
+import { tx, useBahasa } from './lib/bahasa';
 const Akademi = lazy(() => import('./pages/Akademi').then((m) => ({ default: m.Akademi })));
 const Modul = lazy(() => import('./pages/Modul').then((m) => ({ default: m.Modul })));
 const Pelajaran = lazy(() => import('./pages/Pelajaran').then((m) => ({ default: m.Pelajaran })));
@@ -27,6 +28,7 @@ const HalamanVisualizer = lazy(() => import('./pages/Explainer').then((m) => ({ 
 const AlihEksplorasi = lazy(() => import('./pages/Explainer').then((m) => ({ default: m.AlihEksplorasi })));
 
 export default function App() {
+  useBahasa();
   const { data, isLoading } = useSaya();
   const { beritahu } = useUmpan();
   if (isLoading || !data)
@@ -47,11 +49,12 @@ export default function App() {
 function Fitur({ kode, children }: { kode: string; children: ReactNode }) {
   const aktif = useFitur();
   if (aktif(kode)) return <>{children}</>;
-  return <Kosong ikon={<Lock className="size-7" />} judul="Fitur ini sedang dinonaktifkan" teks="Pengelola aplikasi menonaktifkan fitur ini untuk akun Anda. Hubungi admin bila Anda memerlukannya."
-    aksi={<Link to="/"><Tombol>Kembali ke Beranda</Tombol></Link>} />;
+  return <Kosong ikon={<Lock className="size-7" />} judul={tx("Fitur ini sedang dinonaktifkan")} teks={tx("Pengelola aplikasi menonaktifkan fitur ini untuk akun Anda. Hubungi admin bila Anda memerlukannya.")}
+    aksi={<Link to="/"><Tombol>{tx("Kembali ke Beranda")}</Tombol></Link>} />;
 }
 
 function Isi({ pengguna }: { pengguna: Pengguna }) {
+  useBahasa();
   const { progres } = useBelajar();
   return (
     <PenyediaPerayaan pengaturan={progres.perayaan}>
@@ -74,7 +77,7 @@ function Isi({ pengguna }: { pengguna: Pengguna }) {
           <Route path="/pengaturan" element={<Pengaturan pengguna={pengguna} />} />
           {pengguna.peran !== 'pelajar' && <Route path="/tim" element={<Fitur kode="tim"><Tim /></Fitur>} />}
           <Route path="/panduan" element={<Panduan />} />
-          <Route path="*" element={<Kosong ikon={<Compass className="size-7" />} judul="Halaman tidak ditemukan" aksi={<Link to="/"><Tombol>Kembali ke Beranda</Tombol></Link>} />} />
+          <Route path="*" element={<Kosong ikon={<Compass className="size-7" />} judul={tx("Halaman tidak ditemukan")} aksi={<Link to="/"><Tombol>{tx("Kembali ke Beranda")}</Tombol></Link>} />} />
         </Routes>
         </Suspense>
       </Tata>

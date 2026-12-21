@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, animate, motion, useInView, useMotionValue, useTransform, type HTMLMotionProps } from 'motion/react';
 import { Check, ChevronDown, Eye, EyeOff, Loader2, X } from 'lucide-react';
 import { inisial, warnaAvatar } from '../lib/format';
+import { tx } from '../lib/bahasa';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 export const pegas = { type: 'spring', stiffness: 420, damping: 32 } as const;
@@ -66,7 +67,7 @@ export const MasukanSandi = forwardRef<HTMLInputElement, Omit<InputHTMLAttribute
       <input ref={ref} type={lihat ? 'text' : 'password'} className={cx('input pr-11', className)} {...p} />
       <button type="button" onClick={() => setLihat((v) => !v)} aria-pressed={lihat}
         className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
-        aria-label={lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'} title={lihat ? 'Sembunyikan' : 'Tampilkan'}>
+        aria-label={lihat ? tx("Sembunyikan kata sandi") : tx("Tampilkan kata sandi")} title={lihat ? tx("Sembunyikan") : tx("Tampilkan")}>
         {lihat ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
     </div>
@@ -181,7 +182,7 @@ export function Jendela({ buka, tutup, judul, children, lebar = 'max-w-lg' }: { 
             className={cx('relative max-h-[90vh] w-full overflow-y-auto rounded-3xl bg-permukaan p-6 shadow-melayang', lebar)}>
             <div className="mb-4 flex items-start justify-between gap-4">
               <h3 className="text-lg font-extrabold text-stone-900">{judul}</h3>
-              <TombolIkon label="Tutup" onClick={tutup}><X className="size-4" /></TombolIkon>
+              <TombolIkon label={tx("Tutup")} onClick={tutup}><X className="size-4" /></TombolIkon>
             </div>
             {children}
           </motion.div>
@@ -297,8 +298,8 @@ export function Pilihan<T extends string>({ nilai, ubah, opsi, disabled, kecil, 
                   className="relative flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2.5 text-sm">
                   {sorot === i && <motion.span layoutId={`pilihan-sorot-${label ?? ''}`} transition={pegas} className="absolute inset-0 rounded-xl bg-aksen-50" />}
                   <span className="relative min-w-0 flex-1">
-                    <span className={cx('block capitalize', o.nilai === nilai ? 'font-bold text-aksen-700' : 'font-medium text-stone-700')}>{o.label}</span>
-                    {o.keterangan && <span className="block text-xs text-stone-400">{o.keterangan}</span>}
+                    <span className={cx('block capitalize', o.nilai === nilai ? 'font-bold text-aksen-700' : 'font-medium text-stone-700')}>{typeof o.label === 'string' ? tx(o.label) : o.label}</span>
+                    {o.keterangan && <span className="block text-xs text-stone-400">{typeof o.keterangan === 'string' ? tx(o.keterangan) : o.keterangan}</span>}
                   </span>
                   {o.nilai === nilai && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={pegas} className="relative text-aksen-600"><Check className="size-4" strokeWidth={3} /></motion.span>}
                 </li>

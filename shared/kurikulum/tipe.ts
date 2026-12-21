@@ -40,7 +40,7 @@ export type Tantangan = {
   /** Modul Belajar: panduan langkah demi langkah di tab Latihan */
   panduan?: BlokMateri[];
   /** Modul Belajar: letak pelajaran (id modul & urutan di dalamnya). `materi` = task ke-n dari sebuah materi. */
-  modul?: { id: string; urut: number; tugas?: boolean; materi?: { id: string; judul: string; urut: number; task: number; jumlah: number } };
+  modul?: { id: string; urut: number; tugas?: boolean; materi?: { id: string; judul: string; urut: number; task: number; jumlah: number; sendiri?: boolean } };
   /** Rust: keluaran fn main yang diharapkan (dibandingkan per baris, spasi di akhir baris diabaikan). */
   keluaran?: string;
   /** Pola wajib (regex, dicocokkan pada kode tanpa komentar) beserta pesan bila tidak ditemukan. */

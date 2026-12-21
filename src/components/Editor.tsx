@@ -11,6 +11,7 @@ import { sparql } from '@codemirror/legacy-modes/mode/sparql';
 import { rust } from '@codemirror/legacy-modes/mode/rust';
 import { tags as t } from '@lezer/highlight';
 import type { Bahasa } from '../../shared/kurikulum/index.ts';
+import { tx } from '../lib/bahasa';
 
 const tema = EditorView.theme({
   '&': { backgroundColor: 'var(--arang-900)', color: '#eef0f4', borderRadius: '20px' },
@@ -41,10 +42,10 @@ export function Editor({ nilai, ubah, bahasa, jalankan, tinggi }: { nilai: strin
     keymap.of([{ key: 'Mod-Enter', preventDefault: true, run: () => { jalankan(); return true; } }]),
   ], [bahasa, jalankan]);
   return (
-    <div className={`${tinggi ?? 'h-[min(62vh,580px)] min-h-[340px]'} overflow-hidden rounded-[20px] shadow-melayang ring-1 ring-arang-800`}>
+    <div translate="no" className={`notranslate ${tinggi ?? 'h-[min(62vh,580px)] min-h-[340px]'} overflow-hidden rounded-[20px] shadow-melayang ring-1 ring-arang-800`}>
       <CodeMirror value={nilai} onChange={ubah} extensions={ekstensi} theme="none" height="100%" className="gulir-gelap h-full"
         basicSetup={{ tabSize: bahasa === 'python' || bahasa === 'rust' ? 4 : 2, foldGutter: false, highlightActiveLine: true, autocompletion: true, bracketMatching: true, closeBrackets: true }}
-        aria-label="Editor kode" />
+        aria-label={tx("Editor kode")} />
     </div>
   );
 }

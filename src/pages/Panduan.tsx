@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { BookOpen, Code2, Gauge, Medal, PartyPopper, ShieldCheck } from 'lucide-react';
 import { JudulHalaman, bertahap, muncul } from '../components/ui';
+import { tx } from '../lib/bahasa';
 
 const BAGIAN = [
   { ikon: Medal, judul: 'Mulai dari mana?', isi: 'Ikuti Tes penempatan (15 soal, ±8 menit). Tier pertama yang belum lulus 66% menjadi titik mulai, dan Beranda menampilkan tantangan berikutnya.' },
@@ -14,7 +15,7 @@ const BAGIAN = [
 export function Panduan() {
   return (
     <div>
-      <JudulHalaman judul="Panduan" sub="Cara memakai Tempa dalam 6 poin." />
+      <JudulHalaman judul={tx("Panduan")} sub={tx("Cara memakai Tempa dalam 6 poin.")} />
       <motion.div variants={bertahap(0.06)} initial="hidden" animate="show" className="grid gap-4 md:grid-cols-2">
         {BAGIAN.map((b) => (
           <motion.div key={b.judul} variants={muncul} whileHover={{ y: -3 }} className="kartu flex gap-4 p-5">

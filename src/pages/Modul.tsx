@@ -12,6 +12,7 @@ import { LEVEL, MODUL_PER_BAHASA, POIN_MODUL, ringkasLevel, type Level, type Mod
 import type { Progres } from '../../shared/progres.ts';
 import { JudulHalaman, Tombol, bertahap, cx, muncul, pegas } from '../components/ui';
 import { LogoBahasa } from '../components/LogoBahasa';
+import { tx } from '../lib/bahasa';
 
 const URUT_BAHASA: Bahasa[] = ['python', 'rust', 'javascript', 'r', 'sql', 'sparql'];
 const JUDUL: Partial<Record<Bahasa, { judul: string; isi: string }>> = {
@@ -43,7 +44,7 @@ export function Modul() {
 
   return (
     <div>
-      <JudulHalaman judul="Modul Belajar" sub="Jalur belajar terstruktur dari Pemula sampai level Industri. Setiap pelajaran berisi materi, contoh kode yang rapi sesuai standar gaya bahasanya, lalu latihan yang dinilai otomatis. Setiap modul ditutup tugas dan ujian." />
+      <JudulHalaman judul={tx("Modul Belajar")} sub={tx("Jalur belajar terstruktur dari Pemula sampai level Industri. Setiap pelajaran berisi materi, contoh kode yang rapi sesuai standar gaya bahasanya, lalu latihan yang dinilai otomatis. Setiap modul ditutup tugas dan ujian.")} />
 
       <div role="tablist" className="gulir-tipis -mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1">
         {URUT_BAHASA.map((b) => {
@@ -56,7 +57,7 @@ export function Modul() {
               <LogoBahasa bahasa={b} className="relative size-8" />
               <span className="relative">
                 <span className="block text-sm font-bold">{BAHASA[b]}</span>
-                <span className="block text-[11px] font-semibold text-stone-400">{n ? `${n} latihan` : 'Segera hadir'}</span>
+                <span className="block text-[11px] font-semibold text-stone-400">{n ? `${n} latihan` : tx("Segera hadir")}</span>
               </span>
             </button>
           );
@@ -66,9 +67,9 @@ export function Modul() {
       {!daftar.length ? (
         <motion.div key={bahasa} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="kartu flex flex-col items-center gap-3 px-6 py-14 text-center">
           <LogoBahasa bahasa={bahasa} className="size-14" />
-          <h2 className="text-lg font-extrabold text-stone-900">Modul {BAHASA[bahasa]} segera hadir</h2>
-          <p className="max-w-md text-sm text-stone-500">Jalur Pemula sampai Industri untuk {BAHASA[bahasa]} sedang disusun. Sementara itu, latihan {BAHASA[bahasa]} tersedia di Peta Skill.</p>
-          <Link to="/peta" className="text-sm font-bold text-aksen-600">Buka Peta Skill →</Link>
+          <h2 className="text-lg font-extrabold text-stone-900">Modul {BAHASA[bahasa]}{" "}{tx("segera hadir")}</h2>
+          <p className="max-w-md text-sm text-stone-500">{tx("Jalur Pemula sampai Industri untuk")}{" "}{BAHASA[bahasa]}{" "}{tx("sedang disusun. Sementara itu, latihan")}{" "}{BAHASA[bahasa]}{" "}{tx("tersedia di Peta Skill.")}</p>
+          <Link to="/peta" className="text-sm font-bold text-aksen-600">{tx("Buka Peta Skill →")}</Link>
         </motion.div>
       ) : (
         <motion.div key={bahasa} variants={bertahap(0.05)} initial="hidden" animate="show">
@@ -78,19 +79,19 @@ export function Modul() {
               <LogoBahasa bahasa={bahasa} className="size-16 rounded-2xl" />
               <div className="min-w-0 flex-1">
                 <h2 className="font-judul text-[26px] font-extrabold leading-tight sm:text-[32px]">{JUDUL[bahasa]?.judul ?? BAHASA[bahasa]}</h2>
-                <p className="mt-1 text-sm text-stone-300">{daftar.length} modul · {daftar.reduce((s, m) => s + (m.materiList?.length ?? m.pelajaran.length), 0)} materi · {semua.length} latihan · ±{Math.round(semua.reduce((s, c) => s + c.minutes, 0) / 60)} jam {ujianTotal ? ` · ${ujianTotal} soal ujian` : ''} · {JUDUL[bahasa]?.isi}</p>
+                <p className="mt-1 text-sm text-stone-300">{daftar.length}{" "}{tx("modul ·")}{" "}{daftar.reduce((s, m) => s + (m.materiList?.length ?? m.pelajaran.length), 0)}{" "}{tx("materi ·")}{" "}{semua.length}{" "}{tx("latihan · ±")}{Math.round(semua.reduce((s, c) => s + c.minutes, 0) / 60)}{" "}{tx("jam")}{" "}{ujianTotal ? ` · ${ujianTotal} soal ujian` : ''} · {JUDUL[bahasa]?.isi}</p>
               </div>
             </div>
             <div className="relative mt-6 flex flex-wrap items-center gap-5">
               {lanjut && (
                 <Link to={`/modul/${lanjut.id}`}>
                   <motion.span whileHover={{ x: 4 }} whileTap={{ scale: 0.96 }} transition={pegas} className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-b from-aksen-400 to-aksen-600 px-5 text-sm font-bold shadow-aksen">
-                    {beres ? `Lanjutkan: ${lanjut.title}` : 'Mulai dari awal'} <ArrowRight className="size-4" />
+                    {beres ? `Lanjutkan: ${lanjut.title}` : tx("Mulai dari awal")} <ArrowRight className="size-4" />
                   </motion.span>
                 </Link>
               )}
               <div className="min-w-48 flex-1">
-                <div className="mb-1.5 flex justify-between text-xs font-semibold text-stone-300"><span>Pelajaran tuntas</span><span className="angka">{beres}/{semua.length}</span></div>
+                <div className="mb-1.5 flex justify-between text-xs font-semibold text-stone-300"><span>{tx("Pelajaran tuntas")}</span><span className="angka">{beres}/{semua.length}</span></div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-white/15"><motion.div className="h-full rounded-full bg-gradient-to-r from-aksen-300 to-aksen-500" initial={{ width: 0 }} animate={{ width: `${(beres / semua.length) * 100}%` }} transition={{ duration: 0.9 }} /></div>
               </div>
             </div>
@@ -101,10 +102,10 @@ export function Modul() {
           {ujianTotal >= 20 && <motion.div variants={muncul}><KartuUjianAkhir bahasa={bahasa} soal={daftar.flatMap((m) => m.ujian ?? [])} /></motion.div>}
 
           <motion.div variants={muncul} className="gulir-tipis mb-6 flex gap-2 overflow-x-auto pb-1">
-            <ChipLevel aktif={!levelDipilih} onClick={() => atur('level', null)}>Semua level</ChipLevel>
+            <ChipLevel aktif={!levelDipilih} onClick={() => atur('level', null)}>{tx("Semua level")}</ChipLevel>
             {LEVELS.map((l) => (
               <ChipLevel key={l} aktif={levelDipilih === l} onClick={() => atur('level', String(l))}>
-                <span className="grid size-5 place-items-center rounded-md bg-aksen-100 text-[11px] font-extrabold text-aksen-700">{l}</span>{LEVEL[l].nama}
+                <span className="grid size-5 place-items-center rounded-md bg-aksen-100 text-[11px] font-extrabold text-aksen-700">{l}</span>{tx(LEVEL[l].nama)}
               </ChipLevel>
             ))}
           </motion.div>
@@ -112,7 +113,7 @@ export function Modul() {
           {LEVELS.filter((l) => tampil.some((m) => m.level === l)).map((l) => (
             <motion.section key={l} variants={muncul} className="mb-8">
               <div className="mb-3 flex items-baseline gap-3">
-                <h3 className="text-lg font-extrabold text-stone-900">Level {l} · {LEVEL[l].nama}</h3>
+                <h3 className="text-lg font-extrabold text-stone-900">Level {l} · {tx(LEVEL[l].nama)}</h3>
                 <span className="text-sm text-stone-500">{ringkasLevel(bahasa, l)}</span>
               </div>
               <div className="grid gap-4 lg:grid-cols-2">
@@ -158,7 +159,7 @@ function KartuModul({ m, progres }: { m: DataModul; progres: Progres }) {
                 {ok ? <CheckCircle2 className="size-[18px] shrink-0 text-emerald-500" /> : skor ? <Hammer className="size-[18px] shrink-0 text-amber-500" /> : <Circle className="size-[18px] shrink-0 text-stone-300" />}
                 <span className="w-6 shrink-0 text-xs font-bold text-stone-400 angka">{m.level}.{i + 1}</span>
                 <span className={cx('min-w-0 flex-1 truncate text-sm font-semibold', ok ? 'text-stone-500' : 'text-stone-800')}>{c.title}</span>
-                {c.modul?.tugas && <span className="shrink-0 rounded-md bg-violet-100 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-violet-700">Tugas</span>}
+                {c.modul?.tugas && <span className="shrink-0 rounded-md bg-violet-100 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-violet-700">{tx("Tugas")}</span>}
                 <span className="hidden shrink-0 items-center gap-1 text-xs text-stone-400 sm:inline-flex"><Clock className="size-3" />{c.minutes}m</span>
                 {skor !== undefined && <span className="angka shrink-0 text-xs font-semibold text-stone-500">{skor}/{POIN_MODUL[m.level]}</span>}
                 <ArrowRight className="size-4 shrink-0 text-stone-300 transition-transform group-hover:translate-x-0.5 group-hover:text-aksen-500" />
@@ -185,12 +186,12 @@ function DaftarMateri({ m, progres }: { m: DataModul; progres: Progres }) {
               {ok === task.length ? <CheckCircle2 className="size-[18px] shrink-0 text-emerald-500" /> : ok ? <Hammer className="size-[18px] shrink-0 text-amber-500" /> : <Circle className="size-[18px] shrink-0 text-stone-300" />}
               <span className="w-7 shrink-0 text-xs font-bold text-stone-400 angka">{m.level}.{i + 1}</span>
               <span className="min-w-0 flex-1"><span className={cx('block truncate text-sm font-semibold', ok === task.length ? 'text-stone-500' : 'text-stone-800')}>{mt.judul}</span></span>
-              {tugas && <span className="shrink-0 rounded-md bg-violet-100 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-violet-700">Tugas</span>}
+              {tugas && <span className="shrink-0 rounded-md bg-violet-100 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-violet-700">{tx("Tugas")}</span>}
               <span className="angka shrink-0 text-xs font-semibold text-stone-500">{ok}/{task.length}</span>
               <ArrowRight className="size-4 shrink-0 text-stone-300 transition-transform group-hover:translate-x-0.5 group-hover:text-aksen-500" />
             </Link>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-[3.1rem]">
-              <Link to={`/modul/${task[0].id}?tab=materi`} className="inline-flex items-center gap-1 rounded-lg bg-aksen-50 px-2 py-1 text-[11px] font-bold text-aksen-700 hover:bg-aksen-100"><BookOpen className="size-3" />Materi</Link>
+              <Link to={`/modul/${task[0].id}?tab=materi`} className="inline-flex items-center gap-1 rounded-lg bg-aksen-50 px-2 py-1 text-[11px] font-bold text-aksen-700 hover:bg-aksen-100"><BookOpen className="size-3" />{tx("Materi")}</Link>
               {task.map((c, k) => (
                 <Link key={c.id} to={`/modul/${c.id}`} title={c.title}
                   className={cx('angka grid h-6 min-w-7 place-items-center rounded-lg px-1.5 text-[11px] font-bold transition-colors', selesai(progres, c) ? 'bg-emerald-100 text-emerald-700' : progres.terbaik[c.id] ? 'bg-amber-100 text-amber-700' : 'bg-stone-100 text-stone-500 hover:bg-stone-200')}>
@@ -215,7 +216,7 @@ function TombolUjian({ m }: { m: DataModul }) {
     <>
       <button type="button" onClick={() => setBuka(true)} className="mt-4 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50/60 px-3 py-2.5 text-left transition hover:border-amber-300">
         <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-600"><Trophy className="size-4" /></span>
-        <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-stone-800">Ujian modul · {m.ujian!.length} soal</span><span className="block text-xs text-stone-500">Pilihan ganda, lulus bila ≥ 80% benar</span></span>
+        <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-stone-800">{tx("Ujian modul ·")}{" "}{m.ujian!.length}{" "}{tx("soal")}</span><span className="block text-xs text-stone-500">{tx("Pilihan ganda, lulus bila ≥ 80% benar")}</span></span>
         {skor ? <span className={cx('angka rounded-full px-2 py-0.5 text-xs font-bold', skor.skor / skor.total >= 0.8 ? 'bg-emerald-100 text-emerald-700' : 'bg-stone-100 text-stone-600')}>{skor.skor}/{skor.total}</span> : <ArrowRight className="size-4 text-stone-400" />}
       </button>
       <UjianModul id={m.id} judul={`Ujian: ${m.judul}`} soal={m.ujian!} bahasa={m.bahasa} buka={buka} tutup={() => { setBuka(false); setSkor(skorUjian(m.id)); }} />
@@ -231,10 +232,10 @@ function KartuUjianAkhir({ bahasa, soal }: { bahasa: Bahasa; soal: Soal[] }) {
     <div className="kartu mb-6 flex flex-wrap items-center gap-4 p-4">
       <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white"><Trophy className="size-5" /></span>
       <div className="min-w-0 flex-1">
-        <div className="font-extrabold text-stone-900">Ujian akhir {BAHASA[bahasa]}</div>
-        <div className="text-sm text-stone-500">20 soal acak dari bank {soal.length} soal semua modul. Setiap percobaan mendapat soal berbeda.{skor ? ` Skor terbaik ${skor.skor}/${skor.total}.` : ''}</div>
+        <div className="font-extrabold text-stone-900">{tx("Ujian akhir")}{" "}{BAHASA[bahasa]}</div>
+        <div className="text-sm text-stone-500">{tx("20 soal acak dari bank")}{" "}{soal.length}{" "}{tx("soal semua modul. Setiap percobaan mendapat soal berbeda.")}{skor ? ` Skor terbaik ${skor.skor}/${skor.total}.` : ''}</div>
       </div>
-      <Tombol ikon={<Trophy className="size-4" />} onClick={() => setBuka(true)}>Mulai ujian akhir</Tombol>
+      <Tombol ikon={<Trophy className="size-4" />} onClick={() => setBuka(true)}>{tx("Mulai ujian akhir")}</Tombol>
       <UjianModul id={id} judul={`Ujian akhir ${BAHASA[bahasa]}`} soal={soal} jumlah={20} bahasa={bahasa} buka={buka} tutup={() => { setBuka(false); setSkor(skorUjian(id)); }} />
     </div>
   );
@@ -248,8 +249,8 @@ function KamusRust() {
       <button type="button" onClick={() => setBuka(!buka)} aria-expanded={buka} className="flex w-full items-center gap-3 p-4 text-left">
         <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-600"><ScrollText className="size-5" /></span>
         <span className="min-w-0 flex-1">
-          <span className="block font-extrabold text-stone-900">Kamus gaya penulisan Rust</span>
-          <span className="block text-sm text-stone-500">Rust Style Guide resmi, peringatan compiler, dan lint Clippy yang dipakai di materi dan pemeriksa kode. Setiap catatan di hasil tes menautkan ke aturannya.</span>
+          <span className="block font-extrabold text-stone-900">{tx("Kamus gaya penulisan Rust")}</span>
+          <span className="block text-sm text-stone-500">{tx("Rust Style Guide resmi, peringatan compiler, dan lint Clippy yang dipakai di materi dan pemeriksa kode. Setiap catatan di hasil tes menautkan ke aturannya.")}</span>
         </span>
         <ChevronDown className={cx('size-5 shrink-0 text-stone-400 transition-transform', buka && 'rotate-180')} />
       </button>
@@ -274,8 +275,8 @@ function KamusPep8() {
       <button type="button" onClick={() => setBuka(!buka)} aria-expanded={buka} className="flex w-full items-center gap-3 p-4 text-left">
         <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-600"><ScrollText className="size-5" /></span>
         <span className="min-w-0 flex-1">
-          <span className="block font-extrabold text-stone-900">Kamus aturan PEP 8</span>
-          <span className="block text-sm text-stone-500">{pep.length} aturan PEP 8 + {lain.length} aturan linter/konvensi yang dipakai di materi dan pemeriksa lint. Nomor § = urutan bagian di daftar isi PEP 8.</span>
+          <span className="block font-extrabold text-stone-900">{tx("Kamus aturan PEP 8")}</span>
+          <span className="block text-sm text-stone-500">{pep.length}{" "}{tx("aturan PEP 8 +")}{" "}{lain.length}{" "}{tx("aturan linter/konvensi yang dipakai di materi dan pemeriksa lint. Nomor § = urutan bagian di daftar isi PEP 8.")}</span>
         </span>
         <ChevronDown className={cx('size-5 shrink-0 text-stone-400 transition-transform', buka && 'rotate-180')} />
       </button>
@@ -284,7 +285,7 @@ function KamusPep8() {
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
             <div className="space-y-2 border-t border-stone-100 p-4">
               {pep.map((a, i) => <KartuAturan key={i} a={a} />)}
-              <div className="pt-2 text-xs font-bold uppercase tracking-wide text-stone-400">Di luar teks PEP 8 (linter & konvensi)</div>
+              <div className="pt-2 text-xs font-bold uppercase tracking-wide text-stone-400">{tx("Di luar teks PEP 8 (linter & konvensi)")}</div>
               {lain.map((a, i) => <KartuAturan key={i} a={a} />)}
             </div>
           </motion.div>

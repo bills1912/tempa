@@ -4,6 +4,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { api } from './api';
 import { bersihkan, gabungkan, progresKosong, rekomendasi, tanggal, type Progres } from '../../shared/progres.ts';
+import { tx } from './bahasa';
 
 type Ctx = {
   progres: Progres;
@@ -188,7 +189,7 @@ export function PenyediaBelajar({ idPengguna, children, beritahu }: { idPengguna
       setSesi(null);
       beritahu(`Sesi fokus ${ref.current.pengingat.durasi} menit selesai. Kerja bagus! 🎉`);
       if ('Notification' in window && Notification.permission === 'granted') {
-        try { new Notification('Tempa — sesi fokus selesai', { body: 'Saatnya istirahat sejenak.', icon: '/img/icon-192.png', tag: 'tempa-fokus' }); } catch { /* */ }
+        try { new Notification(tx("Tempa — sesi fokus selesai"), { body: tx("Saatnya istirahat sejenak."), icon: '/img/icon-192.png', tag: 'tempa-fokus' }); } catch { /* */ }
       }
     }, Math.max(0, sisa));
     return () => clearTimeout(id);
@@ -214,10 +215,10 @@ export function PenyediaBelajar({ idPengguna, children, beritahu }: { idPengguna
       if (!r.hari.includes(kini.getDay()) || jm !== r.jam) return;
       try { if (localStorage.getItem('tempa:pengingat') === tanggal()) return; localStorage.setItem('tempa:pengingat', tanggal()); } catch { /* */ }
       const lanjut = rekomendasi(ref.current, 1)[0];
-      const isi = `Sesi ${r.durasi} menit. ${lanjut ? 'Lanjut: ' + lanjut.title : 'Jaga kebugaran skill.'}`;
+      const isi = `Sesi ${r.durasi} menit. ${lanjut ? 'Lanjut: ' + lanjut.title : tx("Jaga kebugaran skill.")}`;
       beritahu('Waktunya ngoding! ' + isi);
       if ('Notification' in window && Notification.permission === 'granted') {
-        try { new Notification('Tempa — waktunya ngoding', { body: isi, icon: '/img/icon-192.png', tag: 'tempa' }); } catch { /* */ }
+        try { new Notification(tx("Tempa — waktunya ngoding"), { body: isi, icon: '/img/icon-192.png', tag: 'tempa' }); } catch { /* */ }
       }
     }, 20_000);
     return () => clearInterval(id);
@@ -237,12 +238,12 @@ export function PenyediaBelajar({ idPengguna, children, beritahu }: { idPengguna
       {tanyaPindah && sesi && (
         <div className="fixed inset-0 z-[90] grid place-items-start justify-center bg-black/35 px-4 pt-24 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="judul-pindah">
           <div className="w-full max-w-md rounded-3xl bg-permukaan p-6 shadow-2xl ring-1 ring-stone-200">
-            <div className="text-xs font-bold uppercase tracking-wider text-aksen-600">Sesi fokus berjalan</div>
-            <h2 id="judul-pindah" className="mt-1 text-xl font-extrabold text-stone-900">Yakin ingin pindah tab?</h2>
-            <p className="mt-2 text-sm leading-relaxed text-stone-600">Kamu sedang dalam sesi fokus. Kalau pindah tab atau aplikasi, waktu fokus akan <b>dijeda</b> dan otomatis lanjut saat kamu kembali ke Tempa.</p>
+            <div className="text-xs font-bold uppercase tracking-wider text-aksen-600">{tx("Sesi fokus berjalan")}</div>
+            <h2 id="judul-pindah" className="mt-1 text-xl font-extrabold text-stone-900">{tx("Yakin ingin pindah tab?")}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-stone-600">{tx("Kamu sedang dalam sesi fokus. Kalau pindah tab atau aplikasi, waktu fokus akan")}{" "}<b>{tx("dijeda")}</b>{" "}{tx("dan otomatis lanjut saat kamu kembali ke Tempa.")}</p>
             <div className="mt-5 flex flex-wrap justify-end gap-2">
-              <button autoFocus onClick={() => setTanyaPindah(false)} className="rounded-xl bg-gradient-to-b from-aksen-500 to-aksen-600 px-4 py-2.5 text-sm font-bold text-white shadow-aksen">Tetap fokus</button>
-              <button onClick={() => { izinPindah.current = Date.now() + 60_000; setTanyaPindah(false); jeda(); }} className="rounded-xl border border-stone-200 bg-permukaan px-4 py-2.5 text-sm font-bold text-stone-600 hover:bg-stone-50">Ya, pindah (jeda sesi)</button>
+              <button autoFocus onClick={() => setTanyaPindah(false)} className="rounded-xl bg-gradient-to-b from-aksen-500 to-aksen-600 px-4 py-2.5 text-sm font-bold text-white shadow-aksen">{tx("Tetap fokus")}</button>
+              <button onClick={() => { izinPindah.current = Date.now() + 60_000; setTanyaPindah(false); jeda(); }} className="rounded-xl border border-stone-200 bg-permukaan px-4 py-2.5 text-sm font-bold text-stone-600 hover:bg-stone-50">{tx("Ya, pindah (jeda sesi)")}</button>
             </div>
           </div>
         </div>
