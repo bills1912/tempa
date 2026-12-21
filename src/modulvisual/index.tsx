@@ -21,6 +21,22 @@ export const VISUAL: Record<string, LazyExoticComponent<ComponentType<PropsVisua
   'rs-konkurensi': v(() => import('./rust/Konkurensi')),
   'rs-regresi': v(() => import('./rust/Regresi')),
   'rs-web': v(() => import('./rust/Web')),
+  'py-cetak': v(() => import('./python/Cetak')),
+  'py-nama': v(() => import('./python/Nama')),
+  'py-operator': v(() => import('./python/Operator')),
+  'py-fungsi': v(() => import('./python/Fungsi')),
+  'py-kondisi': v(() => import('./python/Kondisi')),
+  'py-loop': v(() => import('./python/Loop')),
+  'py-koleksi': v(() => import('./python/Koleksi')),
+  'py-lanjut': v(() => import('./python/Lanjut')),
+  'py-numpy': v(() => import('./python/Numpy')),
+  'py-pandas': v(() => import('./python/Pandas')),
+  'py-eda': v(() => import('./python/Eda')),
+  'py-ml': v(() => import('./python/Ml')),
+  'py-alur': v(() => import('./python/Alur')),
+  'py-dari-nol': v(() => import('./python/DariNol')),
+  'py-torch': v(() => import('./python/Torch')),
+  'py-industri': v(() => import('./python/Industri')),
 };
 
 export default function VisualModul({ id, skenario }: { id: string; skenario?: string }) {

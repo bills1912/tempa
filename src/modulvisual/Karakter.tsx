@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 
 export type Mood = 'senang' | 'mikir' | 'kaget' | 'sedih' | 'bangga' | 'jelas';
-export type Siapa = 'bara' | 'cek';
+export type Siapa = 'bara' | 'cek' | 'sisik';
 
 function useKedip() {
   const [kedip, setKedip] = useState(false);
@@ -144,6 +144,62 @@ export function PakCek({ mood = 'mikir', vonis, bicara = 0, ukuran = 96 }: { moo
           </motion.g></motion.g>
         )}
       </AnimatePresence>
+    </motion.svg>
+  );
+}
+
+/** Sisik: ular kecil bulat berwarna toska dengan syal (pemandu modul Python). Orisinal, bukan logo Python. */
+export function Sisik({ mood = 'senang', bicara = 0, ukuran = 96 }: { mood?: Mood; bicara?: number; ukuran?: number }) {
+  const kedip = useKedip();
+  const lihat = mood === 'mikir' ? -1 : 0.5;
+  return (
+    <motion.svg viewBox="-60 -78 120 136" width={ukuran} height={ukuran * 1.13} className="overflow-visible" aria-hidden
+      animate={mood === 'kaget' ? { y: [0, -12, 0] } : { y: [0, -3, 0] }}
+      transition={{ duration: mood === 'kaget' ? 0.45 : 2.2, repeat: mood === 'kaget' ? 0 : Infinity, ease: 'easeInOut' }}>
+      <defs>
+        <linearGradient id="sisik-badan" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#5eead4" />
+          <stop offset="100%" stopColor="#0f766e" />
+        </linearGradient>
+        <radialGradient id="sisik-kepala" cx="40%" cy="30%" r="75%">
+          <stop offset="0%" stopColor="#99f6e4" />
+          <stop offset="55%" stopColor="#2dd4bf" />
+          <stop offset="100%" stopColor="#0f766e" />
+        </radialGradient>
+      </defs>
+      <ellipse cx={0} cy={54} rx={40} ry={5} fill="#000" opacity={0.25} />
+      {/* gulungan badan */}
+      <motion.path d="M-44 44 C-54 26 -30 14 -6 22 C22 30 46 22 42 40 C38 54 -36 56 -44 44 Z" fill="url(#sisik-badan)"
+        animate={{ scaleX: [1, 1.04, 1] }} transition={{ duration: 2.2, repeat: Infinity }} style={{ originX: '50%', originY: '50%' }} />
+      <path d="M-34 44 C-24 50 20 50 32 42" stroke="#ccfbf1" strokeWidth={4} strokeLinecap="round" fill="none" opacity={0.7} />
+      {/* ekor bergoyang */}
+      <motion.path d="M40 40 Q56 30 50 16" stroke="#0f766e" strokeWidth={8} strokeLinecap="round" fill="none"
+        animate={{ d: ['M40 40 Q56 30 50 16', 'M40 40 Q60 36 58 22', 'M40 40 Q56 30 50 16'] }} transition={{ duration: 1.4, repeat: Infinity }} />
+      {/* leher */}
+      <path d="M-14 26 C-20 6 -10 -6 0 -10 C10 -6 18 6 12 26 Z" fill="url(#sisik-badan)" />
+      <path d="M-6 24 C-8 10 -4 2 0 0" stroke="#ccfbf1" strokeWidth={5} strokeLinecap="round" fill="none" opacity={0.75} />
+      {/* kepala */}
+      <ellipse cx={0} cy={-30} rx={36} ry={30} fill="url(#sisik-kepala)" />
+      <path d="M-24 -48 Q-12 -58 4 -56" stroke="#fff" strokeWidth={4} strokeLinecap="round" opacity={0.45} fill="none" />
+      {[-20, -6, 8].map((x, i) => <circle key={i} cx={x} cy={-52 + (i % 2) * 2} r={2.2} fill="#0f766e" opacity={0.4} />)}
+      {/* syal warna aksen */}
+      <path d="M-18 -4 Q0 6 18 -4 L16 6 Q0 14 -16 6 Z" fill="var(--a-400, #ff8a3d)" />
+      <motion.path d="M10 4 L20 22 L12 22 Z" fill="var(--a-500, #e2481b)" animate={{ rotate: [0, 8, 0] }} transition={{ duration: 1.6, repeat: Infinity }} style={{ originX: '10px', originY: '4px' }} />
+      <circle cx={-22} cy={-20} r={6} fill="#fb7185" opacity={0.4} />
+      <circle cx={22} cy={-20} r={6} fill="#fb7185" opacity={0.4} />
+      <Mata x={-12} y={-32} kedip={kedip} mood={mood} lihat={lihat} />
+      <Mata x={12} y={-32} kedip={kedip} mood={mood} lihat={lihat} />
+      {mood === 'mikir' && <path d="M-20 -46 L-6 -44 M6 -44 L20 -47" stroke="#134e4a" strokeWidth={2.4} strokeLinecap="round" />}
+      <g transform="translate(0 -14)"><motion.g key={bicara} animate={{ scaleY: [1, 0.4, 1, 0.5, 1] }} transition={{ duration: 0.6 }}>
+        <path d={MULUT[mood]} fill={mood === 'kaget' ? '#134e4a' : 'none'} stroke="#134e4a" strokeWidth={2.6} strokeLinecap="round" />
+      </motion.g></g>
+      {/* lidah bercabang saat senang/bangga */}
+      {(mood === 'bangga' || mood === 'senang') && <motion.path d="M0 -8 L0 0 M0 0 L-3 4 M0 0 L3 4" stroke="#f43f5e" strokeWidth={1.8} strokeLinecap="round"
+        animate={{ opacity: [0, 1, 0], y: [0, 3, 0] }} transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 1.4 }} />}
+      {mood === 'bangga' && [0, 1, 2].map((i) => (
+        <g key={i} transform={`translate(${[-44, 46, -30][i]} ${[-56, -60, -70][i]})`}><motion.path d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z" fill="#fde68a"
+          initial={{ opacity: 0, scale: 0 }} animate={{ opacity: [0, 1, 0], scale: [0, 1.2, 0] }} transition={{ duration: 1.4, repeat: Infinity, delay: i * 0.45 }} /></g>
+      ))}
     </motion.svg>
   );
 }

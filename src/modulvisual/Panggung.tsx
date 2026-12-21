@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Code2, MousePointerClick, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
-import { warnaiRs } from '../lib/sorot';
+import { warnaiPy, warnaiRs } from '../lib/sorot';
 import { tx } from '../lib/bahasa';
 import { Konten, TeksKaya, cx } from '../components/ui';
-import { Bara, PakCek, type Mood, type Siapa } from './Karakter';
+import { Bara, PakCek, Sisik, type Mood, type Siapa } from './Karakter';
 
 export type Efek = 'percik' | 'tolak' | 'sukses';
 export type Langkah<S> = { baris?: number[]; kata: string; siapa?: Siapa; mood?: Mood; vonis?: 'ok' | 'tolak'; efek?: Efek; s: S };
@@ -30,7 +30,7 @@ export function Percikan({ x = 50, y = 50, warna = '#ffb067', jumlah = 18 }: { x
   );
 }
 
-function PanelKode({ kode, aktif }: { kode: string; aktif: number[] }) {
+function PanelKode({ kode, aktif, py }: { kode: string; aktif: number[]; py?: boolean }) {
   const baris = kode.replace(/\n$/, '').split('\n');
   const pertama = aktif[0];
   const ref = useRef<HTMLDivElement>(null);
@@ -47,7 +47,7 @@ function PanelKode({ kode, aktif }: { kode: string; aktif: number[] }) {
           <div key={i} data-baris={i + 1} className="relative flex pr-3">
             {on && <motion.span layoutId={`sorot-${kode.length}`} className="absolute inset-0 bg-[var(--a-500)]/20 ring-1 ring-inset ring-[var(--a-400)]/40" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
             <span className={cx('relative w-8 shrink-0 select-none pr-2 text-right', on ? 'text-[var(--a-300)]' : 'text-[#5b6372]')}>{on ? '▶' : i + 1}</span>
-            <span className="relative whitespace-pre">{b ? warnaiRs(b) : ' '}</span>
+            <span className="relative whitespace-pre">{b ? (py ? warnaiPy(b) : warnaiRs(b)) : ' '}</span>
           </div>
         );
       })}
@@ -68,6 +68,22 @@ function DebuBara() {
         <motion.span key={i} className="absolute rounded-full bg-[var(--a-300)]" style={{ left: `${p.x}%`, bottom: -8, width: p.s, height: p.s, boxShadow: '0 0 8px var(--a-400)' }}
           animate={{ y: [0, -520], x: [0, i % 2 ? 18 : -18, 0], opacity: [0, 0.55, 0] }} transition={{ duration: p.d, repeat: Infinity, delay: p.t, ease: 'easeInOut' }} />
       ))}
+    </div>
+  );
+}
+
+/** Latar kosmos (gaya ilustrasi datar): bintang berkelip, planet & cincin melayang pelan. */
+function LatarKosmos() {
+  const bintang = useMemo(() => Array.from({ length: 46 }, (_, i) => ({ x: (i * 53.7) % 100, y: (i * 31.3) % 100, r: i % 7 === 0 ? 1.8 : 1, d: 1.6 + (i % 5) * 0.6 })), []);
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,#2a2f6b_0%,transparent_55%),radial-gradient(ellipse_at_90%_100%,#173d4f_0%,transparent_55%)]" />
+      <svg className="absolute inset-0 size-full">
+        {bintang.map((b, i) => <motion.circle key={i} cx={`${b.x}%`} cy={`${b.y}%`} r={b.r} fill="#fff" animate={{ opacity: [0.15, 0.85, 0.15] }} transition={{ duration: b.d, repeat: Infinity, delay: (i % 9) * 0.3 }} />)}
+      </svg>
+      <motion.div className="absolute -right-10 top-6 size-28 rounded-full bg-gradient-to-br from-[#ffb38a] to-[#c2410c] opacity-25 shadow-[inset_-14px_-10px_0_rgba(0,0,0,.25)]" animate={{ y: [0, 10, 0], rotate: [0, 6, 0] }} transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }} />
+      <motion.div className="absolute -bottom-12 left-6 size-40 rounded-full bg-gradient-to-br from-[#7dd3fc] to-[#1e3a8a] opacity-20 shadow-[inset_-18px_-14px_0_rgba(0,0,0,.25)]" animate={{ y: [0, -12, 0] }} transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }} />
+      <motion.div className="absolute left-1/3 top-3 h-1.5 w-16 rounded-full bg-white/40 blur-[1px]" initial={{ x: -200, opacity: 0 }} animate={{ x: [ -200, 900], opacity: [0, 1, 0] }} transition={{ duration: 2.4, repeat: Infinity, repeatDelay: 9, ease: 'easeIn' }} style={{ rotate: 18 }} />
     </div>
   );
 }
@@ -99,9 +115,11 @@ function AjakanMulai({ mulai, judul }: { mulai: () => void; judul: string }) {
   );
 }
 
-export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, kontrol, rasio = 'aspect-[16/9]', latar }: {
+export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, kontrol, rasio = 'aspect-[16/9]', latar, py }: {
   judul: string; sub?: string; skenario: Skenario<S>[]; awal?: string; kunci?: string;
   Gambar: (p: PropsGambar<S>) => ReactNode; kontrol?: ReactNode; rasio?: string; latar?: ReactNode;
+  /** Mode Python: latar kosmos, pewarnaan Python, pemandu Sisik, Pak Cek sebagai interpreter. */
+  py?: boolean;
 }) {
   const [idSk, setIdSk] = useState(() => (awal && skenario.some((x) => x.id === awal) ? awal : skenario[0]!.id));
   const sk = skenario.find((x) => x.id === idSk) ?? skenario[0]!;
@@ -137,7 +155,7 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
     else if (e.key === 'ArrowLeft') { e.preventDefault(); mundur(); }
     else if (e.key === ' ') { e.preventDefault(); if (main) setMain(false); else putar(); }
   };
-  const sebelum = i > 0 ? sk.langkah[i - 1]!.s : undefined;
+  const sebelum = i > 0 ? sk.langkah[Math.min(i, total - 1) - 1]?.s : undefined;
 
   return (
     <section tabIndex={0} onKeyDown={kunciTombol} aria-label={judul}
@@ -152,7 +170,7 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
           <h4 className="truncate text-[15px] font-extrabold text-white sm:text-base"><Konten teks={judul} /></h4>
         </div>
         {skenario.length > 1 && (
-          <div className="flex w-full gap-1 overflow-x-auto rounded-full bg-white/5 p-1 ring-1 ring-white/10 sm:w-auto sm:max-w-full">
+          <div className={cx('flex w-full gap-1 overflow-x-auto rounded-full bg-white/5 p-1 ring-1 ring-white/10', skenario.length <= 3 && 'sm:w-auto sm:max-w-full')}>
             {skenario.map((x) => (
               <button key={x.id} type="button" onClick={() => setIdSk(x.id)}
                 className={cx('relative whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold transition-colors', x.id === sk.id ? 'text-[#0d1020]' : 'text-stone-300 hover:text-white')}>
@@ -168,10 +186,12 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
 
       {/* panggung */}
       <div className="relative px-3 sm:px-5">
-        <motion.div className={cx('relative w-full overflow-hidden rounded-3xl bg-gradient-to-b from-[#161a33] to-[#0b0e1c] ring-1 ring-white/10', rasio)}
+        <motion.div className={cx('relative w-full overflow-hidden rounded-3xl ring-1 ring-white/10', py ? 'bg-gradient-to-b from-[#121634] to-[#070a18]' : 'bg-gradient-to-b from-[#161a33] to-[#0b0e1c]', rasio)}
           animate={efek?.jenis === 'tolak' ? { x: [0, -8, 8, -5, 5, 0] } : { x: 0 }} transition={{ duration: 0.45 }} key={efek?.jenis === 'tolak' ? efek.n : 'diam'}>
-          <svg className="absolute inset-0 size-full opacity-[0.07]" aria-hidden><defs><pattern id="grid-pg" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#fff" /></pattern></defs><rect width="100%" height="100%" fill="url(#grid-pg)" /></svg>
-          <DebuBara />
+          {py ? <LatarKosmos /> : <>
+            <svg className="absolute inset-0 size-full opacity-[0.07]" aria-hidden><defs><pattern id="grid-pg" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#fff" /></pattern></defs><rect width="100%" height="100%" fill="url(#grid-pg)" /></svg>
+            <DebuBara />
+          </>}
           {latar}
           <MotionConfig transition={HALUS}>
             <motion.div className="absolute inset-0" animate={{ filter: mulai ? 'blur(0px)' : 'blur(1.5px)' }} transition={{ duration: 0.5 }}><Gambar s={l.s} i={i} langkah={l} sebelum={sebelum} /></motion.div>
@@ -188,12 +208,12 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
       {/* narasi */}
       <div className="relative flex items-end gap-2 px-3 pt-3 sm:gap-3 sm:px-5">
         <div className="shrink-0 -mb-1">
-          {l.siapa === 'cek' ? <PakCek mood={l.mood ?? 'mikir'} vonis={l.vonis} bicara={i} ukuran={64} /> : <Bara mood={l.mood ?? 'senang'} bicara={i} ukuran={64} />}
+          {l.siapa === 'cek' ? <PakCek mood={l.mood ?? 'mikir'} vonis={l.vonis} bicara={i} ukuran={64} /> : py || l.siapa === 'sisik' ? <Sisik mood={l.mood ?? 'senang'} bicara={i} ukuran={64} /> : <Bara mood={l.mood ?? 'senang'} bicara={i} ukuran={64} />}
         </div>
         <motion.div key={`${sk.id}-${i}`} initial={{ opacity: 0, y: 10, clipPath: 'inset(0 100% 0 0 round 16px)' }} animate={{ opacity: 1, y: 0, clipPath: 'inset(0 0% 0 0 round 16px)' }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className={cx('relative mb-2 min-h-[56px] flex-1 rounded-2xl rounded-bl-sm px-4 py-2.5 text-[14px] leading-relaxed ring-1 [&_b]:!text-white',
               l.siapa === 'cek' ? (l.vonis === 'tolak' ? 'bg-rose-500/15 ring-rose-400/40' : l.vonis === 'ok' ? 'bg-emerald-500/15 ring-emerald-400/40' : 'bg-[#5b7cfa]/15 ring-[#7d97ff]/40') : 'bg-white/[0.07] ring-white/15')}>
-            <div className="mb-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-stone-400">{l.siapa === 'cek' ? 'Pak Cek · compiler' : 'Bara'}</div>
+            <div className="mb-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-stone-400">{l.siapa === 'cek' ? (py ? 'Pak Cek · interpreter' : 'Pak Cek · compiler') : py || l.siapa === 'sisik' ? 'Sisik' : 'Bara'}</div>
             <TeksKaya teks={l.kata} />
           </motion.div>
       </div>
@@ -239,7 +259,7 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
       <AnimatePresence initial={false}>
         {kodeBuka && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="relative overflow-hidden px-3 sm:px-5">
-            <div className="pb-4"><PanelKode kode={sk.kode} aktif={l.baris ?? []} /></div>
+            <div className="pb-4"><PanelKode kode={sk.kode} aktif={l.baris ?? []} py={py} /></div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -258,7 +278,7 @@ function TombolBulat({ children, onClick, label, mati }: { children: ReactNode; 
 }
 
 /** Wadah panggung bebas (tanpa langkah) untuk visual yang dimanipulasi langsung. */
-export function PanggungBebas({ judul, sub, children, kontrol, karakter }: { judul: string; sub?: string; children: ReactNode; kontrol?: ReactNode; karakter?: { siapa?: Siapa; mood?: Mood; kata: string; vonis?: 'ok' | 'tolak' } }) {
+export function PanggungBebas({ judul, sub, children, kontrol, karakter, py }: { judul: string; sub?: string; children: ReactNode; kontrol?: ReactNode; karakter?: { siapa?: Siapa; mood?: Mood; kata: string; vonis?: 'ok' | 'tolak' }; py?: boolean }) {
   return (
     <section className="permukaan-gelap relative overflow-hidden rounded-[28px] bg-[#0d1020] text-[#e8ebf5] shadow-melayang ring-1 ring-white/10">
       <div className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-[var(--a-500)]/20 blur-3xl" aria-hidden />
@@ -274,7 +294,7 @@ export function PanggungBebas({ judul, sub, children, kontrol, karakter }: { jud
       <div className="relative px-3 sm:px-5">{children}</div>
       {karakter && (
         <div className="relative flex items-end gap-3 px-3 pb-4 pt-3 sm:px-5">
-          <div className="shrink-0 -mb-1">{karakter.siapa === 'cek' ? <PakCek mood={karakter.mood ?? 'mikir'} vonis={karakter.vonis} ukuran={60} bicara={karakter.kata.length} /> : <Bara mood={karakter.mood ?? 'senang'} ukuran={60} bicara={karakter.kata.length} />}</div>
+          <div className="shrink-0 -mb-1">{karakter.siapa === 'cek' ? <PakCek mood={karakter.mood ?? 'mikir'} vonis={karakter.vonis} ukuran={60} bicara={karakter.kata.length} /> : py ? <Sisik mood={karakter.mood ?? 'senang'} ukuran={60} bicara={karakter.kata.length} /> : <Bara mood={karakter.mood ?? 'senang'} ukuran={60} bicara={karakter.kata.length} />}</div>
           <motion.div key={karakter.kata} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
               className={cx('mb-2 flex-1 rounded-2xl rounded-bl-sm px-4 py-2.5 text-[14px] leading-relaxed ring-1 [&_b]:!text-white', karakter.vonis === 'tolak' ? 'bg-rose-500/15 ring-rose-400/40' : karakter.vonis === 'ok' ? 'bg-emerald-500/15 ring-emerald-400/40' : 'bg-white/[0.07] ring-white/15')}>
               <TeksKaya teks={karakter.kata} />

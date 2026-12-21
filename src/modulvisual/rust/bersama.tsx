@@ -58,7 +58,7 @@ function BarisKetik({ teks, ketik: ketikAwal, kursor }: { teks: string; ketik: b
 }
 
 /** Terminal kecil: output program diketik satu per satu, lengkap dengan kursor dan lampu status. */
-export function TerminalMini({ baris, className, judul = 'stdout' }: { baris: string[]; className?: string; judul?: string }) {
+export function TerminalMini({ baris, className, judul = 'stdout', perintah = '$ cargo run', tinggiMaks }: { baris: string[]; className?: string; judul?: string; perintah?: string; tinggiMaks?: number }) {
   const sebelum = useRef(baris.length);
   const [sibuk, setSibuk] = useState(false);
   const baru = baris.length > sebelum.current ? sebelum.current : baris.length;
@@ -78,8 +78,8 @@ export function TerminalMini({ baris, className, judul = 'stdout' }: { baris: st
         <span className="ml-1 flex items-center gap-1 text-[9.5px] font-bold uppercase tracking-wider text-stone-500"><Terminal className="size-3" />{judul}</span>
         <motion.span className={cx('ml-auto size-1.5 rounded-full', sibuk ? 'bg-emerald-400' : 'bg-stone-600')} animate={sibuk ? { opacity: [1, 0.3, 1] } : { opacity: 1 }} transition={{ duration: 0.5, repeat: sibuk ? Infinity : 0 }} />
       </div>
-      <div className="space-y-0.5 p-2">
-        <div className="text-stone-500">$ cargo run</div>
+      <div className="flex flex-col justify-end space-y-0.5 overflow-hidden p-2" style={tinggiMaks ? { maxHeight: tinggiMaks } : undefined}>
+        <div className="text-stone-500">{perintah}</div>
         {baris.map((b, i) => <BarisKetik key={i} teks={b} ketik={i >= baru} kursor={i === baris.length - 1} />)}
         {baris.length === 0 && <BarisKetik teks="" ketik={false} kursor />}
       </div>
