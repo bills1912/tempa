@@ -5,7 +5,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { PanggungLangkah, type Langkah, type Skenario } from '../Panggung';
 import { Gir } from './bersama';
-import { Benda, DepanKurz, KODE, Kamera, Keterangan, LatarKurz, Layar, Mata, Neon, PALET, Pil, POP, Semburat, warnaPil, type BarisLayar, type Potong } from './kurz';
+import { Benda, Cahaya, DepanKurz, KODE, Kamera, Keterangan, LatarKurz, Layar, Mata, Neon, PALET, Pil, POP, Semburat, warnaPil, type BarisLayar, type Potong } from './kurz';
 
 type Arg = { teks: string; tipe: keyof typeof PALET };
 type Ubin = { c: string; khusus?: string; pecah?: [string, string] };
@@ -94,31 +94,51 @@ function Kapsul({ a, k, masuk }: { a: Arg; k: number; masuk?: boolean }) {
   );
 }
 
+function Balok({ c, warna, gelap, terang, tinta, lebar = 34 }: { c: string; warna: string; gelap: string; terang: string; tinta: string; lebar?: number }) {
+  return (
+    <g>
+      <ellipse cx={lebar / 2} cy={54} rx={lebar * 0.55} ry={4} fill="#02010a" opacity={0.55} />
+      <rect y={6} width={lebar} height={44} rx={9} fill={gelap} />
+      <rect width={lebar} height={44} rx={9} fill={warna} />
+      <path d={`M ${lebar * 0.5} 0 L ${lebar - 9} 0 Q ${lebar} 0 ${lebar} 9 L ${lebar} 35 Q ${lebar} 44 ${lebar - 9} 44 L ${lebar * 0.5} 44 Z`} fill={gelap} opacity={0.35} />
+      <rect x={5} y={4} width={lebar * 0.45} height={5} rx={2.5} fill={terang} opacity={0.6} />
+      <text x={lebar / 2} y={29} textAnchor="middle" fontSize={18} fontWeight={700} fill={tinta} fontFamily={POP}>{c}</text>
+    </g>
+  );
+}
+
 function Pita({ s }: { s: S }) {
   const ubin = s.ubin!;
+  const langkah = 40;
+  const lebar = ubin.length * langkah;
+  const x0 = Math.max(20, 400 - lebar / 2);
   return (
-    <g transform="translate(36 176)">
+    <g transform={`translate(${x0} 118)`}>
+      <Neon d={`M -30 66 L ${lebar + 20} 66`} warna="#22e0d5" lebar={4} />
+      <motion.circle r={5} cy={66} fill="#e9fffa" animate={{ cx: [-30, lebar + 20] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'linear' }} style={{ filter: 'blur(1px)' }} />
       {ubin.map((u, k) => {
-        const x = k * 33;
+        const x = k * langkah;
         const on = s.sorot === k;
         const pecah = u.pecah && !s.lebur;
         return (
           <g key={k} transform={`translate(${x} 0)`}>
-            {pecah ? (
-              <>
-                <g transform="translate(-9 0)"><rect width={26} height={42} rx={8} fill="#78350f" /><text x={13} y={27} textAnchor="middle" fontSize={16} fontWeight={700} fill="#fde68a" fontFamily={KODE}>{u.pecah![0]}</text></g>
-                <g transform="translate(12 0)"><rect width={26} height={42} rx={8} fill="#78350f" /><text x={13} y={27} textAnchor="middle" fontSize={16} fontWeight={700} fill="#fde68a" fontFamily={KODE}>{u.pecah![1]}</text></g>
-              </>
-            ) : (
-              <motion.g initial={u.khusus ? { scale: 0.3 } : false} animate={{ scale: on ? 1.18 : 1, y: on ? -10 : 0 }} transition={{ type: 'spring', stiffness: 260, damping: 13 }} style={{ originX: 0.5, originY: 0.5 }}>
-                {u.khusus && <rect x={-5} y={-5} width={40} height={52} rx={12} fill="#ffc93b" opacity={on ? 0.45 : 0.2} />}
-                <rect width={30} height={42} rx={9} fill={u.khusus ? '#ffc93b' : '#2a2270'} />
-                <rect width={12} height={42} rx={9} fill="#000" opacity={0.15} />
-                <text x={15} y={u.khusus ? 21 : 27} textAnchor="middle" fontSize={u.khusus ? 15 : 16} fontWeight={700} fill={u.khusus ? '#14102a' : '#e5e0ff'} fontFamily={KODE}>{u.c}</text>
-                {u.khusus && <text x={15} y={36} textAnchor="middle" fontSize={7} fontWeight={600} fill="#3b1d00" fontFamily={POP}>{u.khusus}</text>}
-              </motion.g>
-            )}
-            {u.pecah && s.lebur && <Semburat x={15} y={21} warna="#ffc93b" r={34} />}
+            <motion.g animate={{ y: [0, -3, 0] }} transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut', delay: k * 0.12 }}>
+              {pecah ? (
+                <>
+                  <g transform="translate(-10 0)"><Balok c={u.pecah![0]!} warna="#f2a33a" gelap="#a8551b" terang="#ffe1a6" tinta="#3a1600" lebar={26} /></g>
+                  <g transform="translate(20 0)"><Balok c={u.pecah![1]!} warna="#f2a33a" gelap="#a8551b" terang="#ffe1a6" tinta="#3a1600" lebar={26} /></g>
+                </>
+              ) : (
+                <motion.g initial={u.khusus ? { scale: 0.3 } : false} animate={{ scale: on ? 1.15 : 1, y: on ? -14 : 0 }} transition={{ type: 'spring', stiffness: 240, damping: 14 }} style={{ originX: 0.5, originY: 1 }}>
+                  {u.khusus && <Cahaya x={17} y={22} r={on ? 14 : 10} hidup={on} benih={k} />}
+                  {u.khusus
+                    ? <Balok c={u.c} warna="#ffd21f" gelap="#d48a0c" terang="#fff6c8" tinta="#3a1d00" />
+                    : <Balok c={u.c} warna="#4b39c8" gelap="#271a7e" terang="#9d8bff" tinta="#f2eeff" />}
+                </motion.g>
+              )}
+            </motion.g>
+            {u.khusus && !pecah && <Pil x={17} y={94} teks={u.khusus} warna={warnaPil.magenta} arah="tengah" ekor="atas" tunda={0.2} />}
+            {u.pecah && s.lebur && <Semburat x={17} y={22} warna="#ffd21f" r={38} />}
           </g>
         );
       })}
@@ -209,11 +229,11 @@ function skEscape(): Skenario<S> {
   const huruf = (t: string): Ubin[] => [...t].map((c) => ({ c }));
   const ubin: Ubin[] = [...huruf('Halo'), { c: '↵', khusus: 'baris baru', pecah: ['\\', 'n'] }, ...huruf('Dunia'), { c: '⇥', khusus: 'tab', pecah: ['\\', 't'] }, ...huruf('OK')];
   const L: Langkah<S>[] = [
-    { baris: [1], kata: 'String adalah **deretan karakter**. Di kode tertulis `\\n` dan `\\t`: masing-masing terlihat seperti dua huruf.', s: { kam: { x: 250, y: 200, z: 1.25 }, ket: 'string = deretan karakter', ubin, layar: [] } },
-    { baris: [1], kata: 'Garis miring terbalik `\\` memulai **escape sequence**: Python melebur `\\` dan huruf sesudahnya menjadi **satu** karakter khusus.', mood: 'kaget', efek: 'percik', s: { kam: { x: 250, y: 200, z: 1.25 }, ket: '\\ + huruf → satu karakter khusus', ubin, lebur: true, layar: [] } },
-    { baris: [1], kata: '`\\n` = pindah baris (*newline*).', s: { kam: { x: 183, y: 200, z: 1.6 }, ket: '\\n = baris baru', ubin, lebur: true, sorot: 4, layar: [] } },
-    { baris: [1], kata: '`\\t` = tab, loncatan ke kolom berikutnya.', mood: 'mikir', s: { kam: { x: 381, y: 200, z: 1.6 }, ket: '\\t = tab', ubin, lebur: true, sorot: 10, layar: [] } },
-    { baris: [1], kata: 'Saat dicetak, karakter baris baru membuat "Dunia" turun ke baris kedua, dan tab memberi jarak lebar.', mood: 'bangga', efek: 'percik', s: { kam: { x: 560, y: 300, z: 1.3 }, ket: 'dua baris dari satu string', ubin, lebur: true, layar: ['Halo', 'Dunia\tOK'] } },
+    { baris: [1], kata: 'String adalah **deretan karakter**. Di kode tertulis `\\n` dan `\\t`: masing-masing terlihat seperti dua huruf.', s: { kam: { x: 400, y: 180, z: 1.15 }, ket: 'string = deretan karakter', ubin, layar: [] } },
+    { baris: [1], kata: 'Garis miring terbalik `\\` memulai **escape sequence**: Python melebur `\\` dan huruf sesudahnya menjadi **satu** karakter khusus.', mood: 'kaget', efek: 'percik', s: { kam: { x: 400, y: 180, z: 1.15 }, ket: '\\ + huruf → satu karakter khusus', ubin, lebur: true, layar: [] } },
+    { baris: [1], kata: '`\\n` = pindah baris (*newline*).', s: { kam: { x: 317, y: 175, z: 1.5 }, ket: '\\n = baris baru', ubin, lebur: true, sorot: 4, layar: [] } },
+    { baris: [1], kata: '`\\t` = tab, loncatan ke kolom berikutnya.', mood: 'mikir', s: { kam: { x: 557, y: 175, z: 1.5 }, ket: '\\t = tab', ubin, lebur: true, sorot: 10, layar: [] } },
+    { baris: [1], kata: 'Saat dicetak, karakter baris baru membuat "Dunia" turun ke baris kedua, dan tab memberi jarak lebar.', mood: 'bangga', efek: 'percik', s: { kam: { x: 520, y: 250, z: 1.15 }, ket: 'dua baris dari satu string', ubin, lebur: true, layar: ['Halo', 'Dunia\tOK'] } },
     { baris: [2, 3], kata: 'Escape lain: `\\"` untuk kutip di dalam string berkutip sama, dan `\\\\` untuk garis miringnya sendiri.', mood: 'jelas', efek: 'sukses', s: { kam: SEMUA, ket: '\\" dan \\\\', tag: 'escape sequence', ubin, lebur: true, layar: ['Halo', 'Dunia\tOK', 'Dia bilang "hai"', 'C:\\data'] } },
   ];
   return { id: 'escape', nama: 'escape sequence', kode: `print("Halo\\nDunia\\tOK")

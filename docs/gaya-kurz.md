@@ -43,3 +43,7 @@ Perangkat ada di `src/modulvisual/python/kurz.tsx`; panggung memakai `<PanggungL
 - Permukaan planet (`pita`, `bercak`, `benua`) digambar dua kali dan digeser linear sehingga planet tampak berputar pelan. Pita = 22 sapuan + bintik badai, bercak = kawah dengan bayangan sabit dan tepi terang, benua = daratan + awan putih.
 - Titik-titik halus (stipple) di garis terminator, cincin tiga lapis.
 - Bloom: halo blur besar di `Cahaya`, glow blur di `Neon`. Depth of field: siluet latar diburamkan, bentuk gelap buram di sudut depan.
+
+## v5 (2.37.0): latar terkomposisi
+- Latar TIDAK lagi berisi gumpalan acak. Langit gelap bersih + bintang halus, lalu satu elemen besar per tema: `toska` cakrawala planet raksasa dengan atmosfer bercahaya (Cetak), `ungu` raksasa gas bercincin jauh di sudut + pita nebula (Nama, Operator), `malam` jaringan neuron buram (pohon operator). Bokeh sedikit dan buram.
+- Teks/ubin pakai `Balok` (balok dua nada dengan bayangan) di atas rel `Neon`; label penjelas sebagai `Pil` ber-ekor di bawah, bukan di dalam balok.
