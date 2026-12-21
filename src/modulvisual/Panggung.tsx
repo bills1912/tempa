@@ -115,9 +115,11 @@ function AjakanMulai({ mulai, judul }: { mulai: () => void; judul: string }) {
   );
 }
 
-export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, kontrol, rasio = 'aspect-[16/9]', latar, py }: {
+export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, kontrol, rasio = 'aspect-[16/9]', latar, py, kurz }: {
   judul: string; sub?: string; skenario: Skenario<S>[]; awal?: string; kunci?: string;
   Gambar: (p: PropsGambar<S>) => ReactNode; kontrol?: ReactNode; rasio?: string; latar?: ReactNode;
+  /** Gaya kurz: Gambar menggambar latar & kameranya sendiri (lihat python/kurz.tsx). */
+  kurz?: boolean;
   /** Mode Python: latar kosmos, pewarnaan Python, pemandu Sisik, Pak Cek sebagai interpreter. */
   py?: boolean;
 }) {
@@ -186,9 +188,9 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
 
       {/* panggung */}
       <div className="relative px-3 sm:px-5">
-        <motion.div className={cx('relative w-full overflow-hidden rounded-3xl ring-1 ring-white/10', py ? 'bg-gradient-to-b from-[#121634] to-[#070a18]' : 'bg-gradient-to-b from-[#161a33] to-[#0b0e1c]', rasio)}
+        <motion.div className={cx('relative w-full overflow-hidden rounded-3xl ring-1 ring-white/10', kurz ? 'bg-[#0c0830]' : py ? 'bg-gradient-to-b from-[#121634] to-[#070a18]' : 'bg-gradient-to-b from-[#161a33] to-[#0b0e1c]', rasio)}
           animate={efek?.jenis === 'tolak' ? { x: [0, -8, 8, -5, 5, 0] } : { x: 0 }} transition={{ duration: 0.45 }} key={efek?.jenis === 'tolak' ? efek.n : 'diam'}>
-          {py ? <LatarKosmos /> : <>
+          {kurz ? null : py ? <LatarKosmos /> : <>
             <svg className="absolute inset-0 size-full opacity-[0.07]" aria-hidden><defs><pattern id="grid-pg" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#fff" /></pattern></defs><rect width="100%" height="100%" fill="url(#grid-pg)" /></svg>
             <DebuBara />
           </>}

@@ -1,0 +1,27 @@
+# Gaya visual "kurz" (pilot: modul Python "Langkah pertama")
+
+Diadaptasi dari skill `kurzgesagt` di [artemnovitckii/claude-animation-skills](https://github.com/artemnovitckii/claude-animation-skills)
+(MIT License, Copyright (c) 2026 Artem Novitckii). Gaya ini terinspirasi video sains bergaya vektor datar;
+tidak berafiliasi dengan Kurzgesagt dan **tidak boleh** memakai karakter (burung) atau artwork mereka.
+
+Perangkat ada di `src/modulvisual/python/kurz.tsx`; panggung memakai `<PanggungLangkah py kurz …>`.
+
+## Aturan
+- **Latar** (`LatarKurz`): gradien vertikal `#140c3f → #0c0830 → #26103f`, kabut ungu lembut, bintang kecil ungu/putih
+  yang berkelip (CSS, ringan), beberapa kilau empat sudut, satu planet jauh yang melayang pelan.
+- **Benda** (`Benda`): warna dasar datar, bercak/pita lebih gelap, **sisi malam di kiri** (cahaya selalu dari kanan,
+  satu arah untuk semua benda), kilau kecil kanan atas, halo blur. Type Python punya palet tetap (`PALET`):
+  str hijau berbenua, int emas bercincin, float oranye bergaris.
+- **Label** (`Pil`): pil membulat warna cerah, teks putih Poppins 600 (kode memakai mono). Satu **tag pahlawan**
+  (pil merah besar dengan ✓) hanya saat payoff.
+- **Gerak**: benda masuk satu per satu dengan sedikit overshoot (pegas), payoff mendarat dengan **denyut kecil**
+  (`Kamera denyut`), kamera **melayang pelan** dan **zoom ke bagian yang sedang dibahas** (`kam: {x, y, z}` per langkah).
+  Gerak sekunder: benda bergoyang/mengambang, partikel `Semburat` saat menyatu/mendarat.
+- **Teks**: satu keterangan putih pendek rendah di bingkai (`ket`), kalimat biasa, satu ide per langkah.
+  Penjelasan panjang tetap di narasi Sisik di bawah panggung.
+- **Output** tampil di `Layar` (monitor melayang): baris bisa dipecah menjadi keping argumen/sep/end.
+- Fakta harus benar: angka di panggung dan output dihitung sungguhan.
+
+## Teknis
+- Kamera menulis atribut `transform` SVG lewat ref (bukan CSS transform), agar zoom tepat di semua browser.
+- Jangan animasikan `x`/`y` motion pada elemen yang juga punya atribut `x`/`y`; bungkus dengan `<g transform>`.
