@@ -52,3 +52,9 @@ Perangkat ada di `src/modulvisual/python/kurz.tsx`; panggung memakai `<PanggungL
 - `Pil` mengukur lebar teks sungguhan (`getComputedTextLength`) dan mengukur ulang saat teks berubah (mis. diterjemahkan ke EN oleh lapisan DOM), jadi teks tidak pernah meluber.
 - `LatarKurz` prop `raksasa` ({x,y,r} atau false) untuk menaruh raksasa gas agar tidak menimpa konten. Variasi latar: galaksi spiral jauh, bintang jatuh berkala, sabuk asteroid (toska), wahana kecil melintas, jalur debu gelap di nebula.
 - Makhluk bulan: badan polos, mata di tengah, pipi merona, mulut, antena; kristal bersegi dengan glow, dibagi membentuk kipas di atas kepala; sisa jatuh ke mangkuk.
+
+## v7 (2.39.0): empat ciri utama
+1. Bentuk berlapis: `Benda` dibangun dari lingkaran datar bertumpuk (gelap, dasar, terang, sorotan) dengan tepi tegas; gradien hanya tipis di atasnya.
+2. Kepadatan detail: stasiun print punya sabuk berpaku, pipi, panel surya bersel, orbit dengan dua drone kecil, uap, antena. Objek pendukung digambar berlapis (kapsul punya sisi gelap, sorotan, bayangan).
+3. Skala & kedalaman: rangka antena raksasa buram di latar paling depan (`Kamera faktor 1.35`), sebagian keluar bingkai.
+4. Gerak sekunder: panel surya miring perlahan dan mengepak saat aktif, piringan berayun, gelombang cincin dari portal, uap mengepul, drone mengorbit, lampu berkedip.

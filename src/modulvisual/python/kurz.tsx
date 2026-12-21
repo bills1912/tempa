@@ -357,7 +357,11 @@ export function Benda({ x, y, r, palet, jenis = 'bercak', cincin, halo = true, c
       {cincin && <path d={cincinD(false)} fill="none" stroke={palet[1]} strokeWidth={r * 0.2} opacity={0.8} transform="rotate(-16)" />}
       {cincin && <path d={cincinD(false)} fill="none" stroke={palet[2]} strokeWidth={r * 0.06} opacity={0.9} transform="rotate(-16) translate(0 -3)" />}
       <g clipPath={`url(#k${id})`}>
-        <circle r={r} fill={`url(#d${id})`} />
+        <circle r={r} fill={palet[1]} />
+        <circle cx={r * 0.26} cy={-r * 0.2} r={r * 1.0} fill={palet[0]} />
+        <circle cx={r * 0.46} cy={-r * 0.42} r={r * 0.62} fill={palet[2]} opacity={0.35} />
+        <circle cx={r * 0.6} cy={-r * 0.56} r={r * 0.3} fill={palet[2]} opacity={0.45} />
+        <circle r={r} fill={`url(#d${id})`} opacity={0.3} />
         {(jenis === 'pita' || jenis === 'bercak' || jenis === 'benua') && (
           <motion.g animate={{ x: [0, -2.2 * r] }} transition={{ duration: 34 + r * 0.6, repeat: Infinity, ease: 'linear' }}>
             {[0, 2.2 * r].map((dx) => <g key={dx} transform={`translate(${dx} 0)`}>{permukaan}</g>)}

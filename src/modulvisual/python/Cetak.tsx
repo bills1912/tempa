@@ -21,41 +21,112 @@ type S = {
 const PORTAL = { x: 300, y: 128 };
 const LAYAR = { x: 545, y: 112 };
 
+const ORBIT = 'M -150 -10 A 150 40 0 1 1 150 -10 A 150 40 0 1 1 -150 -10';
+
+function Panel({ sisi, aktif }: { sisi: number; aktif: boolean }) {
+  return (
+    <g transform={`translate(${sisi * 118} 8)`}>
+      <rect x={sisi < 0 ? 40 : -64} y={-4} width={24} height={8} rx={2} fill="#4a3aa8" />
+      <rect x={sisi < 0 ? 40 : -64} y={-4} width={24} height={4} rx={2} fill="#6a5ad0" />
+      <motion.g animate={{ rotate: aktif ? [sisi * 6, sisi * -10, sisi * 6] : [sisi * 6, sisi * 2, sisi * 6] }} transition={{ duration: aktif ? 0.9 : 6, repeat: Infinity, ease: 'easeInOut' }}>
+        <rect x={-42} y={-21} width={84} height={42} rx={6} fill="#1b2a8a" />
+        {[0, 1, 2, 3].map((c) => [0, 1].map((rw) => (
+          <g key={`${c}-${rw}`}>
+            <rect x={-38 + c * 19.5} y={-17 + rw * 18} width={17} height={16} rx={2} fill="#2f4fe0" />
+            <path d={`M ${-38 + c * 19.5} ${-17 + rw * 18} h 17 l -17 9 Z`} fill="#5c7dff" opacity={0.55} />
+          </g>
+        )))}
+        <rect x={-42} y={-21} width={84} height={4} rx={2} fill="#7d9bff" opacity={0.5} />
+        <motion.circle cx={sisi * 40} cy={-21} r={2.6} fill="#ffd21f" animate={{ opacity: [1, 0.15, 1] }} transition={{ duration: 1.4, repeat: Infinity, delay: sisi > 0 ? 0.7 : 0 }} />
+      </motion.g>
+    </g>
+  );
+}
+
+function Drone({ tunda, warna }: { tunda: number; warna: string }) {
+  return (
+    <motion.g initial={{ offsetDistance: '0%' }} animate={{ offsetDistance: ['0%', '100%'] }} transition={{ duration: 11, repeat: Infinity, ease: 'linear', delay: -tunda }} style={{ offsetPath: `path('${ORBIT}')`, offsetRotate: '0deg' }}>
+      <g transform="scale(0.85)">
+        <rect x={-13} y={-2} width={26} height={4} rx={2} fill="#4a3aa8" />
+        <circle r={8} fill={warna} />
+        <path d="M -8 0 A 8 8 0 0 0 8 0 Z" fill="#1d0f5c" opacity={0.3} />
+        <circle cx={1.5} cy={-1} r={3.2} fill="#fff" /><circle cx={2.3} cy={-0.8} r={1.6} fill="#1d0f5c" />
+        <motion.circle cy={-10} r={1.8} fill="#ff5f8e" animate={{ opacity: [1, 0.1, 1] }} transition={{ duration: 0.9, repeat: Infinity }} />
+      </g>
+    </motion.g>
+  );
+}
+
+function Uap({ aktif }: { aktif: boolean }) {
+  return (
+    <g transform="translate(0 70)">
+      {Array.from({ length: 5 }, (_, k) => (
+        <motion.circle key={k} cx={(k - 2) * 7} r={6 + (k % 2) * 3} fill="#c9b8ff" initial={{ cy: 0, opacity: 0 }}
+          animate={{ cy: [0, 26 + k * 3], opacity: [0, 0.35, 0], scale: [0.5, 1.4] }} transition={{ duration: aktif ? 0.9 : 3.4, repeat: Infinity, delay: k * 0.6, ease: 'easeOut' }} />
+      ))}
+    </g>
+  );
+}
+
 function Stasiun({ aktif }: { aktif: boolean }) {
   return (
     <g transform="translate(300 222)">
-      {[-1, 1].map((s) => (
-        <g key={s} transform={`translate(${s * 104} 6) rotate(${s * 8})`}>
-          <rect x={-34} y={-16} width={68} height={32} rx={5} fill="#2b4fd8" />
-          <path d="M-34 0 H34 M-17 -16 V16 M0 -16 V16 M17 -16 V16" stroke="#7da2ff" strokeWidth={1.5} opacity={0.6} />
-          <rect x={s < 0 ? 34 : -46} y={-3} width={12} height={6} fill="#6d5fd6" />
-        </g>
-      ))}
-      <motion.g animate={aktif ? { scaleY: [1, 0.94, 1.04, 1], scaleX: [1, 1.05, 0.97, 1] } : { y: [0, -3, 0] }} transition={aktif ? { duration: 0.45, repeat: 2 } : { duration: 3, repeat: Infinity, ease: 'easeInOut' }}>
-        <Benda x={0} y={0} r={58} palet={PALET.bool} jenis="polos" malam={0.55}>
-          <Mata x={-20} y={-12} r={13} lirik={aktif ? 1 : -0.6} benih={2} />
-          <Mata x={18} y={-12} r={13} lirik={aktif ? 1 : -0.6} benih={3} />
-          <g transform="translate(0 26)">
-            <rect x={-22} y={-11} width={44} height={22} rx={11} fill="#1a1046" />
-            <Gir x={-8} y={0} r={6} gigi={7} warna="#c4b5fd" laju={aktif ? 0.6 : 8} />
-            <Gir x={8} y={0} r={6} gigi={7} warna="#e5d6ff" laju={aktif ? 0.5 : 6} balik />
+      <path d={ORBIT} fill="none" stroke="#7d6bff" strokeWidth={1.5} strokeDasharray="3 7" opacity={0.45} />
+      <Uap aktif={aktif} />
+      <Drone tunda={0} warna="#22e0d5" />
+      <Drone tunda={5.5} warna="#ffcc33" />
+      <Panel sisi={-1} aktif={aktif} />
+      <Panel sisi={1} aktif={aktif} />
+      <motion.g animate={aktif ? { scaleY: [1, 0.93, 1.05, 1], scaleX: [1, 1.06, 0.97, 1] } : { y: [0, -3, 0] }} transition={aktif ? { duration: 0.45, repeat: 2 } : { duration: 3, repeat: Infinity, ease: 'easeInOut' }}>
+        <path d="M 30 -52 Q 58 -60 66 -34" stroke="#2a1c78" strokeWidth={4} fill="none" strokeLinecap="round" />
+        <Benda x={0} y={0} r={62} palet={PALET.bool} jenis="polos" malam={0.6}>
+          <defs><clipPath id="stasiun-sabuk"><circle r={62} /></clipPath></defs>
+          <g clipPath="url(#stasiun-sabuk)">
+            <path d="M -70 30 Q 0 48 70 30 L 70 46 Q 0 64 -70 46 Z" fill="#4b2aa8" />
+            <path d="M -70 30 Q 0 48 70 30 L 70 34 Q 0 52 -70 34 Z" fill="#9b7bff" opacity={0.6} />
+            {[-44, -22, 0, 22, 44].map((x) => <circle key={x} cx={x} cy={41 + (1 - (x / 62) ** 2) * 8} r={2.2} fill="#d9ccff" />)}
+          </g>
+          <ellipse cx={-28} cy={6} rx={7} ry={4} fill="#ff7aa8" opacity={0.5} />
+          <ellipse cx={30} cy={6} rx={7} ry={4} fill="#ff7aa8" opacity={0.5} />
+          <Mata x={-20} y={-14} r={14} lirik={aktif ? 1 : -0.6} benih={2} />
+          <Mata x={19} y={-14} r={14} lirik={aktif ? 1 : -0.6} benih={3} />
+          <g transform="translate(0 15)">
+            <rect x={-18} y={-8} width={36} height={16} rx={8} fill="#1a1046" />
+            <Gir x={-7} y={0} r={5} gigi={7} warna="#c4b5fd" laju={aktif ? 0.6 : 8} />
+            <Gir x={7} y={0} r={5} gigi={7} warna="#e5d6ff" laju={aktif ? 0.5 : 6} balik />
           </g>
         </Benda>
-        <g transform="translate(62 -22) rotate(-28)">
-          <path d="M0 -26 Q 26 0 0 26 Z" fill="#e5d6ff" />
-          <path d="M0 -26 Q 16 0 0 26" fill="#b48cff" />
-          <line x1={2} y1={0} x2={22} y2={0} stroke="#e5d6ff" strokeWidth={3} />
-          <motion.circle cx={24} r={4} animate={{ fill: aktif ? ['#3cf2a0', '#ffffff', '#3cf2a0'] : '#7c55e0' }} transition={{ duration: 0.3, repeat: aktif ? Infinity : 0 }} />
-        </g>
-        <line x1={-20} y1={-56} x2={-28} y2={-80} stroke="#e5d6ff" strokeWidth={2.5} />
-        <motion.circle cx={-28} cy={-82} r={4.5} fill="#ff3d6e" animate={{ opacity: [1, 0.2, 1] }} transition={{ duration: 1.1, repeat: Infinity }} />
+        <g transform="translate(64 -34)"><motion.g animate={{ rotate: aktif ? [-28, -40, -28] : [-28, -22, -28] }} transition={{ duration: aktif ? 0.6 : 5, repeat: Infinity, ease: 'easeInOut' }} style={{ originX: 0, originY: 0.5 }}>
+          <path d="M0 -28 Q 30 0 0 28 Z" fill="#c9b4ff" />
+          <path d="M0 -28 Q 18 0 0 28 Z" fill="#8f6bf0" />
+          <path d="M0 -28 Q 8 -10 4 0" stroke="#fff" strokeWidth={2} fill="none" opacity={0.6} />
+          <line x1={2} y1={0} x2={24} y2={0} stroke="#e5d6ff" strokeWidth={3} />
+          <motion.circle cx={26} r={4.5} animate={{ fill: aktif ? ['#3cf2a0', '#ffffff', '#3cf2a0'] : '#7c55e0' }} transition={{ duration: 0.3, repeat: aktif ? Infinity : 0 }} />
+        </motion.g></g>
+        <line x1={-22} y1={-58} x2={-32} y2={-86} stroke="#e5d6ff" strokeWidth={2.5} />
+        <motion.circle cx={-32} cy={-88} r={4.5} fill="#ff3d6e" animate={{ opacity: [1, 0.2, 1] }} transition={{ duration: 1.1, repeat: Infinity }} />
       </motion.g>
       <g transform={`translate(0 ${PORTAL.y - 222})`}>
-        <ellipse rx={34} ry={10} fill="#140c3f" />
-        <motion.ellipse rx={34} ry={10} fill="none" stroke="#3cf2a0" strokeWidth={3} strokeDasharray="8 6" animate={{ strokeDashoffset: [0, -28] }} transition={{ duration: aktif ? 0.4 : 2.4, repeat: Infinity, ease: 'linear' }} />
-        <motion.ellipse rx={40} ry={13} fill="none" stroke="#3cf2a0" strokeWidth={2} animate={{ opacity: aktif ? [0.8, 0.2, 0.8] : 0.15 }} transition={{ duration: 0.5, repeat: Infinity }} />
+        <ellipse rx={36} ry={11} fill="#140c3f" />
+        <motion.ellipse rx={36} ry={11} fill="none" stroke="#3cf2a0" strokeWidth={3} strokeDasharray="8 6" animate={{ strokeDashoffset: [0, -28] }} transition={{ duration: aktif ? 0.4 : 2.4, repeat: Infinity, ease: 'linear' }} />
+        {aktif && [0, 1, 2].map((k) => (
+          <motion.ellipse key={k} rx={36} ry={11} fill="none" stroke="#3cf2a0" strokeWidth={2} initial={{ scale: 1, opacity: 0.8 }} animate={{ scale: [1, 2.2], opacity: [0.8, 0] }} transition={{ duration: 1, repeat: Infinity, delay: k * 0.33, ease: 'easeOut' }} />
+        ))}
       </g>
-      <Pil x={0} y={90} teks="print()" warna={warnaPil.magenta} arah="tengah" mono ekor="atas" />
+      <Pil x={0} y={100} teks="print()" warna={warnaPil.magenta} arah="tengah" mono ekor="atas" />
+    </g>
+  );
+}
+
+/** Rangka antena raksasa di latar paling depan: buram, sebagian keluar bingkai (kedalaman). */
+function RangkaDepan() {
+  return (
+    <g style={{ filter: 'blur(3.5px)' }} opacity={0.95}>
+      <path d="M -40 470 L 150 300 L 172 318 L -10 490 Z" fill="#160b44" />
+      <path d="M -40 470 L 150 300 L 156 306 L -32 478 Z" fill="#3a2694" />
+      {[0, 1, 2, 3].map((k) => <path key={k} d={`M ${-6 + k * 42} ${452 - k * 38} L ${28 + k * 42} ${470 - k * 38}`} stroke="#2a1c78" strokeWidth={6} />)}
+      <circle cx={161} cy={309} r={16} fill="#2a1c78" />
+      <motion.circle cx={161} cy={309} r={6} fill="#ff3d6e" animate={{ opacity: [1, 0.2, 1] }} transition={{ duration: 1.6, repeat: Infinity }} />
     </g>
   );
 }
@@ -77,16 +148,19 @@ function Berkas({ aktif }: { aktif: boolean }) {
 function Kapsul({ a, k, masuk }: { a: Arg; k: number; masuk?: boolean }) {
   const p = PALET[a.tipe];
   const lebar = Math.max(58, a.teks.length * 10 + 28);
-  const x0 = 70, y0 = 96 + k * 64;
+  const x0 = 70, y0 = 90 + k * 74;
   return (
     <motion.g initial={{ x: -140, y: y0, opacity: 0 }}
       animate={masuk ? { x: [x0, (x0 + PORTAL.x) / 2 - lebar / 2, PORTAL.x - lebar / 2], y: [y0, 40, PORTAL.y - 12], scale: [1, 0.9, 0.15], opacity: [1, 1, 0] } : { x: x0, y: y0, scale: 1, opacity: 1 }}
       transition={masuk ? { duration: 1.05, delay: k * 0.22, ease: [0.5, 0, 0.3, 1] } : { type: 'spring', stiffness: 140, damping: 13, delay: k * 0.12 }}>
       <motion.g animate={{ y: [0, -4, 0], rotate: [-2, 2, -2] }} transition={{ duration: 2.6 + k * 0.4, repeat: Infinity, ease: 'easeInOut' }}>
-        <rect x={-4} y={-4} width={lebar + 8} height={44} rx={22} fill={p[0]} opacity={0.25} />
+        <rect x={-6} y={-6} width={lebar + 12} height={48} rx={24} fill={p[0]} opacity={0.22} style={{ filter: 'blur(4px)' }} />
+        <ellipse cx={lebar / 2} cy={46} rx={lebar * 0.4} ry={4} fill="#02010a" opacity={0.4} />
+        <rect y={4} width={lebar} height={36} rx={18} fill={p[1]} />
         <rect width={lebar} height={36} rx={18} fill={p[0]} />
-        <rect width={lebar * 0.45} height={36} rx={18} fill="#1c1653" opacity={0.22} />
-        <rect x={lebar * 0.55} y={6} width={lebar * 0.32} height={6} rx={3} fill="#fff" opacity={0.45} />
+        <path d={`M 18 36 A 18 18 0 0 1 0 18 L 0 18 Q ${lebar / 2} 30 ${lebar} 18 A 18 18 0 0 1 ${lebar - 18} 36 Z`} fill={p[1]} opacity={0.55} />
+        <rect x={10} y={5} width={lebar * 0.5} height={6} rx={3} fill={p[2]} opacity={0.8} />
+        <circle cx={lebar - 14} cy={9} r={2.5} fill="#fff" opacity={0.8} />
         <text x={lebar / 2} y={24} textAnchor="middle" fontSize={14} fontWeight={700} fill="#14102a" fontFamily={KODE}>{a.teks}</text>
         <Pil x={lebar / 2} y={56} teks={a.tipe} warna={p[1]} arah="tengah" ekor="atas" />
       </motion.g>
@@ -198,6 +272,7 @@ function Gambar({ s, i }: { s: S; i: number }) {
         <Layar x={LAYAR.x} y={s.kode ? 300 : s.ubin ? 262 : LAYAR.y} w={220} h={s.kode ? 112 : 150} baris={s.layar} />
         {s.tag && <Pil key={s.tag} x={400} y={46} teks={s.tag} warna={warnaPil.merah} arah="tengah" besar ikon="✓" />}
       </Kamera>
+      {s.args && <Kamera fx={s.kam.x} fy={s.kam.y} z={s.kam.z} faktor={1.35}><RangkaDepan /></Kamera>}
       <DepanKurz kam={s.kam} benih={9} />
       <Keterangan teks={s.ket} />
     </svg>
