@@ -5,7 +5,7 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { PanggungLangkah, type Langkah, type Skenario } from '../Panggung';
 import { Gir } from './bersama';
-import { Benda, KODE, Kamera, Keterangan, LatarKurz, Layar, PALET, Pil, POP, Semburat, warnaPil, type BarisLayar, type Potong } from './kurz';
+import { Benda, DepanKurz, KODE, Kamera, Keterangan, LatarKurz, Layar, Mata, Neon, PALET, Pil, POP, Semburat, warnaPil, type BarisLayar, type Potong } from './kurz';
 
 type Arg = { teks: string; tipe: keyof typeof PALET };
 type Ubin = { c: string; khusus?: string; pecah?: [string, string] };
@@ -32,11 +32,14 @@ function Stasiun({ aktif }: { aktif: boolean }) {
         </g>
       ))}
       <motion.g animate={aktif ? { scaleY: [1, 0.94, 1.04, 1], scaleX: [1, 1.05, 0.97, 1] } : { y: [0, -3, 0] }} transition={aktif ? { duration: 0.45, repeat: 2 } : { duration: 3, repeat: Infinity, ease: 'easeInOut' }}>
-        <Benda x={0} y={0} r={58} palet={PALET.bool} jenis="polos">
-          <circle r={27} fill="#1a1046" />
-          <circle r={27} fill="none" stroke="#e5d6ff" strokeWidth={3} opacity={0.6} />
-          <Gir x={-8} y={-4} r={10} warna="#c4b5fd" laju={aktif ? 0.7 : 8} />
-          <Gir x={11} y={8} r={7} gigi={7} warna="#e5d6ff" laju={aktif ? 0.5 : 6} balik />
+        <Benda x={0} y={0} r={58} palet={PALET.bool} jenis="polos" malam={0.55}>
+          <Mata x={-20} y={-12} r={13} lirik={aktif ? 1 : -0.6} benih={2} />
+          <Mata x={18} y={-12} r={13} lirik={aktif ? 1 : -0.6} benih={3} />
+          <g transform="translate(0 26)">
+            <rect x={-22} y={-11} width={44} height={22} rx={11} fill="#1a1046" />
+            <Gir x={-8} y={0} r={6} gigi={7} warna="#c4b5fd" laju={aktif ? 0.6 : 8} />
+            <Gir x={8} y={0} r={6} gigi={7} warna="#e5d6ff" laju={aktif ? 0.5 : 6} balik />
+          </g>
         </Benda>
         <g transform="translate(62 -22) rotate(-28)">
           <path d="M0 -26 Q 26 0 0 26 Z" fill="#e5d6ff" />
@@ -52,7 +55,7 @@ function Stasiun({ aktif }: { aktif: boolean }) {
         <motion.ellipse rx={34} ry={10} fill="none" stroke="#3cf2a0" strokeWidth={3} strokeDasharray="8 6" animate={{ strokeDashoffset: [0, -28] }} transition={{ duration: aktif ? 0.4 : 2.4, repeat: Infinity, ease: 'linear' }} />
         <motion.ellipse rx={40} ry={13} fill="none" stroke="#3cf2a0" strokeWidth={2} animate={{ opacity: aktif ? [0.8, 0.2, 0.8] : 0.15 }} transition={{ duration: 0.5, repeat: Infinity }} />
       </g>
-      <Pil x={0} y={86} teks="print()" warna={warnaPil.ungu} arah="tengah" mono />
+      <Pil x={0} y={90} teks="print()" warna={warnaPil.magenta} arah="tengah" mono ekor="atas" />
     </g>
   );
 }
@@ -62,7 +65,7 @@ function Berkas({ aktif }: { aktif: boolean }) {
   const d = `M 384 186 C 450 150, 500 160, ${LAYAR.x + 20} ${LAYAR.y + 70}`;
   return (
     <g>
-      <motion.path d={d} stroke="#3cf2a0" strokeWidth={10} strokeLinecap="round" fill="none" opacity={0.18} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.5, delay: 0.7 }} />
+      <Neon d={d} warna="#2ee6a6" lebar={4} tunda={0.6} putus />
       {Array.from({ length: 7 }, (_, k) => (
         <motion.circle key={k} r={3.5} fill="#b8ffe0" initial={{ offsetDistance: '0%', opacity: 0 }} animate={{ offsetDistance: ['0%', '100%'], opacity: [0, 1, 1, 0] }}
           transition={{ duration: 0.8, delay: 0.75 + k * 0.1, repeat: 1, repeatDelay: 0.2 }} style={{ offsetPath: `path('${d}')` }} />
@@ -85,7 +88,7 @@ function Kapsul({ a, k, masuk }: { a: Arg; k: number; masuk?: boolean }) {
         <rect width={lebar * 0.45} height={36} rx={18} fill="#1c1653" opacity={0.22} />
         <rect x={lebar * 0.55} y={6} width={lebar * 0.32} height={6} rx={3} fill="#fff" opacity={0.45} />
         <text x={lebar / 2} y={24} textAnchor="middle" fontSize={14} fontWeight={700} fill="#14102a" fontFamily={KODE}>{a.teks}</text>
-        <text x={lebar / 2} y={52} textAnchor="middle" fontSize={10} fontWeight={600} fill={p[0]} fontFamily={POP}>{a.tipe}</text>
+        <Pil x={lebar / 2} y={56} teks={a.tipe} warna={p[1]} arah="tengah" ekor="atas" />
       </motion.g>
     </motion.g>
   );
@@ -146,7 +149,7 @@ function Lempeng({ s, i }: { s: S; i: number }) {
         <motion.g initial={false} animate={{ y: s.pindai * 52 + 20 }} transition={{ type: 'spring', stiffness: 80, damping: 14 }}>
           <motion.g animate={{ y: [0, -4, 0] }} transition={{ duration: 1.2, repeat: Infinity }}>
             <path d="M -14 0 L -60 -24 L -60 24 Z" fill="#3cf2a0" opacity={0.2} />
-            <Benda x={-22} y={0} r={11} palet={PALET.toska} jenis="polos"><circle cx={4} r={3.5} fill="#140c3f" /></Benda>
+            <Benda x={-22} y={0} r={13} palet={PALET.toska} jenis="polos" malam={0.4}><Mata x={3} y={0} r={6} lirik={1} benih={5} /></Benda>
           </motion.g>
           <motion.line key={i} x1={0} x2={440} y1={0} y2={0} stroke="#3cf2a0" strokeWidth={2} initial={{ pathLength: 0, opacity: 0.9 }} animate={{ pathLength: 1, opacity: 0 }} transition={{ duration: 0.8 }} />
         </motion.g>
@@ -158,7 +161,7 @@ function Lempeng({ s, i }: { s: S; i: number }) {
 function Gambar({ s, i }: { s: S; i: number }) {
   return (
     <svg viewBox="0 0 800 450" className="size-full">
-      <LatarKurz benih={7} />
+      <LatarKurz benih={7} tema="toska" kam={s.kam} />
       <Kamera fx={s.kam.x} fy={s.kam.y} z={s.kam.z} denyut={s.tag}>
         {s.args && (
           <>
@@ -175,6 +178,7 @@ function Gambar({ s, i }: { s: S; i: number }) {
         <Layar x={LAYAR.x} y={s.kode ? 300 : s.ubin ? 262 : LAYAR.y} w={220} h={s.kode ? 112 : 150} baris={s.layar} />
         {s.tag && <Pil key={s.tag} x={400} y={46} teks={s.tag} warna={warnaPil.merah} arah="tengah" besar ikon="✓" />}
       </Kamera>
+      <DepanKurz kam={s.kam} benih={9} />
       <Keterangan teks={s.ket} />
     </svg>
   );

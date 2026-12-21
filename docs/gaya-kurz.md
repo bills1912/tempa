@@ -25,3 +25,10 @@ Perangkat ada di `src/modulvisual/python/kurz.tsx`; panggung memakai `<PanggungL
 ## Teknis
 - Kamera menulis atribut `transform` SVG lewat ref (bukan CSS transform), agar zoom tepat di semua browser.
 - Jangan animasikan `x`/`y` motion pada elemen yang juga punya atribut `x`/`y`; bungkus dengan `<g transform>`.
+
+## v2 (2.34.0)
+- `LatarKurz` punya `tema` (ungu, toska, malam) dan `kam` (parallax: bokeh jauh 0.18, partikel 0.45). Gambar wajib meneruskan `kam={s.kam}`.
+- `DepanKurz`: bokeh buram di depan (parallax 1.5). `Awan`: awan bergerigi dengan tepi magenta.
+- `Benda`: gradien radial, terminator lembut + grain di sisi malam, rim light, kilau. `Mata`: mata besar berkedip (karakter orisinal).
+- `Cahaya`: starburst untuk simpul. `Neon`: garis tebal bercahaya. `Pil` boleh ber-ekor (`ekor="atas" | "bawah"`).
+- Gerak besar pakai `HALUS_K`.

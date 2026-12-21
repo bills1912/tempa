@@ -3,7 +3,7 @@
  * yang menyatu menjadi hasil, warnanya menunjukkan type (int emas, float oranye). */
 import { AnimatePresence, motion } from 'motion/react';
 import { PanggungLangkah, type Langkah, type Skenario } from '../Panggung';
-import { Benda, KODE, Kamera, Keterangan, LatarKurz, Layar, PALET, Pil, POP, Semburat, warnaPil, type BarisLayar, type Palet } from './kurz';
+import { Benda, Cahaya, DepanKurz, KODE, Kamera, Keterangan, LatarKurz, Layar, Mata, Neon, PALET, Pil, POP, Semburat, warnaPil, type BarisLayar, type Palet } from './kurz';
 
 type Simpul = { id: string; label: string; x: number; y: number; induk?: string; op?: boolean; baru?: boolean };
 type Reaksi = { a: string; ta: 'int' | 'float'; op: string; b?: string; tb?: 'int' | 'float'; hasil: string; th: 'int' | 'float'; besar?: boolean; mikro?: string };
@@ -33,13 +33,12 @@ function Makhluk({ k, holo }: { k: number; holo?: string }) {
   return (
     <g transform={`translate(${XT(k)} 338)`}>
       <motion.g animate={{ y: [0, -4, 0], rotate: [-2, 2, -2] }} transition={{ duration: 2 + k * 0.25, repeat: Infinity, ease: 'easeInOut' }}>
-        <Benda x={0} y={0} r={27} palet={WAJAH[k]!} jenis="bercak" malam={0.32}>
-          <circle cx={-6} cy={-4} r={4} fill="#140c3f" /><circle cx={9} cy={-4} r={4} fill="#140c3f" />
-          <circle cx={-5} cy={-5.5} r={1.4} fill="#fff" /><circle cx={10} cy={-5.5} r={1.4} fill="#fff" />
-          <path d="M-3 6 Q2 11 8 6" stroke="#140c3f" strokeWidth={2.4} fill="none" strokeLinecap="round" />
+        <Benda x={0} y={0} r={29} palet={WAJAH[k]!} jenis="gelembung" malam={0.45}>
+          <Mata x={-9} y={6} r={9} lirik={0.2} benih={k} />
+          <Mata x={11} y={6} r={9} lirik={0.2} benih={k + 2} />
         </Benda>
       </motion.g>
-      {holo && <Pil key={holo} x={0} y={-118} teks={holo} warna="#2f8cff" arah="tengah" mono tunda={0.1 + k * 0.08} />}
+      {holo && <Pil key={holo} x={0} y={-122} teks={holo} warna={warnaPil.magenta} arah="tengah" mono tunda={0.1 + k * 0.08} ekor="bawah" />}
     </g>
   );
 }
@@ -66,7 +65,7 @@ function Bagi({ tahap, holo }: { tahap: 'awal' | 'bagi' | 'sisa'; holo?: string 
         );
       })}
       {Array.from({ length: ORANG }, (_, k) => <Makhluk key={k} k={k} holo={holo} />)}
-      {tahap === 'sisa' && <Pil x={565} y={214} teks="sisa 2" warna={warnaPil.merah} arah="tengah" />}
+      {tahap === 'sisa' && <Pil x={565} y={218} teks="sisa 2" warna={warnaPil.merah} arah="tengah" ekor="bawah" />}
     </g>
   );
 }
@@ -77,7 +76,8 @@ function Rasi({ p }: { p: Simpul[] }) {
     <g>
       {p.filter((n) => n.induk && m.has(n.induk)).map((n) => {
         const a = m.get(n.induk!)!;
-        return <motion.line key={`g-${n.id}`} initial={false} animate={{ x1: a.x, y1: a.y, x2: n.x, y2: n.y }} stroke="#b9aaff" strokeOpacity={0.55} strokeWidth={2.5} strokeDasharray="3 6" />;
+        const tengahY = (a.y + n.y) / 2;
+        return <Neon key={`g-${n.id}`} d={`M ${a.x} ${a.y} L ${a.x} ${tengahY - 14} Q ${a.x} ${tengahY} ${a.x + Math.sign(n.x - a.x) * 14} ${tengahY} L ${n.x - Math.sign(n.x - a.x) * 14} ${tengahY} Q ${n.x} ${tengahY} ${n.x} ${tengahY + 14} L ${n.x} ${n.y}`} warna="#3d7bff" lebar={5} />;
       })}
       <AnimatePresence>
         {p.map((n) => (
@@ -86,9 +86,8 @@ function Rasi({ p }: { p: Simpul[] }) {
             transition={{ type: 'spring', stiffness: 170, damping: 12, delay: n.baru ? 0.45 : 0 }}>
             {n.op ? (
               <g>
-                <motion.circle r={26} fill="#2a1c78" opacity={0.6} animate={{ r: [24, 29, 24] }} transition={{ duration: 2, repeat: Infinity }} />
-                <circle r={21} fill="#140c3f" stroke="#b9aaff" strokeWidth={2.5} />
-                <text textAnchor="middle" y={7} fontSize={19} fontWeight={700} fill="#efeaff" fontFamily={KODE}>{n.label}</text>
+                <Cahaya x={0} y={0} r={18} warna="#ffd84d" />
+                <text textAnchor="middle" y={7} fontSize={19} fontWeight={700} fill="#3a1d00" fontFamily={KODE}>{n.label}</text>
               </g>
             ) : (
               <Benda x={0} y={0} r={n.baru ? 30 : 24} palet={PALET.int} jenis="bercak" cincin={n.baru}>
@@ -117,7 +116,8 @@ function Reaktor({ r, kunci }: { r: Reaksi; kunci: number }) {
   return (
     <g>
       <g transform={`translate(${cx} ${cy})`}>
-        <ellipse rx={150} ry={46} fill="none" stroke="#2fe0d9" strokeOpacity={0.25} strokeWidth={12} />
+        <ellipse rx={150} ry={46} fill="none" stroke="#22e0d5" strokeOpacity={0.18} strokeWidth={18} />
+        <ellipse rx={150} ry={46} fill="none" stroke="#22e0d5" strokeOpacity={0.5} strokeWidth={5} />
         <motion.ellipse rx={150} ry={46} fill="none" stroke="#2fe0d9" strokeWidth={2.5} strokeDasharray="14 10" animate={{ strokeDashoffset: [0, -48] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'linear' }} />
       </g>
       <g key={kunci}>
@@ -130,11 +130,11 @@ function Reaktor({ r, kunci }: { r: Reaksi; kunci: number }) {
           </motion.g>
         )}
         <motion.g initial={{ opacity: 1 }} animate={{ opacity: [1, 1, 0] }} transition={{ duration: 0.9, times: [0, 0.6, 1] }}>
-          <Pil x={cx} y={cy - 74} teks={r.op} warna={warnaPil.ungu} arah="tengah" besar mono />
+          <Pil x={cx} y={cy - 78} teks={r.op} warna={warnaPil.magenta} arah="tengah" besar mono ekor="bawah" />
         </motion.g>
         <motion.g initial={{ x: cx, y: cy, scale: 0, opacity: 0 }} animate={{ x: cx, y: cy, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 160, damping: 10, delay: 1.05 }}>
           <Bola nilai={r.hasil} tipe={r.th} r={rh} />
-          <Pil x={0} y={rh + 22} teks={r.th} warna={PALET[r.th][1]} arah="tengah" mono />
+          <Pil x={0} y={rh + 26} teks={r.th} warna={PALET[r.th][1]} arah="tengah" mono ekor="atas" />
         </motion.g>
         <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}><Semburat x={cx} y={cy} warna={PALET[r.th][0]} r={70} /></motion.g>
         {r.mikro && (
@@ -155,7 +155,7 @@ function Reaktor({ r, kunci }: { r: Reaksi; kunci: number }) {
 function Gambar({ s, i }: { s: S; i: number }) {
   return (
     <svg viewBox="0 0 800 450" className="size-full">
-      <LatarKurz benih={31} />
+      <LatarKurz benih={31} tema={s.pohon ? 'malam' : 'ungu'} kam={s.kam} />
       <Kamera fx={s.kam.x} fy={s.kam.y} z={s.kam.z} denyut={s.tag}>
         {s.kristal && <Bagi tahap={s.kristal.tahap} holo={s.kristal.hologram} />}
         {s.pohon && <Rasi p={s.pohon} />}
@@ -163,6 +163,7 @@ function Gambar({ s, i }: { s: S; i: number }) {
         <Layar x={582} y={s.kristal ? 40 : 250} w={196} h={s.kristal ? 140 : 130} baris={s.layar} />
         {s.tag && <Pil key={s.tag} x={s.pohon ? 560 : 400} y={s.pohon ? 160 : 44} teks={s.tag} warna={warnaPil.merah} arah="tengah" besar ikon="✓" />}
       </Kamera>
+      <DepanKurz kam={s.kam} benih={17} />
       <Keterangan teks={s.ket} />
     </svg>
   );

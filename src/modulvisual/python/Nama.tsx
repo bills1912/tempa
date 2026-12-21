@@ -4,7 +4,7 @@
  * konversi type = gerbang cincin yang mengubah planet (atau menolaknya dengan ValueError); constant = label emas. */
 import { AnimatePresence, motion } from 'motion/react';
 import { PanggungLangkah, type Langkah, type Skenario } from '../Panggung';
-import { Benda, KODE, Kamera, Keterangan, LatarKurz, Layar, PALET, Penunjuk, Pil, POP, Semburat, warnaPil, type BarisLayar } from './kurz';
+import { Awan, Benda, DepanKurz, KODE, Kamera, Keterangan, LatarKurz, Layar, PALET, Penunjuk, Pil, POP, Semburat, warnaPil, type BarisLayar } from './kurz';
 
 type Tipe = 'str' | 'int' | 'float';
 type O = { id: string; nilai: string; tipe: Tipe; x: number; y: number; mati?: boolean; sorot?: boolean };
@@ -18,7 +18,7 @@ type S = {
 };
 
 const GC = { x: 478, y: 336 };
-const WARNA_TAG = [warnaPil.biru, warnaPil.merah, warnaPil.ungu, warnaPil.toska];
+const WARNA_TAG = [warnaPil.biru, warnaPil.magenta, warnaPil.ungu, warnaPil.toska];
 
 function Planet({ o }: { o: O }) {
   const r = 34;
@@ -32,7 +32,7 @@ function Planet({ o }: { o: O }) {
         <Benda x={0} y={0} r={r} palet={PALET[o.tipe]} jenis={jenis} cincin={o.tipe === 'int'} malam={0.55}>
           <text textAnchor="middle" y={uk * 0.36} fontSize={uk} fontWeight={700} fill="#fff" fontFamily={KODE} style={{ paintOrder: 'stroke', stroke: '#140c3f', strokeWidth: 4 }}>{o.nilai}</text>
         </Benda>
-        <Pil x={0} y={r + 20} teks={o.tipe} warna={PALET[o.tipe][1]} arah="tengah" mono />
+        <Pil x={0} y={r + 24} teks={o.tipe} warna={PALET[o.tipe][1]} arah="tengah" mono ekor="atas" />
       </motion.g>
     </motion.g>
   );
@@ -118,22 +118,22 @@ function Gambar({ s }: { s: S }) {
   const pos = new Map(s.obj.map((o) => [o.id, o]));
   return (
     <svg viewBox="0 0 800 450" className="size-full">
-      <LatarKurz benih={23} />
+      <LatarKurz benih={23} tema="ungu" kam={s.kam} />
       <Kamera fx={s.kam.x} fy={s.kam.y} z={s.kam.z} denyut={s.tag}>
         {/* awan memori */}
-        <ellipse cx={290} cy={300} rx={260} ry={95} fill="#3a1f86" opacity={0.28} />
-        <ellipse cx={290} cy={300} rx={200} ry={66} fill="#3a1f86" opacity={0.22} />
+        <ellipse cx={290} cy={300} rx={270} ry={100} fill="#5a2fd6" opacity={0.22} style={{ filter: 'blur(18px)' }} />
+        <ellipse cx={290} cy={300} rx={190} ry={60} fill="#7a3cff" opacity={0.18} style={{ filter: 'blur(14px)' }} />
         <text x={48} y={392} fontSize={11} fontWeight={600} fill="#8d7dff" fontFamily={POP}>ruang objek (memori)</text>
         {s.gc && <LubangHitam />}
         <AnimatePresence>{s.obj.map((o) => <Planet key={o.id} o={o} />)}</AnimatePresence>
         {s.label.map((t, k) => {
           const o = pos.get(t.ke);
-          return o && !o.mati ? <Penunjuk key={`p-${t.nama}`} dari={{ x: t.x, y: t.y + 14 }} ke={{ x: o.x, y: o.y - 36 }} warna={t.konstan ? '#ffc93b' : WARNA_TAG[k % 4]} /> : null;
+          return o && !o.mati ? <Penunjuk key={`p-${t.nama}`} dari={{ x: t.x, y: t.y + 28 }} ke={{ x: o.x, y: o.y - 36 }} warna={t.konstan ? '#ffc93b' : WARNA_TAG[k % 4]} /> : null;
         })}
         {s.label.map((t, k) => (
           <motion.g key={t.nama} initial={{ x: t.x, y: t.y - 40, opacity: 0 }} animate={{ x: t.x, y: t.y, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 12, delay: k * 0.08 }}>
             <motion.g animate={{ rotate: [-2, 2, -2] }} transition={{ duration: 3.2 + k * 0.3, repeat: Infinity, ease: 'easeInOut' }}>
-              <Pil x={0} y={0} teks={t.nama} warna={t.konstan ? warnaPil.kuning : WARNA_TAG[k % 4]} tinta={t.konstan ? '#2a1250' : '#fff'} arah="tengah" besar mono ikon={t.konstan ? '🔒' : undefined} />
+              <Pil x={0} y={0} teks={t.nama} warna={t.konstan ? warnaPil.kuning : WARNA_TAG[k % 4]} tinta={t.konstan ? '#2a1250' : '#fff'} arah="tengah" besar mono ikon={t.konstan ? '🔒' : undefined} ekor="bawah" />
             </motion.g>
           </motion.g>
         ))}
@@ -141,7 +141,9 @@ function Gambar({ s }: { s: S }) {
         {s.gerbang && <Gerbang g={s.gerbang} />}
         <Layar x={582} y={268} w={196} h={108} baris={s.layar} />
         {s.tag && <Pil key={s.tag} x={400} y={44} teks={s.tag} warna={warnaPil.merah} arah="tengah" besar ikon="✓" />}
+        <Awan y={448} warna="#120a45" tepi="#e0338a" benih={4} />
       </Kamera>
+      <DepanKurz kam={s.kam} benih={13} />
       <Keterangan teks={s.ket} />
     </svg>
   );
