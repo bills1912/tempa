@@ -90,7 +90,7 @@ function awan(b: number) {
 
 export type Panggung = { jalan: (hidup: boolean) => void; pukul: () => void; buang: () => void; gambar: (t: number) => void };
 
-export function pasangBengkel(kanvas: HTMLCanvasElement, opsi: { siap?: () => void; lambat?: () => void; dpr?: number; manual?: boolean; posisi?: [number, number]; hemat?: boolean } = {}): Panggung {
+export function pasangBengkel(kanvas: HTMLCanvasElement, opsi: { siap?: () => void; lambat?: () => void; dpr?: number; manual?: boolean; posisi?: [number, number]; adegan?: (lebar: number) => number; hemat?: boolean } = {}): Panggung {
   const r = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: opsi.manual });
   r.shadowMap.enabled = true;
   r.shadowMap.type = THREE.PCFShadowMap;
@@ -133,11 +133,11 @@ export function pasangBengkel(kanvas: HTMLCanvasElement, opsi: { siap?: () => vo
     if (!w || !h) return;
     r.setPixelRatio(dpr);
     r.setSize(w, h, false);
-    const penuhW = Math.max(w, h * RASIO), penuhH = penuhW / RASIO;
+    const penuhW = Math.max(w, (opsi.adegan ? opsi.adegan(w) : h) * RASIO), penuhH = penuhW / RASIO;
     kam.aspect = RASIO;
     kam.setViewOffset(penuhW, penuhH, (penuhW - w) * px, (penuhH - h) * py, w, h);
   };
-  const amati = new ResizeObserver(() => { ukur(); if (!hidup) gambar(waktu); });
+  const amati = new ResizeObserver(() => { ukur(); gambar(waktu); });
 
   const tikus = { x: 0, y: 0, hx: 0, hy: 0 };
   const gerak = (e: PointerEvent) => {
@@ -203,7 +203,7 @@ export function pasangBengkel(kanvas: HTMLCanvasElement, opsi: { siap?: () => vo
       const rata = (kini - awalUkur) / 20;
       if (rata > 34) {
         turun++; bingkai = 1;
-        if (turun === 1) { dpr = Math.min(dpr, 0.85); r.shadowMap.autoUpdate = false; ukur(); } else { hidup = false; opsi.lambat?.(); return; }
+        if (turun === 1) { dpr = Math.min(dpr, 0.85); r.shadowMap.autoUpdate = false; ukur(); gambar(waktu); } else { hidup = false; opsi.lambat?.(); return; }
       }
     }
     raf = requestAnimationFrame(ulang);

@@ -10,8 +10,8 @@ export const Lapis = ({ nama, kelas, geser }: { nama: string; kelas: string; ges
 export function Latar({ alam, pulau = [], awan = true }: { alam: Alam; pulau?: { n: 1 | 2 | 3; sisi: 'kiri' | 'kanan'; atas: string; lebar?: number }[]; awan?: boolean }) {
   return (
     <div className={`latar latar-${alam}`} aria-hidden>
-      {awan && [['5%', '90%', 190, 0.1], ['27%', '1%', 150, 0.18], ['49%', '89%', 210, 0.14]].map(([t, l, w, k], i) => (
-        <span key={i} className="awan" data-laju={k} style={{ top: t, left: l, width: w } as React.CSSProperties}><img src={`${G}awan.webp`} alt="" loading="lazy" /></span>
+      {awan && ([['5%', 'right', 190, 0.1], ['27%', 'left', 150, 0.18], ['49%', 'right', 210, 0.14]] as const).map(([t, l, w, k], i) => (
+        <span key={i} className="awan" data-laju={k} style={{ top: t, [l]: 48, width: w }}><img src={`${G}awan.webp`} alt="" loading="lazy" /></span>
       ))}
       {pulau.map((p, i) => (
         <span key={i} className={`pulau pulau-${p.sisi}`} data-laju={0.16 + i * 0.08} style={{ top: p.atas, width: p.lebar ?? 210 }}><img src={`${G}pulau-${p.n}.webp`} alt="" loading="lazy" /></span>

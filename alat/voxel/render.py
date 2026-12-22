@@ -7,9 +7,9 @@ KELUAR = Path(__file__).parents[2] / 'public/img/mendarat'
 PANORAMA = ['padang', 'hutan', 'pelabuhan', 'karat', 'gunung']
 TIER = ['tambang', 'desa', 'kota', 'pabrik', 'orbit']
 KOTAK = [*[f'kotak-{i}' for i in range(1, 6)], *[f'kotak-{n}' for n in ('cerita', 'modul', 'akademi', 'visualizer', 'gim')]]
-UKURAN = {**{n: (1000, 880) if n[-1].isdigit() else (1200, 560) for n in KOTAK}, **{f'{n}{x}': (2000, 640) for n in PANORAMA for x in ('', '-jauh')}, **{f'{n}{x}': (2000, 1000) for n in TIER for x in ('', '-jauh')},
-          'hero': (1920, 1080), 'cek': (360, 420), 'lori': (360, 260), 'balok': (240, 240)}
-SEMUA = ['hero', 'tier-1', 'tier-2', 'tier-3', 'tier-4', 'tier-5', 'modul', 'cerita', 'akademi', 'visualizer', 'cek', 'lori', 'bara-angkat', 'bara-pukul', 'awan', 'pulau-1', 'pulau-2', 'pulau-3',
+UKURAN = {**{n: (1000, 880) if n[-1].isdigit() else (1200, 560) for n in KOTAK}, **{f'{n}{x}': (2000, 900) for n in PANORAMA for x in ('', '-jauh')}, **{f'{n}{x}': (2000, 1500) for n in TIER for x in ('', '-jauh')},
+          'hero': (1920, 1080), 'hero-hp': (1138, 1600), 'cek': (360, 420), 'lori': (360, 260), 'balok': (240, 240)}
+SEMUA = ['hero', 'hero-hp', 'tier-1', 'tier-2', 'tier-3', 'tier-4', 'tier-5', 'modul', 'cerita', 'akademi', 'visualizer', 'cek', 'lori', 'bara-angkat', 'bara-pukul', 'awan', 'pulau-1', 'pulau-2', 'pulau-3',
          *[f'{n}{x}' for n in PANORAMA + TIER for x in ('', '-jauh')], *KOTAK]
 
 with sync_playwright() as p:

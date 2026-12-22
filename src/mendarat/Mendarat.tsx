@@ -84,7 +84,7 @@ function Pembuka({ hidup, daftar }: { hidup: boolean; daftar: Ajakan }) {
       import('./voxel/bengkel').then(({ pasangBengkel }) => {
         if (batal || !kanvas.current) return;
         const kecil = matchMedia('(max-width: 767px)').matches;
-        panggung.current = pasangBengkel(kanvas.current, { hemat: kecil, posisi: kecil ? [0.6, 1] : undefined, siap: () => setSiap(true), lambat: () => setSiap(false) });
+        panggung.current = pasangBengkel(kanvas.current, { hemat: kecil, posisi: kecil ? [0.6, 1] : undefined, adegan: kecil ? (l) => Math.min(460, Math.max(320, l * 0.96)) : undefined, siap: () => setSiap(true), lambat: () => setSiap(false) });
         atur();
       }).catch(() => setSiap(false));
     }, 250);
@@ -99,9 +99,12 @@ function Pembuka({ hidup, daftar }: { hidup: boolean; daftar: Ajakan }) {
   return (
     <section ref={wadah} className="pembuka" onClick={(e) => { if (!(e.target as Element).closest('a,button')) panggung.current?.pukul(); }}>
       <div className="pembuka-adegan">
+      <picture>
+      <source media="(max-width: 767px)" srcSet="/img/mendarat/hero-hp.webp" />
       <img className="pembuka-latar" src="/img/mendarat/hero.webp" fetchPriority="high" width={1920} height={1080}
         alt={pilih('Bengkel voxel Tempa: Bara si bara api menempa logam panas di landasan, Pak Cek si burung hantu mengawasi dari atas balok kode', 'The Tempa voxel workshop: Bara the ember hammers hot metal on an anvil while Pak Cek the owl watches from a stack of code blocks')}
         style={{ opacity: siap ? 0 : 1 }} />
+      </picture>
       <canvas ref={kanvas} aria-hidden style={{ opacity: siap ? 1 : 0 }} />
       </div>
       <div className="pembuka-isi">

@@ -131,7 +131,7 @@ Object.assign(DAFTAR, PULAU);
 const q = new URLSearchParams(location.search);
 const nama = q.get('n') ?? 'hero', w = Number(q.get('w') ?? 1600), h = Number(q.get('h') ?? 900);
 kanvas.style.width = w + 'px'; kanvas.style.height = h + 'px';
-if (nama === 'hero') pasangBengkel(kanvas, { manual: true, dpr: 1 }).gambar(Number(q.get('t') ?? 1.12));
+if (nama.startsWith('hero')) pasangBengkel(kanvas, { manual: true, dpr: 1, ...(nama === 'hero-hp' ? { posisi: [0.6, 1] as [number, number], adegan: () => 640 } : {}) }).gambar(Number(q.get('t') ?? 1.12));
 else if (nama in PEMANDANGAN) {
   gambarPemandangan(PEMANDANGAN[nama](), 200, 0.2);
 } else if (nama in RUANG) {
