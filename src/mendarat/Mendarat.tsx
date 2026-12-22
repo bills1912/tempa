@@ -147,7 +147,7 @@ function Tier() {
             return (
               <li key={t} data-tier={t} style={{ '--w': WARNA_TIER[t - 1] } as React.CSSProperties}>
                 <div className="kotak-isi">
-                  <img className="tier-kecil" src={`/img/mendarat/tier-${t}.webp`} alt="" width={640} height={640} loading="lazy" />
+                  <img className="tier-kecil" style={{ backgroundImage: `url(/img/mendarat/kotak-${t}.webp)` }} src={`/img/mendarat/tier-${t}.webp`} alt="" width={640} height={640} loading="lazy" />
                   <h3><b>{t}</b><span>{nama(t)}<small>{pilih(TIER[t].sub, TIER_EN[t][1])}</small></span></h3>
                   <p>{pilih(...URAIAN[t])}</p>
                   <dl>
@@ -165,7 +165,7 @@ function Tier() {
         </ol>
         <figure className="tier-besar" aria-hidden style={{ '--w': WARNA_TIER[aktif - 1] } as React.CSSProperties}>
           <figcaption><b>{aktif}</b>{nama(aktif)}</figcaption>
-          <div>{DAFTAR_TIER.map((t) => <img key={t} src={`/img/mendarat/tier-${t}.webp`} alt="" width={640} height={640} loading="lazy" data-aktif={t === aktif} />)}</div>
+          <div>{DAFTAR_TIER.map((t) => <img key={`k${t}`} className="tier-ruang" src={`/img/mendarat/kotak-${t}.webp`} alt="" width={1000} height={880} loading="lazy" data-aktif={t === aktif} />)}{DAFTAR_TIER.map((t) => <img key={t} src={`/img/mendarat/tier-${t}.webp`} alt="" width={640} height={640} loading="lazy" data-aktif={t === aktif} />)}</div>
           <span className="tier-tangga">{DAFTAR_TIER.map((t) => <i key={t} data-isi={t <= aktif} />)}</span>
         </figure>
       </div>
@@ -197,7 +197,7 @@ function CaraBelajar() {
       <ul className="cara">
         {KARTU.map((k) => (
           <li key={k.g} className={`cara-${k.w}`}>
-            <div><img src={`/img/mendarat/${k.g}.webp`} alt="" width={640} height={640} loading="lazy" /></div>
+            <div><img className="cara-ruang" src={`/img/mendarat/kotak-${k.g}.webp`} alt="" width={1200} height={560} loading="lazy" /><img src={`/img/mendarat/${k.g}.webp`} alt="" width={640} height={640} loading="lazy" /></div>
             <h3>{k.judul}</h3>
             <p>{k.teks}</p>
             <ul>{k.poin.map((p) => <li key={p}>{p}</li>)}</ul>

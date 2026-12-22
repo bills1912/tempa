@@ -32,7 +32,7 @@
 .mendarat .atas nav a { padding: 0 clamp(8px, 1.1vw, 22px); font-size: 16px; font-weight: 600; white-space: nowrap; }
 .mendarat .atas nav a:hover { background: var(--kuning); }
 .mendarat .atas-alat { display: flex; align-items: center; gap: 10px; }
-.mendarat .kotak { display: grid; place-items: center; width: 42px; height: 42px; border: 2px solid var(--tinta); font-weight: 700; font-size: 14px; }
+.mendarat .kotak { background: var(--putih); display: grid; place-items: center; width: 42px; height: 42px; border: 2px solid var(--tinta); font-weight: 700; font-size: 14px; }
 .mendarat .kotak:hover { background: var(--kertas); }
 
 .mendarat .judul { font: 400 clamp(37.2px, 5.4vw, 64.8px)/1.08 var(--piksel); letter-spacing: 0; }
@@ -143,6 +143,8 @@
 .mendarat .tier-besar > div { position: relative; aspect-ratio: 1.14; background: #dbe7ff; }
 .mendarat .tier-besar img { position: absolute; inset: 5%; width: 90%; height: 90%; object-fit: contain; opacity: 0; transform: translateY(26px); transition: opacity 0.25s, transform 0.35s cubic-bezier(0.2, 1.3, 0.5, 1); }
 .mendarat .tier-besar img[data-aktif='true'] { opacity: 1; transform: none; }
+.mendarat .tier-besar > div { overflow: hidden; } .mendarat .tier-besar img.tier-ruang { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: bottom; transform: scale(1.06); } .mendarat .tier-besar img.tier-ruang[data-aktif='true'] { transform: none; }
+.mendarat .cara > li > div { position: relative; overflow: hidden; } .mendarat .cara img { position: relative; } .mendarat .cara img.cara-ruang { position: absolute; inset: 0; padding: 0; object-fit: cover; object-position: bottom; }
 .mendarat .tier-tangga { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; background: var(--tinta); border-top: 2px solid var(--tinta); }
 .mendarat .tier-tangga i { height: 14px; background: var(--putih); transition: background 0.3s; } .mendarat .tier-tangga i[data-isi='true'] { background: var(--bara); }
 
@@ -181,7 +183,7 @@
 .mendarat .akhir-isi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 60px; align-items: center; max-width: 1440px; margin: 0 auto; padding: 84px 24px 250px; }
 .mendarat .akhir-ajak p { margin: 30px 0 28px; max-width: 27em; }
 .mendarat .gim { padding: 26px 28px 28px; background: var(--putih); border: 2px solid var(--tinta); box-shadow: 9px 9px 0 var(--tinta); }
-.mendarat .gim-adegan { display: grid; grid-template-columns: 1.15fr 1fr; align-items: end; margin: -26px -28px 0; padding: 14px 20px 0; background: #dbe7ff; border-bottom: 2px solid var(--tinta); }
+.mendarat .gim-adegan { display: grid; grid-template-columns: 1.15fr 1fr; align-items: end; margin: -26px -28px 0; padding: 14px 20px 0; background: #ffe9cf url(/img/mendarat/kotak-gim.webp) bottom / cover; border-bottom: 2px solid var(--tinta); }
 .mendarat .gim-adegan img { width: 100%; height: auto; }
 .mendarat .gim-pas { animation: cap 0.28s cubic-bezier(0.3, 1.5, 0.6, 1); }
 .mendarat .gim-suhu { position: relative; height: 30px; margin-top: 26px; background: linear-gradient(90deg, #6f97ff, #b9c9f5 38%, #ffe48a 80%, #fff6d0); border: 2px solid var(--tinta); }
@@ -200,7 +202,7 @@
   .mendarat .coba, .mendarat .tier, .mendarat .rating-baris, .mendarat .akhir-isi { grid-template-columns: minmax(0, 1fr); }
   .mendarat .coba-kerja { border-right: 0; border-bottom: 2px solid var(--tinta); }
   .mendarat .tier-besar { display: none; } .mendarat .tier ol { display: grid; gap: 72px; } .mendarat .tier ol > li { min-height: 0; }
-  .mendarat .tier-kecil { display: block; width: 100%; height: auto; max-height: 300px; margin-bottom: 20px; padding: 10px; object-fit: contain; background: #dbe7ff; border: 2px solid var(--tinta); }
+  .mendarat .tier-kecil { display: block; width: 100%; height: auto; max-height: 300px; margin-bottom: 20px; padding: 10px; object-fit: contain; background: #dbe7ff bottom / cover; border: 2px solid var(--tinta); }
   .mendarat .tim { grid-template-columns: 90px 1fr; } .mendarat .tim img { width: 90px; } .mendarat .tim .tmb { grid-column: 1 / -1; }
   .mendarat .akhir-isi { padding: 60px 34px 260px; gap: 48px; }
 }

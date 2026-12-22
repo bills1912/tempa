@@ -4,6 +4,7 @@ import { Voxel, acak } from '../../src/mendarat/voxel/mesin';
 import { W, balokGlif, bara, lampu, lori, pakCek, tempaan } from '../../src/mendarat/voxel/model';
 
 import { PEMANDANGAN, PULAU } from './pemandangan';
+import { RUANG } from './ruang';
 
 const kanvas = document.getElementById('k') as HTMLCanvasElement;
 const grup = (...o: THREE.Object3D[]) => { const g = new THREE.Group(); g.add(...o); return g; };
@@ -132,7 +133,10 @@ const nama = q.get('n') ?? 'hero', w = Number(q.get('w') ?? 1600), h = Number(q.
 kanvas.style.width = w + 'px'; kanvas.style.height = h + 'px';
 if (nama === 'hero') pasangBengkel(kanvas, { manual: true, dpr: 1 }).gambar(Number(q.get('t') ?? 1.12));
 else if (nama in PEMANDANGAN) {
-  gambarPemandangan();
+  gambarPemandangan(PEMANDANGAN[nama](), 200, 0.2);
+} else if (nama in RUANG) {
+  gambarPemandangan(RUANG[nama].buat(), RUANG[nama].lebar, 0.24);
+  kanvas.dataset.kabut = RUANG[nama].kabut; kanvas.dataset.tebal = String(RUANG[nama].tebal);
 } else {
   const r = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   r.setSize(w, h, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
@@ -151,13 +155,13 @@ else if (nama in PEMANDANGAN) {
   Object.assign(kam, { left: c.x - k * w / 2, right: c.x + k * w / 2, top: c.y + k * h / 2, bottom: c.y - k * h / 2 }); kam.updateProjectionMatrix();
   r.render(s, kam);
 }
-function gambarPemandangan() {
+function gambarPemandangan(v: Voxel, lebar: number, t: number) {
   const r = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   r.setSize(w, h, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
   const s = new THREE.Scene(), m = lampu(s, 125, 4096);
   m.position.set(-60, 130, 100);
-  s.add(PEMANDANGAN[nama]().bangun(0.04));
-  const u = 200 / w, k = new THREE.OrthographicCamera(-100, 100, h * u, 0, 1, 700), t = 0.2;
+  s.add(v.bangun(0.04));
+  const u = lebar / w, k = new THREE.OrthographicCamera(-lebar / 2, lebar / 2, h * u, 0, 1, 700);
   const dasar = new THREE.Vector3(0, -7, 9);
   k.position.copy(dasar).add(new THREE.Vector3(0, Math.sin(t), Math.cos(t)).multiplyScalar(300)); k.lookAt(dasar);
   r.render(s, k);
