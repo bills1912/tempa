@@ -4,7 +4,6 @@ import { W, balokGlif, lampu, lori, pakCek, pohon, tempaan, tulis } from './mode
 
 const FOV = 32;
 const RASIO = 16 / 9;
-export const POSISI_X = 0.62;
 
 function tanah() {
   const v = new Voxel();
@@ -91,7 +90,7 @@ function awan(b: number) {
 
 export type Panggung = { jalan: (hidup: boolean) => void; pukul: () => void; buang: () => void; gambar: (t: number) => void };
 
-export function pasangBengkel(kanvas: HTMLCanvasElement, opsi: { siap?: () => void; lambat?: () => void; dpr?: number; manual?: boolean } = {}): Panggung {
+export function pasangBengkel(kanvas: HTMLCanvasElement, opsi: { siap?: () => void; lambat?: () => void; dpr?: number; manual?: boolean; posisi?: [number, number]; hemat?: boolean } = {}): Panggung {
   const r = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: opsi.manual });
   r.shadowMap.enabled = true;
   r.shadowMap.type = THREE.PCFShadowMap;
@@ -99,7 +98,7 @@ export function pasangBengkel(kanvas: HTMLCanvasElement, opsi: { siap?: () => vo
   const s = new THREE.Scene();
   s.fog = new THREE.Fog(0xd9e8ff, 170, 420);
   const kam = new THREE.PerspectiveCamera(FOV, RASIO, 10, 700);
-  lampu(s, 100, 2048);
+  lampu(s, 100, opsi.hemat ? 1024 : 2048);
 
   s.add(tanah().bangun(0.035), gedung().bangun(), perabot().bangun());
   const b = bukit().bangun(0.02); b.scale.set(4, 4, 4); b.position.set(0, -2, -190); s.add(b);
@@ -128,6 +127,7 @@ export function pasangBengkel(kanvas: HTMLCanvasElement, opsi: { siap?: () => vo
   asap.frustumCulled = false; s.add(asap);
   const m4 = new THREE.Matrix4();
 
+  const [px, py] = opsi.posisi ?? [0.62, 0.7];
   const ukur = () => {
     const w = kanvas.clientWidth, h = kanvas.clientHeight;
     if (!w || !h) return;
@@ -135,12 +135,14 @@ export function pasangBengkel(kanvas: HTMLCanvasElement, opsi: { siap?: () => vo
     r.setSize(w, h, false);
     const penuhW = Math.max(w, h * RASIO), penuhH = penuhW / RASIO;
     kam.aspect = RASIO;
-    kam.setViewOffset(penuhW, penuhH, (penuhW - w) * POSISI_X, (penuhH - h) * 0.7, w, h);
+    kam.setViewOffset(penuhW, penuhH, (penuhW - w) * px, (penuhH - h) * py, w, h);
   };
   const amati = new ResizeObserver(() => { ukur(); if (!hidup) gambar(waktu); });
 
   const tikus = { x: 0, y: 0, hx: 0, hy: 0 };
-  const gerak = (e: PointerEvent) => { tikus.x = e.clientX / window.innerWidth - 0.5; tikus.y = e.clientY / window.innerHeight - 0.5; };
+  const gerak = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') return;
+    tikus.x = e.clientX / window.innerWidth - 0.5; tikus.y = e.clientY / window.innerHeight - 0.5; };
 
   const DAUR = 1.7;
   let waktu = 0, lalu = 0, fase = 0, terpukul = false, hidup = false, raf = 0, buang = false;

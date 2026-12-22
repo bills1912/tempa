@@ -30,6 +30,7 @@ export function CobaSoal({ lanjut }: { lanjut: { ke: string; label: string } }) 
   const [petunjuk, setPetunjuk] = useState(0);
   const [dekat, setDekat] = useState(false);
   const kotak = useRef<HTMLDivElement>(null);
+  const periksa = useRef<HTMLDivElement>(null);
   const kodeKini = useRef(kode);
   kodeKini.current = kode;
 
@@ -43,6 +44,7 @@ export function CobaSoal({ lanjut }: { lanjut: { ke: string; label: string } }) 
     setProses(true);
     setHasil(await jalankanKode({ lang: 'javascript', tests: TES } as Tantangan, kodeKini.current));
     setProses(false);
+    if (matchMedia('(max-width: 1023px)').matches) periksa.current?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, []);
 
   const NAMA = [
@@ -86,7 +88,7 @@ export function CobaSoal({ lanjut }: { lanjut: { ke: string; label: string } }) 
         </div>
         {petunjuk > 0 && <ol className="coba-petunjuk">{PETUNJUK.slice(0, petunjuk).map((p) => <li key={p}>{p}</li>)}</ol>}
       </div>
-      <div className="coba-periksa">
+      <div ref={periksa} className="coba-periksa">
         <div className="cek">
           <img src="/img/mendarat/cek.webp" alt="" width={150} height={175} loading="lazy" />
           {hasil && !proses && <span key={String(semua) + lolos} className={semua ? 'cap cap-lolos' : 'cap cap-tolak'}>{semua ? pilih('LOLOS', 'PASSED') : pilih('DITOLAK', 'REJECTED')}</span>}

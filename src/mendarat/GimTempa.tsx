@@ -71,7 +71,7 @@ export function GimTempa() {
       <p role="status">{teks}</p>
       <div className="gim-aksi">
         <button ref={tombol} type="button" className="tmb tmb-bara" onClick={aksi}>{!main ? pilih('Mulai menempa', 'Start forging') : selesai ? pilih('Tempa lagi', 'Forge again') : pilih('Pukul', 'Strike')}</button>
-        {main && !selesai && <span className="gim-kunci">{pilih('Klik, atau tekan Spasi', 'Click, or press Space')}</span>}
+        {main && !selesai && <span className="gim-kunci">{matchMedia('(pointer: coarse)').matches ? pilih('Ketuk tombolnya saat pas', 'Tap the button on time') : pilih('Klik, atau tekan Spasi', 'Click, or press Space')}</span>}
         {rekor > 0 && <span className="gim-kunci">{pilih(`Rekormu: ${rekor} pukulan`, `Your best: ${rekor} strikes`)}</span>}
       </div>
     </div>

@@ -78,12 +78,13 @@ function Pembuka({ hidup, daftar }: { hidup: boolean; daftar: Ajakan }) {
   const atur = () => panggung.current?.jalan(mau.current && tampak.current && !document.hidden);
   useEffect(() => { mau.current = hidup; atur(); }, [hidup]);
   useEffect(() => {
-    if (!hidup || panggung.current || matchMedia('(max-width: 767px)').matches || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    if (!hidup || panggung.current || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
     let batal = false;
     const id = setTimeout(() => {
       import('./voxel/bengkel').then(({ pasangBengkel }) => {
         if (batal || !kanvas.current) return;
-        panggung.current = pasangBengkel(kanvas.current, { siap: () => setSiap(true), lambat: () => setSiap(false) });
+        const kecil = matchMedia('(max-width: 767px)').matches;
+        panggung.current = pasangBengkel(kanvas.current, { hemat: kecil, posisi: kecil ? [0.6, 1] : undefined, siap: () => setSiap(true), lambat: () => setSiap(false) });
         atur();
       }).catch(() => setSiap(false));
     }, 250);
@@ -96,11 +97,13 @@ function Pembuka({ hidup, daftar }: { hidup: boolean; daftar: Ajakan }) {
     return () => { o.disconnect(); document.removeEventListener('visibilitychange', atur); panggung.current?.buang(); panggung.current = null; };
   }, []);
   return (
-    <section ref={wadah} className="pembuka" onPointerDown={(e) => { if (!(e.target as Element).closest('a,button')) panggung.current?.pukul(); }}>
+    <section ref={wadah} className="pembuka" onClick={(e) => { if (!(e.target as Element).closest('a,button')) panggung.current?.pukul(); }}>
+      <div className="pembuka-adegan">
       <img className="pembuka-latar" src="/img/mendarat/hero.webp" fetchPriority="high" width={1920} height={1080}
         alt={pilih('Bengkel voxel Tempa: Bara si bara api menempa logam panas di landasan, Pak Cek si burung hantu mengawasi dari atas balok kode', 'The Tempa voxel workshop: Bara the ember hammers hot metal on an anvil while Pak Cek the owl watches from a stack of code blocks')}
         style={{ opacity: siap ? 0 : 1 }} />
       <canvas ref={kanvas} aria-hidden style={{ opacity: siap ? 1 : 0 }} />
+      </div>
       <div className="pembuka-isi">
         <h1 className="judul judul-besar"><span className="plat plat-biru">{pilih('Tempa skill coding', 'Forge your coding')}</span> <span className="plat plat-bara">{pilih('dari nol', 'from scratch')}</span></h1>
         <p className="pembuka-sub">{pilih('Tulis kodenya sendiri, jalankan di browser, lalu lihat tesnya lolos atau ditolak. Untuk data science, computer vision, dan AI engineering.', 'Write the code yourself, run it in the browser, and see whether the tests pass. For data science, computer vision, and AI engineering.')}</p>
@@ -147,7 +150,7 @@ function Tier() {
             return (
               <li key={t} data-tier={t} style={{ '--w': WARNA_TIER[t - 1] } as React.CSSProperties}>
                 <div className="kotak-isi">
-                  <img className="tier-kecil" style={{ backgroundImage: `url(/img/mendarat/kotak-${t}.webp)` }} src={`/img/mendarat/tier-${t}.webp`} alt="" width={640} height={640} loading="lazy" />
+                  <div className="tier-kecil"><img className="tier-kecil-ruang" src={`/img/mendarat/kotak-${t}.webp`} alt="" width={1000} height={880} loading="lazy" /><img src={`/img/mendarat/tier-${t}.webp`} alt="" width={640} height={640} loading="lazy" /></div>
                   <h3><b>{t}</b><span>{nama(t)}<small>{pilih(TIER[t].sub, TIER_EN[t][1])}</small></span></h3>
                   <p>{pilih(...URAIAN[t])}</p>
                   <dl>
@@ -248,6 +251,14 @@ export function Mendarat({ info }: { info: InfoSaya }) {
   const [hidup, tukarGerak] = useGerak();
   const akar = useRef<HTMLDivElement>(null);
   useParalaks(akar, hidup);
+  const [menu, setMenu] = useState(false);
+  useEffect(() => {
+    if (!menu) return;
+    const tutup = (e: Event) => { if (e instanceof KeyboardEvent ? e.key === 'Escape' : !(e.target as Element).closest('.atas')) setMenu(false); };
+    addEventListener('keydown', tutup); addEventListener('pointerdown', tutup);
+    return () => { removeEventListener('keydown', tutup); removeEventListener('pointerdown', tutup); };
+  }, [menu]);
+  const MENU = [['#coba', pilih('Coba soal', 'Try it')], ['#alur', pilih('Cara kerja', 'How it works')], ['#tier', 'Tier'], ['#cara', pilih('Cara belajar', 'Ways to learn')], ['#rating', 'Rating'], ['#tanya', pilih('Tanya jawab', 'FAQ')]];
   const terbuka = info.modePendaftaran !== 'undangan';
   const daftar: Ajakan = terbuka ? { ke: '/daftar', label: pilih('Buat akun', 'Create an account') } : { ke: '/masuk', label: pilih('Masuk ke Tempa', 'Sign in to Tempa') };
   useEffect(() => {
@@ -260,13 +271,9 @@ export function Mendarat({ info }: { info: InfoSaya }) {
       <a className="lompat" href="#isi">{pilih('Lewati ke isi', 'Skip to content')}</a>
       <header className="atas">
         <Link to="/" className="atas-merek" aria-label="Tempa"><Logo className="atas-logo" /><span>Tempa</span></Link>
-        <nav aria-label={pilih('Navigasi halaman', 'Page navigation')}>
-          <a href="#coba">{pilih('Coba soal', 'Try it')}</a>
-          <a href="#alur">{pilih('Cara kerja', 'How it works')}</a>
-          <a href="#tier">Tier</a>
-          <a href="#cara">{pilih('Cara belajar', 'Ways to learn')}</a>
-          <a href="#rating">Rating</a>
-          <a href="#tanya">{pilih('Tanya jawab', 'FAQ')}</a>
+        <nav id="menu-utama" aria-label={pilih('Navigasi halaman', 'Page navigation')} data-buka={menu} onClick={() => setMenu(false)}>
+          {MENU.map(([ke, label]) => <a key={ke} href={ke}>{label}</a>)}
+          <button type="button" className="menu-gerak" role="switch" aria-checked={hidup} onClick={tukarGerak}>{hidup ? pilih('Hentikan animasi', 'Stop animation') : pilih('Jalankan animasi', 'Play animation')}</button>
         </nav>
         <div className="atas-alat">
           <button type="button" className="kotak kotak-gerak" role="switch" aria-checked={hidup} aria-label={pilih('Animasi halaman', 'Page animation')} title={hidup ? pilih('Hentikan animasi', 'Stop animation') : pilih('Jalankan animasi', 'Play animation')} onClick={tukarGerak}>
@@ -274,6 +281,7 @@ export function Mendarat({ info }: { info: InfoSaya }) {
           </button>
           <button type="button" className="kotak" onClick={() => aturBahasa(bahasa === 'id' ? 'en' : 'id')} aria-label={bahasa === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}>{bahasa === 'id' ? 'EN' : 'ID'}</button>
           <Link className="tmb tmb-kecil" to="/masuk">{pilih('Masuk', 'Sign in')}</Link>
+          <button type="button" className="kotak kotak-menu" aria-expanded={menu} aria-controls="menu-utama" aria-label={menu ? pilih('Tutup menu', 'Close menu') : pilih('Buka menu', 'Open menu')} onClick={() => setMenu((v) => !v)}><i /><i /><i /></button>
         </div>
       </header>
 
