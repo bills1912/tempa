@@ -25,7 +25,7 @@ export function Rel({ children, hidup }: { children: ReactNode; hidup: boolean }
     const el = wadah.current!;
     const ukur = () => {
       const w = el.clientWidth, h = el.clientHeight, kecil = w < 1024;
-      const m = kecil ? 13 : Math.max(34, (w - 1360) / 2);
+      const m = kecil ? 13 : Math.max(34, (w - 1640) / 2);
       const y = [...el.querySelectorAll<HTMLElement>('[data-stasiun]')].map((s) => Math.round(s.getBoundingClientRect().top - el.getBoundingClientRect().top + s.offsetHeight / 2));
       const titik: Titik[] = [[m, -4]];
       const kunci: Kunci[] = [{ y: -4, l: 0 }];

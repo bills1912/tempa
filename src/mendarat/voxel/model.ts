@@ -49,28 +49,46 @@ export function baraBadan() {
 }
 export function baraLengan() {
   const v = new Voxel();
-  v.kotak(0, -1, -1, 5, 3, 3, W.bara);
-  v.kotak(4, -2, 0, 1, 11, 1, W.kayuMuda);
-  v.kotak(2, 8, -2, 5, 4, 5, W.baja).kotak(1, 9, -1, 1, 2, 3, W.bajaTerang).kotak(7, 8, -2, 1, 4, 5, W.bajaTerang);
+  for (let i = 0; i < 4; i++) v.kotak(i - 1, i - 1, -1, 3, 3, 3, i < 3 ? W.bara : W.baraTua);
+  v.kotak(1, 4, 0, 13, 1, 1, W.kayuMuda);
+  v.kotak(11, 1, -2, 5, 7, 5, W.baja).kotak(11, 1, -2, 5, 1, 5, W.bajaTerang).kotak(11, 7, -2, 5, 1, 5, W.bajaTerang);
   return v;
 }
-export function bara(sudut: number) {
+export function bara(ayun: number, arah = -0.2) {
   const g = new THREE.Group();
   g.add(baraBadan().bangun());
   const l = baraLengan().bangun();
-  l.position.set(6, 8, 0);
-  l.rotation.z = sudut;
+  l.position.set(6, 7, 1);
+  l.rotation.order = 'YXZ';
+  l.rotation.set(0, arah, ayun);
   g.add(l);
   g.userData.lengan = l;
   return g;
 }
 
-export function landasan(logam = true) {
+const SKALA = 1.12, HADAP = 0.42, ARAH = -0.3, TENGAH_KEPALA = 13.5, TELAPAK = 1, ATAS_LOGAM = 10;
+export function tempaan(ayun: number) {
+  const g = new THREE.Group();
+  const tokoh = bara(ayun, ARAH - HADAP);
+  const bahu = new THREE.Vector3(6, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), HADAP).multiplyScalar(SKALA);
+  tokoh.scale.setScalar(SKALA); tokoh.rotation.y = HADAP;
+  const lengan = tokoh.userData.lengan as THREE.Group;
+  lengan.position.y = ATAS_LOGAM / SKALA - TELAPAK;
+  const jarak = TENGAH_KEPALA * SKALA;
+  const kena = new THREE.Vector3(bahu.x + Math.cos(ARAH) * jarak, ATAS_LOGAM, bahu.z - Math.sin(ARAH) * jarak);
+  const alas = landasan().bangun();
+  alas.rotation.y = 0.1;
+  alas.position.copy(kena).setY(0).sub(new THREE.Vector3(1, 0, 0.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.1));
+  g.add(tokoh, alas);
+  return Object.assign(g, { tokoh, lengan, kena });
+}
+
+export function landasan() {
   const v = new Voxel();
-  v.kotak(-4, 0, -4, 9, 5, 9, (x, y, z) => (Math.abs(x) + Math.abs(z) > 6 || y === 4 ? W.kayu : W.kayuTua));
-  v.kotak(-4, 5, -3, 9, 1, 7, W.tinta).kotak(-2, 6, -2, 5, 2, 5, W.baja).kotak(-6, 8, -3, 13, 3, 7, (_, y) => (y === 10 ? W.bajaTerang : W.baja));
-  v.kotak(-9, 9, -1, 3, 2, 3, W.bajaMuda).kotak(-10, 10, 0, 1, 1, 1, W.bajaTerang);
-  if (logam) v.kotak(-3, 11, -1, 8, 2, 3, (x) => (x > 2 ? 0xff7a24 : x > 0 ? W.kuning : W.terang), true);
+  v.kotak(-4, 0, -4, 9, 2, 9, (x, y, z) => (Math.abs(x) + Math.abs(z) > 6 || y === 1 ? W.kayu : W.kayuTua));
+  v.kotak(-4, 2, -3, 9, 1, 7, W.tinta).kotak(-2, 3, -2, 5, 2, 5, W.baja).kotak(-6, 5, -3, 13, 3, 7, (_, y) => (y === 7 ? W.bajaTerang : W.baja));
+  v.kotak(7, 6, -1, 3, 2, 3, W.bajaMuda).kotak(10, 7, 0, 1, 1, 1, W.bajaTerang);
+  v.kotak(-3, 8, -1, 8, 2, 3, (x) => (x > 2 ? 0xff7a24 : x > 0 ? W.kuning : W.terang), true);
   return v;
 }
 

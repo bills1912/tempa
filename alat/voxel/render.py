@@ -4,8 +4,12 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 KELUAR = Path(__file__).parents[2] / 'public/img/mendarat'
-UKURAN = {'hero': (1920, 1080), 'cek': (360, 420), 'lori': (360, 260), 'balok': (240, 240)}
-SEMUA = ['hero', 'tier-1', 'tier-2', 'tier-3', 'tier-4', 'tier-5', 'modul', 'cerita', 'akademi', 'visualizer', 'cek', 'lori', 'bara-angkat', 'bara-pukul']
+PANORAMA = ['padang', 'hutan', 'pelabuhan', 'karat', 'gunung']
+TIER = ['tambang', 'desa', 'kota', 'pabrik', 'orbit']
+UKURAN = {**{f'{n}{x}': (2000, 640) for n in PANORAMA for x in ('', '-jauh')}, **{f'{n}{x}': (2000, 1000) for n in TIER for x in ('', '-jauh')},
+          'hero': (1920, 1080), 'cek': (360, 420), 'lori': (360, 260), 'balok': (240, 240)}
+SEMUA = ['hero', 'tier-1', 'tier-2', 'tier-3', 'tier-4', 'tier-5', 'modul', 'cerita', 'akademi', 'visualizer', 'cek', 'lori', 'bara-angkat', 'bara-pukul', 'awan', 'pulau-1', 'pulau-2', 'pulau-3',
+         *[f'{n}{x}' for n in PANORAMA + TIER for x in ('', '-jauh')]]
 
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
@@ -18,5 +22,7 @@ with sync_playwright() as p:
         d = h.evaluate("document.getElementById('k').toDataURL('image/png')")
         g = Image.open(io.BytesIO(base64.b64decode(d.split(',')[1])))
         g.save(KELUAR / f'{n}.webp', quality=84, method=5)
+        if w == 2000:
+            g.resize((1000, t // 2), Image.LANCZOS).save(KELUAR / f'{n}-kecil.webp', quality=80, method=5)
         print(n, g.size, (KELUAR / f'{n}.webp').stat().st_size // 1024, 'KB')
     b.close()

@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { pasangBengkel } from '../../src/mendarat/voxel/bengkel';
 import { Voxel, acak } from '../../src/mendarat/voxel/mesin';
-import { W, balokGlif, bara, lampu, landasan, lori, pakCek, GLIF } from '../../src/mendarat/voxel/model';
+import { W, balokGlif, bara, lampu, lori, pakCek, tempaan } from '../../src/mendarat/voxel/model';
+
+import { PEMANDANGAN, PULAU } from './pemandangan';
 
 const kanvas = document.getElementById('k') as HTMLCanvasElement;
 const grup = (...o: THREE.Object3D[]) => { const g = new THREE.Group(); g.add(...o); return g; };
@@ -116,20 +118,22 @@ function visualizer() {
   v.gambar(['#####', '#...#', '#...#', '#####'], -2, 2, 12, { '#': W.merah }, 'z', true);
   return v.bangun(0.03);
 }
-function pukul(sudut: number, turun = 0) { return grup(taruh(bara(sudut), -9, turun, -1, 0.42, 1.12), taruh(landasan(false).bangun(), 7, 0, 1, 0.12)); }
 
 const DAFTAR: Record<string, () => THREE.Object3D> = {
   'tier-1': bijih, 'tier-2': gir, 'tier-3': mobil, 'tier-4': lenganRobot, 'tier-5': satelit, modul, cerita, akademi, visualizer,
-  cek: () => taruh(pakCek().bangun(), 0, 0, 0, -0.45), lori: () => lori().bangun(), 'bara-angkat': () => pukul(0.45), 'bara-pukul': () => pukul(-1.15, -0.35),
+  cek: () => taruh(pakCek().bangun(), 0, 0, 0, -0.45), lori: () => lori().bangun(), 'bara-angkat': () => tempaan(0.75), 'bara-pukul': () => tempaan(0),
   'balok': () => { const v = new Voxel(); balokGlif(v, -5, 0, -4, W.biru, W.biruTua, 'kurung'); return v.bangun(); },
 };
-void GLIF;
+
+Object.assign(DAFTAR, PULAU);
 
 const q = new URLSearchParams(location.search);
 const nama = q.get('n') ?? 'hero', w = Number(q.get('w') ?? 1600), h = Number(q.get('h') ?? 900);
 kanvas.style.width = w + 'px'; kanvas.style.height = h + 'px';
 if (nama === 'hero') pasangBengkel(kanvas, { manual: true, dpr: 1 }).gambar(Number(q.get('t') ?? 1.12));
-else {
+else if (nama in PEMANDANGAN) {
+  gambarPemandangan();
+} else {
   const r = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   r.setSize(w, h, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
   const s = new THREE.Scene(); lampu(s, 45, 2048);
@@ -139,12 +143,23 @@ else {
   const arah = depan ? new THREE.Vector3(0, 0.22, 1) : new THREE.Vector3(0.62, 0.62, 1);
   kam.position.copy(arah.normalize().multiplyScalar(200)); kam.lookAt(0, 0, 0); kam.updateMatrixWorld(true);
   const kotak = new THREE.Box2(), t = new THREE.Vector3();
-  const bidang = /bara/.test(nama) ? [[-20, 0], [18, 36]] : null;
+  const bidang = /bara/.test(nama) ? [[-8, -1.5], [30, 30]] : null;
   if (bidang) bidang.forEach(([x, y]) => kotak.expandByPoint(new THREE.Vector2(x, y)));
   else o.traverse((m) => { const g = (m as THREE.Mesh).geometry; if (!g) return; const a = g.attributes.position; for (let i = 0; i < a.count; i++) { t.fromBufferAttribute(a as THREE.BufferAttribute, i).applyMatrix4(m.matrixWorld).applyMatrix4(kam.matrixWorldInverse); kotak.expandByPoint(new THREE.Vector2(t.x, t.y)); } });
   const c = kotak.getCenter(new THREE.Vector2()), u = kotak.getSize(new THREE.Vector2());
   const k = Math.max(u.x / w, u.y / h) * 1.04;
   Object.assign(kam, { left: c.x - k * w / 2, right: c.x + k * w / 2, top: c.y + k * h / 2, bottom: c.y - k * h / 2 }); kam.updateProjectionMatrix();
   r.render(s, kam);
+}
+function gambarPemandangan() {
+  const r = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setSize(w, h, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+  const s = new THREE.Scene(), m = lampu(s, 125, 4096);
+  m.position.set(-60, 130, 100);
+  s.add(PEMANDANGAN[nama]().bangun(0.04));
+  const u = 200 / w, k = new THREE.OrthographicCamera(-100, 100, h * u, 0, 1, 700), t = 0.2;
+  const dasar = new THREE.Vector3(0, -7, 9);
+  k.position.copy(dasar).add(new THREE.Vector3(0, Math.sin(t), Math.cos(t)).multiplyScalar(300)); k.lookAt(dasar);
+  r.render(s, k);
 }
 document.title = 'siap';

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Voxel, acak } from './mesin';
-import { W, balokGlif, bara, lampu, landasan, lori, pakCek, pohon, tulis } from './model';
+import { W, balokGlif, lampu, lori, pakCek, pohon, tempaan, tulis } from './model';
 
 const FOV = 32;
 const RASIO = 16 / 9;
@@ -9,14 +9,14 @@ export const POSISI_X = 0.62;
 function tanah() {
   const v = new Voxel();
   const a = acak(7);
-  for (let x = -96; x < 100; x++) for (let z = -62; z < 46; z++) {
+  for (let x = -96; x < 100; x++) for (let z = -62; z < 64; z++) {
     const plaza = x > -20 && x < 62 && z > -30 && z < 27;
     const rel = z >= 29 && z <= 41;
     const h = a();
     if (rel) v.isi(x, -1, z, h > 0.5 ? 0x9aa5c0 : 0x8b97b5);
     else if (plaza) v.isi(x, -1, z, (x + 200) % 9 === 0 || (z + 200) % 9 === 0 ? W.batuTua : W.batu);
     else v.isi(x, -1, z, h > 0.82 ? W.rumputTua : W.rumput);
-    if (!rel && !plaza && h > 0.985) v.isi(x, 0, z, W.rumputTua).isi(x, 1, z, [W.putih, W.kuning, 0xff8fb0][Math.floor(a() * 3)]);
+    if (!rel && !plaza && z < 42 && h > 0.985) v.isi(x, 0, z, W.rumputTua).isi(x, 1, z, [W.putih, W.kuning, 0xff8fb0][Math.floor(a() * 3)]);
   }
   for (let x = -96; x < 100; x += 5) v.kotak(x, 0, 30, 2, 1, 11, W.kayuTua);
   v.kotak(-96, 1, 32, 196, 1, 1, W.bajaTerang).kotak(-96, 1, 38, 196, 1, 1, W.bajaTerang);
@@ -107,9 +107,8 @@ export function pasangBengkel(kanvas: HTMLCanvasElement, opsi: { siap?: () => vo
   const hijau = new THREE.Mesh(new THREE.PlaneGeometry(900, 260), new THREE.MeshLambertMaterial({ color: 0x74c25c }));
   hijau.rotation.x = -Math.PI / 2; hijau.position.set(0, -1.2, -100); s.add(hijau);
 
-  const tokoh = bara(0.5); tokoh.position.set(-9, 0, 15); tokoh.rotation.y = 0.42; tokoh.scale.setScalar(1.12); s.add(tokoh);
-  const lengan = tokoh.userData.lengan as THREE.Group;
-  const alas = landasan().bangun(); alas.position.set(7, 0, 17); alas.rotation.y = 0.12; s.add(alas);
+  const kerja = tempaan(0.45); kerja.position.set(-9, 0, 15); s.add(kerja);
+  const { tokoh, lengan } = kerja, kena = kerja.kena.clone().add(kerja.position);
   const cek = pakCek().bangun(); cek.position.set(43.5, 18, 12); cek.rotation.y = -0.35; s.add(cek);
   const kereta = lori().bangun(); kereta.position.set(-40, 0, 35.5); s.add(kereta);
   const langit = [[-120, 74, -150, 3.2, 1], [30, 86, -170, 3, 2], [110, 66, -150, 2.6, 3]].map(([x, y, z, k, n]) => {
@@ -117,7 +116,7 @@ export function pasangBengkel(kanvas: HTMLCanvasElement, opsi: { siap?: () => vo
   });
 
   const api = new THREE.PointLight(0xff8a2c, 420, 60, 1.6); api.position.set(21, 9, -6); s.add(api);
-  const kilat = new THREE.PointLight(0xffa640, 0, 46, 1.6); kilat.position.set(8, 18, 22); s.add(kilat);
+  const kilat = new THREE.PointLight(0xffa640, 0, 46, 1.6); kilat.position.set(kena.x, kena.y + 6, kena.z + 5); s.add(kilat);
 
   const N = 46;
   const geoKubus = new THREE.BoxGeometry(1, 1, 1);
@@ -150,16 +149,17 @@ export function pasangBengkel(kanvas: HTMLCanvasElement, opsi: { siap?: () => vo
     kilat.intensity = 1400;
     for (const q of p) {
       const a = benih() * Math.PI * 2, k = 8 + benih() * 24;
-      Object.assign(q, { x: 6, y: 13.5, z: 18, vx: Math.cos(a) * k, vz: Math.sin(a) * k * 0.6, vy: 14 + benih() * 30, umur: 0.45 + benih() * 0.7 });
+      Object.assign(q, { x: kena.x + Math.cos(a) * 3.4, y: kena.y - 0.4, z: kena.z + Math.sin(a) * 3, vx: Math.cos(a) * k, vz: Math.sin(a) * k * 0.7, vy: 8 + benih() * 26, umur: 0.45 + benih() * 0.7 });
     }
   };
   const langkah = (dt: number) => {
     waktu += dt; fase += dt;
     if (fase >= DAUR) { fase -= DAUR; terpukul = false; }
     const f = fase / DAUR;
-    const sudut = f < 0.5 ? 0.1 + 0.5 * (1 - Math.cos(f * 2 * Math.PI)) / 2 : f < 0.6 ? 0.6 - 1.75 * ((f - 0.5) / 0.1) ** 2 : f < 0.72 ? -1.15 : -1.15 + 1.25 * ((f - 0.72) / 0.28);
+    const halus = (u: number) => (1 - Math.cos(Math.PI * u)) / 2;
+    const sudut = f < 0.48 ? 0.4 + 0.55 * halus(f / 0.48) : f < 0.6 ? 0.95 * (1 - ((f - 0.48) / 0.12) ** 2) : f < 0.66 ? 0 : f < 0.72 ? 0.07 * Math.sin((f - 0.66) / 0.06 * Math.PI) : 0.4 * halus((f - 0.72) / 0.28);
     lengan.rotation.z = sudut;
-    tokoh.position.y = f > 0.6 && f < 0.72 ? -0.35 : 0.25 * Math.sin(waktu * 2.4) + 0.25;
+    tokoh.position.y = f > 0.48 && f < 0.72 ? 0 : 0.35 * halus(f < 0.48 ? 1 - Math.abs(f / 0.24 - 1) : 0);
     if (f >= 0.6 && !terpukul) { terpukul = true; semburkan(); }
     kilat.intensity *= Math.exp(-dt * 9);
     api.intensity = 400 + 90 * Math.sin(waktu * 9) + 50 * Math.sin(waktu * 23);
