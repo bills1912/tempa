@@ -1,5 +1,7 @@
 /** Kamus antarmuka Indonesia → English (kunci = teks Indonesia persis). */
 export const KAMUS_EN: Record<string, string> = {
+  "Halaman depan": "Home page",
+  "Tantangan bertier Python, JavaScript, R, SQL, dan SPARQL dengan kasus nyata: object detection, remote sensing, deep learning, MCP, dan simulasi mobil otonom.": "Tiered Python, JavaScript, R, SQL, and SPARQL challenges built on real cases: object detection, remote sensing, deep learning, MCP, and self-driving car simulation.",
   "Fitur ini sedang dinonaktifkan": "This feature is currently disabled",
   "Pengelola aplikasi menonaktifkan fitur ini untuk akun Anda. Hubungi admin bila Anda memerlukannya.": "The app administrator has disabled this feature for your account. Contact an admin if you need it.",
   "Kembali ke Beranda": "Back to Home",

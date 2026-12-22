@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
-import { Link, Route, Routes } from 'react-router';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router';
 import { Compass, Lock } from 'lucide-react';
 import { useFitur, useSaya } from './lib/hooks';
 import { PenyediaBelajar, useBelajar } from './lib/belajar';
@@ -29,6 +29,8 @@ const HalamanExplainer = lazy(() => import('./pages/Explainer').then((m) => ({ d
 const HalamanVisualizer = lazy(() => import('./pages/Explainer').then((m) => ({ default: m.HalamanVisualizer })));
 const AlihEksplorasi = lazy(() => import('./pages/Explainer').then((m) => ({ default: m.AlihEksplorasi })));
 
+const Mendarat = lazy(() => import('./mendarat/Mendarat').then((m) => ({ default: m.Mendarat })));
+
 function LapisanBahasa() {
   const bahasa = useBahasa();
   const tahap = useStatusTerjemah().tahap;
@@ -41,12 +43,16 @@ export default function App() {
   useBahasa();
   const { data, isLoading } = useSaya();
   const { beritahu } = useUmpan();
-  if (isLoading || !data)
-    return (
-      <div className="grid min-h-dvh place-items-center">
-        <Logo className="size-16" animate={{ rotate: [0, -14, 0], scale: [1, 1.08, 1] }} transition={{ repeat: Infinity, duration: 1.1 }} />
-      </div>
-    );
+  const lokasi = useLocation();
+  const memuat = (
+    <div className="grid min-h-dvh place-items-center">
+      <Logo className="size-16" animate={{ rotate: [0, -14, 0], scale: [1, 1.08, 1] }} transition={{ repeat: Infinity, duration: 1.1 }} />
+    </div>
+  );
+  if (isLoading || !data) return memuat;
+  const kueri = new URLSearchParams(lokasi.search);
+  if (!data.pengguna && !data.perluSetup && lokasi.pathname === '/' && !kueri.has('undangan') && !kueri.has('mulai'))
+    return <Suspense fallback={memuat}><Mendarat info={data} /></Suspense>;
   if (!data.pengguna) return <><LapisanBahasa /><Masuk info={data} /></>;
   return (
     <PenyediaBelajar idPengguna={data.pengguna.id} beritahu={(p) => beritahu('info', p)}>
@@ -73,6 +79,8 @@ function Isi({ pengguna }: { pengguna: Pengguna }) {
         <Suspense fallback={<div className="grid h-64 place-items-center"><Logo className="size-10" animate={{ rotate: [0, -14, 0] }} transition={{ repeat: Infinity, duration: 0.9 }} /></div>}>
         <Routes>
           <Route path="/" element={<Beranda pengguna={pengguna} />} />
+          <Route path="/masuk" element={<Navigate to="/" replace />} />
+          <Route path="/daftar" element={<Navigate to="/" replace />} />
           <Route path="/peta" element={<Fitur kode="peta"><Peta /></Fitur>} />
           <Route path="/tantangan/:id" element={<Fitur kode="peta"><Tantangan /></Fitur>} />
           <Route path="/modul" element={<Fitur kode="modul"><Modul /></Fitur>} />

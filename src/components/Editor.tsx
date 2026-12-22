@@ -1,6 +1,6 @@
 /** Editor kode (CodeMirror 6) bertema arang + bara, dengan Ctrl/⌘+Enter untuk menjalankan. */
 import { useMemo } from 'react';
-import CodeMirror, { EditorView, keymap } from '@uiw/react-codemirror';
+import CodeMirror, { EditorView, Prec, keymap } from '@uiw/react-codemirror';
 import { python } from '@codemirror/lang-python';
 import { javascript } from '@codemirror/lang-javascript';
 import { sql } from '@codemirror/lang-sql';
@@ -39,7 +39,7 @@ export type BahasaEditor = Bahasa | 'turtle' | 'sparql';
 export function Editor({ nilai, ubah, bahasa, jalankan, tinggi }: { nilai: string; ubah: (v: string) => void; bahasa: BahasaEditor; jalankan: () => void; tinggi?: string }) {
   const ekstensi = useMemo(() => [
     BAHASA_CM[bahasa](), tema, syntaxHighlighting(sorot), EditorView.lineWrapping,
-    keymap.of([{ key: 'Mod-Enter', preventDefault: true, run: () => { jalankan(); return true; } }]),
+    Prec.highest(keymap.of([{ key: 'Mod-Enter', preventDefault: true, run: () => { jalankan(); return true; } }])),
   ], [bahasa, jalankan]);
   return (
     <div translate="no" className={`notranslate ${tinggi ?? 'h-[min(62vh,580px)] min-h-[340px]'} overflow-hidden rounded-[20px] shadow-melayang ring-1 ring-arang-800`}>

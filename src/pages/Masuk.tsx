@@ -1,6 +1,7 @@
 /** Halaman masuk / daftar / setup admin pertama / verifikasi 2 langkah — dengan Cloudflare Turnstile. */
 import { Logo } from '../components/Logo';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, Eye, EyeOff, KeyRound, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
 import { api, queryClient } from '../lib/api';
@@ -15,8 +16,10 @@ import { PemilihBahasa } from '../components/PemilihBahasa';
 type Mode = 'masuk' | 'daftar';
 
 export function Masuk({ info }: { info: InfoSaya }) {
+  const lokasi = useLocation();
+  const pindah = useNavigate();
   const undangan = new URLSearchParams(location.search).get('undangan') ?? '';
-  const [mode, setMode] = useState<Mode>(info.perluSetup || undangan ? 'daftar' : 'masuk');
+  const [mode, setMode] = useState<Mode>(info.perluSetup || undangan || (lokasi.pathname === '/daftar' && info.modePendaftaran !== 'undangan') ? 'daftar' : 'masuk');
   const [infoUndangan, setInfoUndangan] = useState<{ sah: boolean; peran?: string; untuk?: string | null } | null>(null);
   const [tiket2fa, setTiket2fa] = useState<string | null>(null);
   const [galat, setGalat] = useState('');
@@ -48,8 +51,8 @@ export function Masuk({ info }: { info: InfoSaya }) {
         const r = await api.post<{ masuk: boolean }>('/auth/daftar', { nama: f.nama, username: f.username, sandi: f.sandi, kode_setup: f.kode_setup, undangan, turnstile: token });
         if (!r.masuk) { setSukses(tx("Pendaftaran terkirim. Akun aktif setelah disetujui admin.")); setMode('masuk'); ts.current?.reset(); setProses(false); return; }
       }
-      history.replaceState(null, '', '/');
       await queryClient.invalidateQueries({ queryKey: ['saya'] });
+      pindah(['/masuk', '/daftar'].includes(lokasi.pathname) ? '/' : lokasi.pathname, { replace: true });
     } catch (err) {
       setGalat((err as Error).message);
       ts.current?.reset();
@@ -63,7 +66,8 @@ export function Masuk({ info }: { info: InfoSaya }) {
   return (
     <div className="relative min-h-dvh overflow-hidden bg-gradient-to-br from-kanvas via-aksen-50/60 to-amber-50">
       <LatarBara />
-      <PemilihBahasa className="absolute right-4 top-4 z-10" />
+      {!info.perluSetup && <Link to="/" className="absolute left-4 top-4 z-10 flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-stone-600 hover:text-stone-900"><ArrowLeft className="size-4" />{tx("Halaman depan")}</Link>}
+      <div className="absolute right-4 top-4 z-10"><PemilihBahasa /></div>
       <div className="relative mx-auto grid min-h-dvh max-w-6xl items-center gap-10 px-5 py-10 lg:grid-cols-[1.1fr_1fr]">
         <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ ...pegas, delay: 0.05 }} className="hidden lg:block">
           <div className="mb-6 flex items-center gap-3">
@@ -71,7 +75,7 @@ export function Masuk({ info }: { info: InfoSaya }) {
             <div><div className="text-2xl font-extrabold tracking-tight text-stone-900">Tempa</div><div className="text-sm font-medium text-stone-500">{tx("Bengkel skill coding from scratch")}</div></div>
           </div>
           <h1 className="max-w-lg text-[44px] font-extrabold leading-[1.05] tracking-tight text-stone-900">{tx("Tetap")}{" "}<span className="bg-gradient-to-r from-aksen-500 to-rose-500 bg-clip-text text-transparent">vibe coding</span>{tx(", tapi fondasinya tetap tajam.")}</h1>
-          <p className="mt-4 max-w-md text-[17px] text-stone-600">{tx("33 tantangan bertier — Python, JavaScript, R, SQL — dengan kasus nyata: object detection, remote sensing, deep learning, MCP, dan simulasi mobil otonom.")}</p>
+          <p className="mt-4 max-w-md text-[17px] text-stone-600">{tx("Tantangan bertier Python, JavaScript, R, SQL, dan SPARQL dengan kasus nyata: object detection, remote sensing, deep learning, MCP, dan simulasi mobil otonom.")}</p>
           <IlustrasiLandasan className="mt-4 w-full max-w-md" />
         </motion.div>
 
