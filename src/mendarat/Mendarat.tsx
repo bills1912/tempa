@@ -379,7 +379,10 @@ export function Mendarat({ info }: { info: InfoSaya }) {
           </div>
           <GimTempa />
         </div>
-        <Kredit className="akhir-kredit" />
+        <div className="akhir-kredit">
+          <p>{pilih('Gaya tampilan halaman ini terinspirasi dari situs ', 'The look of this page is inspired by the ')}<a href="https://www.gdgocipb.com/" target="_blank" rel="noopener noreferrer">GDGoC IPB</a>{pilih('. Terima kasih untuk tim pembuatnya.', ' website. Thank you to the team behind it.')}</p>
+          <Kredit />
+        </div>
       </section>
     </div>
   );

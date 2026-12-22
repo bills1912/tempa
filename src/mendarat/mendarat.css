@@ -199,6 +199,8 @@
 .mendarat .gim-aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; } .mendarat .gim-kunci { font-size: 15px; color: var(--redup); }
 .mendarat .akhir-kredit { padding: 18px 24px 22px; background: var(--putih); border-top: 2px solid var(--tinta); font-size: 14px; }
 
+.mendarat .akhir-kredit p { margin-bottom: 10px; text-align: center; font-size: 15px; line-height: 1.5; color: var(--redup); } .mendarat .akhir-kredit p a { padding: 4px 0; font-weight: 650; color: #1f43bf; text-decoration: underline; text-underline-offset: 3px; }
+
 .mendarat[data-gerak='mati'] *, .mendarat[data-gerak='mati'] *::before { animation: none !important; transition: none !important; }
 
 @media (max-width: 1023px) {
@@ -245,3 +247,5 @@
   .mendarat .pulau { bottom: 142px; width: 92px !important; transform: none !important; }
 }
 @media (max-width: 400px) { .mendarat .atas .kotak-gerak { display: none; } .mendarat .menu-gerak { display: block; grid-column: 1 / -1; min-height: 56px; padding: 0 20px; border-top: 2px solid var(--garis); text-align: left; font-weight: 600; font-size: 17px; color: #1f43bf; } .mendarat .atas-merek span { font-size: 28px; } }
+.mendarat .akhir-kredit p { margin-bottom: 10px; text-align: center; font-size: 15px; line-height: 1.5; color: var(--redup); }
+.mendarat .akhir-kredit p a { font-weight: 700; color: #1f43bf; text-decoration: underline; text-underline-offset: 3px; }
