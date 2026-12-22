@@ -33,10 +33,10 @@
 .mendarat .atas nav a:hover { background: var(--kuning); }
 .mendarat .atas-alat { display: flex; align-items: center; gap: 10px; }
 .mendarat .kotak { background: var(--putih); display: grid; place-items: center; width: 42px; height: 42px; border: 2px solid var(--tinta); font-weight: 700; font-size: 14px; }
-.mendarat .kotak { transition: transform 0.16s cubic-bezier(0.3, 1.4, 0.6, 1), box-shadow 0.16s cubic-bezier(0.3, 1.4, 0.6, 1), background 0.16s; cursor: pointer; box-shadow: 0 0 0 var(--tinta); }
-@media (hover: hover) { .mendarat .kotak:hover { transform: translate(-3px, -3px); box-shadow: 4px 4px 0 var(--tinta); background: var(--kuning); } }
-.mendarat .kotak:focus-visible { transform: translate(-3px, -3px); box-shadow: 4px 4px 0 var(--tinta); }
-.mendarat .kotak:active { transform: none; box-shadow: 0 0 0 var(--tinta); transition-duration: 0.05s; }
+.mendarat .kotak, .mendarat .atas .tmb-kecil { transition: transform 0.16s cubic-bezier(0.3, 1.4, 0.6, 1), box-shadow 0.16s cubic-bezier(0.3, 1.4, 0.6, 1), background 0.16s; cursor: pointer; box-shadow: 0 0 0 var(--tinta); }
+@media (hover: hover) { .mendarat .kotak:hover, .mendarat .atas .tmb-kecil:hover { transform: translate(-3px, -3px); box-shadow: 4px 4px 0 var(--tinta); background: var(--kuning); } }
+.mendarat .kotak:focus-visible, .mendarat .atas .tmb-kecil:focus-visible { transform: translate(-3px, -3px); box-shadow: 4px 4px 0 var(--tinta); }
+.mendarat .kotak:active, .mendarat .atas .tmb-kecil:active { transform: none; box-shadow: 0 0 0 var(--tinta); transition-duration: 0.05s; }
 
 .mendarat .judul { font: 400 clamp(37.2px, 5.4vw, 64.8px)/1.08 var(--piksel); letter-spacing: 0; }
 .mendarat .judul > span { display: block; width: fit-content; }
