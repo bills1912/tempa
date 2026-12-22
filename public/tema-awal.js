@@ -10,4 +10,10 @@
   var el = document.documentElement;
   el.setAttribute('data-tema', tema);
   el.setAttribute('data-mode', gelap ? 'gelap' : 'terang');
+  try {
+    if (location.pathname === '/' && !/[?&](undangan|mulai)=/.test(location.search) && localStorage.getItem('tempa-sudah-masuk') !== '1') {
+      el.setAttribute('data-sampul', localStorage.getItem('tempa-bahasa') === 'en' ? 'en' : 'id');
+      if (localStorage.getItem('tempa-gerak') === '0') el.setAttribute('data-sampul-diam', '');
+    }
+  } catch (e) { /* abaikan */ }
 })();

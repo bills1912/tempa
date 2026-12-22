@@ -12,6 +12,7 @@ import { Masuk } from './pages/Masuk';
 import { Beranda } from './pages/Beranda';
 import { Peta } from './pages/Peta';
 import { Logo } from './components/Logo';
+import { buangSampul } from './lib/sampul';
 const Tantangan = lazy(() => import('./pages/Tantangan').then((m) => ({ default: m.Tantangan })));
 import { Penempatan } from './pages/Penempatan';
 import { Skor } from './pages/Skor';
@@ -49,9 +50,16 @@ export default function App() {
       <Logo className="size-16" animate={{ rotate: [0, -14, 0], scale: [1, 1.08, 1] }} transition={{ repeat: Infinity, duration: 1.1 }} />
     </div>
   );
-  if (isLoading || !data) return memuat;
   const kueri = new URLSearchParams(lokasi.search);
-  if (!data.pengguna && !data.perluSetup && lokasi.pathname === '/' && !kueri.has('undangan') && !kueri.has('mulai'))
+  const depan = Boolean(data) && !data?.pengguna && !data?.perluSetup && lokasi.pathname === '/' && !kueri.has('undangan') && !kueri.has('mulai');
+  const sudahMasuk = data ? Boolean(data.pengguna) : null;
+  useEffect(() => {
+    if (sudahMasuk === null) return;
+    try { if (sudahMasuk) localStorage.setItem('tempa-sudah-masuk', '1'); else localStorage.removeItem('tempa-sudah-masuk'); } catch { /* */ }
+  }, [sudahMasuk]);
+  useEffect(() => { if (!isLoading && !depan) buangSampul(); }, [isLoading, depan]);
+  if (isLoading || !data) return memuat;
+  if (depan)
     return <Suspense fallback={memuat}><Mendarat info={data} /></Suspense>;
   if (!data.pengguna) return <><LapisanBahasa /><Masuk info={data} /></>;
   return (

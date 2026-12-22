@@ -200,6 +200,19 @@
 .mendarat .akhir-kredit { padding: 18px 24px 22px; background: var(--putih); border-top: 2px solid var(--tinta); font-size: 14px; }
 
 
+.mendarat .gulung-kata { white-space: nowrap; } .mendarat .gulung { position: relative; display: inline-block; }
+.mendarat .judul[data-tahap='tunggu'] > span { opacity: 0; }
+.mendarat .judul[data-tahap='jalan'] .gulung { -webkit-text-fill-color: transparent; }
+.mendarat .gulung-celah { position: absolute; inset: 0 -0.3em; overflow: hidden; -webkit-text-fill-color: currentColor; text-align: center; opacity: 0; animation: gulung-tampil 0s var(--t) forwards; }
+.mendarat .gulung-pita { display: block; animation: gulung-putar 340ms cubic-bezier(0.25, 0.7, 0.3, 1) var(--t) both; } .mendarat .gulung-pita b { display: block; height: 1.08em; font-weight: inherit; }
+@keyframes gulung-tampil { to { opacity: 1; } } @keyframes gulung-putar { from { transform: translateY(0); } to { transform: translateY(-80%); } }
+.mendarat .judul[data-tahap='jalan'] .plat { animation: cap-plat 0.36s var(--cap) both; } .mendarat .plat { position: relative; }
+@keyframes cap-plat { 0% { opacity: 0; scale: 1.75; rotate: -11deg; animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6); } 45% { opacity: 1; scale: 0.95; rotate: 1.5deg; } 64% { scale: 1.035; rotate: -0.8deg; } 82% { scale: 0.99; rotate: 0.3deg; } 100% { opacity: 1; scale: 1; rotate: 0deg; } }
+.mendarat .debu { position: absolute; inset: -4px; pointer-events: none; } .mendarat .debu i { position: absolute; width: 9px; height: 9px; background: #fff; border: 2px solid var(--tinta); opacity: 0; animation: debu 0.42s steps(6) calc(var(--cap) + 0.15s) both; } .mendarat .debu i:nth-child(3n) { background: var(--kuning); }
+@keyframes debu { 0% { opacity: 0; transform: none; } 12% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(0.5); } }
+.mendarat .stasiun[data-cap='false'] span { opacity: 0; } .mendarat .stasiun[data-cap='true'] span { animation: cap-plat 0.34s both; }
+.mendarat[data-gerak='mati'] .stasiun span { opacity: 1; }
+
 .mendarat .akhir-kredit p { margin-bottom: 12px; text-align: center; font-size: 15px; line-height: 1.9; color: var(--redup); }
 .mendarat .voxel { position: relative; display: inline-flex; vertical-align: baseline; margin: 0 3px; padding: 3px 0; font-weight: 700; line-height: 1.25; color: #1f43bf; white-space: nowrap; }
 .mendarat .voxel-huruf { display: inline-block; padding: 0 1.5px; box-shadow: inset 0 -2px 0 #1f43bf; } .mendarat .voxel-jeda { width: 6px; }

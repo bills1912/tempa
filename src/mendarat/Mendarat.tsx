@@ -2,7 +2,7 @@ import '@fontsource/jersey-15';
 import '@fontsource-variable/google-sans';
 import '@fontsource-variable/google-sans-code';
 import './mendarat.css';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { aturBahasa, pilih, useBahasa } from '../lib/bahasa';
 import type { InfoSaya } from '../lib/types';
@@ -16,6 +16,8 @@ import { CobaSoal } from './CobaSoal';
 import { GimTempa } from './GimTempa';
 import { Alur } from './Alur';
 import { TautVoxel } from './TautVoxel';
+import { Judul, Stasiun } from './Judul';
+import { bukaSampul } from '../lib/sampul';
 import { Lapis, Latar, useParalaks } from './Latar';
 import type { Panggung } from './voxel/bengkel';
 
@@ -63,17 +65,16 @@ function useGerak() {
   return [hidup, () => setHidup((v) => { try { localStorage.setItem('tempa-gerak', v ? '0' : '1'); } catch { /* */ } return !v; })] as const;
 }
 
-function Judul({ awal, plat, warna, h = 2 }: { awal: string; plat: string; warna: string; h?: 1 | 2 }) {
-  const H = h === 1 ? 'h1' : 'h2';
-  return <H className="judul"><span>{awal}</span> <span className={`plat plat-${warna}`}>{plat}</span></H>;
-}
-const Stasiun = ({ children, kanan }: { children: ReactNode; kanan?: boolean }) => <p data-stasiun className={kanan ? 'stasiun stasiun-kanan' : 'stasiun'}><span>{children}</span></p>;
 
 function Pembuka({ hidup, daftar }: { hidup: boolean; daftar: Ajakan }) {
   const kanvas = useRef<HTMLCanvasElement>(null);
   const wadah = useRef<HTMLElement>(null);
   const panggung = useRef<Panggung | null>(null);
   const [siap, setSiap] = useState(false);
+  useEffect(() => {
+    const g = wadah.current!.querySelector('img')!;
+    void bukaSampul(Promise.all([g.decode().catch(() => {}), document.fonts.load("40px 'Jersey 15'").catch(() => {})]));
+  }, []);
   const mau = useRef(hidup);
   const tampak = useRef(true);
   const atur = () => panggung.current?.jalan(mau.current && tampak.current && !document.hidden);
@@ -109,7 +110,7 @@ function Pembuka({ hidup, daftar }: { hidup: boolean; daftar: Ajakan }) {
       <canvas ref={kanvas} aria-hidden style={{ opacity: siap ? 1 : 0 }} />
       </div>
       <div className="pembuka-isi">
-        <h1 className="judul judul-besar"><span className="plat plat-biru">{pilih('Tempa skill coding', 'Forge your coding')}</span> <span className="plat plat-bara">{pilih('dari nol', 'from scratch')}</span></h1>
+        <Judul h={1} besar pembuka bagian={[{ teks: pilih('Tempa skill coding', 'Forge your coding'), plat: 'biru' }, { teks: pilih('dari nol', 'from scratch'), plat: 'bara' }]} />
         <p className="pembuka-sub">{pilih('Tulis kodenya sendiri, jalankan di browser, lalu lihat tesnya lolos atau ditolak. Untuk data science, computer vision, dan AI engineering.', 'Write the code yourself, run it in the browser, and see whether the tests pass. For data science, computer vision, and AI engineering.')}</p>
         <div className="pembuka-aksi">
           <a className="tmb tmb-bara" href="#coba">{pilih('Coba satu soal', 'Try one problem')}</a>
@@ -143,7 +144,7 @@ function Tier() {
       </div>
       <Stasiun>{pilih('Lima tier', 'Five tiers')}</Stasiun>
       <div className="kepala">
-        <Judul awal={pilih('Dari bijih mentah', 'From raw ore')} plat={pilih('sampai mengorbit', 'to orbit')} warna="biru" />
+        <Judul bagian={[{ teks: pilih('Dari bijih mentah', 'From raw ore') }, { teks: pilih('sampai mengorbit', 'to orbit'), plat: 'biru' }]} />
         <p>{pilih(`${TANTANGAN.length} tantangan disusun dalam lima tier, dari soal 12 menit sampai komponen yang butuh satu jam penuh. Kuasai 70% poin sebuah tier untuk mendapat sertifikatnya. Tidak harus urut: tes penempatan bisa membawamu langsung ke tier yang pas.`, `${TANTANGAN.length} challenges arranged in five tiers, from 12-minute warm-ups to components that take a full hour. Earn 70% of a tier's points to get its certificate. You can skip ahead too: the placement test takes you straight to the right tier.`)}</p>
       </div>
       <div className="tier">
@@ -298,7 +299,7 @@ export function Mendarat({ info }: { info: InfoSaya }) {
             <Latar alam="padang" pulau={[{ n: 1, sisi: 'kiri', atas: '34%' }, { n: 3, sisi: 'kanan', atas: '12%' }]} />
             <Stasiun>{pilih('Coba soal', 'Try it')}</Stasiun>
             <div className="kepala">
-              <Judul awal={pilih('Kode ini salah.', 'This code is wrong.')} plat={pilih('Bisa kamu perbaiki?', 'Can you fix it?')} warna="bara" />
+              <Judul bagian={[{ teks: pilih('Kode ini salah.', 'This code is wrong.') }, { teks: pilih('Bisa kamu perbaiki?', 'Can you fix it?'), plat: 'bara' }]} />
               <p>{pilih('Soal ini berjalan sungguhan di browsermu, tanpa akun. Tekan tombolnya, lihat tes mana yang gagal, lalu ubah kodenya sampai Pak Cek memberi cap lolos. Cara kerjanya sama persis dengan soal di dalam Tempa.', 'This problem really runs in your browser, no account needed. Press the button, see which tests fail, then edit the code until Pak Cek stamps it as passed. Problems inside Tempa work exactly the same way.')}</p>
             </div>
             <CobaSoal lanjut={daftar} />
@@ -313,7 +314,7 @@ export function Mendarat({ info }: { info: InfoSaya }) {
             <Latar alam="hutan" pulau={[{ n: 2, sisi: 'kanan', atas: '22%' }]} />
             <Stasiun kanan>{pilih('Cara kerja', 'How it works')}</Stasiun>
             <div className="kepala">
-              <Judul awal={pilih('Satu soal,', 'One problem,')} plat={pilih('empat langkah', 'four steps')} warna="toska" />
+              <Judul bagian={[{ teks: pilih('Satu soal,', 'One problem,') }, { teks: pilih('empat langkah', 'four steps'), plat: 'toska' }]} />
               <p>{pilih('Tantangan di Tempa bukan pilihan ganda. Kamu membaca masalahnya, menulis kodenya, dan langsung tahu hasilnya benar atau belum.', 'Tempa challenges are not multiple choice. You read the problem, write the code, and find out right away whether it works.')}</p>
             </div>
             <Alur />
@@ -325,7 +326,7 @@ export function Mendarat({ info }: { info: InfoSaya }) {
             <Latar alam="pelabuhan" pulau={[{ n: 1, sisi: 'kanan', atas: '30%' }, { n: 3, sisi: 'kiri', atas: '52%' }]} />
             <Stasiun kanan>{pilih('Cara belajar', 'Ways to learn')}</Stasiun>
             <div className="kepala">
-              <Judul awal={pilih('Bosan soal biasa?', 'Tired of plain drills?')} plat={pilih('Ganti caranya', 'Switch it up')} warna="toska" />
+              <Judul bagian={[{ teks: pilih('Bosan soal biasa?', 'Tired of plain drills?') }, { teks: pilih('Ganti caranya', 'Switch it up'), plat: 'toska' }]} />
               <p>{pilih('Selain tantangan bertier, ada empat cara belajar lain. Hari ini mau membaca cerita, besok mau membongkar model deteksi, silakan. Progres semuanya tersimpan di akun yang sama.', 'Beyond the tiered challenges there are four other ways to learn. Read a story today, take a detection model apart tomorrow. All your progress stays in the same account.')}</p>
             </div>
             <CaraBelajar />
@@ -335,7 +336,7 @@ export function Mendarat({ info }: { info: InfoSaya }) {
             <Latar alam="karat" pulau={[{ n: 2, sisi: 'kiri', atas: '20%' }]} />
             <Stasiun>Rating</Stasiun>
             <div className="kepala">
-              <Judul awal={pilih('Skill yang didiamkan', 'Unused skills')} plat={pilih('bisa berkarat', 'get rusty')} warna="kuning" />
+              <Judul bagian={[{ teks: pilih('Skill yang didiamkan', 'Unused skills') }, { teks: pilih('bisa berkarat', 'get rusty'), plat: 'kuning' }]} />
               <p>{pilih('Tempa Rating berkurang separuh setiap 30 hari tanpa latihan, lalu berhenti turun di 35%. Hitungannya terpisah untuk tiap bahasa, jadi kelihatan kalau Python-mu masih tajam tetapi SQL-mu mulai berkarat. Begitu latihan lagi, nilainya pulih.', 'Your Tempa Rating halves for every 30 days without practice and stops falling at 35%. It is tracked per language, so you can see when your Python is still sharp but your SQL is getting rusty. Practise again and it recovers.')}</p>
             </div>
             <div className="rating-baris">
@@ -360,7 +361,7 @@ export function Mendarat({ info }: { info: InfoSaya }) {
             <Latar alam="gunung" />
             <Stasiun kanan>{pilih('Tanya jawab', 'FAQ')}</Stasiun>
             <div className="kepala">
-              <Judul awal={pilih('Masih ragu?', 'Still unsure?')} plat={pilih('Cek ini dulu', 'Check here first')} warna="bara" />
+              <Judul bagian={[{ teks: pilih('Masih ragu?', 'Still unsure?') }, { teks: pilih('Cek ini dulu', 'Check here first'), plat: 'bara' }]} />
               <p>{pilih('Hal-hal yang paling sering jadi pertimbangan sebelum mulai latihan di Tempa.', 'What people usually want to know before they start practising with Tempa.')}</p>
             </div>
             <Tanya />
@@ -372,7 +373,7 @@ export function Mendarat({ info }: { info: InfoSaya }) {
         <Latar alam="padang" awan={false} />
         <div className="akhir-isi">
           <div className="akhir-ajak">
-            <Judul awal={pilih('Besinya sudah panas.', 'The iron is hot.')} plat={pilih('Giliranmu', 'Your turn')} warna="bara" />
+            <Judul bagian={[{ teks: pilih('Besinya sudah panas.', 'The iron is hot.') }, { teks: pilih('Giliranmu', 'Your turn'), plat: 'bara' }]} />
             <p>{terbuka
               ? info.modePendaftaran === 'persetujuan' ? pilih('Buat akun, tunggu persetujuan admin, lalu mulai dari tier yang cocok.', 'Create an account, wait for admin approval, then start at the tier that fits.') : pilih('Buat akun, lalu mulai dari tier yang cocok untukmu.', 'Create an account and start at the tier that fits you.')
               : pilih('Akun baru dibuat lewat tautan undangan dari admin. Sudah punya akun? Langsung masuk.', 'New accounts are created through an invitation link from an admin. Already have one? Sign in.')}</p>
