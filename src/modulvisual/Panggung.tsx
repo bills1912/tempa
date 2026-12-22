@@ -1,6 +1,6 @@
 /** Mesin panggung visual modul: skenario langkah demi langkah dengan kode tersorot, narasi karakter,
  * kontrol putar/jeda/langkah/kecepatan, progres yang bisa diklik, efek (percikan, tolak, sukses), dan keyboard. */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Code2, MousePointerClick, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
 import { warnaiPy, warnaiRs } from '../lib/sorot';
@@ -89,10 +89,10 @@ function LatarKosmos() {
 }
 
 /** Lapisan ajakan sebelum animasi dimulai: pratinjau buram + tombol Play besar yang berdenyut. */
-function AjakanMulai({ mulai, judul }: { mulai: () => void; judul: string }) {
+function AjakanMulai({ mulai, judul, terang }: { mulai: () => void; judul: string; terang?: boolean }) {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.04, transition: { duration: 0.45 } }}
-      className="absolute inset-0 z-20 grid place-items-center bg-[#0b0e1c]/55 backdrop-blur-[3px]">
+      className={cx('absolute inset-0 z-20 grid place-items-center', terang ? 'bg-[#0b1030]/50' : 'bg-[#0b0e1c]/55 backdrop-blur-[3px]')}>
       <div className="flex flex-col items-center gap-3 px-4 text-center">
         <button type="button" onClick={mulai} aria-label={tx('Putar animasi')} className="group relative grid size-20 place-items-center sm:size-24">
           {[0, 1, 2].map((k) => (
@@ -115,11 +115,11 @@ function AjakanMulai({ mulai, judul }: { mulai: () => void; judul: string }) {
   );
 }
 
-export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, kontrol, rasio = 'aspect-[16/9]', latar, py, kurz }: {
+export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, kontrol, rasio = 'aspect-[16/9]', latar, py, voxel: Potret }: {
   judul: string; sub?: string; skenario: Skenario<S>[]; awal?: string; kunci?: string;
   Gambar: (p: PropsGambar<S>) => ReactNode; kontrol?: ReactNode; rasio?: string; latar?: ReactNode;
-  /** Gaya kurz: Gambar menggambar latar & kameranya sendiri (lihat python/kurz.tsx). */
-  kurz?: boolean;
+  /** Gaya voxel: Gambar = kanvas 3D penuh, narator memakai potret voxel (lihat voxel/Voxel.tsx). */
+  voxel?: ComponentType<{ siapa: Siapa; mood: Mood; tolak?: boolean; cadangan: ReactNode }>;
   /** Mode Python: latar kosmos, pewarnaan Python, pemandu Sisik, Pak Cek sebagai interpreter. */
   py?: boolean;
 }) {
@@ -188,29 +188,30 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
 
       {/* panggung */}
       <div className="relative px-3 sm:px-5">
-        <motion.div className={cx('relative w-full overflow-hidden rounded-3xl ring-1 ring-white/10', kurz ? 'bg-[#0c0830]' : py ? 'bg-gradient-to-b from-[#121634] to-[#070a18]' : 'bg-gradient-to-b from-[#161a33] to-[#0b0e1c]', rasio)}
+        <motion.div data-mulai={mulai} className={cx('group/pg relative w-full overflow-hidden rounded-3xl ring-1 ring-white/10', Potret ? 'bg-[#a9cdf5]' : py ? 'bg-gradient-to-b from-[#121634] to-[#070a18]' : 'bg-gradient-to-b from-[#161a33] to-[#0b0e1c]', rasio)}
           animate={efek?.jenis === 'tolak' ? { x: [0, -8, 8, -5, 5, 0] } : { x: 0 }} transition={{ duration: 0.45 }} key={efek?.jenis === 'tolak' ? efek.n : 'diam'}>
-          {kurz ? null : py ? <LatarKosmos /> : <>
+          {Potret ? null : py ? <LatarKosmos /> : <>
             <svg className="absolute inset-0 size-full opacity-[0.07]" aria-hidden><defs><pattern id="grid-pg" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#fff" /></pattern></defs><rect width="100%" height="100%" fill="url(#grid-pg)" /></svg>
             <DebuBara />
           </>}
           {latar}
           <MotionConfig transition={HALUS}>
-            <motion.div className="absolute inset-0" animate={{ filter: mulai ? 'blur(0px)' : 'blur(1.5px)' }} transition={{ duration: 0.5 }}><Gambar s={l.s} i={i} langkah={l} sebelum={sebelum} /></motion.div>
+            <motion.div className="absolute inset-0" animate={Potret ? undefined : { filter: mulai ? 'blur(0px)' : 'blur(1.5px)' }} transition={{ duration: 0.5 }}><Gambar s={l.s} i={i} langkah={l} sebelum={sebelum} /></motion.div>
           </MotionConfig>
-          <AnimatePresence>{!mulai && <AjakanMulai mulai={putar} judul={sk.nama} />}</AnimatePresence>
+          <AnimatePresence>{!mulai && <AjakanMulai mulai={putar} judul={sk.nama} terang={!!Potret} />}</AnimatePresence>
           {main && <motion.div key={`${sk.id}-${i}-${laju}`} className="absolute inset-x-0 bottom-0 z-10 h-[3px] origin-left bg-gradient-to-r from-[var(--a-400)] to-[var(--a-200)]" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: durasi / 1000, ease: 'linear' }} />}
           <AnimatePresence>
             {efek?.jenis === 'tolak' && <motion.div key={efek.n} className="pointer-events-none absolute inset-0 bg-rose-500/20" initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} transition={{ duration: 0.8 }} />}
           </AnimatePresence>
-          {efek && efek.jenis !== 'tolak' && <Percikan key={efek.n} x={50} y={42} warna={efek.jenis === 'sukses' ? '#7ef0b4' : '#ffb067'} jumlah={efek.jenis === 'sukses' ? 28 : 16} />}
+          {!Potret && efek && efek.jenis !== 'tolak' && <Percikan key={efek.n} x={50} y={42} warna={efek.jenis === 'sukses' ? '#7ef0b4' : '#ffb067'} jumlah={efek.jenis === 'sukses' ? 28 : 16} />}
         </motion.div>
       </div>
 
       {/* narasi */}
       <div className="relative flex items-end gap-2 px-3 pt-3 sm:gap-3 sm:px-5">
         <div className="shrink-0 -mb-1">
-          {l.siapa === 'cek' ? <PakCek mood={l.mood ?? 'mikir'} vonis={l.vonis} bicara={i} ukuran={64} /> : py || l.siapa === 'sisik' ? <Sisik mood={l.mood ?? 'senang'} bicara={i} ukuran={64} /> : <Bara mood={l.mood ?? 'senang'} bicara={i} ukuran={64} />}
+          {Potret ? <Potret siapa={l.siapa ?? 'sisik'} mood={l.mood ?? 'senang'} tolak={l.vonis === 'tolak'} cadangan={l.siapa === 'cek' ? <PakCek mood={l.mood ?? 'mikir'} vonis={l.vonis} bicara={i} ukuran={64} /> : <Sisik mood={l.mood ?? 'senang'} bicara={i} ukuran={64} />} />
+            : l.siapa === 'cek' ? <PakCek mood={l.mood ?? 'mikir'} vonis={l.vonis} bicara={i} ukuran={64} /> : py || l.siapa === 'sisik' ? <Sisik mood={l.mood ?? 'senang'} bicara={i} ukuran={64} /> : <Bara mood={l.mood ?? 'senang'} bicara={i} ukuran={64} />}
         </div>
         <motion.div key={`${sk.id}-${i}`} initial={{ opacity: 0, y: 10, clipPath: 'inset(0 100% 0 0 round 16px)' }} animate={{ opacity: 1, y: 0, clipPath: 'inset(0 0% 0 0 round 16px)' }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className={cx('relative mb-2 min-h-[56px] flex-1 rounded-2xl rounded-bl-sm px-4 py-2.5 text-[14px] leading-relaxed ring-1 [&_b]:!text-white',

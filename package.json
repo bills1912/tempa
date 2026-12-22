@@ -1,6 +1,6 @@
 {
   "name": "tempa",
-  "version": "2.44.0",
+  "version": "2.45.0",
   "private": true,
   "type": "module",
   "description": "Tempa — bengkel skill coding from scratch bertier untuk Data Science, ML, CV, dan AI Engineering",
@@ -34,7 +34,6 @@
     "@fontsource-variable/google-sans-code": "^5.3.3",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource/jersey-15": "^5.3.1",
-    "@fontsource/poppins": "^5.3.1",
     "@hono/node-server": "^2.1.11",
     "@lezer/highlight": "^1.2.5",
     "@phosphor-icons/react": "^2.1.10",

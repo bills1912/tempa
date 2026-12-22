@@ -48,7 +48,7 @@ export class Voxel {
     }));
     return this;
   }
-  bangun(goyang = 0.05) {
+  bangun(goyang = 0.05, tanpaAlas = false) {
     const g = new THREE.Group();
     for (const nyala of [false, true]) {
       const pos: number[] = [], nor: number[] = [], kol: number[] = [], idx: number[] = [];
@@ -59,7 +59,7 @@ export class Voxel {
         const variasi = nyala ? 1 : 1 + (h - Math.floor(h) - 0.5) * 2 * goyang;
         c.setHex(s.warna);
         for (const { n, u, v } of SISI) {
-          if (this.ada(s.x + n[0], s.y + n[1], s.z + n[2])) continue;
+          if (this.ada(s.x + n[0], s.y + n[1], s.z + n[2]) || (tanpaAlas && n[1] < 0 && s.y < 1)) continue;
           const awal = pos.length / 3;
           const ao: number[] = [];
           for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {

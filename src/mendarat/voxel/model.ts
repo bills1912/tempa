@@ -31,7 +31,7 @@ export function balokGlif(v: Voxel, x: number, y: number, z: number, warna: numb
   v.gambar(GLIF[glif], x + 1, y + 2, z + 8, { '#': tinta });
 }
 
-export function baraBadan() {
+export function baraBadan(polos = false) {
   const v = new Voxel();
   const kulit = (_: number, y: number) => (y < 5 ? W.baraTua : y < 9 ? 0xf4521a : y < 13 ? W.bara : 0xff8431);
   v.kotak(-4, 0, -2, 3, 2, 4, W.tinta).kotak(2, 0, -2, 3, 2, 4, W.tinta);
@@ -41,6 +41,7 @@ export function baraBadan() {
   v.kotak(-3, 16, -2, 6, 2, 4, W.kuning).kotak(-1, 18, -1, 4, 2, 3, W.kuning).kotak(1, 20, 0, 2, 2, 1, W.terang).kotak(-3, 18, -1, 1, 1, 1, W.kuning);
   v.kotak(-4, 2, 4, 9, 5, 1, W.kayuTua).kotak(-2, 3, 5, 5, 2, 1, W.kayu);
   v.kotak(-4, 8, 4, 1, 2, 1, W.kayuTua).kotak(4, 8, 4, 1, 2, 1, W.kayuTua);
+  if (polos) return v;
   v.kotak(-3, 11, 4, 2, 3, 1, W.tinta).kotak(2, 11, 4, 2, 3, 1, W.tinta);
   v.isi(-3, 13, 4, W.putih).isi(2, 13, 4, W.putih);
   v.kotak(-1, 8, 4, 3, 1, 1, W.tinta).isi(-2, 9, 4, W.tinta).isi(2, 9, 4, W.tinta);
@@ -54,9 +55,9 @@ export function baraLengan() {
   v.kotak(11, 1, -2, 5, 7, 5, W.baja).kotak(11, 1, -2, 5, 1, 5, W.bajaTerang).kotak(11, 7, -2, 5, 1, 5, W.bajaTerang);
   return v;
 }
-export function bara(ayun: number, arah = -0.2) {
+export function bara(ayun: number, arah = -0.2, badan: THREE.Object3D = baraBadan().bangun()) {
   const g = new THREE.Group();
-  g.add(baraBadan().bangun());
+  g.add(badan);
   const l = baraLengan().bangun();
   l.position.set(6, 7, 1);
   l.rotation.order = 'YXZ';
@@ -67,9 +68,9 @@ export function bara(ayun: number, arah = -0.2) {
 }
 
 const SKALA = 1.12, HADAP = 0.42, ARAH = -0.3, TENGAH_KEPALA = 13.5, TELAPAK = 1, ATAS_LOGAM = 10;
-export function tempaan(ayun: number) {
+export function tempaan(ayun: number, badan?: THREE.Object3D) {
   const g = new THREE.Group();
-  const tokoh = bara(ayun, ARAH - HADAP);
+  const tokoh = bara(ayun, ARAH - HADAP, badan);
   const bahu = new THREE.Vector3(6, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), HADAP).multiplyScalar(SKALA);
   tokoh.scale.setScalar(SKALA); tokoh.rotation.y = HADAP;
   const lengan = tokoh.userData.lengan as THREE.Group;
@@ -92,7 +93,7 @@ export function landasan() {
   return v;
 }
 
-export function pakCek() {
+export function pakCek(polos = false) {
   const v = new Voxel();
   const bulu = 0x6f7fb8, tua = 0x4b598f;
   v.kotak(-4, 1, -3, 9, 11, 7, (_, y) => (y < 4 ? tua : bulu));
@@ -100,7 +101,7 @@ export function pakCek() {
   v.kotak(-2, 2, 3, 5, 5, 1, 0xdfe6fb).isi(-1, 5, 4, bulu).isi(1, 4, 4, bulu);
   v.kotak(-5, 3, -2, 1, 6, 5, tua).kotak(5, 3, -2, 1, 6, 5, tua);
   v.kotak(-4, 8, 3, 4, 4, 1, W.kuning).kotak(1, 8, 3, 4, 4, 1, W.kuning);
-  v.kotak(-3, 9, 4, 2, 2, 1, W.tinta).kotak(2, 9, 4, 2, 2, 1, W.tinta).isi(-3, 10, 4, W.putih).isi(2, 10, 4, W.putih);
+  if (!polos) v.kotak(-3, 9, 4, 2, 2, 1, W.tinta).kotak(2, 9, 4, 2, 2, 1, W.tinta).isi(-3, 10, 4, W.putih).isi(2, 10, 4, W.putih);
   v.kotak(0, 7, 4, 1, 2, 1, W.bara);
   v.kotak(-4, 12, -3, 9, 1, 7, W.tinta).kotak(-5, 12, 3, 11, 1, 2, W.tinta).kotak(-3, 13, -2, 7, 2, 5, W.biruTua).isi(0, 13, 3, W.kuning);
   v.kotak(-3, 0, 1, 2, 1, 3, W.bara).kotak(2, 0, 1, 2, 1, 3, W.bara);

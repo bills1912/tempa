@@ -1,201 +1,33 @@
-/** Visual (gaya kurz): laboratorium angka. "bagi": 17 kristal dibagikan ke 5 makhluk bulan (/, //, %).
- * "urutan": pohon ekspresi sebagai rasi bintang yang runtuh dari cabang terdalam. "tipe": reaktor fusi dua bola angka
- * yang menyatu menjadi hasil, warnanya menunjukkan type (int emas, float oranye). */
-import { AnimatePresence, motion } from 'motion/react';
-import { PanggungLangkah, type Langkah, type Skenario } from '../Panggung';
-import { Benda, Cahaya, DepanKurz, KODE, Kamera, Keterangan, LatarKurz, Layar, Mata, Neon, PALET, Pil, POP, Semburat, warnaPil, type BarisLayar, type Palet } from './kurz';
+/** Visual voxel: 17 kristal dibagi ke 5 teman (`/ // %`), pohon expression yang balok-baloknya melebur dari cabang
+ * terdalam, dan landasan Bara yang menempa dua angka menjadi hasil dengan type tertentu. */
+import type { Langkah, Skenario } from '../Panggung';
+import { VisualVoxel, type S } from '../voxel/Voxel';
+import { balok, keranjang, kristal, layar, penempa, pohonBesar, rak, teman, tungku, type BarisLayar, type Tipe } from '../voxel/model';
+import type { Aktor, EfekAdegan, V3 } from '../voxel/mesin';
 
-type Simpul = { id: string; label: string; x: number; y: number; induk?: string; op?: boolean; baru?: boolean };
-type Reaksi = { a: string; ta: 'int' | 'float'; op: string; b?: string; tb?: 'int' | 'float'; hasil: string; th: 'int' | 'float'; besar?: boolean; mikro?: string };
-type S = {
-  kam: { x: number; y: number; z: number }; ket?: string; tag?: string; layar: BarisLayar[];
-  kristal?: { tahap: 'awal' | 'bagi' | 'sisa'; hologram?: string };
-  pohon?: Simpul[];
-  reaksi?: Reaksi;
-};
-
-const N = 17, ORANG = 5;
-const XT = (k: number) => 92 + k * 96;
-const WAJAH: Palet[] = [PALET.list, PALET.merah, PALET.str, PALET.bool, PALET.float];
-
-function Kristal({ sisa }: { sisa?: boolean }) {
-  const [w, g, t] = sisa ? ['#ff4f8e', '#b3165e', '#ffc2dc'] : ['#ffd21f', '#c98a0a', '#fff4b8'];
-  return (
-    <g>
-      <motion.circle r={14} fill={w} opacity={0.25} style={{ filter: 'blur(5px)' }} animate={sisa ? { scale: [1, 1.5, 1], opacity: [0.35, 0.1, 0.35] } : {}} transition={{ duration: 1.4, repeat: Infinity }} />
-      <path d="M -8 -5 L -4 -11 L 4 -11 L 8 -5 L 0 11 Z" fill={w} />
-      <path d="M -8 -5 L 0 11 L -3 -5 Z" fill={g} opacity={0.75} />
-      <path d="M 3 -5 L 0 11 L 8 -5 Z" fill={g} opacity={0.4} />
-      <path d="M -8 -5 L -4 -11 L 4 -11 L 8 -5 Z" fill={t} opacity={0.85} />
-      <path d="M -4 -11 L -1 -5 L -6 -5 Z" fill="#fff" opacity={0.7} />
-    </g>
-  );
-}
-
-function Makhluk({ k, holo, senang }: { k: number; holo?: string; senang?: boolean }) {
-  const p = WAJAH[k]!;
-  return (
-    <g transform={`translate(${XT(k)} 350)`}>
-      <ellipse cx={0} cy={36} rx={24} ry={5} fill="#02010a" opacity={0.5} />
-      <motion.g animate={{ y: [0, -5, 0], rotate: [-2, 2, -2] }} transition={{ duration: 2 + k * 0.25, repeat: Infinity, ease: 'easeInOut' }}>
-        <path d="M -12 -26 Q -16 -40 -10 -44" stroke={p[1]} strokeWidth={3} strokeLinecap="round" fill="none" />
-        <circle cx={-10} cy={-45} r={4} fill={p[2]} />
-        <Benda x={0} y={0} r={30} palet={p} jenis="polos" malam={0.5}>
-          <ellipse cx={-14} cy={10} rx={5} ry={3} fill="#ff7aa8" opacity={0.55} />
-          <ellipse cx={15} cy={10} rx={5} ry={3} fill="#ff7aa8" opacity={0.55} />
-          <Mata x={-8} y={-2} r={8.5} lirik={0.2} benih={k} />
-          <Mata x={9} y={-2} r={8.5} lirik={0.2} benih={k + 2} />
-          <path d={senang ? 'M -5 10 Q 0 16 5 10' : 'M -4 11 Q 0 13 4 11'} stroke="#1d0f5c" strokeWidth={2.4} strokeLinecap="round" fill="none" />
-        </Benda>
-      </motion.g>
-      {holo && <Pil key={holo} x={0} y={-118} teks={holo} warna={warnaPil.magenta} arah="tengah" mono tunda={0.1 + k * 0.08} ekor="bawah" />}
-    </g>
-  );
-}
-
-function Bagi({ tahap, holo }: { tahap: 'awal' | 'bagi' | 'sisa'; holo?: string }) {
-  const per = Math.floor(N / ORANG);
-  const KIPAS = [{ dx: -20, dy: 6 }, { dx: 0, dy: -4 }, { dx: 20, dy: 6 }];
-  return (
-    <g>
-      <Pil x={64} y={92} teks="17 kristal untuk 5 teman" warna={warnaPil.ungu} />
-      {tahap !== 'awal' && (
-        <g transform="translate(608 330)">
-          <ellipse cx={0} cy={22} rx={46} ry={9} fill="#02010a" opacity={0.45} />
-          <path d="M -44 4 Q 0 34 44 4 Z" fill="#3a2a9e" />
-          <path d="M -44 4 Q 0 22 44 4 Z" fill="#5a48d0" />
-        </g>
-      )}
-      {Array.from({ length: N }, (_, k) => {
-        const ke = k < per * ORANG ? k % ORANG : -1;
-        const lapis = Math.floor(k / ORANG);
-        const awal = { x: 96 + (k % 9) * 36, y: 140 + Math.floor(k / 9) * 40 };
-        const tujuan = ke >= 0 ? { x: XT(ke) + KIPAS[lapis]!.dx, y: 286 + KIPAS[lapis]!.dy } : { x: 590 + (k - per * ORANG) * 36, y: 318 };
-        const pindah = tahap === 'bagi' ? ke >= 0 : tahap === 'sisa';
-        return (
-          <motion.g key={k} initial={false}
-            animate={pindah ? { x: [awal.x, (awal.x + tujuan.x) / 2, tujuan.x], y: [awal.y, Math.min(awal.y, tujuan.y) - 60, tujuan.y] } : { x: awal.x, y: awal.y }}
-            transition={pindah ? { duration: 0.9, delay: ke >= 0 ? lapis * 0.35 + ke * 0.06 : 0.2, ease: [0.45, 0, 0.25, 1] } : { duration: 0.6 }}>
-            <motion.g animate={{ y: [0, -3, 0], rotate: [-6, 6, -6] }} transition={{ duration: 2 + (k % 4) * 0.4, repeat: Infinity, ease: 'easeInOut' }}>
-              <Kristal sisa={ke < 0 && tahap === 'sisa'} />
-            </motion.g>
-          </motion.g>
-        );
-      })}
-      {Array.from({ length: ORANG }, (_, k) => <Makhluk key={k} k={k} holo={holo} senang={tahap !== 'awal'} />)}
-      {tahap === 'sisa' && <Pil x={608} y={272} teks="sisa 2" warna={warnaPil.merah} arah="tengah" ekor="bawah" />}
-    </g>
-  );
-}
-
-function Rasi({ p }: { p: Simpul[] }) {
-  const m = new Map(p.map((n) => [n.id, n]));
-  return (
-    <g>
-      {p.filter((n) => n.induk && m.has(n.induk)).map((n) => {
-        const a = m.get(n.induk!)!;
-        const tengahY = (a.y + n.y) / 2;
-        return <Neon key={`g-${n.id}`} d={`M ${a.x} ${a.y} L ${a.x} ${tengahY - 14} Q ${a.x} ${tengahY} ${a.x + Math.sign(n.x - a.x) * 14} ${tengahY} L ${n.x - Math.sign(n.x - a.x) * 14} ${tengahY} Q ${n.x} ${tengahY} ${n.x} ${tengahY + 14} L ${n.x} ${n.y}`} warna="#3d7bff" lebar={5} />;
-      })}
-      <AnimatePresence>
-        {p.map((n) => (
-          <motion.g key={n.id} initial={{ x: n.x, y: n.y, scale: 0, opacity: 0 }} animate={{ x: n.x, y: n.y, scale: 1, opacity: 1 }}
-            exit={{ scale: 0.2, opacity: 0, transition: { duration: 0.45, ease: 'easeIn' } }}
-            transition={{ type: 'spring', stiffness: 170, damping: 12, delay: n.baru ? 0.45 : 0 }}>
-            {n.op ? (
-              <g>
-                <Cahaya x={0} y={0} r={16} warna="#ffd21f" />
-                <text textAnchor="middle" y={7} fontSize={19} fontWeight={700} fill="#3a1d00" fontFamily={KODE}>{n.label}</text>
-              </g>
-            ) : (
-              <Benda x={0} y={0} r={n.baru ? 30 : 24} palet={PALET.int} jenis="bercak" cincin={n.baru}>
-                <text textAnchor="middle" y={6} fontSize={n.label.length > 2 ? 15 : 17} fontWeight={700} fill="#fff" fontFamily={KODE} style={{ paintOrder: 'stroke', stroke: '#140c3f', strokeWidth: 4 }}>{n.label}</text>
-              </Benda>
-            )}
-          </motion.g>
-        ))}
-      </AnimatePresence>
-      {p.filter((n) => n.baru).map((n) => <g key={`s${n.id}`}><Semburat x={n.x} y={n.y} warna="#ffc93b" r={56} /></g>)}
-    </g>
-  );
-}
-
-function Bola({ nilai, tipe, r = 30 }: { nilai: string; tipe: 'int' | 'float'; r?: number }) {
-  return (
-    <Benda x={0} y={0} r={r} palet={PALET[tipe]} jenis={tipe === 'float' ? 'pita' : 'bercak'} cincin={tipe === 'int' && r > 30}>
-      <text textAnchor="middle" y={r > 40 ? 8 : 6} fontSize={Math.min(r > 40 ? 22 : 16, (r * 2.4) / Math.max(nilai.length, 1))} fontWeight={700} fill="#fff" fontFamily={KODE} style={{ paintOrder: 'stroke', stroke: '#140c3f', strokeWidth: 4 }}>{nilai}</text>
-    </Benda>
-  );
-}
-
-function Reaktor({ r, kunci }: { r: Reaksi; kunci: number }) {
-  const cx = 300, cy = 210;
-  const rh = r.besar ? 56 : 36;
-  return (
-    <g>
-      <g transform={`translate(${cx} ${cy})`}>
-        <ellipse rx={150} ry={46} fill="none" stroke="#22e0d5" strokeOpacity={0.18} strokeWidth={18} />
-        <ellipse rx={150} ry={46} fill="none" stroke="#22e0d5" strokeOpacity={0.5} strokeWidth={5} />
-        <motion.ellipse rx={150} ry={46} fill="none" stroke="#2fe0d9" strokeWidth={2.5} strokeDasharray="14 10" animate={{ strokeDashoffset: [0, -48] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'linear' }} />
-      </g>
-      <g key={kunci}>
-        <motion.g initial={{ x: cx - 220, y: cy, opacity: 0 }} animate={{ x: [cx - 140, cx - 140, cx], y: cy, opacity: [1, 1, 0] }} transition={{ duration: 1.1, times: [0, 0.4, 1], ease: 'easeIn' }}>
-          <Bola nilai={r.a} tipe={r.ta} />
-        </motion.g>
-        {r.b !== undefined && (
-          <motion.g initial={{ x: cx + 220, y: cy, opacity: 0 }} animate={{ x: [cx + 140, cx + 140, cx], y: cy, opacity: [1, 1, 0] }} transition={{ duration: 1.1, times: [0, 0.4, 1], ease: 'easeIn' }}>
-            <Bola nilai={r.b} tipe={r.tb ?? 'int'} />
-          </motion.g>
-        )}
-        <motion.g initial={{ opacity: 1 }} animate={{ opacity: [1, 1, 0] }} transition={{ duration: 0.9, times: [0, 0.6, 1] }}>
-          <Pil x={cx} y={cy - 78} teks={r.op} warna={warnaPil.magenta} arah="tengah" besar mono ekor="bawah" />
-        </motion.g>
-        <motion.g initial={{ x: cx, y: cy, scale: 0, opacity: 0 }} animate={{ x: cx, y: cy, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 160, damping: 10, delay: 1.05 }}>
-          <Bola nilai={r.hasil} tipe={r.th} r={rh} />
-          <Pil x={0} y={rh + 26} teks={r.th} warna={PALET[r.th][1]} arah="tengah" mono ekor="atas" />
-        </motion.g>
-        <motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}><Semburat x={cx} y={cy} warna={PALET[r.th][0]} r={70} /></motion.g>
-        {r.mikro && (
-          <g transform={`translate(${cx + 96} ${cy + 46})`}>
-            <motion.g initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.6, type: 'spring', stiffness: 160, damping: 13 }}>
-              <circle r={48} fill="#140c3f" stroke="#e5d6ff" strokeWidth={4} />
-              <line x1={34} y1={34} x2={62} y2={62} stroke="#e5d6ff" strokeWidth={8} strokeLinecap="round" />
-              <text textAnchor="middle" y={-6} fontSize={9.5} fontWeight={600} fill="#b9aaff" fontFamily={POP}>disimpan:</text>
-              <text textAnchor="middle" y={12} fontSize={11} fontWeight={700} fill="#ffd0a8" fontFamily={KODE}>{r.mikro}</text>
-            </motion.g>
-          </g>
-        )}
-      </g>
-    </g>
-  );
-}
-
-function Gambar({ s, i }: { s: S; i: number }) {
-  return (
-    <svg viewBox="0 0 800 450" className="size-full">
-      <LatarKurz benih={31} tema={s.pohon ? 'malam' : 'ungu'} kam={s.kam} raksasa={s.kristal ? { x: 470, y: 58, r: 30 } : undefined} />
-      <Kamera fx={s.kam.x} fy={s.kam.y} z={s.kam.z} denyut={s.tag}>
-        {s.kristal && <Bagi tahap={s.kristal.tahap} holo={s.kristal.hologram} />}
-        {s.pohon && <Rasi p={s.pohon} />}
-        {s.reaksi && <Reaktor r={s.reaksi} kunci={i} />}
-        <Layar x={582} y={s.kristal ? 40 : 250} w={196} h={s.kristal ? 140 : 130} baris={s.layar} />
-        {s.tag && <Pil key={s.tag} x={s.pohon ? 560 : 400} y={s.pohon ? 160 : 44} teks={s.tag} warna={warnaPil.merah} arah="tengah" besar ikon="✓" />}
-      </Kamera>
-      <DepanKurz kam={s.kam} benih={17} />
-      <Keterangan teks={s.ket} />
-    </svg>
-  );
-}
-
-const SEMUA = { x: 400, y: 225, z: 1 };
+const LAYAR = (p: V3, k: number, baris: BarisLayar[], tunda = 0.3): Aktor => ({ id: 'layar', buat: layar, p, k, r: -0.14, masuk: 'diam', data: { baris, tunda } });
 
 function skBagi(): Skenario<S> {
+  const XT = (k: number) => -56 + k * 19;
+  type Tahap = 'awal' | 'bagi' | 'sisa' | 'pasang';
+  const kristalnya = (t: Tahap): Aktor[] => Array.from({ length: 17 }, (_, k) => {
+    const merah = (t === 'sisa' && k >= 15) || (t === 'pasang' && k === 16), ke = k % 5, lapis = Math.floor(k / 5);
+    const p: V3 = t === 'awal' || (t === 'bagi' && k >= 15) ? [-56 + (k % 9) * 9.5, k < 9 ? 37 : 28, 2] : t === 'pasang' ? [-56 + Math.floor(k / 2) * 9.6, 25 + (k % 2) * 8, 4] : k < 15 ? [XT(ke) + (lapis - 1) * 4.7, lapis === 1 ? 21.5 : 16.5, 6] : [32.5 + (k - 15) * 9, 3, 12];
+    return { id: `k${k}`, rupa: merah ? 'sisa' : 'biasa', buat: () => kristal(merah), p, k: k < 15 && (t === 'bagi' || t === 'sisa') ? 0.72 : 0.95, apung: 0.5, masuk: 'jatuh', tunda: t === 'bagi' ? lapis * 0.45 + ke * 0.07 : t === 'pasang' ? k * 0.03 : t === 'awal' ? k * 0.03 : 0.1, h: 13 };
+  });
+  const adegan = (t: Tahap, baris: BarisLayar[], lain: Partial<S> & { label?: string; mood?: Aktor['mood'] } = {}): S => {
+    const { label, mood = 'senang', ...sisa } = lain;
+    return { tema: 'sakura', kam: { x: 0, y: 23, j: 138 }, sisik: [54, 0, 12, -0.5], ...sisa, aktor: [
+      ...Array.from({ length: 5 }, (_, k): Aktor => ({ id: `t${k}`, buat: () => teman(k), p: [XT(k), 0, 6], k: 0.92, masuk: 'diam', mood, label: label ? { teks: label, warna: '#1f43bf', kode: true, y: t === 'awal' ? 17 : 28, t: t === 'awal' ? 0.2 : 1.8 } : undefined })),
+      { id: 'keranjang', buat: keranjang, p: [37, 0, 12], masuk: 'diam', label: t === 'sisa' ? { teks: 'sisa 2', warna: '#b52a2c', y: 2, bawah: true } : undefined },
+      LAYAR([52, 0, -13], 0.72, baris, t === 'bagi' ? 1.9 : 0.7), ...kristalnya(t)] };
+  };
   const L: Langkah<S>[] = [
-    { baris: [1, 2], kata: '17 kristal dibagi rata ke 5 teman. Python punya **tiga** cara menjawab "17 dibagi 5".', s: { kam: SEMUA, ket: '17 kristal, 5 teman', kristal: { tahap: 'awal' }, layar: [] } },
-    { baris: [3], kata: '`/` adalah pembagian biasa: hasilnya **selalu float**, `3.4`. Cocok untuk rata-rata, tetapi kristal tidak bisa dipotong 0.4.', mood: 'mikir', s: { kam: { x: 300, y: 240, z: 1.1 }, ket: '17 / 5 = 3.4 (float)', kristal: { tahap: 'awal', hologram: '3.4' }, layar: ['3.4'] } },
-    { baris: [4], kata: '`//` (*floor division*) = berapa kristal **utuh** per orang: 3. Lihat, setiap teman menerima tiga.', efek: 'percik', s: { kam: { x: 300, y: 250, z: 1.1 }, ket: '17 // 5 = 3', kristal: { tahap: 'bagi', hologram: '3' }, layar: ['3.4', '3'] } },
-    { baris: [5], kata: '`%` (*modulo*) = **sisa** yang tidak terbagi: 2 kristal merah. Rumus kuncinya `17 == 5 * 3 + 2`.', mood: 'bangga', efek: 'sukses', s: { kam: SEMUA, ket: '17 % 5 = 2', tag: '17 = 5 × 3 + 2', kristal: { tahap: 'sisa' }, layar: ['3.4', '3', '2'] } },
-    { baris: [6], kata: '`%` sering dipakai untuk mengecek genap/ganjil: `n % 2 == 0` berarti genap. 17 menyisakan 1 → ganjil.', mood: 'jelas', s: { kam: SEMUA, ket: '17 % 2 == 0 → False', kristal: { tahap: 'sisa' }, layar: ['3.4', '3', '2', 'False'] } },
+    { baris: [1, 2], kata: '17 kristal dibagi rata ke 5 teman. Python punya **tiga** cara menjawab "17 dibagi 5".', s: adegan('awal', [], { ket: '17 kristal, 5 teman' }) },
+    { baris: [3], kata: '`/` adalah pembagian biasa: hasilnya **selalu float**, `3.4`. Cocok untuk rata-rata, tetapi kristal tidak bisa dipotong 0.4.', mood: 'mikir', s: adegan('awal', ['3.4'], { ket: '17 / 5 = 3.4 (float)', label: '3.4', mood: 'mikir' }) },
+    { baris: [4], kata: '`//` (**floor division**) = berapa kristal **utuh** per orang: 3. Lihat, setiap teman menerima tiga.', mood: 'senang', s: adegan('bagi', ['3.4', '3'], { ket: '17 // 5 = 3', label: '3', mood: 'bangga' }) },
+    { baris: [5], kata: '`%` (**modulo**) = **sisa** yang tidak terbagi: 2 kristal merah. Rumus kuncinya `17 == 5 * 3 + 2`.', mood: 'bangga', s: adegan('sisa', ['3.4', '3', '2'], { ket: '17 % 5 = 2', tag: '17 = 5 × 3 + 2', efek: [{ t: 0.9, p: [37, 6, 16], warna: [0xff4f6e, 0xffb0bd, 0xffffff] }] }) },
+    { baris: [6], kata: '`%` sering dipakai untuk mengecek genap/ganjil: `n % 2 == 0` berarti genap. Dipasangkan dua-dua, 17 menyisakan 1, jadi ganjil.', mood: 'jelas', s: adegan('pasang', ['3.4', '3', '2', 'False'], { ket: '17 % 2 == 0 → False', mood: 'kaget' }) },
   ];
   return { id: 'bagi', nama: '/  //  %', kode: `kristal = 17
 teman = 5
@@ -206,37 +38,55 @@ print(kristal % 2 == 0)`, langkah: L };
 }
 
 function skUrutan(): Skenario<S> {
-  const p1: Simpul[] = [
-    { id: 'plus', label: '+', x: 230, y: 92, op: true },
-    { id: 'a', label: '2', x: 110, y: 180, induk: 'plus' },
-    { id: 'kali', label: '*', x: 330, y: 180, op: true, induk: 'plus' },
-    { id: 'b', label: '3', x: 240, y: 270, induk: 'kali' },
-    { id: 'pangkat', label: '**', x: 420, y: 270, op: true, induk: 'kali' },
-    { id: 'c', label: '4', x: 360, y: 355, induk: 'pangkat' },
-    { id: 'd', label: '2', x: 480, y: 355, induk: 'pangkat' },
-  ];
-  const p2: Simpul[] = [p1[0]!, p1[1]!, p1[2]!, p1[3]!, { id: 'r16', label: '16', x: 420, y: 270, induk: 'kali', baru: true }];
-  const p3: Simpul[] = [p1[0]!, p1[1]!, { id: 'r48', label: '48', x: 330, y: 180, induk: 'plus', baru: true }];
+  type N = { id: string; t: string; x: number; y: number; induk?: string; op?: boolean };
+  const p1: N[] = [{ id: 'plus', t: '+', x: -24, y: 45, op: true }, { id: 'a', t: '2', x: -48, y: 30, induk: 'plus' }, { id: 'kali', t: '*', x: -2, y: 30, op: true, induk: 'plus' }, { id: 'b', t: '3', x: -22, y: 15, induk: 'kali' }, { id: 'pangkat', t: '**', x: 18, y: 15, op: true, induk: 'kali' }, { id: 'c', t: '4', x: 5, y: 0, induk: 'pangkat' }, { id: 'd', t: '2', x: 31, y: 0, induk: 'pangkat' }];
+  const p2: N[] = [{ id: 'q', t: '*', x: -24, y: 45, op: true }, { id: 'qp', t: '+', x: -44, y: 29, op: true, induk: 'q' }, { id: 'q4', t: '4', x: -2, y: 29, induk: 'q' }, { id: 'q2', t: '2', x: -57, y: 12, induk: 'qp' }, { id: 'q3', t: '3', x: -31, y: 12, induk: 'qp' }];
+  const simpul = (n: N, lain: Partial<Aktor> = {}): Aktor => ({ id: n.id, buat: () => balok(n.t, n.op ? 'op' : 'int', { t: 9, huruf: 6 }), p: [n.x, n.y, 4], apung: 0.35, masuk: 'jatuh', ...lain });
+  const lebur = (n: N, ke: N): Aktor => simpul(n, { jalur: [{ t: 0.3, d: 0.6, p: [ke.x + Math.sign(n.x - ke.x) * 6, ke.y, 6], h: 4 }, { t: 1, d: 0.06, k: 0 }] });
+  const hasil = (id: string, t: string, n: N, baru: boolean, induk?: string): [N, Aktor] => { const b = { id, t, x: n.x, y: n.y, induk }; return [b, { ...simpul(b), buat: () => balok(t, 'int', { t: 10, huruf: 6.4 }), masuk: baru ? 'muncul' : 'diam', tunda: baru ? 1.02 : 0 }]; };
+  const tl = (n: N[]) => n.filter((x) => x.induk).map((x) => ({ id: `e-${x.id}`, dari: x.induk!, ke: x.id, warna: 0x7a4527, lurus: true }));
+  const g = (id: string) => p1.find((x) => x.id === id)!, h = (id: string) => p2.find((x) => x.id === id)!;
+  const [n16, a16] = hasil('r16', '16', g('pangkat'), true, 'kali'), [n48, a48] = hasil('r48', '48', g('kali'), true, 'plus'), [, a50] = hasil('r50', '50', g('plus'), true), [n5, a5] = hasil('r5', '5', h('qp'), true, 'q'), [, a20] = hasil('r20', '20', h('q'), true);
+  const D = (a: Aktor): Aktor => ({ ...a, masuk: 'diam', tunda: 0 });
+  const pecik = (n: N): EfekAdegan[] => [{ t: 1, p: [n.x, n.y + 5, 9] }];
+  const dasar = { tema: 'hutan' as const, kam: { x: 0, y: 25, j: 138 }, sisik: [50, 0, 12, -0.5] as [number, number, number, number] };
+  const tetap = (b: BarisLayar[], t?: number): Aktor[] => [{ id: 'pohon', buat: pohonBesar, p: [-24, 0, -24], masuk: 'diam' }, LAYAR([51, 0, -13], 0.68, b, t)];
   const L: Langkah<S>[] = [
-    { baris: [1], kata: 'Python membaca `2 + 3 * 4 ** 2` sebagai **pohon**, seperti rasi bintang. Operator yang lebih kuat berada lebih dalam dan dihitung lebih dulu.', s: { kam: { x: 300, y: 225, z: 1.05 }, ket: 'ekspresi = pohon', pohon: p1, layar: [] } },
-    { baris: [1], kata: '`**` (pangkat) paling kuat: cabang `4 ** 2` runtuh menjadi 16.', efek: 'percik', s: { kam: { x: 400, y: 290, z: 1.35 }, ket: '4 ** 2 = 16', pohon: p2, layar: [] } },
-    { baris: [1], kata: 'Lalu `*`: `3 * 16` = 48. Perkalian dan pembagian sebelum penjumlahan, seperti di matematika.', efek: 'percik', s: { kam: { x: 290, y: 200, z: 1.3 }, ket: '3 * 16 = 48', pohon: p3, layar: [] } },
-    { baris: [1], kata: 'Terakhir `+`: `2 + 48` = **50**.', mood: 'bangga', efek: 'sukses', s: { kam: SEMUA, ket: '2 + 48 = 50', tag: 'hasil 50', pohon: [{ id: 'r50', label: '50', x: 230, y: 160, baru: true }], layar: ['50'] } },
-    { baris: [2], kata: 'Kurung mengubah bentuk pohon: `(2 + 3) * 4` = 20. Bila ragu, pakai kurung agar maksudnya jelas bagi pembaca.', mood: 'jelas', s: { kam: SEMUA, ket: '(2 + 3) * 4 = 20', pohon: [{ id: 'r20', label: '20', x: 230, y: 160, baru: true }], layar: ['50', '20'] } },
+    { baris: [1], kata: 'Python membaca `2 + 3 * 4 ** 2` sebagai **pohon**. Operator yang lebih kuat menggantung lebih dalam dan dihitung lebih dulu.', s: { ...dasar, ket: 'expression = pohon', aktor: [...tetap([]), ...p1.map((n, k) => simpul(n, { tunda: k * 0.12 }))], tali: tl(p1) } },
+    { baris: [1], kata: '`**` (pangkat) paling kuat: cabang `4 ** 2` melebur menjadi 16.', s: { ...dasar, kam: { x: 6, y: 18, j: 100 }, ket: '4 ** 2 = 16', aktor: [...tetap([]), ...['plus', 'a', 'kali', 'b'].map((i) => simpul(g(i))), lebur(g('c'), g('pangkat')), lebur(g('d'), g('pangkat')), simpul(g('pangkat'), { jalur: [{ t: 1, d: 0.06, k: 0 }] }), a16], tali: tl([...p1, n16]), efek: pecik(g('pangkat')) } },
+    { baris: [1], kata: 'Lalu `*`: `3 * 16` = 48. Perkalian dan pembagian sebelum penjumlahan, seperti di matematika.', mood: 'jelas', s: { ...dasar, kam: { x: -8, y: 27, j: 104 }, ket: '3 * 16 = 48', aktor: [...tetap([]), simpul(g('plus')), simpul(g('a')), lebur(g('b'), g('kali')), { ...D(a16), jalur: lebur(n16, g('kali')).jalur }, simpul(g('kali'), { jalur: [{ t: 1, d: 0.06, k: 0 }] }), a48], tali: tl([g('a'), g('kali'), g('b'), n16, n48]), efek: pecik(g('kali')) } },
+    { baris: [1], kata: 'Terakhir `+`: `2 + 48` = **50**.', mood: 'bangga', s: { ...dasar, ket: '2 + 48 = 50', tag: 'hasil 50', aktor: [...tetap(['50'], 1.8), lebur(g('a'), g('plus')), { ...D(a48), jalur: lebur(n48, g('plus')).jalur }, simpul(g('plus'), { jalur: [{ t: 1, d: 0.06, k: 0 }] }), { ...a50, k: 1.3, jalur: undefined }], tali: tl([g('a'), n48]), efek: [...pecik(g('plus')), { t: 1.6, p: [-24, 48, 8], jenis: 'pesta' }] } },
+    { baris: [2], kata: 'Kurung mengubah bentuk pohon. Pada `(2 + 3) * 4`, tanda `+` kini menggantung lebih dalam, jadi dihitung lebih dulu: 5.', mood: 'mikir', s: { ...dasar, ket: '(2 + 3) = 5', aktor: [...tetap(['50']), simpul(h('q')), simpul(h('q4'), { tunda: 0.1 }), simpul(h('qp'), { masuk: 'jatuh', tunda: 0.15, jalur: [{ t: 2.4, d: 0.06, k: 0 }] }), ...['q2', 'q3'].map((i) => simpul(h(i), { tunda: 0.25, jalur: [{ t: 1.7, d: 0.6, p: [h('qp').x + Math.sign(h(i).x - h('qp').x) * 6, h('qp').y, 6], h: 4 }, { t: 2.4, d: 0.06, k: 0 }] })), { ...a5, tunda: 2.42 }], tali: tl([...p2, n5]), efek: [{ t: 2.4, p: [h('qp').x, h('qp').y + 5, 9] }] } },
+    { baris: [2], kata: 'Baru kemudian `5 * 4` = 20. Bila ragu, pakai kurung agar maksudnya jelas bagi pembaca.', mood: 'jelas', s: { ...dasar, ket: '5 * 4 = 20', aktor: [...tetap(['50', '20'], 1.8), { ...D(a5), jalur: lebur(n5, h('q')).jalur }, lebur(h('q4'), h('q')), simpul(h('q'), { jalur: [{ t: 1, d: 0.06, k: 0 }] }), { ...a20, k: 1.3 }], tali: tl([h('q4'), n5]), efek: pecik(h('q')) } },
   ];
   return { id: 'urutan', nama: 'urutan operator', kode: `print(2 + 3 * 4 ** 2)
 print((2 + 3) * 4)`, langkah: L };
 }
 
 function skTipe(): Skenario<S> {
-  const R = (a: string, ta: Reaksi['ta'], op: string, b: string | undefined, tb: Reaksi['tb'], hasil: string, th: Reaksi['th'], lain: Partial<Reaksi> = {}): Reaksi => ({ a, ta, op, b, tb, hasil, th, ...lain });
+  const TITIK: V3 = [-16, 11, 6], WARNA: Record<string, string> = { int: '#b06f05', float: '#c2450f' };
+  type Bahan = [string, Tipe];
+  const keluar = ['9', '9.0', '2.0', '1024', '2.67', '5'];
+  const adegan = (n: number, bahan: Bahan[], hasil: Bahan, lain: Partial<S> & { ekstra?: Aktor[]; mood?: Aktor['mood'] } = {}): S => {
+    const { ekstra = [], mood = 'senang', ...sisa } = lain, mulai = 0.9, pukul = mulai + bahan.length * 0.18 + 0.85;
+    const x0 = bahan.length === 3 ? 8 : 12, langkah = bahan.length === 3 ? 15 : 24;
+    return { tema: 'senja', kam: { x: 0, y: 23, j: 134 }, sisik: [47, 0, 13, -0.4], ...sisa, aktor: [
+      { id: 'tungku', buat: tungku, p: [-42, 0, -20], masuk: 'diam' }, { id: 'bara', buat: penempa, p: [-39, 0, 4], k: 1.1, masuk: 'diam', mood, data: { pukul: [pukul, pukul + 0.75] } },
+      { id: 'rak', buat: () => rak(38, 13), p: [48, 0, -14], masuk: 'diam' }, LAYAR([48, 13, -14], 0.74, keluar.slice(0, n + 1), pukul + 1.2),
+      ...bahan.map(([t, tp], k): Aktor => ({ id: `r${n}-${k}`, buat: () => balok(t, tp, { huruf: t.length > 7 ? 4.2 : 5.6 }), p: [x0 + k * langkah, 0, 12], masuk: 'jatuh', tunda: k * 0.1, label: WARNA[tp] ? { teks: tp, warna: WARNA[tp], kode: true } : undefined,
+        jalur: [{ t: mulai + 0.05 + k * 0.18, d: 0.7, p: [TITIK[0] + (k - (bahan.length - 1) / 2) * 5, TITIK[1], TITIK[2]], k: 0.55, h: 16 }, { t: pukul + 0.01, d: 0.05, k: 0 }] })),
+      { id: `h${n}`, buat: () => balok(hasil[0], hasil[1], { huruf: 6.2, t: 12 }), p: TITIK, k: 0, masuk: 'diam', label: { teks: hasil[1], warna: WARNA[hasil[1]], kode: true, t: pukul + 0.9 }, jalur: [{ t: pukul + 0.02, d: 0.2, k: 0.6 }, { t: pukul + 0.85, d: 0.6, p: [22, 0, 13], k: 1.15, h: 18 }] },
+      ...ekstra],
+    efek: [{ t: pukul, p: [TITIK[0], TITIK[1] + 1, 9] }, { t: pukul + 0.75, p: [TITIK[0], TITIK[1] + 1, 9], n: 34 }, { t: pukul + 1.4, p: [22, 1, 18], jenis: 'debu' }, ...(sisa.efek ?? [])] };
+  };
   const L: Langkah<S>[] = [
-    { baris: [1], kata: 'Reaktor angka: dua bola masuk, satu hasil keluar. `int + int` tetap **int** (emas).', efek: 'percik', s: { kam: { x: 320, y: 215, z: 1.15 }, ket: '7 + 2 = 9 (int)', reaksi: R('7', 'int', '+', '2', 'int', '9', 'int'), layar: ['9'] } },
-    { baris: [2], kata: 'Begitu ada satu **float**, hasilnya ikut float (oranye bergaris): Python menaikkan type ke yang lebih umum.', mood: 'mikir', efek: 'percik', s: { kam: { x: 320, y: 215, z: 1.15 }, ket: '7 + 2.0 = 9.0 (float)', reaksi: R('7', 'int', '+', '2.0', 'float', '9.0', 'float'), layar: ['9', '9.0'] } },
-    { baris: [3], kata: '`/` **selalu** menghasilkan float, walaupun hasilnya bulat.', mood: 'kaget', efek: 'percik', s: { kam: { x: 320, y: 215, z: 1.15 }, ket: '6 / 3 = 2.0', reaksi: R('6', 'int', '/', '3', 'int', '2.0', 'float'), layar: ['9', '9.0', '2.0'] } },
-    { baris: [4], kata: 'int di Python **tidak punya batas ukuran**: `2 ** 10` = 1024, dan `2 ** 100` pun dihitung tepat.', efek: 'percik', s: { kam: SEMUA, ket: '2 ** 10 = 1024', reaksi: R('2', 'int', '**', '10', 'int', '1024', 'int', { besar: true }), layar: ['9', '9.0', '2.0', '1024'] } },
-    { baris: [5], kata: 'Hati-hati: float disimpan dalam biner, jadi `2.675` sebenarnya 2.67499999…, dan `round` memberi 2.67, bukan 2.68.', mood: 'kaget', siapa: 'cek', s: { kam: { x: 360, y: 240, z: 1.3 }, ket: 'float tidak selalu tepat', reaksi: R('2.675', 'float', 'round(…, 2)', undefined, undefined, '2.67', 'float', { mikro: '2.67499999…' }), layar: ['9', '9.0', '2.0', '1024', '2.67'] } },
-    { baris: [6], kata: 'Function angka bawaan lain: `abs`, `round`, `min`, `max`, `pow`.', mood: 'bangga', efek: 'sukses', s: { kam: SEMUA, ket: 'abs(-5) = 5', tag: 'int & float', reaksi: R('-5', 'int', 'abs()', undefined, undefined, '5', 'int'), layar: ['9', '9.0', '2.0', '1024', '2.67', '5'] } },
+    { baris: [1], kata: 'Bengkel angka: dua balok ditempa, satu hasil keluar. `int + int` tetap **int** (balok bergerigi).', s: adegan(0, [['7', 'int'], ['+', 'op'], ['2', 'int']], ['9', 'int'], { ket: '7 + 2 = 9 (int)' }) },
+    { baris: [2], kata: 'Begitu ada satu **float**, hasilnya ikut float (jingga bergelombang): Python menaikkan type ke yang lebih umum.', mood: 'mikir', s: adegan(1, [['7', 'int'], ['+', 'op'], ['2.0', 'float']], ['9.0', 'float'], { ket: '7 + 2.0 = 9.0 (float)' }) },
+    { baris: [3], kata: '`/` **selalu** menghasilkan float, walaupun hasilnya bulat.', mood: 'kaget', s: adegan(2, [['6', 'int'], ['/', 'op'], ['3', 'int']], ['2.0', 'float'], { ket: '6 / 3 = 2.0', mood: 'kaget' }) },
+    { baris: [4], kata: 'int di Python **tidak punya batas ukuran**: `2 ** 10` = 1024, dan `2 ** 100` pun dihitung tepat.', mood: 'senang', s: adegan(3, [['2', 'int'], ['**', 'op'], ['10', 'int']], ['1024', 'int'], { ket: '2 ** 10 = 1024' }) },
+    { baris: [5], kata: 'Hati-hati: float disimpan dalam biner, jadi `2.675` sebenarnya 2.67499999…, dan `round` memberi 2.67, bukan 2.68.', mood: 'kaget', siapa: 'cek', s: adegan(4, [['2.675', 'float'], ['round(…, 2)', 'op']], ['2.67', 'float'], { ket: 'float tidak selalu tepat', mood: 'mikir', sisik: false, cek: [46, 0, 13, -0.4],
+      ekstra: [{ id: 'mikro', buat: () => balok('2.67499999…', 'abu', { t: 8, huruf: 4.2 }), p: [-2, 27, -4], tunda: 0.3, apung: 0.6, label: { teks: 'yang tersimpan', warna: '#1a2045' } }] }) },
+    { baris: [6], kata: 'Function angka bawaan lain: `abs`, `round`, `min`, `max`, `pow`.', mood: 'bangga', s: adegan(5, [['-5', 'int'], ['abs()', 'op']], ['5', 'int'], { ket: 'abs(-5) = 5', tag: 'int & float', mood: 'bangga', efek: [{ t: 3.3, p: [22, 18, 14], jenis: 'pesta' }] }) },
   ];
   return { id: 'tipe', nama: 'int vs float', kode: `print(7 + 2)
 print(7 + 2.0)
@@ -249,5 +99,5 @@ print(abs(-5))`, langkah: L };
 const DAFTAR = [skBagi(), skUrutan(), skTipe()];
 
 export default function Operator({ skenario }: { skenario?: string }) {
-  return <PanggungLangkah<S> py kurz judul="Laboratorium angka & operator" skenario={DAFTAR} awal={skenario} Gambar={Gambar} />;
+  return <VisualVoxel judul="Bengkel angka & operator" skenario={DAFTAR} awal={skenario} />;
 }

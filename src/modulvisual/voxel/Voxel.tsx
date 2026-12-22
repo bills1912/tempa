@@ -1,0 +1,81 @@
+import '@fontsource-variable/google-sans-code';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Check } from 'lucide-react';
+import { tx } from '../../lib/bahasa';
+import { Konten, cx } from '../../components/ui';
+import { PanggungLangkah, type PropsGambar, type Skenario } from '../Panggung';
+import type { Siapa } from '../Karakter';
+import { potret, siapkanPotret } from './potret';
+import { pasangPanggung, type Adegan, type PanggungVoxel } from './mesin';
+import { cek, sisik } from './model';
+
+export type S = Adegan & { ket?: string; tag?: string; sisik?: [number, number, number, number?] | false; cek?: [number, number, number, number?] };
+
+function Gambar({ s, langkah }: PropsGambar<S>) {
+  const kanvas = useRef<HTMLCanvasElement>(null), alat = useRef<PanggungVoxel | null>(null), tampak = useRef(true), label = useRef(new Map<string, HTMLElement>());
+  const [siap, setSiap] = useState(false), [gagal, setGagal] = useState(false);
+  const adegan = useMemo<Adegan>(() => {
+    const m = langkah.mood ?? 'senang', aktor = [...s.aktor];
+    if (s.sisik) aktor.push({ id: 'sisik', buat: sisik, p: [s.sisik[0], s.sisik[1], s.sisik[2]], k: 0.78, r: s.sisik[3] ?? 0, mood: langkah.siapa === 'cek' ? (langkah.vonis === 'tolak' ? 'kaget' : 'senang') : m });
+    if (s.cek) aktor.push({ id: 'cek', buat: cek, p: [s.cek[0], s.cek[1], s.cek[2]], k: 0.95, r: s.cek[3] ?? 0, mood: langkah.siapa === 'cek' ? m : 'senang', tolak: langkah.vonis === 'tolak' });
+    return { ...s, aktor };
+  }, [s, langkah]);
+  const kini = useRef(adegan); kini.current = adegan;
+
+  useEffect(() => {
+    let batal = false;
+    const el = kanvas.current!;
+    const atur = () => alat.current?.jalan(tampak.current && !document.hidden);
+    const mulai = () => {
+      if (batal) return;
+      try { alat.current = pasangPanggung(el, { tenang: matchMedia('(prefers-reduced-motion: reduce)').matches, label: label.current, siap: () => setSiap(true) }); alat.current.atur(kini.current, true); atur(); } catch { setGagal(true); }
+    };
+    void Promise.race([document.fonts.load("700 40px 'Google Sans Code Variable'"), new Promise((r) => setTimeout(r, 1500))]).catch(() => {}).then(mulai);
+    const o = new IntersectionObserver(([e]) => { tampak.current = e!.isIntersecting; atur(); }, { rootMargin: '80px' });
+    o.observe(el); document.addEventListener('visibilitychange', atur);
+    return () => { batal = true; o.disconnect(); document.removeEventListener('visibilitychange', atur); alat.current?.buang(); alat.current = null; };
+  }, []);
+  const pertama = useRef(true);
+  useEffect(() => { if (pertama.current) { pertama.current = false; return; } alat.current?.atur(adegan); }, [adegan]);
+
+  return (
+    <div className="absolute inset-0 overflow-hidden bg-[#a9cdf5]">
+      <canvas ref={kanvas} className={cx('absolute inset-0 size-full transition-opacity duration-500', siap ? 'opacity-100' : 'opacity-0')} aria-hidden />
+      {gagal && <div className="absolute inset-0 grid place-items-center px-8 text-center text-sm font-bold text-[#1a2045]">{tx('Browser ini tidak mendukung WebGL, jadi adegan 3D tidak tampil. Penjelasan dan kode di bawah tetap bisa diikuti.')}</div>}
+      <div className="pointer-events-none absolute inset-0 transition-opacity duration-300 group-data-[mulai=false]/pg:opacity-0">
+        {adegan.aktor.filter((a) => a.label).map((a) => (
+          <div key={a.id} ref={(el) => { if (el) label.current.set(a.id, el); else label.current.delete(a.id); }}
+            translate={a.label!.kode ? 'no' : undefined}
+            className={cx('absolute left-0 top-0 whitespace-nowrap rounded-md border-b-[3px] px-1.5 py-0.5 text-[10px] font-bold leading-tight text-white opacity-0 sm:px-2 sm:text-[13px]', a.label!.kode && 'notranslate font-mono')}
+            style={{ background: a.label!.warna ?? '#1a2045', borderColor: `color-mix(in srgb, ${a.label!.warna ?? '#1a2045'} 70%, #000)` }}>{a.label!.kode ? a.label!.teks : <Konten teks={a.label!.teks} />}</div>
+        ))}
+        <AnimatePresence>
+          {s.tag && (
+            <motion.div key={s.tag} initial={{ y: -50, rotate: -6, opacity: 0 }} animate={{ y: 0, rotate: -1.5, opacity: 1 }} exit={{ y: -40, opacity: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 16, delay: 0.5 }}
+              className="absolute left-3 top-3 flex items-center gap-1.5 rounded-lg border-b-4 border-[#a93408] bg-[#e8501a] px-3 py-1.5 text-xs font-extrabold text-white sm:text-base"><Check className="size-4" strokeWidth={4} /><Konten teks={s.tag} /></motion.div>
+          )}
+        </AnimatePresence>
+        <AnimatePresence mode="wait">
+          {s.ket && (
+            <motion.div key={s.ket} initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
+              className="absolute inset-x-0 bottom-2.5 flex justify-center px-3 sm:bottom-4"><span className="rounded-lg border-b-4 border-[#0b1030] bg-[#1a2045] px-3 py-1 text-center text-xs font-bold text-white sm:px-4 sm:py-1.5 sm:text-base"><Konten teks={s.ket} /></span></motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+/** Potret narator dari model voxel; `cadangan` (tokoh 2D) tampil sampai potret siap atau bila WebGL tidak ada. */
+export function PotretVoxel({ siapa, mood, tolak, cadangan }: { siapa: Siapa; mood: Parameters<typeof potret>[1]; tolak?: boolean; cadangan: React.ReactNode }) {
+  const [, setN] = useState(0);
+  useEffect(() => { const t = setTimeout(() => { siapkanPotret(['sisik', 'cek']); setN((n) => n + 1); }, 500); return () => clearTimeout(t); }, []);
+  const src = potret(siapa, mood, tolak);
+  if (!src) return cadangan;
+  return <motion.img key={src.length + mood + siapa} src={src} alt="" width={72} height={72} className="size-16 sm:size-[72px]" initial={{ y: -8, scaleY: 1.12 }} animate={{ y: 0, scaleY: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 13 }} style={{ originY: 1 }} />;
+}
+
+export function VisualVoxel({ judul, skenario, awal }: { judul: string; skenario: Skenario<S>[]; awal?: string }) {
+  return <PanggungLangkah<S> py voxel={PotretVoxel} rasio="aspect-[5/4] sm:aspect-[16/9]" judul={judul} skenario={skenario} awal={awal} Gambar={Gambar} />;
+}
