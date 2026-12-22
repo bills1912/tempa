@@ -173,3 +173,4 @@
   .mendarat .tim { grid-template-columns: 1fr; padding: 22px; gap: 16px; }
   .mendarat .akhir-isi { padding: 52px 20px; } .mendarat .gim { padding: 20px; } .mendarat .gim-adegan { margin: -20px -20px 0; padding: 10px 10px 0; }
 }
+@media (min-width: 1024px) and (max-width: 1320px) { .mendarat .bagian { padding-inline: 78px; } }
