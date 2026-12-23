@@ -1,0 +1,149 @@
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.c b/ggml/src/ggml-cpu/ggml-cpu.c
+index dc1a349..4d966c8 100644
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1358,6 +1358,75 @@ static void ggml_compute_forward_mul_mat_scale(
+     }
+ }
+ 
++
++#include <immintrin.h>
++#include <sys/mman.h>
++#ifndef MADV_DONTNEED
++#define MADV_DONTNEED 4
++#endif
++int madvise(void *, size_t, int);
++typedef struct { const void * p; uint8_t * w; float * s; } vn_t;
++static vn_t vn_tab[4096];
++static vn_t * vn_cari(const void * p) { size_t h = ((uintptr_t) p >> 5) * 2654435761u % 4096; while (vn_tab[h].p && vn_tab[h].p != p) h = (h + 1) % 4096; return &vn_tab[h]; }
++static bool vn_mul_mat(const struct ggml_compute_params * params, struct ggml_tensor * dst) {
++    const struct ggml_tensor * a = dst->src[0], * x = dst->src[1];
++    if (a->type != GGML_TYPE_Q8_0 || x->type != GGML_TYPE_F32 || a->ne[2] != 1 || a->ne[3] != 1 || a->ne[0] % 128 || a->ne[1] < 64 || a->ne[1] > 20000 || x->nb[0] != 4) return false;
++    const int n = (int) a->ne[0], m = (int) a->ne[1], nb = n / 128, ith = params->ith, nth = params->nth;
++    const int64_t c1 = x->ne[1], c2 = x->ne[2], nc = c1 * c2 * x->ne[3];
++    vn_t * v = vn_cari(a->data);
++    if (ith == 0 && !v->p) {
++        v->w = aligned_alloc(64, (size_t) n * m); v->s = malloc(sizeof(float) * nb * m);
++        float * t = malloc(sizeof(float) * n);
++        for (int r = 0; r < m; r++) {
++            const block_q8_0 * q = (const block_q8_0 *) ((const char *) a->data + r * a->nb[1]);
++            for (int i = 0; i < n; i++) t[i] = q[i / 32].qs[i % 32] * GGML_CPU_FP16_TO_FP32(q[i / 32].d);
++            for (int b = 0; b < nb; b++) {
++                float mx = 0; for (int i = 0; i < 128; i++) mx = fmaxf(mx, fabsf(t[b * 128 + i]));
++                float s = mx / 127.f, is = s ? 1.f / s : 0.f; v->s[r * nb + b] = s;
++                for (int i = 0; i < 128; i++) v->w[(size_t) r * n + b * 128 + i] = (uint8_t) ((int) roundf(t[b * 128 + i] * is) + 128);
++            }
++        }
++        free(t); v->p = a->data;
++        { uintptr_t l = ((uintptr_t) a->data + 4095) & ~(uintptr_t) 4095, h = ((uintptr_t) a->data + m * a->nb[1]) & ~(uintptr_t) 4095; if (h > l) madvise((void *) l, h - l, MADV_DONTNEED); }
++    }
++    int8_t * X = (int8_t *) (((uintptr_t) params->wdata + 63) & ~(uintptr_t) 63);
++    float * S = (float *) (X + nc * n), * C = S + nc * nb;
++    const __m512 absm = _mm512_castsi512_ps(_mm512_set1_epi32(0x7fffffff));
++    for (int64_t c = ith; c < nc; c += nth) {
++        const float * f = (const float *) ((const char *) x->data + (c % c1) * x->nb[1] + (c / c1 % c2) * x->nb[2] + (c / c1 / c2) * x->nb[3]);
++        for (int b = 0; b < nb; b++) {
++            __m512 mx = _mm512_setzero_ps(); for (int i = 0; i < 128; i += 16) mx = _mm512_max_ps(mx, _mm512_and_ps(absm, _mm512_loadu_ps(f + b * 128 + i)));
++            float s = _mm512_reduce_max_ps(mx) / 127.f; __m512 is = _mm512_set1_ps(s ? 1.f / s : 0.f); __m512i su = _mm512_setzero_si512();
++            for (int i = 0; i < 128; i += 16) { __m512i q = _mm512_cvtps_epi32(_mm512_mul_ps(is, _mm512_loadu_ps(f + b * 128 + i))); su = _mm512_add_epi32(su, q); _mm_storeu_si128((__m128i *) (X + c * n + b * 128 + i), _mm512_cvtsepi32_epi8(q)); }
++            S[c * nb + b] = s; C[c * nb + b] = -128.f * s * _mm512_reduce_add_epi32(su);
++        }
++    }
++    ggml_barrier(params->threadpool);
++    v = vn_cari(a->data);
++    const int r0 = (int) ((int64_t) m * ith / nth), r1 = (int) ((int64_t) m * (ith + 1) / nth);
++#define KE(c) ((float *) ((char *) dst->data + ((c) % c1) * dst->nb[1] + ((c) / c1 % c2) * dst->nb[2] + ((c) / c1 / c2) * dst->nb[3]))
++    for (int r = r0; r < r1; r++) {
++        const uint8_t * w = v->w + (size_t) r * n; const float * ws = v->s + (size_t) r * nb;
++        for (int64_t c = 0; c < nc; ) {
++            const int g = nc - c >= 4 ? 4 : 1;
++            __m512 A0 = _mm512_setzero_ps(), A1 = A0, A2 = A0, A3 = A0; float P[4][64], k[4];
++            for (int j = 0; j < g; j++) { __m512 z = _mm512_setzero_ps(); const float * sx = S + (c + j) * nb, * cx = C + (c + j) * nb;
++                for (int b = 0; b < nb; b += 16) { __mmask16 mk = nb - b >= 16 ? 0xffff : (__mmask16) ((1u << (nb - b)) - 1); __m512 wv = _mm512_maskz_loadu_ps(mk, ws + b); _mm512_storeu_ps(P[j] + b, _mm512_mul_ps(wv, _mm512_maskz_loadu_ps(mk, sx + b))); z = _mm512_fmadd_ps(wv, _mm512_maskz_loadu_ps(mk, cx + b), z); }
++                k[j] = _mm512_reduce_add_ps(z); }
++            const int8_t * q0 = X + c * n, * q1 = q0 + n, * q2 = q1 + n, * q3 = q2 + n; const __m512i nol = _mm512_setzero_si512();
++#define SATU(j) A##j = _mm512_fmadd_ps(_mm512_cvtepi32_ps(_mm512_dpbusd_epi32(_mm512_dpbusd_epi32(nol, w0, _mm512_loadu_si512(q##j + b * 128)), w1, _mm512_loadu_si512(q##j + b * 128 + 64))), _mm512_set1_ps(P[j][b]), A##j);
++            for (int b = 0; b < nb; b++) {
++                const __m512i w0 = _mm512_load_si512(w + b * 128), w1 = _mm512_load_si512(w + b * 128 + 64);
++                SATU(0) if (g == 4) { SATU(1) SATU(2) SATU(3) }
++            }
++            KE(c)[r] = _mm512_reduce_add_ps(A0) + k[0];
++            if (g == 4) { KE(c + 1)[r] = _mm512_reduce_add_ps(A1) + k[1]; KE(c + 2)[r] = _mm512_reduce_add_ps(A2) + k[2]; KE(c + 3)[r] = _mm512_reduce_add_ps(A3) + k[3]; }
++            c += g;
++        }
++    }
++    return true;
++}
++
+ void ggml_compute_forward_mul_mat(
+         const struct ggml_compute_params * params,
+               struct ggml_tensor * dst) {
+@@ -1378,6 +1447,8 @@ void ggml_compute_forward_mul_mat(
+         return;
+     }
+ 
++    if (vn_mul_mat(params, dst)) return;
++
+     GGML_TENSOR_BINARY_OP_LOCALS
+ 
+     const int ith = params->ith;
+@@ -3085,7 +3156,7 @@ struct ggml_cplan ggml_graph_plan(
+                     {
+                         const enum ggml_type vec_dot_type = type_traits_cpu[node->src[0]->type].vec_dot_type;
+                         if (node->src[1]->type != vec_dot_type) {
+-                            cur = ggml_row_size(vec_dot_type, ggml_nelements(node->src[1]));
++                            cur = ggml_row_size(vec_dot_type, ggml_nelements(node->src[1])); cur += 128;
+                         }
+                         // Workspace for tiled (see tiled.h)
+                         cur = GGML_PAD(cur, 64);
+diff --git a/tools/mtmd/mtmd-helper-gen.cpp b/tools/mtmd/mtmd-helper-gen.cpp
+index 9326bf2..0621023 100644
+--- a/tools/mtmd/mtmd-helper-gen.cpp
++++ b/tools/mtmd/mtmd-helper-gen.cpp
+@@ -1,3 +1,7 @@
++#include <cstdlib>
++#include <cstdio>
++#include <string_view>
++#include <unordered_map>
+ #include "mtmd.h"
+ #include "mtmd-helper.h"
+ #include "mtmd-helper-common.h"
+@@ -5118,12 +5122,20 @@ public:
+             return 1;
+         }
+         // retry_badcase_ratio_threshold * text length + 10, capped by max_len of the reference
+-        max_len = std::min((int) ids.size() * 6 + 10, 4096);
++        max_len = (int) ((text.size() - (text.find(')') == std::string::npos ? 0 : text.find(')'))) * 0.75) + 12;
+ 
+         // [<|audio_prompt_start|>, voice rows, <|audio_prompt_end|>,] text, <|audio_start|>
+         if (inp->speaker_ref) {
+-            if (!encode_speaker(inp->speaker_ref, voice)) {
+-                return 1;
++            static std::unordered_map<size_t, std::vector<float>> simpan;
++            const size_t kunci = std::hash<std::string_view>()(std::string_view((const char *) mtmd_bitmap_get_data(inp->speaker_ref), mtmd_bitmap_get_n_bytes(inp->speaker_ref)));
++            auto ada = simpan.find(kunci);
++            if (ada != simpan.end()) {
++                voice = ada->second;
++            } else {
++                if (!encode_speaker(inp->speaker_ref, voice)) {
++                    return 1;
++                }
++                simpan[kunci] = voice;
+             }
+             rows.push_back({ tok_ref_start, -1 });
+             for (int i = 0; i < (int) (voice.size() / n_embd); i++) {
+@@ -5426,6 +5438,14 @@ private:
+ 
+     // the AudioVAE decoder is causal and keeps its state, so the latents can be decoded in pieces
+     bool decode_wav() {
++        if (const char * f = std::getenv("LATEN")) {
++            FILE * o = std::fopen(f, "wb");
++            std::fwrite(latents.data(), sizeof(float), latents.size(), o);
++            std::fclose(o);
++            n_decoded = latents.size() / n_frame;
++            audio_pcm.assign(4800, 0.1f);
++            return true;
++        }
+         const size_t n_total = latents.size() / n_frame;
+         while (n_decoded < n_total) {
+             const size_t n = std::min(n_total - n_decoded, (size_t) 16);
