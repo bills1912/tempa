@@ -19,7 +19,7 @@ export type Adegan = { tema: Tema; kam: { x: number; y: number; j: number }; akt
 
 type Segmen = { t0: number; t1: number; a: number[]; b: number[]; h: number; jatuh?: boolean };
 type Hidup = { a: Aktor; o: THREE.Object3D; seg: Segmen[]; kini: number[]; pergi?: number };
-type Data = { tinggi?: number; atur?: (d: unknown) => void; tik?: (t: number, s: number, d: Record<string, unknown>) => void; mood?: (m: Mood) => void; tolak?: (x: boolean) => void; asap?: V3; papan?: boolean };
+type Data = { tinggi?: number; atur?: (d: unknown) => void; tik?: (t: number, s: number, d: Record<string, unknown>) => void; mood?: (m: Mood) => void; mulut?: (n: number) => void; tolak?: (x: boolean) => void; asap?: V3; papan?: boolean };
 const HALUS = (u: number) => (u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2);
 const PANTUL = (u: number) => { const n = 7.5625, d = 2.75; return u < 1 / d ? n * u * u : u < 2 / d ? n * (u -= 1.5 / d) * u + 0.75 : u < 2.5 / d ? n * (u -= 2.25 / d) * u + 0.9375 : n * (u -= 2.625 / d) * u + 0.984375; };
 const LEWAT = (u: number) => 1 + 2.4 * (u - 1) ** 3 + 1.4 * (u - 1) ** 2;
@@ -27,7 +27,7 @@ const FOV = 30, RASIO = 16 / 9, KUBUS = new THREE.BoxGeometry(1, 1, 1);
 
 export type PanggungVoxel = { atur: (a: Adegan, langsung?: boolean) => void; jalan: (hidup: boolean) => void; buang: () => void };
 
-export function pasangPanggung(kanvas: HTMLCanvasElement, opsi: { siap?: () => void; tenang?: boolean; label?: Map<string, HTMLElement> } = {}): PanggungVoxel {
+export function pasangPanggung(kanvas: HTMLCanvasElement, opsi: { siap?: () => void; tenang?: boolean; bicara?: () => { id: string; n: number } | null; label?: Map<string, HTMLElement> } = {}): PanggungVoxel {
   const r = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   const kecil = matchMedia('(max-width: 767px)').matches;
   let dpr = Math.min(window.devicePixelRatio || 1, 1.5), diam = !!opsi.tenang;
@@ -132,9 +132,12 @@ export function pasangPanggung(kanvas: HTMLCanvasElement, opsi: { siap?: () => v
   };
   const puncak = (id: string, bawah: boolean, ke: THREE.Vector3) => { const h = isi.get(id); if (!h) return false; const t = (h.o.userData as Data).tinggi ?? 8; ke.copy(h.o.position); if (!bawah) ke.y += t * h.o.scale.y; ke.z += bawah ? 1.5 * h.o.scale.y : 0; return h.o.visible; };
 
-  let asapT = 0;
+  let asapT = 0, pembicara = '';
   const langkah = (dt: number) => {
     waktu += dt; sejak += dt;
+    const bc = opsi.bicara?.() ?? null;
+    if (pembicara && bc?.id !== pembicara) (isi.get(pembicara)?.o.userData as Data | undefined)?.mulut?.(0);
+    pembicara = bc?.id ?? ''; if (bc) (isi.get(bc.id)?.o.userData as Data | undefined)?.mulut?.(bc.n);
     efek = efek.filter((e) => { if (sejak < e.t) return true; sembur(e); return false; });
     asapT += dt; const ngebul = asapT > 0.32; if (ngebul) asapT = 0;
     for (const [id, h] of isi) {

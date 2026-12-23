@@ -1,14 +1,15 @@
 /** Visual voxel: 17 kristal dibagi ke 5 teman (`/ // %`), pohon expression yang balok-baloknya melebur dari cabang
  * terdalam, dan landasan Bara yang menempa dua angka menjadi hasil dengan type tertentu. */
 import type { Langkah, Skenario } from '../Panggung';
-import { VisualVoxel, type S } from '../voxel/Voxel';
+import { VisualVoxel, duaBahasa, type Pilih, type S } from '../voxel/Voxel';
 import { balok, keranjang, kristal, layar, penempa, pohonBesar, rak, teman, tungku, type BarisLayar, type Tipe } from '../voxel/model';
 import type { Aktor, EfekAdegan, V3 } from '../voxel/mesin';
 
 const LAYAR = (p: V3, k: number, baris: BarisLayar[], tunda = 0.3): Aktor => ({ id: 'layar', buat: layar, p, k, r: -0.14, masuk: 'diam', data: { baris, tunda } });
 
-function skBagi(): Skenario<S> {
+function skBagi(t: Pilih): Skenario<S> {
   const XT = (k: number) => -56 + k * 19;
+  const KR = t('kristal', 'crystals'), TM = t('teman', 'friends'), SISA = t('sisa 2', '2 left over');
   type Tahap = 'awal' | 'bagi' | 'sisa' | 'pasang';
   const kristalnya = (t: Tahap): Aktor[] => Array.from({ length: 17 }, (_, k) => {
     const merah = (t === 'sisa' && k >= 15) || (t === 'pasang' && k === 16), ke = k % 5, lapis = Math.floor(k / 5);
@@ -19,25 +20,25 @@ function skBagi(): Skenario<S> {
     const { label, mood = 'senang', ...sisa } = lain;
     return { tema: 'sakura', kam: { x: 0, y: 23, j: 138 }, sisik: [54, 0, 12, -0.5], ...sisa, aktor: [
       ...Array.from({ length: 5 }, (_, k): Aktor => ({ id: `t${k}`, buat: () => teman(k), p: [XT(k), 0, 6], k: 0.92, masuk: 'diam', mood, label: label ? { teks: label, warna: '#1f43bf', kode: true, y: t === 'awal' ? 17 : 28, t: t === 'awal' ? 0.2 : 1.8 } : undefined })),
-      { id: 'keranjang', buat: keranjang, p: [37, 0, 12], masuk: 'diam', label: t === 'sisa' ? { teks: 'sisa 2', warna: '#b52a2c', y: 2, bawah: true } : undefined },
+      { id: 'keranjang', buat: keranjang, p: [37, 0, 12], masuk: 'diam', label: t === 'sisa' ? { teks: SISA, warna: '#b52a2c', y: 2, bawah: true } : undefined },
       LAYAR([52, 0, -13], 0.72, baris, t === 'bagi' ? 1.9 : 0.7), ...kristalnya(t)] };
   };
   const L: Langkah<S>[] = [
-    { baris: [1, 2], kata: '17 kristal dibagi rata ke 5 teman. Python punya **tiga** cara menjawab "17 dibagi 5".', s: adegan('awal', [], { ket: '17 kristal, 5 teman' }) },
-    { baris: [3], kata: '`/` adalah pembagian biasa: hasilnya **selalu float**, `3.4`. Cocok untuk rata-rata, tetapi kristal tidak bisa dipotong 0.4.', mood: 'mikir', s: adegan('awal', ['3.4'], { ket: '17 / 5 = 3.4 (float)', label: '3.4', mood: 'mikir' }) },
-    { baris: [4], kata: '`//` (**floor division**) = berapa kristal **utuh** per orang: 3. Lihat, setiap teman menerima tiga.', mood: 'senang', s: adegan('bagi', ['3.4', '3'], { ket: '17 // 5 = 3', label: '3', mood: 'bangga' }) },
-    { baris: [5], kata: '`%` (**modulo**) = **sisa** yang tidak terbagi: 2 kristal merah. Rumus kuncinya `17 == 5 * 3 + 2`.', mood: 'bangga', s: adegan('sisa', ['3.4', '3', '2'], { ket: '17 % 5 = 2', tag: '17 = 5 × 3 + 2', efek: [{ t: 0.9, p: [37, 6, 16], warna: [0xff4f6e, 0xffb0bd, 0xffffff] }] }) },
-    { baris: [6], kata: '`%` sering dipakai untuk mengecek genap/ganjil: `n % 2 == 0` berarti genap. Dipasangkan dua-dua, 17 menyisakan 1, jadi ganjil.', mood: 'jelas', s: adegan('pasang', ['3.4', '3', '2', 'False'], { ket: '17 % 2 == 0 → False', mood: 'kaget' }) },
+    { baris: [1, 2], kata: t('17 kristal dibagi rata ke 5 teman. Python punya **tiga** cara menjawab "17 dibagi 5".', '17 crystals are shared equally between 5 friends. Python has **three** ways to answer "17 divided by 5".'), s: adegan('awal', [], { ket: t('17 kristal, 5 teman', '17 crystals, 5 friends') }) },
+    { baris: [3], kata: t('`/` adalah pembagian biasa: hasilnya **selalu float**, `3.4`. Cocok untuk rata-rata, tetapi kristal tidak bisa dipotong 0.4.', '`/` is ordinary division: the result is **always a float**, `3.4`. Good for averages, but you can\'t cut off 0.4 of a crystal.'), mood: 'mikir', s: adegan('awal', ['3.4'], { ket: '17 / 5 = 3.4 (float)', label: '3.4', mood: 'mikir' }) },
+    { baris: [4], kata: t('`//` (**floor division**) = berapa kristal **utuh** per orang: 3. Lihat, setiap teman menerima tiga.', '`//` (**floor division**) = how many **whole** crystals each friend gets: 3. Look, everyone receives three.'), mood: 'senang', s: adegan('bagi', ['3.4', '3'], { ket: '17 // 5 = 3', label: '3', mood: 'bangga' }) },
+    { baris: [5], kata: t('`%` (**modulo**) = **sisa** yang tidak terbagi: 2 kristal merah. Rumus kuncinya `17 == 5 * 3 + 2`.', '`%` (**modulo**) = the **remainder** that can\'t be shared: the 2 red crystals. The key formula is `17 == 5 * 3 + 2`.'), mood: 'bangga', s: adegan('sisa', ['3.4', '3', '2'], { ket: '17 % 5 = 2', tag: '17 = 5 × 3 + 2', efek: [{ t: 0.9, p: [37, 6, 16], warna: [0xff4f6e, 0xffb0bd, 0xffffff] }] }) },
+    { baris: [6], kata: t('`%` sering dipakai untuk mengecek genap/ganjil: `n % 2 == 0` berarti genap. Dipasangkan dua-dua, 17 menyisakan 1, jadi ganjil.', '`%` is often used to check even or odd: `n % 2 == 0` means even. Paired two by two, 17 leaves 1 over, so it is odd.'), mood: 'jelas', s: adegan('pasang', ['3.4', '3', '2', 'False'], { ket: '17 % 2 == 0 → False', mood: 'kaget' }) },
   ];
-  return { id: 'bagi', nama: '/  //  %', kode: `kristal = 17
-teman = 5
-print(kristal / teman)
-print(kristal // teman)
-print(kristal % teman)
-print(kristal % 2 == 0)`, langkah: L };
+  return { id: 'bagi', nama: '/  //  %', kode: `${KR} = 17
+${TM} = 5
+print(${KR} / ${TM})
+print(${KR} // ${TM})
+print(${KR} % ${TM})
+print(${KR} % 2 == 0)`, langkah: L };
 }
 
-function skUrutan(): Skenario<S> {
+function skUrutan(t: Pilih): Skenario<S> {
   type N = { id: string; t: string; x: number; y: number; induk?: string; op?: boolean };
   const p1: N[] = [{ id: 'plus', t: '+', x: -24, y: 45, op: true }, { id: 'a', t: '2', x: -48, y: 30, induk: 'plus' }, { id: 'kali', t: '*', x: -2, y: 30, op: true, induk: 'plus' }, { id: 'b', t: '3', x: -22, y: 15, induk: 'kali' }, { id: 'pangkat', t: '**', x: 18, y: 15, op: true, induk: 'kali' }, { id: 'c', t: '4', x: 5, y: 0, induk: 'pangkat' }, { id: 'd', t: '2', x: 31, y: 0, induk: 'pangkat' }];
   const p2: N[] = [{ id: 'q', t: '*', x: -24, y: 45, op: true }, { id: 'qp', t: '+', x: -44, y: 29, op: true, induk: 'q' }, { id: 'q4', t: '4', x: -2, y: 29, induk: 'q' }, { id: 'q2', t: '2', x: -57, y: 12, induk: 'qp' }, { id: 'q3', t: '3', x: -31, y: 12, induk: 'qp' }];
@@ -52,18 +53,18 @@ function skUrutan(): Skenario<S> {
   const dasar = { tema: 'hutan' as const, kam: { x: 0, y: 25, j: 138 }, sisik: [50, 0, 12, -0.5] as [number, number, number, number] };
   const tetap = (b: BarisLayar[], t?: number): Aktor[] => [{ id: 'pohon', buat: pohonBesar, p: [-24, 0, -24], masuk: 'diam' }, LAYAR([51, 0, -13], 0.68, b, t)];
   const L: Langkah<S>[] = [
-    { baris: [1], kata: 'Python membaca `2 + 3 * 4 ** 2` sebagai **pohon**. Operator yang lebih kuat menggantung lebih dalam dan dihitung lebih dulu.', s: { ...dasar, ket: 'expression = pohon', aktor: [...tetap([]), ...p1.map((n, k) => simpul(n, { tunda: k * 0.12 }))], tali: tl(p1) } },
-    { baris: [1], kata: '`**` (pangkat) paling kuat: cabang `4 ** 2` melebur menjadi 16.', s: { ...dasar, kam: { x: 6, y: 18, j: 100 }, ket: '4 ** 2 = 16', aktor: [...tetap([]), ...['plus', 'a', 'kali', 'b'].map((i) => simpul(g(i))), lebur(g('c'), g('pangkat')), lebur(g('d'), g('pangkat')), simpul(g('pangkat'), { jalur: [{ t: 1, d: 0.06, k: 0 }] }), a16], tali: tl([...p1, n16]), efek: pecik(g('pangkat')) } },
-    { baris: [1], kata: 'Lalu `*`: `3 * 16` = 48. Perkalian dan pembagian sebelum penjumlahan, seperti di matematika.', mood: 'jelas', s: { ...dasar, kam: { x: -8, y: 27, j: 104 }, ket: '3 * 16 = 48', aktor: [...tetap([]), simpul(g('plus')), simpul(g('a')), lebur(g('b'), g('kali')), { ...D(a16), jalur: lebur(n16, g('kali')).jalur }, simpul(g('kali'), { jalur: [{ t: 1, d: 0.06, k: 0 }] }), a48], tali: tl([g('a'), g('kali'), g('b'), n16, n48]), efek: pecik(g('kali')) } },
-    { baris: [1], kata: 'Terakhir `+`: `2 + 48` = **50**.', mood: 'bangga', s: { ...dasar, ket: '2 + 48 = 50', tag: 'hasil 50', aktor: [...tetap(['50'], 1.8), lebur(g('a'), g('plus')), { ...D(a48), jalur: lebur(n48, g('plus')).jalur }, simpul(g('plus'), { jalur: [{ t: 1, d: 0.06, k: 0 }] }), { ...a50, k: 1.3, jalur: undefined }], tali: tl([g('a'), n48]), efek: [...pecik(g('plus')), { t: 1.6, p: [-24, 48, 8], jenis: 'pesta' }] } },
-    { baris: [2], kata: 'Kurung mengubah bentuk pohon. Pada `(2 + 3) * 4`, tanda `+` kini menggantung lebih dalam, jadi dihitung lebih dulu: 5.', mood: 'mikir', s: { ...dasar, ket: '(2 + 3) = 5', aktor: [...tetap(['50']), simpul(h('q')), simpul(h('q4'), { tunda: 0.1 }), simpul(h('qp'), { masuk: 'jatuh', tunda: 0.15, jalur: [{ t: 2.4, d: 0.06, k: 0 }] }), ...['q2', 'q3'].map((i) => simpul(h(i), { tunda: 0.25, jalur: [{ t: 1.7, d: 0.6, p: [h('qp').x + Math.sign(h(i).x - h('qp').x) * 6, h('qp').y, 6], h: 4 }, { t: 2.4, d: 0.06, k: 0 }] })), { ...a5, tunda: 2.42 }], tali: tl([...p2, n5]), efek: [{ t: 2.4, p: [h('qp').x, h('qp').y + 5, 9] }] } },
-    { baris: [2], kata: 'Baru kemudian `5 * 4` = 20. Bila ragu, pakai kurung agar maksudnya jelas bagi pembaca.', mood: 'jelas', s: { ...dasar, ket: '5 * 4 = 20', aktor: [...tetap(['50', '20'], 1.8), { ...D(a5), jalur: lebur(n5, h('q')).jalur }, lebur(h('q4'), h('q')), simpul(h('q'), { jalur: [{ t: 1, d: 0.06, k: 0 }] }), { ...a20, k: 1.3 }], tali: tl([h('q4'), n5]), efek: pecik(h('q')) } },
+    { baris: [1], kata: t('Python membaca `2 + 3 * 4 ** 2` sebagai **pohon**. Operator yang lebih kuat menggantung lebih dalam dan dihitung lebih dulu.', 'Python reads `2 + 3 * 4 ** 2` as a **tree**. Stronger operators hang lower and are calculated first.'), s: { ...dasar, ket: t('expression = pohon', 'expression = a tree'), aktor: [...tetap([]), ...p1.map((n, k) => simpul(n, { tunda: k * 0.12 }))], tali: tl(p1) } },
+    { baris: [1], kata: t('`**` (pangkat) paling kuat: cabang `4 ** 2` melebur menjadi 16.', '`**` (power) is the strongest: the branch `4 ** 2` melts into 16.'), s: { ...dasar, kam: { x: 6, y: 18, j: 100 }, ket: '4 ** 2 = 16', aktor: [...tetap([]), ...['plus', 'a', 'kali', 'b'].map((i) => simpul(g(i))), lebur(g('c'), g('pangkat')), lebur(g('d'), g('pangkat')), simpul(g('pangkat'), { jalur: [{ t: 1, d: 0.06, k: 0 }] }), a16], tali: tl([...p1, n16]), efek: pecik(g('pangkat')) } },
+    { baris: [1], kata: t('Lalu `*`: `3 * 16` = 48. Perkalian dan pembagian sebelum penjumlahan, seperti di matematika.', 'Then `*`: `3 * 16` = 48. Multiplication and division come before addition, just like in maths.'), mood: 'jelas', s: { ...dasar, kam: { x: -8, y: 27, j: 104 }, ket: '3 * 16 = 48', aktor: [...tetap([]), simpul(g('plus')), simpul(g('a')), lebur(g('b'), g('kali')), { ...D(a16), jalur: lebur(n16, g('kali')).jalur }, simpul(g('kali'), { jalur: [{ t: 1, d: 0.06, k: 0 }] }), a48], tali: tl([g('a'), g('kali'), g('b'), n16, n48]), efek: pecik(g('kali')) } },
+    { baris: [1], kata: t('Terakhir `+`: `2 + 48` = **50**.', 'Finally `+`: `2 + 48` = **50**.'), mood: 'bangga', s: { ...dasar, ket: '2 + 48 = 50', tag: t('hasil 50', 'result: 50'), aktor: [...tetap(['50'], 1.8), lebur(g('a'), g('plus')), { ...D(a48), jalur: lebur(n48, g('plus')).jalur }, simpul(g('plus'), { jalur: [{ t: 1, d: 0.06, k: 0 }] }), { ...a50, k: 1.3, jalur: undefined }], tali: tl([g('a'), n48]), efek: [...pecik(g('plus')), { t: 1.6, p: [-24, 48, 8], jenis: 'pesta' }] } },
+    { baris: [2], kata: t('Kurung mengubah bentuk pohon. Pada `(2 + 3) * 4`, tanda `+` kini menggantung lebih dalam, jadi dihitung lebih dulu: 5.', 'Parentheses change the shape of the tree. In `(2 + 3) * 4`, the `+` now hangs lower, so it is calculated first: 5.'), mood: 'mikir', s: { ...dasar, ket: '(2 + 3) = 5', aktor: [...tetap(['50']), simpul(h('q')), simpul(h('q4'), { tunda: 0.1 }), simpul(h('qp'), { masuk: 'jatuh', tunda: 0.15, jalur: [{ t: 2.4, d: 0.06, k: 0 }] }), ...['q2', 'q3'].map((i) => simpul(h(i), { tunda: 0.25, jalur: [{ t: 1.7, d: 0.6, p: [h('qp').x + Math.sign(h(i).x - h('qp').x) * 6, h('qp').y, 6], h: 4 }, { t: 2.4, d: 0.06, k: 0 }] })), { ...a5, tunda: 2.42 }], tali: tl([...p2, n5]), efek: [{ t: 2.4, p: [h('qp').x, h('qp').y + 5, 9] }] } },
+    { baris: [2], kata: t('Baru kemudian `5 * 4` = 20. Bila ragu, pakai kurung agar maksudnya jelas bagi pembaca.', 'Only then `5 * 4` = 20. If in doubt, use parentheses so your intention is clear to the reader.'), mood: 'jelas', s: { ...dasar, ket: '5 * 4 = 20', aktor: [...tetap(['50', '20'], 1.8), { ...D(a5), jalur: lebur(n5, h('q')).jalur }, lebur(h('q4'), h('q')), simpul(h('q'), { jalur: [{ t: 1, d: 0.06, k: 0 }] }), { ...a20, k: 1.3 }], tali: tl([h('q4'), n5]), efek: pecik(h('q')) } },
   ];
-  return { id: 'urutan', nama: 'urutan operator', kode: `print(2 + 3 * 4 ** 2)
+  return { id: 'urutan', nama: t('urutan operator', 'operator precedence'), kode: `print(2 + 3 * 4 ** 2)
 print((2 + 3) * 4)`, langkah: L };
 }
 
-function skTipe(): Skenario<S> {
+function skTipe(t: Pilih): Skenario<S> {
   const TITIK: V3 = [-16, 11, 6], WARNA: Record<string, string> = { int: '#b06f05', float: '#c2450f' };
   type Bahan = [string, Tipe];
   const keluar = ['9', '9.0', '2.0', '1024', '2.67', '5'];
@@ -80,13 +81,13 @@ function skTipe(): Skenario<S> {
     efek: [{ t: pukul, p: [TITIK[0], TITIK[1] + 1, 9] }, { t: pukul + 0.75, p: [TITIK[0], TITIK[1] + 1, 9], n: 34 }, { t: pukul + 1.4, p: [22, 1, 18], jenis: 'debu' }, ...(sisa.efek ?? [])] };
   };
   const L: Langkah<S>[] = [
-    { baris: [1], kata: 'Bengkel angka: dua balok ditempa, satu hasil keluar. `int + int` tetap **int** (balok bergerigi).', s: adegan(0, [['7', 'int'], ['+', 'op'], ['2', 'int']], ['9', 'int'], { ket: '7 + 2 = 9 (int)' }) },
-    { baris: [2], kata: 'Begitu ada satu **float**, hasilnya ikut float (jingga bergelombang): Python menaikkan type ke yang lebih umum.', mood: 'mikir', s: adegan(1, [['7', 'int'], ['+', 'op'], ['2.0', 'float']], ['9.0', 'float'], { ket: '7 + 2.0 = 9.0 (float)' }) },
-    { baris: [3], kata: '`/` **selalu** menghasilkan float, walaupun hasilnya bulat.', mood: 'kaget', s: adegan(2, [['6', 'int'], ['/', 'op'], ['3', 'int']], ['2.0', 'float'], { ket: '6 / 3 = 2.0', mood: 'kaget' }) },
-    { baris: [4], kata: 'int di Python **tidak punya batas ukuran**: `2 ** 10` = 1024, dan `2 ** 100` pun dihitung tepat.', mood: 'senang', s: adegan(3, [['2', 'int'], ['**', 'op'], ['10', 'int']], ['1024', 'int'], { ket: '2 ** 10 = 1024' }) },
-    { baris: [5], kata: 'Hati-hati: float disimpan dalam biner, jadi `2.675` sebenarnya 2.67499999…, dan `round` memberi 2.67, bukan 2.68.', mood: 'kaget', siapa: 'cek', s: adegan(4, [['2.675', 'float'], ['round(…, 2)', 'op']], ['2.67', 'float'], { ket: 'float tidak selalu tepat', mood: 'mikir', sisik: false, cek: [46, 0, 13, -0.4],
-      ekstra: [{ id: 'mikro', buat: () => balok('2.67499999…', 'abu', { t: 8, huruf: 4.2 }), p: [-2, 27, -4], tunda: 0.3, apung: 0.6, label: { teks: 'yang tersimpan', warna: '#1a2045' } }] }) },
-    { baris: [6], kata: 'Function angka bawaan lain: `abs`, `round`, `min`, `max`, `pow`.', mood: 'bangga', s: adegan(5, [['-5', 'int'], ['abs()', 'op']], ['5', 'int'], { ket: 'abs(-5) = 5', tag: 'int & float', mood: 'bangga', efek: [{ t: 3.3, p: [22, 18, 14], jenis: 'pesta' }] }) },
+    { baris: [1], kata: t('Bengkel angka: dua balok ditempa, satu hasil keluar. `int + int` tetap **int** (balok bergerigi).', 'The number workshop: two blocks are forged, one result comes out. `int + int` stays an **int** (block with studs).'), s: adegan(0, [['7', 'int'], ['+', 'op'], ['2', 'int']], ['9', 'int'], { ket: '7 + 2 = 9 (int)' }) },
+    { baris: [2], kata: t('Begitu ada satu **float**, hasilnya ikut float (jingga bergelombang): Python menaikkan type ke yang lebih umum.', 'As soon as there is one **float**, the result is a float too (wavy orange): Python moves up to the more general type.'), mood: 'mikir', s: adegan(1, [['7', 'int'], ['+', 'op'], ['2.0', 'float']], ['9.0', 'float'], { ket: '7 + 2.0 = 9.0 (float)' }) },
+    { baris: [3], kata: t('`/` **selalu** menghasilkan float, walaupun hasilnya bulat.', '`/` **always** produces a float, even when the result is whole.'), mood: 'kaget', s: adegan(2, [['6', 'int'], ['/', 'op'], ['3', 'int']], ['2.0', 'float'], { ket: '6 / 3 = 2.0', mood: 'kaget' }) },
+    { baris: [4], kata: t('int di Python **tidak punya batas ukuran**: `2 ** 10` = 1024, dan `2 ** 100` pun dihitung tepat.', 'Ints in Python have **no size limit**: `2 ** 10` = 1024, and even `2 ** 100` is calculated exactly.'), mood: 'senang', s: adegan(3, [['2', 'int'], ['**', 'op'], ['10', 'int']], ['1024', 'int'], { ket: '2 ** 10 = 1024' }) },
+    { baris: [5], kata: t('Hati-hati: float disimpan dalam biner, jadi `2.675` sebenarnya 2.67499999…, dan `round` memberi 2.67, bukan 2.68.', 'Careful: floats are stored in binary, so `2.675` is really 2.67499999…, and `round` gives 2.67, not 2.68.'), mood: 'kaget', siapa: 'cek', s: adegan(4, [['2.675', 'float'], ['round(…, 2)', 'op']], ['2.67', 'float'], { ket: t('float tidak selalu tepat', 'floats are not always exact'), mood: 'mikir', sisik: false, cek: [46, 0, 13, -0.4],
+      ekstra: [{ id: 'mikro', buat: () => balok('2.67499999…', 'abu', { t: 8, huruf: 4.2 }), p: [-2, 27, -4], tunda: 0.3, apung: 0.6, label: { teks: t('yang tersimpan', 'what is stored'), warna: '#1a2045' } }] }) },
+    { baris: [6], kata: t('Function angka bawaan lain: `abs`, `round`, `min`, `max`, `pow`.', 'Other built-in number functions: `abs`, `round`, `min`, `max`, `pow`.'), mood: 'bangga', s: adegan(5, [['-5', 'int'], ['abs()', 'op']], ['5', 'int'], { ket: 'abs(-5) = 5', tag: 'int & float', mood: 'bangga', efek: [{ t: 3.3, p: [22, 18, 14], jenis: 'pesta' }] }) },
   ];
   return { id: 'tipe', nama: 'int vs float', kode: `print(7 + 2)
 print(7 + 2.0)
@@ -96,8 +97,8 @@ print(round(2.675, 2))
 print(abs(-5))`, langkah: L };
 }
 
-const DAFTAR = [skBagi(), skUrutan(), skTipe()];
+const ISI = duaBahasa((t) => ({ judul: t('Bengkel angka & operator', 'The number & operator workshop'), skenario: [skBagi(t), skUrutan(t), skTipe(t)] }));
 
 export default function Operator({ skenario }: { skenario?: string }) {
-  return <VisualVoxel judul="Bengkel angka & operator" skenario={DAFTAR} awal={skenario} />;
+  return <VisualVoxel isi={ISI} suara="operator" awal={skenario} />;
 }

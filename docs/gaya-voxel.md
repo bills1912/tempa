@@ -18,5 +18,6 @@ Satu bahasa visual dengan halaman depan: mesin `src/mendarat/voxel/mesin.ts` (ku
 ## Aturan
 - Setiap gerakan harus menjelaskan konsepnya (tali pindah = rebinding, lori = garbage collector), bukan hiasan.
 - Type punya bentuk sendiri, bukan hanya warna: `str` bertepi pita, `int` bergerigi, `float` bergelombang.
-- Teks pada balok adalah kode dan tidak diterjemahkan. Kalimat biasa selalu lewat `label`, `ket`, atau `tag` (HTML) supaya ikut English; tambahkan ke `kamus-en.ts`.
+- Teks pada balok adalah kode dan tidak diterjemahkan. Kalimat biasa selalu lewat `label`, `ket`, atau `tag` (HTML) supaya ikut English; tulis langsung dua bahasa dengan `t('indonesia', 'english')`. Nama variable, nilai, dan kode di adegan juga memakai `t(...)`.
+- Narasi lisan: lihat `docs/suara-visual.md`.
 - Panggung berhenti saat tidak terlihat, menurunkan kualitas di perangkat lambat, dan menjadi gambar diam per langkah bila sangat lambat atau pengguna meminta gerak dikurangi. Jadi keadaan akhir setiap langkah harus terbaca tanpa animasi.

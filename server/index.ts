@@ -72,7 +72,7 @@ app.use('*', async (c, next) => {
   h.set('Cross-Origin-Resource-Policy', 'same-origin');
   if (PRODUKSI) h.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   if (p.startsWith('/api/')) h.set('Cache-Control', 'no-store');
-  else if (p.startsWith('/assets/')) h.set('Cache-Control', 'public, max-age=31536000, immutable');
+  else if (p.startsWith('/assets/') || (p.startsWith('/suara/') && c.res.ok)) h.set('Cache-Control', 'public, max-age=31536000, immutable');
   else if (!h.has('Cache-Control')) h.set('Cache-Control', 'no-cache');
 });
 

@@ -2,16 +2,17 @@
  * kontrol putar/jeda/langkah/kecepatan, progres yang bisa diklik, efek (percikan, tolak, sukses), dan keyboard. */
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { ChevronLeft, ChevronRight, Code2, MousePointerClick, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Code2, MousePointerClick, Pause, Play, RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { warnaiPy, warnaiRs } from '../lib/sorot';
-import { tx } from '../lib/bahasa';
+import { bahasaAktif, tx } from '../lib/bahasa';
+import { aturSuara, pemutar, useSuaraNyala, type Rekaman } from './suara';
 import { Konten, TeksKaya, cx } from '../components/ui';
 import { Bara, PakCek, Sisik, type Mood, type Siapa } from './Karakter';
 
 export type Efek = 'percik' | 'tolak' | 'sukses';
 export type Langkah<S> = { baris?: number[]; kata: string; siapa?: Siapa; mood?: Mood; vonis?: 'ok' | 'tolak'; efek?: Efek; s: S };
 export type Skenario<S> = { id: string; nama: string; kode: string; langkah: Langkah<S>[] };
-export type PropsGambar<S> = { s: S; i: number; langkah: Langkah<S>; sebelum?: S };
+export type PropsGambar<S> = { s: S; i: number; langkah: Langkah<S>; sebelum?: S; bicara?: () => { id: string; n: number } | null };
 
 /** Percikan partikel kecil (dipakai untuk efek & oleh visual). */
 export function Percikan({ x = 50, y = 50, warna = '#ffb067', jumlah = 18 }: { x?: number; y?: number; warna?: string; jumlah?: number }) {
@@ -115,11 +116,13 @@ function AjakanMulai({ mulai, judul, terang }: { mulai: () => void; judul: strin
   );
 }
 
-export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, kontrol, rasio = 'aspect-[16/9]', latar, py, voxel: Potret }: {
+export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, kontrol, rasio = 'aspect-[16/9]', latar, py, voxel: Potret, suara }: {
   judul: string; sub?: string; skenario: Skenario<S>[]; awal?: string; kunci?: string;
   Gambar: (p: PropsGambar<S>) => ReactNode; kontrol?: ReactNode; rasio?: string; latar?: ReactNode;
   /** Gaya voxel: Gambar = kanvas 3D penuh, narator memakai potret voxel (lihat voxel/Voxel.tsx). */
-  voxel?: ComponentType<{ siapa: Siapa; mood: Mood; tolak?: boolean; cadangan: ReactNode }>;
+  voxel?: ComponentType<{ siapa: Siapa; mood: Mood; tolak?: boolean; cadangan: ReactNode; bicara?: () => { id: string; n: number } | null }>;
+  /** Rekaman narasi per langkah; langkah otomatis menunggu narasi selesai. */
+  suara?: (skenario: string, i: number) => Rekaman | undefined;
   /** Mode Python: latar kosmos, pewarnaan Python, pemandu Sisik, Pak Cek sebagai interpreter. */
   py?: boolean;
 }) {
@@ -133,7 +136,15 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
   const [mulai, setMulai] = useState(false);
   const total = sk.langkah.length;
   const l = sk.langkah[Math.min(i, total - 1)]!;
-  const durasi = Math.max(2200, 2400 + l.kata.length * 30) / laju;
+  const nyala = useSuaraNyala(), saya = useRef({}).current;
+  const [gagal, setGagal] = useState(false);
+  const rek = nyala && !gagal ? suara?.(sk.id, Math.min(i, total - 1)) : undefined;
+  const durasi = rek ? (rek.d * 1000) / laju + 600 : Math.max(2200, 2400 + l.kata.length * 30) / laju;
+  const siapaRef = useRef<string>('sisik'); siapaRef.current = l.siapa ?? 'sisik';
+  const bicara = useCallback(() => { const n = pemutar.mulut(saya); return n ? { id: siapaRef.current, n } : null; }, [saya]);
+  const mainRef = useRef(main); mainRef.current = main;
+  const usai = useRef(false), jeda = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const lanjutkan = useCallback(() => { if (i >= total - 1) setMain(false); else setI(i + 1); }, [i, total]);
 
   useEffect(() => { setI(0); setMain(false); }, [idSk, kunci]);
   const kunciAwal = useRef(true);
@@ -142,12 +153,30 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
     if (l.efek) setEfek({ jenis: l.efek, n: Date.now() });
   }, [i, idSk, kunci]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!main) return;
+    clearTimeout(jeda.current); usai.current = false;
+    if (!mulai || !rek) { pemutar.henti(saya); return; }
+    pemutar.putar(saya, rek, laju, (e) => {
+      if (e === 'gagal') { setGagal(true); return; }
+      usai.current = true;
+      if (mainRef.current) jeda.current = setTimeout(lanjutkan, 600);
+    });
+    pemutar.siapkan(suara?.(sk.id, i + 1));
+    return () => clearTimeout(jeda.current);
+  }, [mulai, rek, sk.id, i]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { pemutar.laju(saya, laju); }, [laju, saya]);
+  useEffect(() => () => pemutar.henti(saya), [saya]);
+  useEffect(() => {
+    if (!main || rek) return;
     if (i >= total - 1) { setMain(false); return; }
     const t = setTimeout(() => setI((x) => Math.min(total - 1, x + 1)), durasi);
     return () => clearTimeout(t);
-  }, [main, i, total, laju, l.kata.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  const putar = () => { setMulai(true); if (i >= total - 1) setI(0); setMain(true); };
+  }, [main, i, total, laju, l.kata.length, rek]); // eslint-disable-line react-hooks/exhaustive-deps
+  const putar = () => {
+    setMulai(true); setMain(true);
+    if (rek && mulai && !usai.current && pemutar.lanjut(saya)) return;
+    if (i >= total - 1) setI(0); else if (rek && usai.current) setI(i + 1);
+  };
+  const jedakan = () => { setMain(false); clearTimeout(jeda.current); pemutar.jeda(saya); };
 
   const maju = useCallback(() => { setMulai(true); setI((x) => Math.min(total - 1, x + 1)); }, [total]);
   const mundur = useCallback(() => { setMulai(true); setI((x) => Math.max(0, x - 1)); }, []);
@@ -155,7 +184,7 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
     if ((e.target as HTMLElement).closest('input,textarea,select')) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); maju(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); mundur(); }
-    else if (e.key === ' ') { e.preventDefault(); if (main) setMain(false); else putar(); }
+    else if (e.key === ' ') { e.preventDefault(); if (main) jedakan(); else putar(); }
   };
   const sebelum = i > 0 ? sk.langkah[Math.min(i, total - 1) - 1]?.s : undefined;
 
@@ -196,7 +225,7 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
           </>}
           {latar}
           <MotionConfig transition={HALUS}>
-            <motion.div className="absolute inset-0" animate={Potret ? undefined : { filter: mulai ? 'blur(0px)' : 'blur(1.5px)' }} transition={{ duration: 0.5 }}><Gambar s={l.s} i={i} langkah={l} sebelum={sebelum} /></motion.div>
+            <motion.div className="absolute inset-0" animate={Potret ? undefined : { filter: mulai ? 'blur(0px)' : 'blur(1.5px)' }} transition={{ duration: 0.5 }}><Gambar s={l.s} i={i} langkah={l} sebelum={sebelum} bicara={bicara} /></motion.div>
           </MotionConfig>
           <AnimatePresence>{!mulai && <AjakanMulai mulai={putar} judul={sk.nama} terang={!!Potret} />}</AnimatePresence>
           {main && <motion.div key={`${sk.id}-${i}-${laju}`} className="absolute inset-x-0 bottom-0 z-10 h-[3px] origin-left bg-gradient-to-r from-[var(--a-400)] to-[var(--a-200)]" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: durasi / 1000, ease: 'linear' }} />}
@@ -210,13 +239,13 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
       {/* narasi */}
       <div className="relative flex items-end gap-2 px-3 pt-3 sm:gap-3 sm:px-5">
         <div className="shrink-0 -mb-1">
-          {Potret ? <Potret siapa={l.siapa ?? 'sisik'} mood={l.mood ?? 'senang'} tolak={l.vonis === 'tolak'} cadangan={l.siapa === 'cek' ? <PakCek mood={l.mood ?? 'mikir'} vonis={l.vonis} bicara={i} ukuran={64} /> : <Sisik mood={l.mood ?? 'senang'} bicara={i} ukuran={64} />} />
+          {Potret ? <Potret siapa={l.siapa ?? 'sisik'} mood={l.mood ?? 'senang'} tolak={l.vonis === 'tolak'} bicara={suara ? bicara : undefined} cadangan={l.siapa === 'cek' ? <PakCek mood={l.mood ?? 'mikir'} vonis={l.vonis} bicara={i} ukuran={64} /> : <Sisik mood={l.mood ?? 'senang'} bicara={i} ukuran={64} />} />
             : l.siapa === 'cek' ? <PakCek mood={l.mood ?? 'mikir'} vonis={l.vonis} bicara={i} ukuran={64} /> : py || l.siapa === 'sisik' ? <Sisik mood={l.mood ?? 'senang'} bicara={i} ukuran={64} /> : <Bara mood={l.mood ?? 'senang'} bicara={i} ukuran={64} />}
         </div>
         <motion.div key={`${sk.id}-${i}`} initial={{ opacity: 0, y: 10, clipPath: 'inset(0 100% 0 0 round 16px)' }} animate={{ opacity: 1, y: 0, clipPath: 'inset(0 0% 0 0 round 16px)' }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className={cx('relative mb-2 min-h-[56px] flex-1 rounded-2xl rounded-bl-sm px-4 py-2.5 text-[14px] leading-relaxed ring-1 [&_b]:!text-white',
               l.siapa === 'cek' ? (l.vonis === 'tolak' ? 'bg-rose-500/15 ring-rose-400/40' : l.vonis === 'ok' ? 'bg-emerald-500/15 ring-emerald-400/40' : 'bg-[#5b7cfa]/15 ring-[#7d97ff]/40') : 'bg-white/[0.07] ring-white/15')}>
-            <div className="mb-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-stone-400">{l.siapa === 'cek' ? (py ? 'Pak Cek · interpreter' : 'Pak Cek · compiler') : py || l.siapa === 'sisik' ? 'Sisik' : 'Bara'}</div>
+            <div className="mb-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-stone-400">{l.siapa === 'cek' ? (py ? `${suara && bahasaAktif() === 'en' ? 'Mr.' : 'Pak'} Cek · interpreter` : 'Pak Cek · compiler') : py || l.siapa === 'sisik' ? 'Sisik' : 'Bara'}</div>
             <TeksKaya teks={l.kata} />
           </motion.div>
       </div>
@@ -227,7 +256,7 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
           <TombolBulat label={tx('Ulang dari awal')} onClick={() => { setI(0); setMain(false); setMulai(false); }}><RotateCcw className="size-4" /></TombolBulat>
           <TombolBulat label={tx('Langkah sebelumnya')} onClick={mundur} mati={i === 0}><ChevronLeft className="size-5" /></TombolBulat>
           <div className="relative">
-            <motion.button type="button" whileTap={{ scale: 0.92 }} onClick={() => (main ? setMain(false) : putar())}
+            <motion.button type="button" whileTap={{ scale: 0.92 }} onClick={() => (main ? jedakan() : putar())}
               aria-label={main ? tx('Jeda') : tx('Putar')} className="relative grid size-11 place-items-center rounded-full bg-[var(--a-400)] text-[#14101f] shadow-[0_0_24px_var(--a-500)]">
               {!mulai && <motion.span className="absolute inset-0 rounded-full border-2 border-[var(--a-300)]" animate={{ scale: [1, 1.7], opacity: [0.8, 0] }} transition={{ duration: 1.4, repeat: Infinity }} />}
               <AnimatePresence mode="wait" initial={false}>
@@ -257,6 +286,7 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
         </div>
         <span className="angka text-xs font-bold text-stone-400">{i + 1}/{total}</span>
         <button type="button" onClick={() => setLaju((v) => KECEPATAN[(KECEPATAN.indexOf(v) + 1) % KECEPATAN.length]!)} className="rounded-full bg-white/5 px-2.5 py-1 text-xs font-bold text-stone-300 ring-1 ring-white/10 hover:text-white" aria-label={tx('Kecepatan')}>{laju}×</button>
+        {suara && <button type="button" onClick={() => { setGagal(false); aturSuara(!nyala); }} aria-pressed={nyala} aria-label={nyala ? tx('Matikan suara') : tx('Nyalakan suara')} title={nyala ? tx('Matikan suara') : tx('Nyalakan suara')} className={cx('inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ring-1', nyala ? 'bg-white/10 text-white ring-white/20' : 'bg-white/5 text-stone-400 ring-white/10')}>{nyala ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}{tx('Suara')}</button>}
         <button type="button" onClick={() => setKodeBuka((v) => !v)} className={cx('inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ring-1', kodeBuka ? 'bg-white/10 text-white ring-white/20' : 'bg-white/5 text-stone-400 ring-white/10')}><Code2 className="size-3.5" />{tx('Kode')}</button>
       </div>
       <AnimatePresence initial={false}>
@@ -266,7 +296,7 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
           </motion.div>
         )}
       </AnimatePresence>
-      <div className="relative -mt-2 px-5 pb-3 text-[11px] text-stone-500">{tx('Tips: klik panggung lalu pakai ← → untuk melangkah, spasi untuk putar/jeda.')}</div>
+      <div className="relative -mt-2 px-5 pb-3 text-[11px] text-stone-500">{tx('Tips: klik panggung lalu pakai ← → untuk melangkah, spasi untuk putar/jeda.')}{suara && <> {tx('Suara narator dibuat dengan AI.')}</>}</div>
     </section>
   );
 }

@@ -652,6 +652,10 @@ export const KAMUS_EN: Record<string, string> = {
   "hasil 50": "result 50",
   "sisa 2": "2 left over",
   "yang tersimpan": "what is stored",
+  "Suara": "Voice",
+  "Matikan suara": "Turn voice off",
+  "Nyalakan suara": "Turn voice on",
+  "Suara narator dibuat dengan AI.": "The narrator's voice is AI-generated.",
 };
 
 /** Pola teks berisi angka/nilai (hasil template string). `{x}` = bagian yang berubah, `{1}`… = urutannya di terjemahan. */

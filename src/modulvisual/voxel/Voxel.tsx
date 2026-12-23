@@ -2,26 +2,30 @@ import '@fontsource-variable/google-sans-code';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check } from 'lucide-react';
-import { tx } from '../../lib/bahasa';
+import { tx, useBahasa, type KodeBahasa } from '../../lib/bahasa';
+import { tandaiEnglish } from '../../lib/terjemahKonten';
 import { Konten, cx } from '../../components/ui';
 import { PanggungLangkah, type PropsGambar, type Skenario } from '../Panggung';
 import type { Siapa } from '../Karakter';
+import { rekaman } from '../suara';
 import { potret, siapkanPotret } from './potret';
 import { pasangPanggung, type Adegan, type PanggungVoxel } from './mesin';
 import { cek, sisik } from './model';
 
 export type S = Adegan & { ket?: string; tag?: string; sisik?: [number, number, number, number?] | false; cek?: [number, number, number, number?] };
 
-function Gambar({ s, langkah }: PropsGambar<S>) {
+function Gambar({ s, langkah, bicara }: PropsGambar<S>) {
+  const bahasa = useBahasa();
   const kanvas = useRef<HTMLCanvasElement>(null), alat = useRef<PanggungVoxel | null>(null), tampak = useRef(true), label = useRef(new Map<string, HTMLElement>());
   const [siap, setSiap] = useState(false), [gagal, setGagal] = useState(false);
   const adegan = useMemo<Adegan>(() => {
     const m = langkah.mood ?? 'senang', aktor = [...s.aktor];
     if (s.sisik) aktor.push({ id: 'sisik', buat: sisik, p: [s.sisik[0], s.sisik[1], s.sisik[2]], k: 0.78, r: s.sisik[3] ?? 0, mood: langkah.siapa === 'cek' ? (langkah.vonis === 'tolak' ? 'kaget' : 'senang') : m });
     if (s.cek) aktor.push({ id: 'cek', buat: cek, p: [s.cek[0], s.cek[1], s.cek[2]], k: 0.95, r: s.cek[3] ?? 0, mood: langkah.siapa === 'cek' ? m : 'senang', tolak: langkah.vonis === 'tolak' });
-    return { ...s, aktor };
-  }, [s, langkah]);
+    return { ...s, aktor: aktor.map((a) => ({ ...a, rupa: `${bahasa}:${a.rupa ?? a.id}` })) };
+  }, [s, langkah, bahasa]);
   const kini = useRef(adegan); kini.current = adegan;
+  const ucap = useRef(bicara); ucap.current = bicara;
 
   useEffect(() => {
     let batal = false;
@@ -29,15 +33,15 @@ function Gambar({ s, langkah }: PropsGambar<S>) {
     const atur = () => alat.current?.jalan(tampak.current && !document.hidden);
     const mulai = () => {
       if (batal) return;
-      try { alat.current = pasangPanggung(el, { tenang: matchMedia('(prefers-reduced-motion: reduce)').matches, label: label.current, siap: () => setSiap(true) }); alat.current.atur(kini.current, true); atur(); } catch { setGagal(true); }
+      try { alat.current = pasangPanggung(el, { tenang: matchMedia('(prefers-reduced-motion: reduce)').matches, label: label.current, bicara: () => ucap.current?.() ?? null, siap: () => setSiap(true) }); alat.current.atur(kini.current, true); atur(); } catch { setGagal(true); }
     };
     void Promise.race([document.fonts.load("700 40px 'Google Sans Code Variable'"), new Promise((r) => setTimeout(r, 1500))]).catch(() => {}).then(mulai);
     const o = new IntersectionObserver(([e]) => { tampak.current = e!.isIntersecting; atur(); }, { rootMargin: '80px' });
     o.observe(el); document.addEventListener('visibilitychange', atur);
     return () => { batal = true; o.disconnect(); document.removeEventListener('visibilitychange', atur); alat.current?.buang(); alat.current = null; };
   }, []);
-  const pertama = useRef(true);
-  useEffect(() => { if (pertama.current) { pertama.current = false; return; } alat.current?.atur(adegan); }, [adegan]);
+  const pertama = useRef(true), bahasaLalu = useRef(bahasa);
+  useEffect(() => { if (pertama.current) { pertama.current = false; return; } alat.current?.atur(adegan, bahasaLalu.current !== bahasa); bahasaLalu.current = bahasa; }, [adegan, bahasa]);
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#a9cdf5]">
@@ -68,14 +72,31 @@ function Gambar({ s, langkah }: PropsGambar<S>) {
 }
 
 /** Potret narator dari model voxel; `cadangan` (tokoh 2D) tampil sampai potret siap atau bila WebGL tidak ada. */
-export function PotretVoxel({ siapa, mood, tolak, cadangan }: { siapa: Siapa; mood: Parameters<typeof potret>[1]; tolak?: boolean; cadangan: React.ReactNode }) {
+export function PotretVoxel({ siapa, mood, tolak, cadangan, bicara }: { bicara?: () => { n: number } | null; siapa: Siapa; mood: Parameters<typeof potret>[1]; tolak?: boolean; cadangan: React.ReactNode }) {
   const [, setN] = useState(0);
   useEffect(() => { const t = setTimeout(() => { siapkanPotret(['sisik', 'cek']); setN((n) => n + 1); }, 500); return () => clearTimeout(t); }, []);
   const src = potret(siapa, mood, tolak);
+  const img = useRef<HTMLImageElement>(null), ada = !!src;
+  useEffect(() => {
+    if (!ada || !bicara) return;
+    let raf = 0, lalu = 0;
+    const tik = () => { raf = requestAnimationFrame(tik); const n = bicara()?.n ?? 0; if (n === lalu || !img.current) return; lalu = n; const g = potret(siapa, mood, tolak, n); if (g) img.current.src = g; };
+    raf = requestAnimationFrame(tik);
+    return () => cancelAnimationFrame(raf);
+  }, [ada, bicara, siapa, mood, tolak]);
   if (!src) return cadangan;
-  return <motion.img key={src.length + mood + siapa} src={src} alt="" width={72} height={72} className="size-16 sm:size-[72px]" initial={{ y: -8, scaleY: 1.12 }} animate={{ y: 0, scaleY: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 13 }} style={{ originY: 1 }} />;
+  return <motion.img ref={img} key={`${siapa}-${mood}-${tolak}`} src={src} alt="" width={72} height={72} className="size-16 sm:size-[72px]" initial={{ y: -8, scaleY: 1.12 }} animate={{ y: 0, scaleY: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 13 }} style={{ originY: 1 }} />;
 }
 
-export function VisualVoxel({ judul, skenario, awal }: { judul: string; skenario: Skenario<S>[]; awal?: string }) {
-  return <PanggungLangkah<S> py voxel={PotretVoxel} rasio="aspect-[5/4] sm:aspect-[16/9]" judul={judul} skenario={skenario} awal={awal} Gambar={Gambar} />;
+export type Pilih = <T>(id: T, en: T) => T;
+/** Buat skenario dua bahasa: `bangun(t)` dipanggil sekali per bahasa dengan `t(indonesia, english)`. */
+export function duaBahasa(bangun: (t: Pilih) => { judul: string; skenario: Skenario<S>[] }) {
+  const id = bangun((a) => a), en = bangun((_, b) => b);
+  tandaiEnglish([en.judul, ...en.skenario.flatMap((k) => [k.nama, ...k.langkah.flatMap((l) => [l.kata, l.s.ket, l.s.tag, ...l.s.aktor.map((a) => a.label?.teks)])])]);
+  return { id, en } satisfies Record<KodeBahasa, unknown>;
+}
+
+export function VisualVoxel({ isi, suara, awal }: { isi: ReturnType<typeof duaBahasa>; suara: string; awal?: string }) {
+  const bahasa = useBahasa(), { judul, skenario } = isi[bahasa];
+  return <PanggungLangkah<S> py voxel={PotretVoxel} suara={(sk, i) => rekaman(bahasa, `${suara}-${sk}-${i}`)} rasio="aspect-[5/4] sm:aspect-[16/9]" judul={judul} skenario={skenario} awal={awal} Gambar={Gambar} />;
 }

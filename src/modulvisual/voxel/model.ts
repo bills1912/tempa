@@ -62,15 +62,22 @@ const RUPA: Record<Mood, string[]> = {
   jelas: ['.PT......', '.TT...TTT', '.TT......', '.........', '..T...T..', '...TTTT..', '.........'],
 };
 const PETA = { T, P, M: 0xff5a6e, B: 0x6cc8ff };
-function wajah(x: number, y: number, z: number): THREE.Group & { userData: { ganti: (m: Mood) => void } } {
+const BUKA = [['.........', '..TTTTT..', '...TTT...'], ['..TTTTT..', '..TMMMT..', '...TTT...'], ['..TTTTT..', '..TMMMT..', '..TMMMT..', '...TTT...']];
+function wajah(x: number, y: number, z: number): THREE.Group & { userData: { ganti: (m: Mood) => void; mulut: (n: number) => void } } {
   const g = new THREE.Group();
-  const w = {} as Wajah;
-  for (const m of MOOD) { const v = new Voxel(); v.gambar(RUPA[m], x, y, z, PETA, 'z', true); w[m] = v.bangun(0); w[m].visible = m === 'senang'; g.add(w[m]); }
-  g.userData.ganti = (n: Mood) => MOOD.forEach((m) => { w[m].visible = m === n; });
+  const mata = {} as Wajah, bibir = {} as Wajah;
+  const buat = (pola: string[], dy: number) => { const v = new Voxel(); v.gambar(pola, x, y + dy, z, PETA, 'z', true); const o = v.bangun(0); o.visible = false; g.add(o); return o; };
+  for (const m of MOOD) { const b = m === 'bangga' ? 3 : 4; mata[m] = buat(RUPA[m].slice(0, b), 7 - b); bibir[m] = buat(RUPA[m].slice(b), 0); }
+  const buka = BUKA.map((p) => buat(p, p.length > 3 ? -1 : 0));
+  let kini: Mood = 'senang', n = 0;
+  const pasang = () => { MOOD.forEach((m) => { mata[m].visible = m === kini; bibir[m].visible = m === kini && n === 0; }); buka.forEach((o, i) => { o.visible = n === i + 1; }); };
+  pasang();
+  g.userData.ganti = (m: Mood) => { kini = m; pasang(); };
+  g.userData.mulut = (v: number) => { if (v !== n) { n = v; pasang(); } };
   return g as never;
 }
 
-export type Tokoh = THREE.Group & { userData: { tinggi: number; mood: (m: Mood) => void; tik: (t: number, sejak: number, d: Record<string, unknown>) => void } };
+export type Tokoh = THREE.Group & { userData: { tinggi: number; mood: (m: Mood) => void; mulut: (n: number) => void; tik: (t: number, sejak: number, d: Record<string, unknown>) => void } };
 const denyut = (u: number) => (u > 0 && u < 1 ? Math.sin(u * Math.PI) : 0);
 
 /** Gerak tubuh bersama: napas, lompat girang, kaget, miring berpikir, lesu. */
@@ -87,9 +94,10 @@ function gerakTubuh(g: THREE.Object3D, m: Mood, t: number, s: number, fase: numb
 function jadiTokoh(badan: THREE.Object3D, muka: THREE.Group, tinggi: number, fase: number, lain?: (t: number, s: number, m: Mood, d: Record<string, unknown>) => void): Tokoh {
   const luar = new THREE.Group(), dalam = new THREE.Group();
   dalam.add(badan, muka); luar.add(dalam);
-  let m: Mood = 'senang';
-  Object.assign(luar.userData, { dalam, tinggi, mood: (n: Mood) => { m = n; muka.userData.ganti(n); }, tik: (t: number, s: number, d: Record<string, unknown>) => {
+  let m: Mood = 'senang', ucap = 0, halusUcap = 0;
+  Object.assign(luar.userData, { dalam, tinggi, mood: (n: Mood) => { m = n; muka.userData.ganti(n); }, mulut: (n: number) => { ucap = n; muka.userData.mulut?.(n); }, tik: (t: number, s: number, d: Record<string, unknown>) => {
     gerakTubuh(dalam, m, t, s, fase);
+    halusUcap += (ucap - halusUcap) * 0.35; dalam.scale.y *= 1 + halusUcap * 0.012; dalam.rotation.x = halusUcap * 0.018;
     muka.scale.y = m !== 'bangga' && (t + fase) % 3.7 < 0.12 ? 0.2 : 1;
     muka.position.y = (1 - muka.scale.y) * (tinggi * 0.6);
     lain?.(t, s, m, d);
@@ -128,6 +136,8 @@ export function cek() {
   const w: Wajah = { senang: pupil(0, 0, ''), mikir: pupil(1, 0, ''), kaget: pupil(0, -1, 'naik'), sedih: pupil(0, -1, ''), bangga: pupil(0, 0, 'naik'), jelas: pupil(0, 0, '') };
   const marah = pupil(0, -1, 'turun'); marah.visible = false; g.add(marah);
   for (const m of MOOD) { w[m].visible = m === 'senang'; g.add(w[m]); }
+  const pv = new Voxel(); pv.kotak(0, 6, 4, 1, 1, 1, W.baraTua); const paruh = pv.bangun(0), lv = new Voxel(); lv.kotak(0, 6, 4, 1, 1, 1, 0x7a1f1f); const rongga = lv.bangun(0); rongga.scale.z = 0.98; paruh.visible = rongga.visible = false; g.add(paruh, rongga);
+  g.userData.mulut = (n: number) => { paruh.visible = n > 0; rongga.visible = n > 1; paruh.position.y = n > 1 ? -(n - 1) * 0.7 : 0; };
   let tolak = false;
   g.userData.ganti = (n: Mood) => { MOOD.forEach((m) => { w[m].visible = !tolak && m === n; }); marah.visible = tolak; };
   const r = jadiTokoh(b, g, 15, 1.7);

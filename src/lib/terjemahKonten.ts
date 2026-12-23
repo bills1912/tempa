@@ -66,6 +66,10 @@ const hasilEnglish = new Set<string>();
 export function cacheSinkron(teks: string): string | undefined {
   return memori.get(teks);
 }
+/** Daftarkan teks yang memang sudah ditulis dalam English supaya tidak diterjemahkan lagi. */
+export function tandaiEnglish(teks: (string | undefined)[]) {
+  for (const t of teks) if (t) { memori.set(t, t); hasilEnglish.add(t); hasilEnglish.add(t.trim()); }
+}
 export function sudahEnglish(teks: string): boolean {
   return hasilEnglish.has(teks);
 }
