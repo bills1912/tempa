@@ -12,9 +12,14 @@ import { potret, siapkanPotret } from './potret';
 import { pasangPanggung, type Adegan, type PanggungVoxel } from './mesin';
 import { cek, sisik } from './model';
 
-export type S = Adegan & { ket?: string; tag?: string; sisik?: [number, number, number, number?] | false; cek?: [number, number, number, number?] };
+/** Penggeser interaktif: `buat(v)` menghitung ulang adegan. */
+export type Geser = { label: string; min: number; maks: number; langkah: number; awal: number; fmt?: (v: number) => string; buat: (v: number) => Partial<S> };
+export type S = Adegan & { geser?: Geser; ket?: string; tag?: string; sisik?: [number, number, number, number?] | false; cek?: [number, number, number, number?] };
 
-function Gambar({ s, langkah, bicara }: PropsGambar<S>) {
+function Gambar({ s: s0, langkah, bicara }: PropsGambar<S>) {
+  const g = s0.geser, [vg, setVg] = useState<number | null>(null), kunciG = g ? `${g.min}|${g.maks}|${g.langkah}` : '';
+  useEffect(() => setVg(null), [kunciG]);
+  const v = vg ?? g?.awal ?? 0, s = useMemo<S>(() => (g ? { ...s0, ...g.buat(v) } : s0), [s0, g, v]);
   const bahasa = useBahasa();
   const kanvas = useRef<HTMLCanvasElement>(null), alat = useRef<PanggungVoxel | null>(null), tampak = useRef(true), label = useRef(new Map<string, HTMLElement>());
   const [siap, setSiap] = useState(false), [gagal, setGagal] = useState(false);
@@ -54,6 +59,13 @@ function Gambar({ s, langkah, bicara }: PropsGambar<S>) {
             className={cx('absolute left-0 top-0 whitespace-nowrap rounded-md border-b-[3px] px-1.5 py-0.5 text-[10px] font-bold leading-tight text-white opacity-0 sm:px-2 sm:text-[13px]', a.label!.kode && 'notranslate font-mono')}
             style={{ background: a.label!.warna ?? '#1a2045', borderColor: `color-mix(in srgb, ${a.label!.warna ?? '#1a2045'} 70%, #000)` }}>{a.label!.kode ? a.label!.teks : <Konten teks={a.label!.teks} />}</div>
         ))}
+        {g && (
+          <label className="pointer-events-auto absolute inset-x-3 top-3 mx-auto flex max-w-md items-center gap-3 rounded-lg border-b-4 border-[#0b1030] bg-[#1a2045] px-3 py-2 text-xs font-bold text-white sm:text-sm">
+            <span className="whitespace-nowrap"><Konten teks={g.label} /></span>
+            <input type="range" min={g.min} max={g.maks} step={g.langkah} value={v} onChange={(e) => setVg(Number(e.target.value))} className="h-1.5 min-w-0 flex-1 accent-[var(--a-400)]" />
+            <span translate="no" className="notranslate w-12 text-right font-mono text-[#ffe48a]">{(g.fmt ?? String)(v)}</span>
+          </label>
+        )}
         <AnimatePresence>
           {s.tag && (
             <motion.div key={s.tag} initial={{ y: -50, rotate: -6, opacity: 0 }} animate={{ y: 0, rotate: -1.5, opacity: 1 }} exit={{ y: -40, opacity: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 16, delay: 0.5 }}
@@ -92,11 +104,11 @@ export type Pilih = <T>(id: T, en: T) => T;
 /** Buat skenario dua bahasa: `bangun(t)` dipanggil sekali per bahasa dengan `t(indonesia, english)`. */
 export function duaBahasa(bangun: (t: Pilih) => { judul: string; skenario: Skenario<S>[] }) {
   const id = bangun((a) => a), en = bangun((_, b) => b);
-  tandaiEnglish([en.judul, ...en.skenario.flatMap((k) => [k.nama, ...k.langkah.flatMap((l) => [l.kata, l.s.ket, l.s.tag, ...l.s.aktor.map((a) => a.label?.teks)])])]);
+  tandaiEnglish([en.judul, ...en.skenario.flatMap((k) => [k.nama, ...k.langkah.flatMap((l) => [l.kata, l.s.ket, l.s.tag, l.s.geser?.label, ...l.s.aktor.map((a) => a.label?.teks)])])]);
   return { id, en } satisfies Record<KodeBahasa, unknown>;
 }
 
-export function VisualVoxel({ isi, suara, awal }: { isi: ReturnType<typeof duaBahasa>; suara: string; awal?: string }) {
+export function VisualVoxel({ isi, suara, awal, py = true }: { py?: boolean; isi: ReturnType<typeof duaBahasa>; suara?: string; awal?: string }) {
   const bahasa = useBahasa(), { judul, skenario } = isi[bahasa];
-  return <PanggungLangkah<S> py voxel={PotretVoxel} suara={(sk, i) => rekaman(bahasa, `${suara}-${sk}-${i}`)} rasio="aspect-[5/4] sm:aspect-[16/9]" judul={judul} skenario={skenario} awal={awal} Gambar={Gambar} />;
+  return <PanggungLangkah<S> py={py} voxel={PotretVoxel} suara={suara ? (sk, i) => rekaman(bahasa, `${suara}-${sk}-${i}`) : undefined} rasio="aspect-[5/4] sm:aspect-[16/9]" judul={judul} skenario={skenario} awal={awal} Gambar={Gambar} />;
 }

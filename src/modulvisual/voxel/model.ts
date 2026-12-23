@@ -183,7 +183,7 @@ export function penempa() {
 
 const RODA = ['..##.##..', '.#######.', '#########', '###...###', '.##...##.', '###...###', '#########', '.#######.', '..##.##..'];
 /** Mesin `print()`: corong di kiri, roda gigi berputar, piston, cerobong. `data.kerja` = [mulai, selesai] detik. */
-export function mesinCetak() {
+export function mesinCetak(tulisan = 'print()') {
   const v = new Voxel();
   v.kotak(-15, 0, -8, 30, 2, 16, W.batuTua);
   v.kotak(-14, 2, -7, 28, 21, 14, (x, y) => (y === 2 || y === 22 || x === -14 || x === 13 ? W.biruTua : (y - 2) % 7 === 0 ? 0x2852d8 : W.biru));
@@ -193,7 +193,7 @@ export function mesinCetak() {
   v.kotak(-8, 14, 7, 17, 7, 1, W.tinta).kotak(-9, 13, 7, 19, 1, 2, W.kuning).kotak(-9, 21, 7, 19, 1, 2, W.kuning);
   v.kotak(6, 26, -4, 5, 9, 5, (_, y) => (y % 3 ? W.bata : W.bataTua)).kotak(5, 35, -5, 7, 2, 7, W.batuTua);
   const g = v.bangun(0.03);
-  const nama = papanTeks('print()', 5.4, '#ffd766', 16); nama.position.set(0.5, 17.5, 8.1); g.add(nama);
+  const nama = papanTeks(tulisan, 5.4, '#ffd766', 16); nama.position.set(0.5, 17.5, 8.1); g.add(nama);
   const roda = [[-3.5, 7, 1], [5, 6.5, -1]].map(([x, y, a]) => { const r = new Voxel(); r.gambar(RODA, 0, 0, 0, { '#': W.bajaTerang }); const m = r.bangun(0.03), w = new THREE.Group(); m.position.set(-4.5, -4.5, 0); w.add(m); w.position.set(x!, y!, 7.2); w.scale.setScalar(a! > 0 ? 0.95 : 0.75); g.add(w); return [w, a!] as const; });
   const pv = new Voxel(); pv.kotak(-3, 0, -3, 6, 2, 6, W.bara).kotak(-1, -7, -1, 2, 7, 2, W.bajaTerang); const piston = pv.bangun(0); piston.position.set(-5, 33, 0); g.add(piston);
   const lv = new Voxel(); lv.kotak(0, 0, 0, 2, 2, 2, 0x6ff0a8, true); const lampu = lv.bangun(0); lampu.position.set(-13, 26, 4); g.add(lampu);
@@ -229,7 +229,7 @@ export function ban(l: number) {
 export type Potong = { t: string; j?: 'sep' | 'end' };
 export type BarisLayar = string | Potong[];
 /** Monitor voxel: isi digambar ke kanvas, baris terakhir diketik setelah `tunda` detik. */
-export function layar(l = 44, t = 30) {
+export function layar(l = 44, t = 30, perintah = 'python main.py') {
   const v = new Voxel(), x0 = -l / 2;
   v.kotak(x0 - 2, 8, -3, l + 4, t + 4, 5, (x, y) => (y > t + 10 || x < x0 - 1 ? W.bajaTerang : W.bajaMuda)).lubang(x0, 10, 1, l, t, 1).kotak(x0, 10, 0, l, t, 1, 0x0d1230);
   v.kotak(-9, 0, -5, 18, 2, 9, W.baja).kotak(-3, 2, -2, 6, 6, 3, W.bajaMuda).kotak(x0 + l - 2, 9, 2, 2, 1, 1, 0x6ff0a8, true);
@@ -247,7 +247,7 @@ export function layar(l = 44, t = 30) {
     const F = Math.min(58, (c.width - 50) / maks / 0.6), T1 = Math.min(74, (c.height - 74) / Math.max(4, baris.length + 0.4));
     x.fillStyle = '#0d1230'; x.fillRect(0, 0, c.width, c.height);
     x.fillStyle = '#1b2350'; x.fillRect(0, 0, c.width, 50); ['#ff6b6b', '#ffcf3f', '#4fe0a0'].forEach((w, i) => { x.fillStyle = w; x.fillRect(20 + i * 30, 17, 16, 16); });
-    x.font = `600 25px ${FON}`; x.fillStyle = '#93a4e8'; x.textBaseline = 'middle'; x.fillText('python main.py', 128, 27);
+    x.font = `600 25px ${FON}`; x.fillStyle = '#93a4e8'; x.textBaseline = 'middle'; x.fillText(perintah, 128, 27);
     x.font = `700 ${F}px ${FON}`;
     let kx = 24, ky = 50 + T1 * 0.62;
     terlihat.forEach((b, i) => {

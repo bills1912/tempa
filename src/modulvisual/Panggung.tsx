@@ -245,7 +245,7 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
         <motion.div key={`${sk.id}-${i}`} initial={{ opacity: 0, y: 10, clipPath: 'inset(0 100% 0 0 round 16px)' }} animate={{ opacity: 1, y: 0, clipPath: 'inset(0 0% 0 0 round 16px)' }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className={cx('relative mb-2 min-h-[56px] flex-1 rounded-2xl rounded-bl-sm px-4 py-2.5 text-[14px] leading-relaxed ring-1 [&_b]:!text-white',
               l.siapa === 'cek' ? (l.vonis === 'tolak' ? 'bg-rose-500/15 ring-rose-400/40' : l.vonis === 'ok' ? 'bg-emerald-500/15 ring-emerald-400/40' : 'bg-[#5b7cfa]/15 ring-[#7d97ff]/40') : 'bg-white/[0.07] ring-white/15')}>
-            <div className="mb-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-stone-400">{l.siapa === 'cek' ? (py ? `${suara && bahasaAktif() === 'en' ? 'Mr.' : 'Pak'} Cek · interpreter` : 'Pak Cek · compiler') : py || l.siapa === 'sisik' ? 'Sisik' : 'Bara'}</div>
+            <div className="mb-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-stone-400">{l.siapa === 'cek' ? (py ? `${Potret && bahasaAktif() === 'en' ? 'Mr.' : 'Pak'} Cek · interpreter` : 'Pak Cek · compiler') : py || l.siapa === 'sisik' ? 'Sisik' : 'Bara'}</div>
             <TeksKaya teks={l.kata} />
           </motion.div>
       </div>

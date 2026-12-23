@@ -13,7 +13,7 @@ export type Aktor = {
   masuk?: 'jatuh' | 'muncul' | 'diam' | V3; tunda?: number; jalur?: Gerak[]; h?: number; apung?: number;
   label?: LabelAktor; mood?: Mood; tolak?: boolean; data?: Record<string, unknown>;
 };
-export type Tali = { id: string; dari: string; ke: string; warna: number; lurus?: boolean };
+export type Tali = { id: string; dari: string; ke: string; warna: number; lurus?: boolean; tipis?: boolean };
 export type EfekAdegan = { t: number; p: V3; jenis?: 'percik' | 'debu' | 'pesta'; warna?: number[]; n?: number };
 export type Adegan = { tema: Tema; kam: { x: number; y: number; j: number }; aktor: Aktor[]; tali?: Tali[]; efek?: EfekAdegan[] };
 
@@ -152,7 +152,7 @@ export function pasangPanggung(kanvas: HTMLCanvasElement, opsi: { siap?: () => v
       x.m.visible = ok; if (!ok) { x.k = 0; continue; }
       if (x.k === 0) x.b.copy(A); x.a.copy(A); x.b.lerp(B, diam ? 1 : 1 - Math.exp(-dt * 7)); x.k = 1;
       const l = x.a.distanceTo(x.b), n = Math.min(26, Math.max(2, Math.round(l / 1.5)));
-      for (let i = 0; i < 26; i++) { const u = i / (n - 1), lk = i < n ? (x.d.lurus ? 1.3 : i === n - 1 ? 2 : 0.75) : 0; v3.lerpVectors(x.a, x.b, Math.min(1, u)); if (!x.d.lurus) { v3.x += Math.sin(u * Math.PI) * Math.sin(waktu * 1.4 + x.d.id.length) * 1.1; } x.m.setMatrixAt(i, m4.makeScale(lk, x.d.lurus ? lk : lk * 1.3, lk).setPosition(v3)); }
+      for (let i = 0; i < 26; i++) { const u = i / (n - 1), lk = i < n ? (x.d.tipis ? 0.8 : x.d.lurus ? 1.3 : i === n - 1 ? 2 : 0.75) : 0; v3.lerpVectors(x.a, x.b, Math.min(1, u)); if (!x.d.lurus) { v3.x += Math.sin(u * Math.PI) * Math.sin(waktu * 1.4 + x.d.id.length) * 1.1; } x.m.setMatrixAt(i, m4.makeScale(lk, x.d.lurus ? lk : lk * 1.3, lk).setPosition(v3)); }
       x.m.instanceMatrix.needsUpdate = true;
     }
     p.forEach((t, i) => {

@@ -21,3 +21,11 @@ Satu bahasa visual dengan halaman depan: mesin `src/mendarat/voxel/mesin.ts` (ku
 - Teks pada balok adalah kode dan tidak diterjemahkan. Kalimat biasa selalu lewat `label`, `ket`, atau `tag` (HTML) supaya ikut English; tulis langsung dua bahasa dengan `t('indonesia', 'english')`. Nama variable, nilai, dan kode di adegan juga memakai `t(...)`.
 - Narasi lisan: lihat `docs/suara-visual.md`.
 - Panggung berhenti saat tidak terlihat, menurunkan kualitas di perangkat lambat, dan menjadi gambar diam per langkah bila sangat lambat atau pengguna meminta gerak dikurangi. Jadi keadaan akhir setiap langkah harus terbaca tanpa animasi.
+
+## Menyusun dari data langkah (`voxel/susun.tsx`)
+Dipakai semua visual selain pilot. Data langkah (kode, baris, narasi Indonesia, keadaan `s`) ada di `python/isi/*.ts`; komponennya memanggil `susun({ judul, daftar, en, nama, khusus?, tema, gambar })`.
+- `en[skenario].kata` harus sebanyak langkahnya (di mode dev ada `console.error` bila beda). `nama` memetakan nama dan kalimat Indonesia di dalam kode, monitor, dan teks yang dibungkus `n(...)`; `khusus` menimpanya untuk satu skenario.
+- `gambar(s, { n, t, i, sk, lalu })` mengembalikan `{ aktor, tali?, ket?, tag?, kam?, mon?, geser? }`. Monitor dan narator ditambahkan otomatis; `mon: MON` menaikkan monitor ke tiang kecil bila gambar melebar sampai x 30.
+- `geser: { label, min, maks, langkah, awal, buat }` membuat penggeser; `buat(v)` mengembalikan aktor untuk nilai itu.
+- Benda umum ada di `voxel/benda.ts` (ubin, baris tabel, kartu, batang, papan gambar, stasiun, dan lain-lain), rangkaian siap pakai di `voxel/rangkai.ts` (jalur stasiun, confusion matrix, papan sebar, tabel).
+- Cek hasil di bahasa Indonesia dan English, lebar komputer dan HP: teks panjang di English sering menabrak benda di sebelahnya.
