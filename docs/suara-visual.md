@@ -1,21 +1,21 @@
 # Suara narator visual modul
 
-Narasi direkam di muka, jadi tidak bergantung pada suara bawaan browser.
+Narasi direkam di muka dengan ElevenLabs, jadi tidak bergantung pada suara bawaan browser.
 
 - Naskah lisan: `src/modulvisual/python/ucapan.ts`, kunci `<visual>-<skenario>`, satu pasang `[Indonesia, English]` per langkah. Jumlahnya harus sama dengan jumlah langkah.
-- Penanda emosi di depan tiap potong: `{h}` hangat, `{t}` menjelaskan, `{s}` semangat, `{k}` kaget/geli, `{p}` penasaran, `{y}` yakin, `{b}` berbisik, `{d}` sedih. Tiap potong direkam sendiri dengan arahannya, lalu disambung. Satu paragraf yang direkam sekaligus terdengar datar, jadi ganti penanda minimal dua kali per langkah.
-- Model: VoxCPM2 (openbmb, Apache 2.0). Warna suara dikunci lewat `alat/suara/acuan/*.flac` (Sisik dan Pak Cek, Indonesia dan English; dibuat dari deskripsi, bukan meniru orang).
 - Pemutar: `src/modulvisual/suara.ts`, satu elemen audio untuk semua panggung. Mulut tokoh mengikuti kolom `m` di manifes.
-- Keterangan bahwa suara dibuat dengan AI di bawah panggung tidak boleh dihapus.
+- Keterangan "Suara narator dibuat dengan AI (elevenlabs.io)" di bawah panggung wajib ada.
+- Lisensi: rekaman sekarang dibuat dengan paket gratis ElevenLabs, yang tidak mencakup pemakaian komersial. Rekam ulang dengan paket berbayar sebelum Tempa dijual.
 
-## Merekam
+| Bahasa | Model | Sisik | Pak Cek |
+|---|---|---|---|
+| Indonesia | `eleven_v4` | Maya `U3dExJoUNcmTY5H6GMuG` | Ganesh `93hTIgYC2wj4AtGhp6WE` |
+| English | `eleven_flash_v2_5` | Jessica `cgSgspJ2msm6clMCkdW9` | Chris `iP95p4xoKVk53GoZ742B` |
 
-1. `pip install faster-whisper soundfile jiwer librosa praat-parselmouth requests`
-2. Jalankan `llama-server` dari llama.cpp dengan model `ggml-org/VoxCPM2-GGUF` (`-m VoxCPM2-Q8_0.gguf -mm mmproj-*.gguf --port 8099 -c 2048`).
-3. `python3 alat/suara/buat.py`. Hanya naskah yang berubah yang direkam; hasilnya di `public/suara/`, daftarnya di `src/modulvisual/suara-manifes.json`.
+## Merekam ulang
 
-Tanpa GPU, tambahan ini membuatnya beberapa kali lebih cepat: terapkan `alat/suara/llama/cepat.patch` (butuh AVX512-VNNI), kecilkan mmproj dengan `kuant.py`, jalankan server dengan `LATEN=/tmp/laten.bin`, dan isi `SUARA_VAE` dengan jalur `audio_vae_v2.py` dari paket `voxcpm`.
+1. Gabungkan langkah satu skenario menjadi satu teks, dipisah baris kosong. Satu skenario satu rekaman supaya nadanya menyambung. Langkah Pak Cek (`suaraCek`) dikumpulkan ke berkas `cek`.
+2. Rekam di ElevenLabs. v4 memakai 1 kredit per karakter (arahan `[..]` ikut dihitung), flash setengahnya dan tidak mengenal arahan. Paket gratis hanya sanggup satu rekaman sekaligus.
+3. Simpan sebagai `<id|en>-<visual>-<skenario>.mp3` atau `<id|en>-cek.mp3` di satu folder, lalu `python3 alat/suara/buat.py <folder>` (butuh `faster-whisper librosa soundfile` dan ffmpeg). Skrip memotong per langkah, memeriksa kata dengan Whisper (angka di kiri: 1 = persis), dan memperbarui manifes.
 
-Setiap rekaman didengarkan ulang oleh Whisper; angka di kiri log adalah kesalahan kata (0 = persis). Periksa yang di atas 0.2.
-
-Menulis naskah: seperti mengobrol, kalimat pendek, simbol ditulis seperti diucapkan ("backslash n", "tanda pagar"). Istilah yang salah baca ditulis menurut bunyinya ("taip" untuk type).
+Menulis naskah: seperti mengobrol ("deh", "nih", "nggak", "aja"), kalimat pendek, simbol ditulis seperti diucapkan. Ganti arahan emosi hanya saat suasananya memang berubah.

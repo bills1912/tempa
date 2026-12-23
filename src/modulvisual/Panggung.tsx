@@ -296,7 +296,7 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
           </motion.div>
         )}
       </AnimatePresence>
-      <div className="relative -mt-2 px-5 pb-3 text-[11px] text-stone-500">{tx('Tips: klik panggung lalu pakai ← → untuk melangkah, spasi untuk putar/jeda.')}{suara && <> {tx('Suara narator dibuat dengan AI.')}</>}</div>
+      <div className="relative -mt-2 px-5 pb-3 text-[11px] text-stone-500">{tx('Tips: klik panggung lalu pakai ← → untuk melangkah, spasi untuk putar/jeda.')}{suara && <> {tx('Suara narator dibuat dengan AI (elevenlabs.io).')}</>}</div>
     </section>
   );
 }

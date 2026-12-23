@@ -655,7 +655,7 @@ export const KAMUS_EN: Record<string, string> = {
   "Suara": "Voice",
   "Matikan suara": "Turn voice off",
   "Nyalakan suara": "Turn voice on",
-  "Suara narator dibuat dengan AI.": "The narrator's voice is AI-generated.",
+  "Suara narator dibuat dengan AI (elevenlabs.io).": "The narrator's voice is AI-generated (elevenlabs.io).",
 };
 
 /** Pola teks berisi angka/nilai (hasil template string). `{x}` = bagian yang berubah, `{1}`… = urutannya di terjemahan. */
