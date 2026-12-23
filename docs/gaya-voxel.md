@@ -23,9 +23,13 @@ Satu bahasa visual dengan halaman depan: mesin `src/mendarat/voxel/mesin.ts` (ku
 - Panggung berhenti saat tidak terlihat, menurunkan kualitas di perangkat lambat, dan menjadi gambar diam per langkah bila sangat lambat atau pengguna meminta gerak dikurangi. Jadi keadaan akhir setiap langkah harus terbaca tanpa animasi.
 
 ## Menyusun dari data langkah (`voxel/susun.tsx`)
-Dipakai semua visual selain pilot. Data langkah (kode, baris, narasi Indonesia, keadaan `s`) ada di `python/isi/*.ts`; komponennya memanggil `susun({ judul, daftar, en, nama, khusus?, tema, gambar })`.
+Dipakai semua visual selain pilot. Data langkah (kode, baris, narasi Indonesia, keadaan `s`) ada di `python/isi/*.ts` dan `rust/isi/*.ts`; komponennya memanggil `susun({ judul, daftar, en, nama, khusus?, tema, gambar })`.
 - `en[skenario].kata` harus sebanyak langkahnya (di mode dev ada `console.error` bila beda). `nama` memetakan nama dan kalimat Indonesia di dalam kode, monitor, dan teks yang dibungkus `n(...)`; `khusus` menimpanya untuk satu skenario.
 - `gambar(s, { n, t, i, sk, lalu })` mengembalikan `{ aktor, tali?, ket?, tag?, kam?, mon?, geser? }`. Monitor dan narator ditambahkan otomatis; `mon: MON` menaikkan monitor ke tiang kecil bila gambar melebar sampai x 30.
 - `geser: { label, min, maks, langkah, awal, buat }` membuat penggeser; `buat(v)` mengembalikan aktor untuk nilai itu.
 - Benda umum ada di `voxel/benda.ts` (ubin, baris tabel, kartu, batang, papan gambar, stasiun, dan lain-lain), rangkaian siap pakai di `voxel/rangkai.ts` (jalur stasiun, confusion matrix, papan sebar, tabel).
 - Cek hasil di bahasa Indonesia dan English, lebar komputer dan HP: teks panjang di English sering menabrak benda di sebelahnya.
+- Rust: beri `rust: true` pada `susun` (narator Bara, monitor `cargo run`) dan `visual(isi, undefined, false)`. Bila isi bergantung pada tombol atau penggeser, bungkus `susun` dengan `useMemo` dan kirim `kontrol` serta `kunci` ke `<VisualVoxel>`.
+
+## Visual tanpa langkah
+`<PanggungAdegan adegan mood tunjuk />` menampilkan satu adegan yang berubah mengikuti state React (VecHashMap, Iterator, Regresi). `tunjuk = { z, turun, geser, naik }` memberi koordinat jari atau mouse pada bidang `z`; beri `seret: true` pada aktor yang sedang diseret supaya tidak tertinggal. Teks dua bahasa: `const p = usePilih(); p('indonesia', 'english')`.

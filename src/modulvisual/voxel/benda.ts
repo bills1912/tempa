@@ -136,14 +136,14 @@ export function panah(warna = NADA.jingga, arah: 'bawah' | 'kanan' | 'kiri' | 'a
 const GIGI = ['..##.##..', '.#######.', '#########', '###...###', '.##...##.', '###...###', '#########', '.#######.', '..##.##..'];
 export const slotPabrik = (n: number, k: number) => (k - (n - 1) / 2) * (n > 2 ? 17 : 20);
 /** Pabrik function: papan nama, corong parameter di atap, roda gigi, dan lubang keluar di kanan. `data.jalan` memutar mesin. */
-export function pabrik(nama: string, param: string[], biru = false) {
+export function pabrik(nama: string, param: string[], biru = false, awalan = 'def') {
   const n = Math.max(1, param.length), l = Math.max(40, n * (n > 2 ? 17 : 20) + 8), x0 = -l / 2, v = new Voxel();
   const [a, b, c] = biru ? [0x8fb8ff, 0x6d9bf0, 0xd7e6ff] : [0x7d58d6, 0x5d3bb0, 0xa98bf0];
   v.kotak(x0 - 1, 0, -9, l + 2, 2, 18, W.batuTua).kotak(x0, 2, -8, l, 20, 16, (x, y, z) => (biru && ((x + 90) % 6 === 0 || y % 6 === 0) ? c : y === 2 || x === x0 + l - 1 ? b : y % 7 === 1 && z < 7 ? b : a)).kotak(x0 - 1, 22, -9, l + 2, 2, 18, biru ? c : W.tinta);
   if (!biru) { v.kotak(x0 + l - 10, 24, -8, 6, 12, 5, (_, y) => (y % 3 ? W.bata : W.bataTua)).kotak(x0 + l - 11, 36, -9, 8, 2, 7, W.batuTua); }
   v.lubang(x0 + l - 3, 3, -4, 3, 9, 9).kotak(x0 + l - 4, 3, -4, 1, 9, 9, 0x141a38).kotak(x0 + l, 2, -5, 5, 1, 11, W.kuning);
   const m = v.bangun(0.03);
-  const judul = papanTeks(`def ${nama}()`, 5.2, '#ffffff', l - 14); judul.position.set(-2, 14.2, 8.1); m.add(judul);
+  const judul = papanTeks(`${awalan} ${nama}()`, 5.2, '#ffffff', l - 14); judul.position.set(-2, 14.2, 8.1); m.add(judul);
   for (let k = 0; k < param.length; k++) {
     const x = slotPabrik(n, k) - 1, w = new Voxel(); w.kotak(-6, 24, -5, 12, 2, 10, W.baja).kotak(-7, 26, -6, 14, 2, 12, (i, _j, z) => (i === -7 || i === 6 || z === -6 || z === 5 ? W.kuning : 0x141a38));
     const q = w.bangun(0.02); q.position.x = x; const p = papanTeks(param[k]!, 4, '#ffe48a', 15); p.position.set(0, 21, 9.2); const alas = new Voxel(); alas.kotak(-7, 19, 8, 14, 5, 1, W.tinta); q.add(alas.bangun(0), p); m.add(q);
@@ -280,4 +280,34 @@ export function keping(d: string, warna: number, tebal: number, o: { x0: number;
   const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
   for (let x = Math.floor(Math.min(...xs)); x <= Math.max(...xs); x++) for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) if (dalam(x + 0.5, y + 0.5)) { const tepi = !dalam(x + 1.5, y + 0.5) || !dalam(x - 0.5, y + 0.5) || !dalam(x + 0.5, y + 1.5) || !dalam(x + 0.5, y - 0.5); v.kotak(x, y, 0, 1, 1, tebal, tepi ? tua : (x + y) % 5 ? warna : muda); }
   return bungkus(v.bangun(0.03), Math.max(...ys));
+}
+
+/** Gembok kecil: terkunci untuk immutable, terbuka untuk `mut`. */
+export function gembok(terbuka: boolean) {
+  const v = new Voxel(), w = terbuka ? 0x35b46a : 0xffb928, y = terbuka ? 2 : 0; v.kotak(-4, 0, -2, 8, 6, 4, w).kotak(-1, 2, 2, 2, 2, 1, W.tinta).kotak(-3, 6 + y, -1, 1, 3, 2, W.bajaTerang).kotak(-3, 9 + y, -1, 6, 1, 2, W.bajaTerang); if (!terbuka) v.kotak(2, 6, -1, 1, 3, 2, W.bajaTerang); else v.kotak(2, 9, -1, 1, 1, 2, W.bajaTerang).kotak(-3, 6, -1, 1, 2, 2, W.bajaTerang); return bungkus(v.bangun(0.02), 12);
+}
+export function kapal() {
+  const v = new Voxel(); for (let y = 0; y < 6; y++) v.kotak(-11 - y, y, -4, 22 + y * 2, 1, 9, y > 3 ? W.putih : y > 1 ? 0xe2481b : 0xb93512); v.kotak(-10, 6, -3, 10, 7, 7, W.putih).kotak(-8, 9, 4, 2, 2, 1, W.airMuda).kotak(-4, 9, 4, 2, 2, 1, W.airMuda).kotak(-7, 13, -1, 3, 5, 3, W.bara).kotak(-7, 16, -1, 3, 1, 3, W.tinta).kotak(6, 6, 0, 1, 10, 1, W.kayuTua).kotak(7, 12, 0, 6, 4, 1, W.kuning);
+  const m = v.bangun(0.03); return bungkus(m, 13, { tik: (t: number) => { m.rotation.z = Math.sin(t * 1.6) * 0.03; } });
+}
+export function mobil(warna = 0x2c5cf0) {
+  const v = new Voxel(); v.kotak(-12, 2, -6, 24, 6, 12, (_, y) => (y === 2 ? campur(warna, 0x10142e, 0.3) : warna)).kotak(-7, 8, -5, 13, 6, 10, (x, y) => (y === 13 ? campur(warna, 0xffffff, 0.3) : x === -7 || x === 5 || x === -1 ? warna : W.airMuda)).kotak(11, 4, -4, 1, 2, 2, W.terang, true).kotak(11, 4, 3, 1, 2, 2, W.terang, true); for (const x of [-9, 5]) for (const z of [-7, 4]) v.kotak(x, 0, z, 5, 5, 3, W.tinta).kotak(x + 2, 2, z === 4 ? 7 : z, 1, 1, 1, W.bajaTerang); return bungkus(v.bangun(0.03), 14);
+}
+export function lampuLalin(nyala: 0 | 1 | 2) {
+  const v = new Voxel(); v.kotak(-5, 0, -4, 10, 2, 8, W.batuTua).kotak(-1, 2, -1, 3, 14, 3, W.baja).kotak(-6, 16, -4, 13, 34, 8, W.tinta); const w = [0xff4a42, 0xffc93a, 0x37e08a]; for (let i = 0; i < 3; i++) { const y = 40 - i * 11; for (let a = -4; a < 5; a++) for (let b = -4; b < 5; b++) if (a * a + b * b < 21) v.isi(a, y + b, 4, i === nyala ? w[i]! : 0x39436f, i === nyala); v.kotak(-5, y + 5, 4, 11, 1, 3, 0x2a3266); } return bungkus(v.bangun(0.02), 51);
+}
+export function kado(kosong: boolean, terbuka: boolean) {
+  const a = kosong ? 0x98a1ba : 0xf0609a, b = kosong ? 0xc9d2e6 : 0xffd66b, v = new Voxel(); v.kotak(-12, 0, -9, 24, 16, 18, (x, y) => (x > -3 && x < 2 ? b : y === 0 ? campur(a, 0x10142e, 0.3) : a)).lubang(-10, 5, -7, 20, 11, 14); const m = v.bangun(0.03), t = new Voxel(); t.kotak(-13, 0, -10, 26, 5, 20, (x) => (x > -3 && x < 2 ? b : campur(a, 0xffffff, 0.15))); if (!kosong) t.kotak(-6, 5, -1, 5, 4, 2, b).kotak(1, 5, -1, 5, 4, 2, b); const o = t.bangun(0.03); if (terbuka) { o.position.set(-19, 7, -4); o.rotation.z = 0.9; } else o.position.y = 16; m.add(o); return bungkus(m, terbuka ? 17 : 26);
+}
+export function kunciEmas() {
+  const v = new Voxel(); v.bola(0, 3, 0, 3, 3, 1, W.kuning).hapus(0, 3, 0).kotak(3, 3, 0, 7, 1, 1, W.kuning).kotak(7, 1, 0, 1, 2, 1, W.kuning).kotak(9, 1, 0, 1, 2, 1, W.kuning); return bungkus(v.bangun(0), 7);
+}
+export function brankas(nama: string, isi: string, terbuka: boolean) {
+  const v = new Voxel(), w = terbuka ? 0x35b46a : 0xc98a1c; v.kotak(-14, 2, -9, 28, 28, 16, (x, y) => (x === -14 || x === 13 || y === 2 || y === 29 ? campur(w, 0x10142e, 0.35) : w)).kotak(-12, 0, -7, 4, 2, 12, W.tinta).kotak(8, 0, -7, 4, 2, 12, W.tinta).kotak(-11, 5, 7, 22, 14, 1, 0xf6f8ff).kotak(-11, 21, 7, 22, 6, 1, W.tinta); const m = v.bangun(0.03), p = papanTeks(isi, 9, '#1a2045', 20), q = papanTeks(nama, 4.2, '#ffe48a', 20); p.position.set(0, 12, 8.2); q.position.set(0, 24, 8.2); m.add(p, q); return bungkus(m, 31);
+}
+/** Bentuk dasar untuk visual trait: 0 lingkaran, 1 persegi, 2 segitiga (tebal, tegak). */
+export function balokBentuk(k: number, warna: number) {
+  const v = new Voxel(), g = campur(warna, 0x10142e, 0.3), c = campur(warna, 0xffffff, 0.35);
+  for (let x = -7; x < 7; x++) for (let y = 0; y < 14; y++) { const j = Math.hypot(x + 0.5, y - 6.5), dalam = k === 0 ? j <= 7 : k === 1 ? true : Math.abs(x + 0.5) <= (14 - y) / 2, tepi = k === 0 ? j > 5.6 : k === 1 ? x === -7 || x === 6 || y === 0 || y === 13 : Math.abs(x + 0.5) > (14 - y) / 2 - 1.4 || y === 0; if (dalam) v.kotak(x, y, -3, 1, 1, 6, tepi ? g : (x + y) % 4 ? warna : c); }
+  return bungkus(v.bangun(0.03), 15);
 }

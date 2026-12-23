@@ -140,7 +140,7 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
   const [gagal, setGagal] = useState(false);
   const rek = nyala && !gagal ? suara?.(sk.id, Math.min(i, total - 1)) : undefined;
   const durasi = rek ? (rek.d * 1000) / laju + 600 : Math.max(2200, 2400 + l.kata.length * 30) / laju;
-  const siapaRef = useRef<string>('sisik'); siapaRef.current = l.siapa ?? 'sisik';
+  const siapaRef = useRef<string>('sisik'); siapaRef.current = l.siapa ?? (py ? 'sisik' : 'bara');
   const bicara = useCallback(() => { const n = pemutar.mulut(saya); return n ? { id: siapaRef.current, n } : null; }, [saya]);
   const mainRef = useRef(main); mainRef.current = main;
   const usai = useRef(false), jeda = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -239,13 +239,13 @@ export function PanggungLangkah<S>({ judul, sub, skenario, awal, kunci, Gambar, 
       {/* narasi */}
       <div className="relative flex items-end gap-2 px-3 pt-3 sm:gap-3 sm:px-5">
         <div className="shrink-0 -mb-1">
-          {Potret ? <Potret siapa={l.siapa ?? 'sisik'} mood={l.mood ?? 'senang'} tolak={l.vonis === 'tolak'} bicara={suara ? bicara : undefined} cadangan={l.siapa === 'cek' ? <PakCek mood={l.mood ?? 'mikir'} vonis={l.vonis} bicara={i} ukuran={64} /> : <Sisik mood={l.mood ?? 'senang'} bicara={i} ukuran={64} />} />
+          {Potret ? <Potret siapa={l.siapa ?? (py ? 'sisik' : 'bara')} mood={l.mood ?? 'senang'} tolak={l.vonis === 'tolak'} bicara={suara ? bicara : undefined} cadangan={l.siapa === 'cek' ? <PakCek mood={l.mood ?? 'mikir'} vonis={l.vonis} bicara={i} ukuran={64} /> : py ? <Sisik mood={l.mood ?? 'senang'} bicara={i} ukuran={64} /> : <Bara mood={l.mood ?? 'senang'} bicara={i} ukuran={64} />} />
             : l.siapa === 'cek' ? <PakCek mood={l.mood ?? 'mikir'} vonis={l.vonis} bicara={i} ukuran={64} /> : py || l.siapa === 'sisik' ? <Sisik mood={l.mood ?? 'senang'} bicara={i} ukuran={64} /> : <Bara mood={l.mood ?? 'senang'} bicara={i} ukuran={64} />}
         </div>
         <motion.div key={`${sk.id}-${i}`} initial={{ opacity: 0, y: 10, clipPath: 'inset(0 100% 0 0 round 16px)' }} animate={{ opacity: 1, y: 0, clipPath: 'inset(0 0% 0 0 round 16px)' }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className={cx('relative mb-2 min-h-[56px] flex-1 rounded-2xl rounded-bl-sm px-4 py-2.5 text-[14px] leading-relaxed ring-1 [&_b]:!text-white',
               l.siapa === 'cek' ? (l.vonis === 'tolak' ? 'bg-rose-500/15 ring-rose-400/40' : l.vonis === 'ok' ? 'bg-emerald-500/15 ring-emerald-400/40' : 'bg-[#5b7cfa]/15 ring-[#7d97ff]/40') : 'bg-white/[0.07] ring-white/15')}>
-            <div className="mb-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-stone-400">{l.siapa === 'cek' ? (py ? `${Potret && bahasaAktif() === 'en' ? 'Mr.' : 'Pak'} Cek · interpreter` : 'Pak Cek · compiler') : py || l.siapa === 'sisik' ? 'Sisik' : 'Bara'}</div>
+            <div className="mb-0.5 text-[10.5px] font-extrabold uppercase tracking-wider text-stone-400">{l.siapa === 'cek' ? `${Potret && bahasaAktif() === 'en' ? 'Mr.' : 'Pak'} Cek · ${py ? 'interpreter' : 'compiler'}` : py || l.siapa === 'sisik' ? 'Sisik' : 'Bara'}</div>
             <TeksKaya teks={l.kata} />
           </motion.div>
       </div>
@@ -311,7 +311,7 @@ function TombolBulat({ children, onClick, label, mati }: { children: ReactNode; 
 }
 
 /** Wadah panggung bebas (tanpa langkah) untuk visual yang dimanipulasi langsung. */
-export function PanggungBebas({ judul, sub, children, kontrol, karakter, py }: { judul: string; sub?: string; children: ReactNode; kontrol?: ReactNode; karakter?: { siapa?: Siapa; mood?: Mood; kata: string; vonis?: 'ok' | 'tolak' }; py?: boolean }) {
+export function PanggungBebas({ judul, sub, children, kontrol, karakter, py, voxel: Potret }: { voxel?: ComponentType<{ siapa: Siapa; mood: Mood; tolak?: boolean; cadangan: ReactNode }>; judul: string; sub?: string; children: ReactNode; kontrol?: ReactNode; karakter?: { siapa?: Siapa; mood?: Mood; kata: string; vonis?: 'ok' | 'tolak' }; py?: boolean }) {
   return (
     <section className="permukaan-gelap relative overflow-hidden rounded-[28px] bg-[#0d1020] text-[#e8ebf5] shadow-melayang ring-1 ring-white/10">
       <div className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-[var(--a-500)]/20 blur-3xl" aria-hidden />
@@ -327,7 +327,7 @@ export function PanggungBebas({ judul, sub, children, kontrol, karakter, py }: {
       <div className="relative px-3 sm:px-5">{children}</div>
       {karakter && (
         <div className="relative flex items-end gap-3 px-3 pb-4 pt-3 sm:px-5">
-          <div className="shrink-0 -mb-1">{karakter.siapa === 'cek' ? <PakCek mood={karakter.mood ?? 'mikir'} vonis={karakter.vonis} ukuran={60} bicara={karakter.kata.length} /> : py ? <Sisik mood={karakter.mood ?? 'senang'} ukuran={60} bicara={karakter.kata.length} /> : <Bara mood={karakter.mood ?? 'senang'} ukuran={60} bicara={karakter.kata.length} />}</div>
+          <div className="shrink-0 -mb-1">{Potret ? <Potret siapa={karakter.siapa ?? (py ? 'sisik' : 'bara')} mood={karakter.mood ?? 'senang'} cadangan={<Bara mood={karakter.mood ?? 'senang'} ukuran={60} />} /> : karakter.siapa === 'cek' ? <PakCek mood={karakter.mood ?? 'mikir'} vonis={karakter.vonis} ukuran={60} bicara={karakter.kata.length} /> : py ? <Sisik mood={karakter.mood ?? 'senang'} ukuran={60} bicara={karakter.kata.length} /> : <Bara mood={karakter.mood ?? 'senang'} ukuran={60} bicara={karakter.kata.length} />}</div>
           <motion.div key={karakter.kata} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
               className={cx('mb-2 flex-1 rounded-2xl rounded-bl-sm px-4 py-2.5 text-[14px] leading-relaxed ring-1 [&_b]:!text-white', karakter.vonis === 'tolak' ? 'bg-rose-500/15 ring-rose-400/40' : karakter.vonis === 'ok' ? 'bg-emerald-500/15 ring-emerald-400/40' : 'bg-white/[0.07] ring-white/15')}>
               <TeksKaya teks={karakter.kata} />

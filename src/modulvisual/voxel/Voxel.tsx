@@ -10,13 +10,20 @@ import type { Siapa } from '../Karakter';
 import { rekaman } from '../suara';
 import { potret, siapkanPotret } from './potret';
 import { pasangPanggung, type Adegan, type PanggungVoxel } from './mesin';
-import { cek, sisik } from './model';
+import { bara, cek, sisik } from './model';
 
 /** Penggeser interaktif: `buat(v)` menghitung ulang adegan. */
 export type Geser = { label: string; min: number; maks: number; langkah: number; awal: number; fmt?: (v: number) => string; buat: (v: number) => Partial<S> };
-export type S = Adegan & { geser?: Geser; ket?: string; tag?: string; sisik?: [number, number, number, number?] | false; cek?: [number, number, number, number?] };
+export type S = Adegan & { geser?: Geser; ket?: string; tag?: string; sisik?: [number, number, number, number?] | false; bara?: [number, number, number, number?]; cek?: [number, number, number, number?] };
 
-function Gambar({ s: s0, langkah, bicara }: PropsGambar<S>) {
+export type Tunjuk = { z: number; turun: (x: number, y: number, kanan: boolean) => void; geser: (x: number, y: number) => void; naik: () => void };
+/** Panggung voxel tanpa langkah, untuk visual yang dikendalikan tombol. `tunjuk` menerima titik penunjuk pada bidang z. */
+export function PanggungAdegan({ adegan, mood, siapa, tunjuk }: { adegan: S; mood?: PropsGambar<S>['langkah']['mood']; siapa?: Siapa; tunjuk?: Tunjuk }) {
+  const langkah = useMemo(() => ({ kata: '', mood, siapa, s: adegan }), [mood, siapa, adegan]);
+  return <div className="relative aspect-[5/4] overflow-hidden rounded-3xl sm:aspect-[16/9]"><Gambar s={adegan} i={0} langkah={langkah} tunjuk={tunjuk} /></div>;
+}
+
+function Gambar({ s: s0, langkah, bicara, tunjuk }: PropsGambar<S> & { tunjuk?: Tunjuk }) {
   const g = s0.geser, [vg, setVg] = useState<number | null>(null), kunciG = g ? `${g.min}|${g.maks}|${g.langkah}` : '';
   useEffect(() => setVg(null), [kunciG]);
   const v = vg ?? g?.awal ?? 0, s = useMemo<S>(() => (g ? { ...s0, ...g.buat(v) } : s0), [s0, g, v]);
@@ -26,10 +33,12 @@ function Gambar({ s: s0, langkah, bicara }: PropsGambar<S>) {
   const adegan = useMemo<Adegan>(() => {
     const m = langkah.mood ?? 'senang', aktor = [...s.aktor];
     if (s.sisik) aktor.push({ id: 'sisik', buat: sisik, p: [s.sisik[0], s.sisik[1], s.sisik[2]], k: 0.78, r: s.sisik[3] ?? 0, mood: langkah.siapa === 'cek' ? (langkah.vonis === 'tolak' ? 'kaget' : 'senang') : m });
+    if (s.bara) aktor.push({ id: 'bara', buat: bara, p: [s.bara[0], s.bara[1], s.bara[2]], k: 0.78, r: s.bara[3] ?? 0, mood: langkah.siapa === 'cek' ? (langkah.vonis === 'tolak' ? 'kaget' : 'senang') : m });
     if (s.cek) aktor.push({ id: 'cek', buat: cek, p: [s.cek[0], s.cek[1], s.cek[2]], k: 0.95, r: s.cek[3] ?? 0, mood: langkah.siapa === 'cek' ? m : 'senang', tolak: langkah.vonis === 'tolak' });
     return { ...s, aktor: aktor.map((a) => ({ ...a, rupa: `${bahasa}:${a.rupa ?? a.id}` })) };
   }, [s, langkah, bahasa]);
   const kini = useRef(adegan); kini.current = adegan;
+  const titik = (e: React.PointerEvent) => { const r = e.currentTarget.getBoundingClientRect(); return alat.current?.keBidang(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2, tunjuk!.z) ?? null; };
   const ucap = useRef(bicara); ucap.current = bicara;
 
   useEffect(() => {
@@ -52,11 +61,14 @@ function Gambar({ s: s0, langkah, bicara }: PropsGambar<S>) {
     <div className="absolute inset-0 overflow-hidden bg-[#a9cdf5]">
       <canvas ref={kanvas} className={cx('absolute inset-0 size-full transition-opacity duration-500', siap ? 'opacity-100' : 'opacity-0')} aria-hidden />
       {gagal && <div className="absolute inset-0 grid place-items-center px-8 text-center text-sm font-bold text-[#1a2045]">{tx('Browser ini tidak mendukung WebGL, jadi adegan 3D tidak tampil. Penjelasan dan kode di bawah tetap bisa diikuti.')}</div>}
+      {tunjuk && <div className="absolute inset-0 cursor-grab touch-none select-none active:cursor-grabbing" onContextMenu={(e) => e.preventDefault()}
+        onPointerDown={(e) => { const p = titik(e); if (!p) return; e.currentTarget.setPointerCapture(e.pointerId); tunjuk.turun(p[0], p[1], e.button === 2); }}
+        onPointerMove={(e) => { const p = titik(e); if (p) tunjuk.geser(p[0], p[1]); }} onPointerUp={tunjuk.naik} onPointerCancel={tunjuk.naik} />}
       <div className="pointer-events-none absolute inset-0 transition-opacity duration-300 group-data-[mulai=false]/pg:opacity-0">
         {adegan.aktor.filter((a) => a.label).map((a) => (
           <div key={a.id} ref={(el) => { if (el) label.current.set(a.id, el); else label.current.delete(a.id); }}
             translate={a.label!.kode ? 'no' : undefined}
-            className={cx('absolute left-0 top-0 whitespace-nowrap rounded-md border-b-[3px] px-1.5 py-0.5 text-[10px] font-bold leading-tight text-white opacity-0 sm:px-2 sm:text-[13px]', a.label!.kode && 'notranslate font-mono')}
+            className={cx('absolute left-0 top-0 whitespace-nowrap rounded border-b-2 px-1 py-px text-[8px] font-bold leading-tight text-white opacity-0 sm:rounded-md sm:border-b-[3px] sm:px-2 sm:py-0.5 sm:text-[13px]', a.label!.kode && 'notranslate font-mono')}
             style={{ background: a.label!.warna ?? '#1a2045', borderColor: `color-mix(in srgb, ${a.label!.warna ?? '#1a2045'} 70%, #000)` }}>{a.label!.kode ? a.label!.teks : <Konten teks={a.label!.teks} />}</div>
         ))}
         {g && (
@@ -86,7 +98,7 @@ function Gambar({ s: s0, langkah, bicara }: PropsGambar<S>) {
 /** Potret narator dari model voxel; `cadangan` (tokoh 2D) tampil sampai potret siap atau bila WebGL tidak ada. */
 export function PotretVoxel({ siapa, mood, tolak, cadangan, bicara }: { bicara?: () => { n: number } | null; siapa: Siapa; mood: Parameters<typeof potret>[1]; tolak?: boolean; cadangan: React.ReactNode }) {
   const [, setN] = useState(0);
-  useEffect(() => { const t = setTimeout(() => { siapkanPotret(['sisik', 'cek']); setN((n) => n + 1); }, 500); return () => clearTimeout(t); }, []);
+  useEffect(() => { const t = setTimeout(() => { siapkanPotret([siapa === 'bara' ? 'bara' : 'sisik', 'cek']); setN((n) => n + 1); }, 500); return () => clearTimeout(t); }, [siapa]);
   const src = potret(siapa, mood, tolak);
   const img = useRef<HTMLImageElement>(null), ada = !!src;
   useEffect(() => {
@@ -100,6 +112,8 @@ export function PotretVoxel({ siapa, mood, tolak, cadangan, bicara }: { bicara?:
   return <motion.img ref={img} key={`${siapa}-${mood}-${tolak}`} src={src} alt="" width={72} height={72} className="size-16 sm:size-[72px]" initial={{ y: -8, scaleY: 1.12 }} animate={{ y: 0, scaleY: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 13 }} style={{ originY: 1 }} />;
 }
 
+/** Pilih teks menurut bahasa di komponen interaktif; hasil English ditandai supaya tidak diterjemahkan ulang. */
+export function usePilih() { const b = useBahasa(); return (id: string, en: string) => { if (b === 'en') { tandaiEnglish([en]); return en; } return id; }; }
 export type Pilih = <T>(id: T, en: T) => T;
 /** Buat skenario dua bahasa: `bangun(t)` dipanggil sekali per bahasa dengan `t(indonesia, english)`. */
 export function duaBahasa(bangun: (t: Pilih) => { judul: string; skenario: Skenario<S>[] }) {
@@ -108,7 +122,7 @@ export function duaBahasa(bangun: (t: Pilih) => { judul: string; skenario: Skena
   return { id, en } satisfies Record<KodeBahasa, unknown>;
 }
 
-export function VisualVoxel({ isi, suara, awal, py = true }: { py?: boolean; isi: ReturnType<typeof duaBahasa>; suara?: string; awal?: string }) {
+export function VisualVoxel({ isi, suara, awal, py = true, kontrol, kunci }: { py?: boolean; kontrol?: React.ReactNode; kunci?: string; isi: ReturnType<typeof duaBahasa>; suara?: string; awal?: string }) {
   const bahasa = useBahasa(), { judul, skenario } = isi[bahasa];
-  return <PanggungLangkah<S> py={py} voxel={PotretVoxel} suara={suara ? (sk, i) => rekaman(bahasa, `${suara}-${sk}-${i}`) : undefined} rasio="aspect-[5/4] sm:aspect-[16/9]" judul={judul} skenario={skenario} awal={awal} Gambar={Gambar} />;
+  return <PanggungLangkah<S> py={py} voxel={PotretVoxel} suara={suara ? (sk, i) => rekaman(bahasa, `${suara}-${sk}-${i}`) : undefined} rasio="aspect-[5/4] sm:aspect-[16/9]" judul={judul} skenario={skenario} awal={awal} kontrol={kontrol} kunci={kunci} Gambar={Gambar} />;
 }

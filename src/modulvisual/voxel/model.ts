@@ -365,8 +365,8 @@ export function papanKode(teks: string, st: StatusBaris, l = 64) {
   const [w, g, c] = st === 'jalan' ? [0x1fae7a, 0x137f58, 0x7df0b8] : st === 'lewat' ? [0xb9c4dc, 0x98a5c4, 0xe3eaf7] : kom ? [0x7c88ad, 0x606b90, 0xa9b4d6] : [0x33407c, 0x232d5c, 0x5768b4];
   v.kotak(x0, 0, 0, l, 8, 4, (x, y) => (y === 0 || x === x0 + l - 1 ? g : y === 7 ? c : w)).kotak(x0 - 3, 1, 1, 3, 6, 2, st === 'jalan' ? 0x6ff0a8 : st === 'lewat' ? 0xd7deee : W.kuning, st === 'jalan');
   const m = v.bangun(0.03), i = teks.indexOf('#');
-  const t1 = i > 0 ? teks.slice(0, i) : teks, h = 4.4, p = papanTeks(t1, h, kom ? (st === 'lewat' ? '#6d7899' : '#dbe2f7') : '#ffffff');
-  p.position.set(x0 + 4 + lebarTeks(t1, h) / 2, 4, 4.1); m.add(p);
+  const t1 = i > 0 ? teks.slice(0, i) : teks, h = 4.4, maks = i > 0 ? 999 : l - 6, p = papanTeks(t1, h, kom ? (st === 'lewat' ? '#6d7899' : '#dbe2f7') : '#ffffff', maks);
+  p.position.set(x0 + 4 + Math.min(maks, lebarTeks(t1, h)) / 2, 4, 4.1); m.add(p);
   if (i > 0) { const q = papanTeks(teks.slice(i), h, st === 'jalan' ? '#a9e8cc' : '#a9b4d6'); q.position.set(x0 + 4 + lebarTeks(t1, h) + lebarTeks(teks.slice(i), h) / 2, 4, 4.1); m.add(q); }
   const r = new THREE.Group(); r.add(m); r.userData.tinggi = 8; return r;
 }

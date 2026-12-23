@@ -1,6 +1,7 @@
 /** Rangkaian aktor yang dipakai beberapa visual sekaligus: jalur stasiun, kotak confusion matrix, papan sebar. */
 import type { Aktor, V3 } from './mesin';
-import { NADA, barisTabel, lukis, papanGambar, stasiun, tugu, ubin, titik, nilai, type Lukis } from './benda';
+import { papanKartu } from './susun';
+import { NADA, barisTabel, lukis, papanGambar, stasiun, tinggiKartu, tugu, ubin, titik, nilai, type Lukis } from './benda';
 import { ban } from './model';
 
 export type Mon = { p?: V3; k?: number };
@@ -40,4 +41,7 @@ export function tabel(id: string, kolom: string[], baris: { id: string; isi: str
     ...baris.map((b, k): Aktor => ({ id: `${id}-${b.id}`, rupa: `${b.isi.join()}-${b.warna}-${b.redup}`, buat: () => barisTabel(b.isi, lebar, { t: T, warna: b.warna, redup: b.redup, sorot: o.sorot }), p: [p[0], p[1] - (k + 1) * (T + 0.5), p[2] + (b.warna ? 3 : 0)], masuk: 'jatuh', tunda: k * 0.06, h: 0 })),
   ];
 }
+export function potongBaris(t: string, n: number): string[] { const o: string[] = []; let b = ''; for (const k of t.split(' ')) { if (b && (b + ' ' + k).length > n) { o.push(b); b = k; } else b = b ? `${b} ${k}` : k; } if (b) o.push(b); return o; }
+/** Pesan error compiler sebagai kartu merah; `p[1]` = tepi atas kartu. */
+export function kartuError(e: { kode: string; teks: string } | undefined, p: V3, l = 56): Aktor[] { if (!e) return []; const o = { l, judul: `error[${e.kode}]`, warna: NADA.merah, huruf: 3.4, baris: potongBaris(e.teks, Math.floor(l / 2.15)) }; return [papanKartu('galat', [p[0], p[1] - tinggiKartu(o), p[2]], o, { masuk: 'jatuh', tunda: 0.3 })]; }
 export { lukis };

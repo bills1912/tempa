@@ -12,6 +12,8 @@ export type Aktor = {
   id: string; rupa?: string; buat: () => THREE.Object3D; p: V3; k?: number; r?: number;
   masuk?: 'jatuh' | 'muncul' | 'diam' | V3; tunda?: number; jalur?: Gerak[]; h?: number; apung?: number;
   label?: LabelAktor; mood?: Mood; tolak?: boolean; data?: Record<string, unknown>;
+  /** Pindah seketika, untuk benda yang sedang diseret. */
+  seret?: boolean;
 };
 export type Tali = { id: string; dari: string; ke: string; warna: number; lurus?: boolean; tipis?: boolean };
 export type EfekAdegan = { t: number; p: V3; jenis?: 'percik' | 'debu' | 'pesta'; warna?: number[]; n?: number };
@@ -25,7 +27,7 @@ const PANTUL = (u: number) => { const n = 7.5625, d = 2.75; return u < 1 / d ? n
 const LEWAT = (u: number) => 1 + 2.4 * (u - 1) ** 3 + 1.4 * (u - 1) ** 2;
 const FOV = 30, RASIO = 16 / 9, KUBUS = new THREE.BoxGeometry(1, 1, 1);
 
-export type PanggungVoxel = { atur: (a: Adegan, langsung?: boolean) => void; jalan: (hidup: boolean) => void; buang: () => void };
+export type PanggungVoxel = { atur: (a: Adegan, langsung?: boolean) => void; jalan: (hidup: boolean) => void; buang: () => void; keBidang: (nx: number, ny: number, z: number) => [number, number] };
 
 export function pasangPanggung(kanvas: HTMLCanvasElement, opsi: { siap?: () => void; tenang?: boolean; bicara?: () => { id: string; n: number } | null; label?: Map<string, HTMLElement> } = {}): PanggungVoxel {
   const r = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -100,7 +102,7 @@ export function pasangPanggung(kanvas: HTMLCanvasElement, opsi: { siap?: () => v
         else if (m === 'jatuh') { h.seg.push({ t0: t, t1: t + 0.85, a: [a.p[0], a.p[1] + 62, a.p[2], a.k ?? 1, a.r ?? 0], b: akhir, h: 0, jatuh: true }); t += 0.85; dari = akhir; }
         else if (m === 'muncul') { h.seg.push({ t0: t, t1: t + 0.5, a: [...a.p, 0, a.r ?? 0], b: akhir, h: 3 }); t += 0.5; dari = akhir; }
         else { h.seg.push({ t0: t, t1: t + 1.3, a: [...m, a.k ?? 1, a.r ?? 0], b: akhir, h: a.h ?? 0 }); dari = akhir; }
-      } else if (!a.jalur) {
+      } else if (!a.jalur && !a.seret) {
         const jauh = Math.hypot(...akhir.slice(0, 3).map((x, i) => x - dari[i]!));
         if (jauh > 0.05 || akhir[3] !== dari[3] || akhir[4] !== dari[4]) h.seg.push({ t0: t, t1: t + Math.min(1.1, 0.45 + jauh * 0.012), a: dari, b: akhir, h: a.h ?? (jauh > 4 ? Math.min(14, jauh * 0.25) : 0) });
       }
@@ -205,6 +207,7 @@ export function pasangPanggung(kanvas: HTMLCanvasElement, opsi: { siap?: () => v
   };
   ukur();
   return {
+    keBidang(nx, ny, z) { const v = new THREE.Vector3(nx, ny, 0.5).unproject(kam), t = (z - kam.position.z) / (v.z - kam.position.z); return [kam.position.x + (v.x - kam.position.x) * t, kam.position.y + (v.y - kam.position.y) * t]; },
     atur: (a, l) => { atur(a, l); if (!bingkai) { gambar(); opsi.siap?.(); } },
     jalan: (v) => { hidup = v; if (v && !raf) { lalu = performance.now(); raf = requestAnimationFrame(ulang); } if (!v && raf) { cancelAnimationFrame(raf); raf = 0; } },
     buang: () => { mati = true; cancelAnimationFrame(raf); amati.disconnect(); kanvas.parentElement?.removeEventListener('pointermove', gerak); kanvas.parentElement?.removeEventListener('pointerleave', lepas); buangObj(s); r.dispose(); r.forceContextLoss(); },

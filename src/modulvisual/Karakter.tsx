@@ -88,7 +88,7 @@ export function Bara({ mood = 'senang', bicara = 0, ukuran = 96 }: { mood?: Mood
       </motion.g>
       <path d="M-36 8 Q-46 18 -44 26" stroke="#e2481b" strokeWidth={7} strokeLinecap="round" fill="none" />
       {mood === 'bangga' && [0, 1, 2].map((i) => (
-        <g transform={`translate(${[-44, 46, -30][i]} ${[-48, -56, -66][i]})`}><motion.path key={i} d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z" fill="#ffe08a"
+        <g key={i} transform={`translate(${[-44, 46, -30][i]} ${[-48, -56, -66][i]})`}><motion.path d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z" fill="#ffe08a"
           initial={{ opacity: 0, scale: 0 }} animate={{ opacity: [0, 1, 0], scale: [0, 1.2, 0] }}
           transition={{ duration: 1.4, repeat: Infinity, delay: i * 0.45 }} /></g>
       ))}

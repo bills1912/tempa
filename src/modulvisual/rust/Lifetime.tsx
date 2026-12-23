@@ -1,131 +1,46 @@
-/** Visual: lifetime sebagai batang waktu di samping baris kode (reference tidak boleh hidup lebih lama dari
- * pemiliknya, E0597) dan Rc sebagai objek bersama dengan penghitung pemilik (strong_count) sampai di-drop. */
-import { AnimatePresence, motion } from 'motion/react';
-import { PanggungLangkah, type Skenario } from '../Panggung';
-import { GelembungError } from './bersama';
+/** Visual voxel: lifetime sebagai menara yang tingginya sepanjang baris hidupnya, dan Rc sebagai kapal bersama dengan penghitung pemilik. */
+import type { Aktor, Tali } from '../voxel/mesin';
+import { NADA, bolaDuri, kapal, titik, ubin } from '../voxel/benda';
+import { papanKode, papanNama } from '../voxel/model';
+import { kartuError } from '../voxel/rangkai';
+import { susun, visual, type Terjemah } from '../voxel/susun';
+import { DAFTAR } from './isi/Lifetime';
 
-type Batang = { nama: string; dari: number; sampai: number; warna: string; label: string; pakai?: number };
-type SL = { jenis: 'lifetime'; kode: string[]; baris?: number; batang: Batang[]; pinjam?: [string, string]; pinjamDi?: number; bahaya?: number; error?: { kode: string; teks: string }; ok?: boolean };
-type SR = { jenis: 'rc'; pemilik: string[]; hitung: number; bebas?: boolean; refcell?: string };
-type S = SL | SR;
-
-function GambarLifetime({ s }: { s: SL }) {
-  const y = (i: number) => 56 + (i - 1) * 46;
-  const kol = (k: number) => 470 + k * 120;
-  return (
-    <svg viewBox="0 0 800 450" className="size-full">
-      <defs><marker id="ujung-lt" viewBox="0 0 10 10" refX={8} refY={5} markerWidth={7} markerHeight={7} orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#38bdf8" /></marker></defs>
-      <text x={30} y={30} fill="#94a3b8" fontSize={11} fontWeight={800}>WAKTU ↓ (urutan baris)</text>
-      {s.kode.map((t, i) => (
-        <g key={i}>
-          <rect x={24} y={y(i + 1) - 18} width={400} height={36} rx={8} fill={s.baris === i + 1 ? '#1d2445' : 'transparent'} stroke={s.baris === i + 1 ? 'var(--a-300)' : 'transparent'} />
-          <text x={36} y={y(i + 1) + 5} fill="#5b6372" fontSize={11} fontFamily="ui-monospace,monospace">{i + 1}</text>
-          <text x={60} y={y(i + 1) + 5} fill="#e2e8f0" fontSize={13} fontFamily="ui-monospace,monospace" style={{ whiteSpace: 'pre' }}>{t}</text>
-        </g>
-      ))}
-      {s.batang.map((b, k) => (
-        <g key={b.nama}>
-          <text x={kol(k)} y={30} textAnchor="middle" fill={b.warna} fontSize={13} fontWeight={900} fontFamily="ui-monospace,monospace">{b.label}</text>
-          <motion.rect x={kol(k) - 14} width={28} rx={14} fill={b.warna} fillOpacity={0.3} stroke={b.warna} strokeWidth={2}
-            initial={{ y: y(b.dari) - 16, height: 0 }} animate={{ y: y(b.dari) - 16, height: y(b.sampai) - y(b.dari) + 32 }} transition={{ duration: 0.8, ease: 'easeOut' }} />
-          {b.pakai && <circle cx={kol(k)} cy={y(b.pakai)} r={9} fill={b.pakai > b.sampai ? '#f43f5e' : b.warna} stroke="#fff" strokeWidth={2} />}
-        </g>
-      ))}
-      {s.pinjam && (() => {
-        const a = s.batang.findIndex((b) => b.nama === s.pinjam![0]);
-        const b = s.batang.findIndex((x) => x.nama === s.pinjam![1]);
-        const yy = y(s.pinjamDi ?? 4);
-        return <motion.path d={`M${kol(a) + 14} ${yy} C ${kol(a) + 50} ${yy - 30}, ${kol(b) - 50} ${yy - 30}, ${kol(b) - 14} ${yy}`} markerEnd="url(#ujung-lt)" stroke="#38bdf8" strokeWidth={2.5} strokeDasharray="6 5" fill="none" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} />;
-      })()}
-      {s.bahaya && <motion.rect x={440} y={y(s.bahaya) - 18} width={340} height={36} rx={8} fill="#f43f5e" initial={{ opacity: 0 }} animate={{ opacity: [0.1, 0.35, 0.1] }} transition={{ duration: 1, repeat: Infinity }} />}
-      {s.ok && <motion.text x={620} y={420} textAnchor="middle" fill="#4ade80" fontSize={15} fontWeight={900} initial={{ scale: 0 }} animate={{ scale: 1 }}>reference selalu di dalam batang pemilik ✓</motion.text>}
-      <AnimatePresence>{s.error && <foreignObject x={440} y={360} width={350} height={80}><div className="flex justify-center"><GelembungError kode={s.error.kode} teks={s.error.teks} /></div></foreignObject>}</AnimatePresence>
-    </svg>
-  );
-}
-
-function GambarRc({ s }: { s: SR }) {
-  const posisi = (i: number, n: number) => ({ x: 400 + Math.cos(Math.PI * (0.15 + (0.7 * i) / Math.max(n - 1, 1))) * -260, y: 360 - Math.sin(Math.PI * (0.15 + (0.7 * i) / Math.max(n - 1, 1))) * 60 });
-  return (
-    <svg viewBox="0 0 800 450" className="size-full">
-      <text x={400} y={34} textAnchor="middle" fill="#c4b5fd" fontSize={12} fontWeight={900} letterSpacing={2}>HEAP · Rc&lt;Kapal&gt;</text>
-      <AnimatePresence>
-        {!s.bebas && (
-          <motion.g key="obj" initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.2, opacity: 0, rotate: 30, transition: { duration: 0.8 } }}>
-            <g transform="translate(400 150)">
-              <rect x={-110} y={-70} width={220} height={140} rx={22} fill="#2e1065" stroke="#a78bfa" strokeWidth={3} />
-              <text y={-38} textAnchor="middle" fill="#ddd6fe" fontSize={12} fontWeight={800}>strong_count</text>
-              <motion.text key={s.hitung} y={18} textAnchor="middle" fill="#fff" fontSize={56} fontWeight={900} fontFamily="ui-monospace,monospace" initial={{ scale: 1.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>{s.hitung}</motion.text>
-              <text y={52} textAnchor="middle" fill="#c4b5fd" fontSize={13} fontFamily="ui-monospace,monospace">Kapal "Sinar"{s.refcell ? ` · muatan ${s.refcell}` : ''}</text>
-            </g>
-          </motion.g>
-        )}
-      </AnimatePresence>
-      {s.bebas && <motion.text x={400} y={160} textAnchor="middle" fill="#f87171" fontSize={20} fontWeight={900} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }}>count = 0 → memori dibebaskan</motion.text>}
-      <AnimatePresence>
-        {s.pemilik.map((p, i) => {
-          const q = posisi(i, s.pemilik.length);
-          return (
-            <motion.g key={p} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 60, transition: { duration: 0.5 } }}>
-              <motion.path d={`M${q.x} ${q.y - 26} Q ${(q.x + 400) / 2} ${q.y - 120}, 400 220`} stroke="#a78bfa" strokeWidth={2.5} fill="none" strokeDasharray="6 4" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} />
-              <rect x={q.x - 48} y={q.y - 26} width={96} height={52} rx={14} fill="#1b2040" stroke="#a78bfa" strokeWidth={2} />
-              <text x={q.x} y={q.y - 4} textAnchor="middle" fill="#f6efe2" fontSize={15} fontWeight={900} fontFamily="ui-monospace,monospace">{p}</text>
-              <text x={q.x} y={q.y + 15} textAnchor="middle" fill="#94a3b8" fontSize={10} fontFamily="ui-monospace,monospace">Rc (pointer)</text>
-            </motion.g>
-          );
-        })}
-      </AnimatePresence>
-    </svg>
-  );
-}
-
-function Gambar({ s }: { s: S }) {
-  return s.jenis === 'lifetime' ? <GambarLifetime s={s} /> : <GambarRc s={s} />;
-}
-
-const KODE_SALAH = ['let r;', '{', '    let x = 5;', '    r = &x;', '}', 'println!("{r}");'];
-const KODE_BENAR = ['let x = 5;', 'let r;', '{', '    r = &x;', '}', 'println!("{r}");'];
-const KODE_PANJANG = ['let a = String::from("kapal");', '{', '    let b = String::from("ikan");', '    let p = terpanjang(&a, &b);', '    println!("{p}");', '}'];
-
-const SK_LIFE: Skenario<S> = {
-  id: 'lifetime', nama: "lifetime 'a",
-  kode: `${KODE_SALAH.join('\n')}
-
-fn terpanjang<'a>(a: &'a str, b: &'a str) -> &'a str {
-    if a.len() >= b.len() { a } else { b }
-}`,
-  langkah: [
-    { baris: [1], kata: 'Setiap variable punya **lifetime**: rentang baris tempat ia hidup. Batang di kanan menggambarkan rentang itu.', s: { jenis: 'lifetime', kode: KODE_SALAH, baris: 1, batang: [{ nama: 'r', dari: 1, sampai: 6, warna: '#38bdf8', label: "r : 'a" }] } },
-    { baris: [3], kata: '`x` lahir di dalam block, jadi batangnya pendek: baris 3 sampai 5.', mood: 'jelas', s: { jenis: 'lifetime', kode: KODE_SALAH, baris: 3, batang: [{ nama: 'r', dari: 1, sampai: 6, warna: '#38bdf8', label: "r : 'a" }, { nama: 'x', dari: 3, sampai: 5, warna: '#fbbf24', label: "x : 'b" }] } },
-    { baris: [4], kata: '`r = &x` meminjam `x`. Panah biru: `r` menunjuk ke data milik `x`.', mood: 'mikir', s: { jenis: 'lifetime', kode: KODE_SALAH, baris: 4, batang: [{ nama: 'r', dari: 1, sampai: 6, warna: '#38bdf8', label: "r : 'a" }, { nama: 'x', dari: 3, sampai: 5, warna: '#fbbf24', label: "x : 'b" }], pinjam: ['r', 'x'] } },
-    { baris: [5, 6], siapa: 'cek', vonis: 'tolak', mood: 'kaget', efek: 'tolak', kata: 'Di baris 5, `x` mati dan memorinya dibuang. Baris 6 masih memakai `r`: reference **menggantung** ke memori yang sudah tidak ada. Borrow checker membandingkan batang dan menolak.', s: { jenis: 'lifetime', kode: KODE_SALAH, baris: 6, bahaya: 6, batang: [{ nama: 'r', dari: 1, sampai: 6, warna: '#38bdf8', label: "r : 'a", pakai: 6 }, { nama: 'x', dari: 3, sampai: 5, warna: '#fbbf24', label: "x : 'b" }], pinjam: ['r', 'x'], error: { kode: 'E0597', teks: '`x` does not live long enough' } } },
-    { baris: [1], siapa: 'cek', vonis: 'ok', mood: 'jelas', efek: 'sukses', kata: 'Perbaikan: buat `x` lebih dulu di luar block. Sekarang batang `x` membungkus seluruh pemakaian `r`. Aturannya: **reference tidak boleh hidup lebih lama dari pemiliknya**.', s: { jenis: 'lifetime', kode: KODE_BENAR, baris: 6, ok: true, batang: [{ nama: 'r', dari: 2, sampai: 6, warna: '#38bdf8', label: "r : 'a", pakai: 6 }, { nama: 'x', dari: 1, sampai: 6, warna: '#fbbf24', label: "x : 'b" }], pinjam: ['r', 'x'] } },
-    { baris: [8, 9], kata: "Di signature function, compiler perlu tahu reference mana yang dikembalikan. `<'a>` berkata: hasilnya hidup **selama yang terpendek** dari kedua argumen.", mood: 'mikir', s: { jenis: 'lifetime', kode: KODE_PANJANG, baris: 4, batang: [{ nama: 'a', dari: 1, sampai: 6, warna: '#fbbf24', label: 'a' }, { nama: 'b', dari: 3, sampai: 6, warna: '#f472b6', label: 'b' }, { nama: 'p', dari: 4, sampai: 5, warna: '#38bdf8', label: "p : 'a", pakai: 5 }] } },
-    { baris: [8], kata: "`p` dipakai di baris 5, masih di dalam batang `b` (yang terpendek), jadi lolos. Lifetime **tidak mengubah** berapa lama data hidup; ia hanya label agar compiler bisa memeriksa.", mood: 'bangga', efek: 'sukses', s: { jenis: 'lifetime', kode: KODE_PANJANG, baris: 5, ok: true, batang: [{ nama: 'a', dari: 1, sampai: 6, warna: '#fbbf24', label: 'a' }, { nama: 'b', dari: 3, sampai: 6, warna: '#f472b6', label: 'b' }, { nama: 'p', dari: 4, sampai: 5, warna: '#38bdf8', label: "p : 'a", pakai: 5 }] } },
-  ],
+const EN: Terjemah = {
+  lifetime: { nama: "lifetime 'a", kata: [
+    'Every variable has a **lifetime**: the range of lines in which it is alive. The bars on the right show that range.', '`x` is born inside the block, so its bar is short: line 3 to 5.',
+    '`r = &x` borrows `x`. The blue rope: `r` points at data that belongs to `x`.',
+    'On line 5, `x` dies and its memory is thrown away. Line 6 still uses `r`: a **dangling** reference to memory that is gone. The borrow checker compares the bars and refuses.',
+    'The fix: create `x` first, outside the block. Now the bar of `x` wraps around every use of `r`. The rule: **a reference may not outlive its owner**.',
+    "In a function signature, the compiler needs to know which reference is returned. `<'a>` says: the result lives **as long as the shorter** of the two arguments.",
+    "`p` is used on line 5, still inside the bar of `b` (the shorter one), so it passes. A lifetime **doesn't change** how long data lives; it is only a label so the compiler can check."] },
+  rc: { nama: 'Rc & RefCell', kata: [
+    'Sometimes one piece of data needs **many owners** (graph nodes, for example). `Rc::new` puts the data on the heap together with an owner counter.',
+    '`Rc::clone(&a)` does **not** copy the ship. It only makes a new pointer and raises the count to 2.', 'A third owner, `c`, is born inside the block: the count is 3.',
+    '`Rc` only gives read access. To change shared contents, wrap the data in a `RefCell`: `borrow_mut()` checks the borrowing rules **at runtime** (a panic if another borrow is active).',
+    'The block ends and `c` is dropped: the count goes down to 2. The ship lives on, because it still has owners.', '`drop(b)` lets go of one more: 1 left.',
+    'The last owner leaves: the count is 0, and **only then** is the ship\'s memory freed. For many threads, use `Arc` (atomic) and `Mutex`.'] },
 };
-
-const SK_RC: Skenario<S> = {
-  id: 'rc', nama: 'Rc & RefCell',
-  kode: `let a = Rc::new(RefCell::new(Kapal::new("Sinar")));
-let b = Rc::clone(&a);
-{
-    let c = Rc::clone(&a);
-    c.borrow_mut().muatan += 5;
-}
-drop(b);
-} // a di-drop`,
-  langkah: [
-    { baris: [1], kata: 'Kadang satu data perlu **banyak pemilik** (misalnya node graf). `Rc::new` menaruh data di heap bersama penghitung pemilik.', efek: 'percik', s: { jenis: 'rc', pemilik: ['a'], hitung: 1 } },
-    { baris: [2], kata: '`Rc::clone(&a)` **tidak** menyalin kapal. Ia hanya membuat pointer baru dan menaikkan hitungan menjadi 2.', mood: 'jelas', s: { jenis: 'rc', pemilik: ['a', 'b'], hitung: 2 } },
-    { baris: [4], kata: 'Pemilik ketiga `c` lahir di dalam block: hitungan 3.', s: { jenis: 'rc', pemilik: ['a', 'b', 'c'], hitung: 3 } },
-    { baris: [5], kata: '`Rc` hanya memberi akses baca. Untuk mengubah isi bersama, data dibungkus `RefCell`: `borrow_mut()` memeriksa aturan pinjam **saat runtime** (panic bila ada pinjaman lain yang aktif).', mood: 'mikir', efek: 'percik', s: { jenis: 'rc', pemilik: ['a', 'b', 'c'], hitung: 3, refcell: '5t' } },
-    { baris: [6], kata: 'Block selesai, `c` di-drop: hitungan turun ke 2. Kapal tetap hidup karena masih ada pemilik.', s: { jenis: 'rc', pemilik: ['a', 'b'], hitung: 2, refcell: '5t' } },
-    { baris: [7], kata: '`drop(b)` melepas satu lagi: tersisa 1.', s: { jenis: 'rc', pemilik: ['a'], hitung: 1, refcell: '5t' } },
-    { baris: [8], kata: 'Pemilik terakhir pergi: hitungan 0, **barulah** memori kapal dibebaskan. Untuk banyak thread, pakai `Arc` (atomic) dan `Mutex`.', mood: 'bangga', efek: 'sukses', s: { jenis: 'rc', pemilik: [], hitung: 0, bebas: true } },
-  ],
-};
-
-export default function Lifetime({ skenario }: { skenario?: string }) {
-  return <PanggungLangkah<S> judul="Lifetime & smart pointer: berapa lama data hidup?" skenario={[SK_LIFE, SK_RC]} awal={skenario} Gambar={Gambar} />;
-}
+const W: Record<string, number> = { r: NADA.langit, p: NADA.langit, x: NADA.kuning, a: NADA.kuning, b: NADA.merahMuda };
+const isi = susun({
+  rust: true, judul: ['Berapa lama data hidup?', 'How long does data live?'], daftar: DAFTAR, en: EN,
+  nama: { terpanjang: 'longest', '"kapal"': '"ship"', '"ikan"': '"fish"', Kapal: 'Ship', muatan: 'cargo', 'a di-drop': 'a is dropped' }, tema: { lifetime: 'senja', rc: 'pantai' },
+  gambar: (s, { n, t }) => {
+    const a: Aktor[] = [], tali: Tali[] = [];
+    if (s.jenis === 'lifetime') {
+      const y = (b: number) => 50 - b * 8.4, x = (k: number) => 6 + k * 13;
+      s.kode.forEach((k, i) => a.push({ id: `k${i}`, rupa: `${k}-${s.baris === i + 1}`, buat: () => papanKode(n(k).replace(/ {4}/g, '  '), s.baris === i + 1 ? (s.bahaya ? 'baca' : 'jalan') : 'diam', 54), p: [-32, y(i + 1), 0], masuk: 'jatuh', tunda: i * 0.06, h: 0 }));
+      s.batang.forEach((b, k) => { const h = Math.round((b.sampai - b.dari + 1) * 8.4 - 1); a.push({ id: `b-${b.nama}`, rupa: `${h}`, buat: () => ubin('', W[b.nama]!, { l: 8, t: h, d: 6 }), p: [x(k), y(b.sampai), 0], masuk: 'muncul', label: { teks: b.label, kode: true, warna: '#1a2045' } }); if (b.pakai) a.push({ id: `u-${b.nama}`, rupa: `${!!s.bahaya}`, buat: () => titik(s.bahaya ? NADA.merah : NADA.putih, 2.4), p: [x(k), y(b.pakai) + 1.6, 6], masuk: 'jatuh', tunda: 0.4 }); });
+      if (s.pinjam) { const [d, k] = s.pinjam.map((q) => s.batang.findIndex((b) => b.nama === q)) as [number, number], yy = y(4) + 3; a.push({ id: 'pa', buat: () => titik(NADA.langit, 1.5), p: [x(d) + 4, yy, 5], masuk: 'muncul' }, { id: 'pb', buat: () => titik(NADA.langit, 1.5), p: [x(k) - 4, yy, 5], masuk: 'muncul' }); tali.push({ id: 'pinjam', dari: 'pa', ke: 'pb', lurus: true, warna: 0x5fd0ff }); }
+      if (s.bahaya) a.push({ id: 'duri', buat: bolaDuri, p: [x(1), y(6) - 1, 4], k: 0.7, masuk: 'jatuh', tunda: 0.5, label: { teks: t('x sudah tidak ada', 'x is gone'), warna: '#b52a2c' } });
+      a.push(...kartuError(s.error, [45, 48, -8], 42));
+      return { aktor: a, tali, kam: { x: 0, y: 24, j: 140 }, ket: s.ok ? t('reference selalu di dalam umur pemiliknya ✓', 'the reference stays inside its owner\'s lifetime ✓') : undefined };
+    }
+    const urut = ['a', 'b', 'c'];
+    if (!s.bebas) a.push({ id: 'kapal', buat: kapal, p: [-20, 2, 4], k: 1.35, masuk: 'jatuh' }, { id: 'hitung', rupa: `${s.hitung}`, buat: () => ubin(`${s.hitung}`, NADA.ungu, { l: 18, t: 18, huruf: 12 }), p: [22, 8, 2], masuk: 'muncul', label: { teks: 'strong_count', kode: true, warna: '#5d3bb0' } });
+    if (s.refcell && !s.bebas) a.push({ id: 'muatan', buat: () => ubin('5t', NADA.hijau, { l: 11, t: 8, huruf: 4.6, d: 8 }), p: [-13, 11, 6], masuk: 'jatuh', h: 20 });
+    s.pemilik.forEach((p) => { a.push({ id: `o${p}`, buat: () => papanNama(p, 2), p: [-46 + urut.indexOf(p) * 26, 37, 0], masuk: 'jatuh', apung: 0.7 }); tali.push({ id: `t${p}`, dari: `o${p}`, ke: 'kapal', warna: 0xc3a8ff }); });
+    return { aktor: a, tali, ket: s.bebas ? t('count = 0, memori dibebaskan', 'count = 0, the memory is freed') : undefined, efek: s.bebas ? [{ t: 0.2, p: [-20, 14, 6], n: 60 }] : undefined };
+  },
+});
+export default visual(isi, undefined, false);
