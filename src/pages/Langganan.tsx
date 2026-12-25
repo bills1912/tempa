@@ -1,6 +1,6 @@
 /** Status paket, pembelian, dan riwayat pesanan pengguna. */
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, ExternalLink, RefreshCw } from 'lucide-react';
 import { api } from '../lib/api';
@@ -19,7 +19,9 @@ export function Langganan() {
   const { beritahu } = useUmpan();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['langganan'], queryFn: () => api.get<Saya>('/bayar/saya') });
-  const [paket, setPaket] = useState<KodePaket>('tahunan');
+  const [kueri, setKueri] = useSearchParams();
+  const dipilih: KodePaket | null = kueri.get('paket') === 'bulanan' ? 'bulanan' : kueri.get('paket') === 'tahunan' ? 'tahunan' : null;
+  const [paket, setPaket] = useState<KodePaket>(dipilih ?? 'tahunan');
   const [setuju, setSetuju] = useState(false), [proses, setProses] = useState('');
   const d = q.data;
   if (!d) return <MemuatIsi galat={q.error} ulang={() => q.refetch()} />;
@@ -58,9 +60,9 @@ export function Langganan() {
 
       {d.mode === 'buka' && (
         <section className="kartu mt-5 max-w-3xl p-6">
-          <h2 className="text-lg font-extrabold">{aktif ? pilih('Perpanjang', 'Extend') : pilih('Pilih paket', 'Choose a plan')}</h2>
+          <h2 className="text-lg font-extrabold">{aktif ? pilih('Perpanjang', 'Extend') : dipilih ? pilih('Paket yang kamu pilih', 'Your chosen plan') : pilih('Pilih paket', 'Choose a plan')}</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={pilih('Paket', 'Plan')}>
-            {(['tahunan', 'bulanan'] as const).map((k) => (
+            {(dipilih ? [dipilih] : (['tahunan', 'bulanan'] as KodePaket[])).map((k) => (
               <button key={k} type="button" role="radio" aria-checked={paket === k} onClick={() => setPaket(k)} className={cx('rounded-2xl border-2 p-4 text-left', paket === k ? 'border-aksen-500 bg-aksen-50' : 'border-stone-200 hover:border-stone-300')}>
                 <span className="flex items-center justify-between font-bold">{nama(k)}{paket === k && <Check className="size-4 text-aksen-600" />}</span>
                 <span className="angka mt-1 block text-2xl font-extrabold text-stone-900">{rupiah(d.harga[k])}</span>
@@ -68,6 +70,7 @@ export function Langganan() {
               </button>
             ))}
           </div>
+          {dipilih && <button type="button" className="mt-2 min-h-11 text-sm font-semibold text-stone-600 underline" onClick={() => setKueri({}, { replace: true })}>{pilih('Ganti paket', 'Change plan')}</button>}
           <label className="mt-4 flex items-start gap-3 text-sm text-stone-700"><input type="checkbox" className="mt-0.5 size-5 accent-aksen-600" checked={setuju} onChange={(e) => setSetuju(e.target.checked)} /><span>{pilih('Saya setuju dengan ', 'I agree to the ')}<Link className="font-semibold underline" to="/syarat">{pilih('syarat layanan', 'terms of service')}</Link>{pilih(' dan ', ' and the ')}<Link className="font-semibold underline" to="/refund">{pilih('kebijakan refund', 'refund policy')}</Link>.</span></label>
           <Tombol className="mt-4" besar disabled={!setuju} memuat={proses === 'pesan'} onClick={pesan}>{pilih(`Bayar ${rupiah(d.harga[paket])}`, `Pay ${rupiah(d.harga[paket])}`)}</Tombol>
         </section>

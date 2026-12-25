@@ -4,7 +4,7 @@ import { useKunciGulir } from '../lib/kunciGulir';
 import { useGulirRute } from '../lib/gulirRute';
 import { NavLink, useLocation, useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { BellRinging, BookOpenText, Books, Bug, ChartLineUp, Compass, CreditCard, GearSix, GraduationCap, House, Medal, TreeStructure, UsersThree } from '@phosphor-icons/react';
+import { BellRinging, BookOpenText, Books, Bug, ChartLineUp, Compass, GearSix, GraduationCap, House, Medal, TreeStructure, UsersThree } from '@phosphor-icons/react';
 import { ChevronsLeft, CloudCheck, CloudOff, CornerDownLeft, Loader2, LogOut, Menu, Search, Timer, X } from 'lucide-react';
 import { api } from '../lib/api';
 import { useBelajar } from '../lib/belajar';
@@ -35,7 +35,6 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
     { ke: '/pengingat', label: tx("Pengingat"), ikon: BellRinging, fitur: 'pengingat' },
     ...(pengguna.peran !== 'pelajar' ? [{ ke: '/tim', label: tx("Tim"), ikon: UsersThree, fitur: 'tim' }] : []),
     { ke: '/bongkar', label: pilihTeks('Bongkar Kode AI', 'Break the AI Code'), ikon: Bug },
-    { ke: '/langganan', label: pilihTeks('Langganan', 'Subscription'), ikon: CreditCard },
     { ke: '/pengaturan', label: tx("Pengaturan"), ikon: GearSix },
     { ke: '/panduan', label: tx("Panduan"), ikon: BookOpenText },
   ].filter((m) => fitur(m.fitur)), [pengguna.peran, fitur, bahasa]);

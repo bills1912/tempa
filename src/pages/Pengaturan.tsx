@@ -1,7 +1,8 @@
 /** Pengaturan: akun & keamanan, perayaan, data progres, dan (admin) pengguna, undangan, keamanan. */
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useFitur } from '../lib/hooks';
+import { Link } from 'react-router';
+import { useFitur, useSaya } from '../lib/hooks';
 import { AnimatePresence, motion } from 'motion/react';
 import { Copy, Download, KeyRound, Laptop, Link2, LogOut, PartyPopper, Play, ShieldCheck, Trash2, Upload, UserCheck, Volume2 } from 'lucide-react';
 import { api } from '../lib/api';
@@ -56,6 +57,7 @@ export function Pengaturan({ pengguna }: { pengguna: Pengguna }) {
 function Akun({ pengguna }: { pengguna: Pengguna }) {
   const { beritahu, konfirmasi } = useUmpan();
   const qc = useQueryClient();
+  const jual = useSaya().data?.jual?.mode;
   const [sandi, setSandi] = useState({ lama: '', baru: '' });
   const ganti = useMutation({ mutationFn: () => api.post('/akun/ganti-sandi', sandi), onSuccess: () => { beritahu('sukses', tx("Kata sandi diganti. Perangkat lain sudah dikeluarkan.")); setSandi({ lama: '', baru: '' }); }, onError: (e) => beritahu('galat', e.message) });
   const sesi = useQuery({ queryKey: ['sesi-saya'], queryFn: () => api.get<Sesi[]>('/akun/sesi') });
@@ -66,6 +68,7 @@ function Akun({ pengguna }: { pengguna: Pengguna }) {
     <div className="grid gap-5 lg:grid-cols-2">
       <div className="kartu p-6">
         <div className="flex items-center gap-4"><Avatar besar nama={pengguna.nama} /><div><div className="text-lg font-extrabold" translate="no">{pengguna.nama}</div><div className="text-sm text-stone-500">@{pengguna.username} · <span className="capitalize">{pengguna.peran}</span></div></div></div>
+        {(jual === 'buka' || pengguna.langganan_sampai) && <Link translate="no" to="/langganan" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-aksen-700 underline">{pilih('Langganan dan pembayaran', 'Subscription and payments')}</Link>}
         {pengguna.lewat ? <p className="mt-6 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">{tx("Sesi ini dibuka dari Master Admin. Kata sandi dan verifikasi 2 langkah hanya bisa diubah oleh pemilik akun.")}</p> : (
         <form className="mt-6 space-y-3" onSubmit={(e) => { e.preventDefault(); ganti.mutate(); }}>
           <h3 className="flex items-center gap-2 font-bold"><KeyRound className="size-4 text-aksen-500" />{" "}{tx("Ganti kata sandi")}</h3>

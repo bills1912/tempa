@@ -19,7 +19,7 @@ export function Masuk({ info }: { info: InfoSaya }) {
   const lokasi = useLocation();
   const pindah = useNavigate();
   const undangan = new URLSearchParams(location.search).get('undangan') ?? '';
-  const [mode, setMode] = useState<Mode>(info.perluSetup || undangan || (lokasi.pathname === '/daftar' && info.modePendaftaran !== 'undangan') ? 'daftar' : 'masuk');
+  const [mode, setMode] = useState<Mode>(info.perluSetup || undangan || ((lokasi.pathname === '/daftar' || new URLSearchParams(lokasi.search).has('paket')) && info.modePendaftaran !== 'undangan') ? 'daftar' : 'masuk');
   const [infoUndangan, setInfoUndangan] = useState<{ sah: boolean; peran?: string; untuk?: string | null } | null>(null);
   const [tiket2fa, setTiket2fa] = useState<string | null>(null);
   const [galat, setGalat] = useState('');
@@ -56,7 +56,7 @@ export function Masuk({ info }: { info: InfoSaya }) {
         if (!r.masuk) { setSukses(tx("Pendaftaran terkirim. Akun aktif setelah disetujui admin.")); setMode('masuk'); ts.current?.reset(); setProses(false); return; }
       }
       await queryClient.invalidateQueries({ queryKey: ['saya'] });
-      pindah(['/masuk', '/daftar'].includes(lokasi.pathname) ? '/' : lokasi.pathname, { replace: true });
+      pindah(['/masuk', '/daftar'].includes(lokasi.pathname) ? '/' : lokasi.pathname + (lokasi.pathname === '/langganan' ? lokasi.search : ''), { replace: true });
     } catch (err) {
       setGalat((err as Error).message);
       ts.current?.reset();
