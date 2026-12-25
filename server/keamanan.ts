@@ -23,6 +23,12 @@ export function cekSandiBaru(sandi: unknown, username: string, peran: string): s
   return sandi;
 }
 
+export function cekEmail(v: unknown): string {
+  const e = typeof v === 'string' ? v.trim().toLowerCase() : '';
+  if (e.length > 160 || !/^[^\s@"'<>(),;:\\]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(e)) throw new GagalError('Alamat email tidak valid.');
+  return e;
+}
+
 /* ---------- Verifikasi 2 langkah (TOTP) ---------- */
 const totp = (rahasia: string, label = 'akun') =>
   new OTPAuth.TOTP({ issuer: 'Tempa', label, algorithm: 'SHA1', digits: 6, period: 30, secret: OTPAuth.Secret.fromBase32(rahasia) });
@@ -41,7 +47,7 @@ if (!turnstileAktif() && process.env.NODE_ENV === 'production') {
   console.warn('[turnstile] NONAKTIF — isi TURNSTILE_SITE_KEY dan TURNSTILE_SECRET_KEY di Railway → Variables.');
 }
 /** true bila token sah. Gagal menghubungi Cloudflare = ditolak (fail-closed). */
-export async function cekTurnstile(token: unknown, ip: string, aksi: 'masuk' | 'daftar'): Promise<boolean> {
+export async function cekTurnstile(token: unknown, ip: string, aksi: 'masuk' | 'daftar' | 'lupa' | 'tunggu'): Promise<boolean> {
   if (!turnstileAktif()) return true;
   if (typeof token !== 'string' || !token || token.length > 2048) return false;
   const isi = new URLSearchParams({ secret: RAHASIA_TS, response: token });

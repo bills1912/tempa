@@ -1,0 +1,51 @@
+/** Midtrans Snap (halaman bayar milik Midtrans). Aktif bila MIDTRANS_SERVER_KEY diisi; MIDTRANS_PRODUKSI=1 untuk transaksi sungguhan. */
+import crypto from 'node:crypto';
+import { alamatSitus } from './email.ts';
+import { samaPersis } from './auth.ts';
+import { batalkan, cariPesanan, lunaskan, refundkan, type Pesanan } from './langganan.ts';
+
+const KUNCI = (process.env.MIDTRANS_SERVER_KEY ?? '').trim();
+const PRODUKSI = process.env.MIDTRANS_PRODUKSI === '1';
+const SNAP = process.env.MIDTRANS_SNAP_URL ?? (PRODUKSI ? 'https://app.midtrans.com' : 'https://app.sandbox.midtrans.com');
+const API = process.env.MIDTRANS_API_URL ?? (PRODUKSI ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com');
+export const midtransAktif = () => Boolean(KUNCI);
+export const midtransProduksi = () => PRODUKSI;
+const kepala = () => ({ Authorization: 'Basic ' + Buffer.from(KUNCI + ':').toString('base64'), 'Content-Type': 'application/json', Accept: 'application/json' });
+
+export async function buatHalamanBayar(p: Pick<Pesanan, 'kode' | 'jumlah'>, namaPaket: string, pembeli: { nama: string; email?: string | null }): Promise<string> {
+  const r = await fetch(`${SNAP}/snap/v1/transactions`, {
+    method: 'POST', headers: kepala(), signal: AbortSignal.timeout(15000),
+    body: JSON.stringify({
+      transaction_details: { order_id: p.kode, gross_amount: p.jumlah },
+      item_details: [{ id: namaPaket, name: `Tempa ${namaPaket}`.slice(0, 50), price: p.jumlah, quantity: 1 }],
+      customer_details: { first_name: pembeli.nama.slice(0, 100), ...(pembeli.email ? { email: pembeli.email } : {}) },
+      callbacks: { finish: `${alamatSitus()}/langganan` },
+      expiry: { unit: 'hours', duration: 24 },
+    }),
+  });
+  const d = (await r.json().catch(() => ({}))) as { redirect_url?: string };
+  if (!r.ok || !d.redirect_url?.startsWith('http')) throw new Error(`Midtrans menolak (HTTP ${r.status})`);
+  return d.redirect_url;
+}
+
+type Kabar = { order_id?: unknown; status_code?: unknown; gross_amount?: unknown; signature_key?: unknown };
+export function tandaSah(k: Kabar) {
+  if (!KUNCI || [k.order_id, k.status_code, k.gross_amount, k.signature_key].some((x) => typeof x !== 'string')) return false;
+  return samaPersis(crypto.createHash('sha512').update(`${k.order_id}${k.status_code}${k.gross_amount}${KUNCI}`).digest('hex'), String(k.signature_key));
+}
+
+/** Status selalu diambil langsung dari Midtrans; kabar webhook hanya menjadi pemicunya. */
+export async function segarkanPesanan(kode: string): Promise<{ berubah: boolean }> {
+  const p = cariPesanan(kode);
+  if (!KUNCI || !p || p.gerbang !== 'midtrans') return { berubah: false };
+  const r = await fetch(`${API}/v2/${encodeURIComponent(kode)}/status`, { headers: kepala(), signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error(`status Midtrans HTTP ${r.status}`);
+  const s = (await r.json()) as { order_id?: string; status_code?: string; transaction_status?: string; fraud_status?: string; gross_amount?: string; currency?: string; payment_type?: string };
+  if (s.status_code === '404' || s.order_id !== kode) return { berubah: false };
+  if (Number(s.gross_amount) !== p.jumlah || (s.currency && s.currency !== 'IDR')) { console.error('[bayar] jumlah tidak cocok:', kode); return { berubah: false }; }
+  const t = s.transaction_status;
+  if ((t === 'settlement' || t === 'capture') && (!s.fraud_status || s.fraud_status === 'accept')) return { berubah: lunaskan(kode, s.payment_type ?? 'midtrans', 'midtrans') };
+  if (t === 'deny' || t === 'cancel' || t === 'expire') return { berubah: batalkan(kode, 'midtrans') };
+  if (t === 'refund' || t === 'chargeback') return { berubah: refundkan(kode, 'midtrans') };
+  return { berubah: false };
+}

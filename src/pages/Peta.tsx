@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { BookOpen, CheckCircle2, Clock, Layers } from 'lucide-react';
+import { BookOpen, CheckCircle2, Clock, Layers, Lock } from 'lucide-react';
+import { useAkses } from '../lib/isi';
 import { useBelajar } from '../lib/belajar';
 import { BAHASA, BAHASA_KURIKULUM, DAFTAR_TIER, JALUR, POIN, TANTANGAN, TIER, poinMaks, type Bahasa, type Jalur } from '../../shared/kurikulum/index.ts';
 import { penguasaanJalur } from '../../shared/progres.ts';
@@ -39,6 +40,7 @@ export function Peta() {
 
 function PetaTier() {
   const { progres } = useBelajar();
+  const akses = useAkses();
   const [bahasa, setBahasa] = useState<'semua' | Bahasa>('semua');
   const mulai = progres.penempatan?.mulai ?? 1;
   const jalurAda = useMemo(() => (Object.keys(JALUR) as Jalur[]).filter((j) => TANTANGAN.some((c) => c.track === j && (bahasa === 'semua' || c.lang === bahasa))), [bahasa]);
@@ -81,7 +83,7 @@ function PetaTier() {
                             {b && <motion.span className={cx('absolute inset-y-0 left-0 w-1', kuasai ? 'bg-emerald-500' : 'bg-aksen-500')} layoutId={undefined} />}
                             <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-stone-400">
                               <span>{BAHASA[c.lang]} · <span className="lg:hidden">T{c.tier} · </span>{c.lang === 'javascript' && c.sim ? 'simulasi' : 'from scratch'}</span>
-                              {kuasai ? <CheckCircle2 className="size-3.5 text-emerald-500" /> : <span className="flex items-center gap-1"><Clock className="size-3" />{c.minutes}m</span>}
+                              {!akses.soal(c) ? <Lock className="size-3.5 text-stone-500" aria-label="Pro" /> : kuasai ? <CheckCircle2 className="size-3.5 text-emerald-500" /> : <span className="flex items-center gap-1"><Clock className="size-3" />{c.minutes}m</span>}
                             </div>
                             <div className="mt-1 text-[13px] font-bold leading-snug text-stone-800"><Konten teks={c.title} /></div>
                             {b && <div className="mt-1.5 text-[11px] font-semibold text-stone-500 angka">{b.s}/{poinMaks(c)}{" "}{tx("poin")}</div>}

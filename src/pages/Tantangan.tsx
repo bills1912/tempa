@@ -22,15 +22,30 @@ import { ReplaySimulasi, VizHasil } from '../components/Visual';
 import { AngkaNaik, Kosong, Label, LencanaTier, Tab, TeksKaya, Tombol, cx, pegas, Konten } from '../components/ui';
 import { persen } from '../lib/format';
 import { tx } from '../lib/bahasa';
+import { useIsi } from '../lib/isi';
+import { MemuatIsi, Terkunci } from '../components/Terkunci';
 
 type TabNama = 'materi' | 'tugas' | 'konsep' | 'standar' | 'petunjuk' | 'solusi';
 const kunciDraf = (id: string) => `tempa:draf:${id}`;
 
 export function Tantangan() {
   const { id = '' } = useParams();
+  const ada = PER_ID.has(id);
+  const { data, galat, terkunci, ulang } = useIsi<DataTantangan>(ada ? `soal/${id}` : null);
+  if (terkunci) return <Terkunci />;
+  if (ada && !data) return <MemuatIsi galat={galat} ulang={ulang} />;
+  return <Isi key={id} id={id} c={data} />;
+}
+
+function Solusi({ id }: { id: string }) {
+  const { data, galat, ulang } = useIsi<{ ref: string }>(`soal/${id}/solusi`);
+  if (!data) return <MemuatIsi galat={galat} ulang={ulang} />;
+  return <pre className="permukaan-gelap gulir-gelap max-h-[480px] overflow-auto rounded-2xl bg-arang-900 p-4 font-mono text-[13px] leading-relaxed text-stone-100">{data.ref}</pre>;
+}
+
+function Isi({ id, c }: { id: string; c: DataTantangan | undefined }) {
   const [cari] = useSearchParams();
   const mintaMateri = cari.get('tab') === 'materi';
-  const c = PER_ID.get(id);
   const { progres, ubah, tandaiAktif } = useBelajar();
   const { konfirmasi, beritahu } = useUmpan();
   const rayakan = useRayakan();
@@ -183,7 +198,7 @@ export function Tantangan() {
               </>)}
               {tab === 'solusi' && (progres.solusiDibuka[c.id] ? (<>
                 <p className="mb-3 text-sm text-stone-500">{tx("Solusi referensi — lolos semua tes")}{c.lang === 'python' ? ' dan lint' : ''}{tx(". Bandingkan desainnya dengan milikmu.")}</p>
-                <pre className="permukaan-gelap gulir-gelap max-h-[480px] overflow-auto rounded-2xl bg-arang-900 p-4 font-mono text-[13px] leading-relaxed text-stone-100">{c.ref}</pre>
+                <Solusi id={c.id} />
               </>) : (
                 <div className="flex flex-col items-start gap-3">
                   <span className="grid size-11 place-items-center rounded-2xl bg-stone-100 text-stone-500"><Lock className="size-5" /></span>

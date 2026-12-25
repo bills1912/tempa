@@ -31,7 +31,7 @@ function pastikanSkrip() {
 
 export type PeganganTurnstile = { reset: () => void };
 
-export const Turnstile = forwardRef<PeganganTurnstile, { kunciSitus: string; aksi: 'masuk' | 'daftar'; onToken: (t: string) => void }>(
+export const Turnstile = forwardRef<PeganganTurnstile, { kunciSitus: string; aksi: 'masuk' | 'daftar' | 'lupa' | 'tunggu'; onToken: (t: string) => void }>(
   function Turnstile({ kunciSitus, aksi, onToken }, ref) {
     const wadah = useRef<HTMLDivElement>(null);
     const idWidget = useRef<string | undefined>(undefined);

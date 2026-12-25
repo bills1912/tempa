@@ -9,7 +9,7 @@ import { AngkaNaik, Avatar, JudulHalaman, Kosong, Label, Masukan, bertahap, munc
 import { fmt, relatif } from '../lib/format';
 import { tx } from '../lib/bahasa';
 
-type Anggota = { id: number; username: string; nama: string; peran: string; rating: number; dikuasai: number; total: number; beruntun: number; menit7: number; tierSertifikat: number; terakhir: number | null; bahasa: Record<Bahasa, number> };
+type Anggota = { id: number; username: string; nama: string; peran: string; rating: number; dikuasai: number; total: number; latihan: number; totalLatihan: number; beruntun: number; menit7: number; tierSertifikat: number; terakhir: number | null; bahasa: Record<Bahasa, number> };
 
 export function Tim() {
   const q = useQuery({ queryKey: ['tim'], queryFn: () => api.get<Anggota[]>('/tim') });
@@ -28,7 +28,7 @@ export function Tim() {
         <motion.div variants={bertahap(0.04)} initial="hidden" animate="show" className="kartu overflow-x-auto">
           <table className="w-full text-sm">
             <thead><tr className="text-left text-xs text-stone-500"><th className="px-5 py-3 font-semibold">#</th><th className="px-3 py-3 font-semibold">{tx("Anggota")}</th><th className="px-3 py-3 text-right font-semibold">Rating</th><th className="px-3 py-3 text-right font-semibold">{tx("Dikuasai")}</th>
-              {BAHASA_KURIKULUM.map((l) => <th key={l} className="px-3 py-3 text-right font-semibold">{BAHASA[l]}</th>)}<th className="px-3 py-3 text-right font-semibold">{tx("7 hari")}</th><th className="px-5 py-3 font-semibold">{tx("Terakhir")}</th></tr></thead>
+              <th className="px-3 py-3 text-right font-semibold">{tx("Latihan modul")}</th>{BAHASA_KURIKULUM.map((l) => <th key={l} className="px-3 py-3 text-right font-semibold">{BAHASA[l]}</th>)}<th className="px-3 py-3 text-right font-semibold">{tx("7 hari")}</th><th className="px-5 py-3 font-semibold">{tx("Terakhir")}</th></tr></thead>
             <tbody>
               {data.map((a, i) => (
                 <motion.tr key={a.id} variants={muncul} className="border-t border-stone-100 hover:bg-aksen-50/40">
@@ -36,6 +36,7 @@ export function Tim() {
                   <td className="px-3 py-3"><div className="flex items-center gap-3"><Avatar nama={a.nama} /><div><div className="font-semibold">{a.nama}</div><div className="text-xs text-stone-400">@{a.username} · {a.peran}</div></div></div></td>
                   <td className="px-3 py-3 text-right font-extrabold text-aksen-600 angka">{fmt(a.rating)}</td>
                   <td className="px-3 py-3 text-right angka">{a.dikuasai}/{a.total}</td>
+                  <td className="px-3 py-3 text-right angka">{a.latihan}/{a.totalLatihan}</td>
                   {BAHASA_KURIKULUM.map((l) => <td key={l} className="px-3 py-3 text-right angka">{a.bahasa[l]}%</td>)}
                   <td className="px-3 py-3 text-right angka">{a.menit7}m {a.beruntun > 1 && <Label warna="aksen"><Flame className="size-3" />{a.beruntun}</Label>}</td>
                   <td className="whitespace-nowrap px-5 py-3 text-xs text-stone-500">{relatif(a.terakhir)}</td>

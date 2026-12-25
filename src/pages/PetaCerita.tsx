@@ -2,7 +2,8 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { BookOpen, Clock, Gamepad2, Puzzle, Star, Swords, Wrench } from 'lucide-react';
+import { BookOpen, Clock, Gamepad2, Puzzle, Star, Swords, Wrench, Lock } from 'lucide-react';
+import { useAkses } from '../lib/isi';
 import { useBelajar } from '../lib/belajar';
 import { useSimpanLokal } from '../lib/hooks';
 import { BAHASA, KESULITAN, KISAH, SAGA, bintang, poinMaks, type GayaKisah, type Kesulitan } from '../../shared/kurikulum/index.ts';
@@ -41,6 +42,7 @@ export function Bintang({ n, besar }: { n: number; besar?: boolean }) {
 
 export function PetaCerita() {
   const { progres } = useBelajar();
+  const akses = useAkses();
   const [filter, setFilter] = useSimpanLokal<'semua' | Kesulitan>('tempa:cerita-filter', 'semua');
   const total = useMemo(() => {
     const dapat = KISAH.reduce((s, c) => s + bintang(progres.terbaik[c.id]?.s, poinMaks(c)), 0);
@@ -127,6 +129,7 @@ export function PetaCerita() {
                             <LencanaKesulitan k={c.kesulitan!} />
                             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-500"><G.ikon className="size-3.5" />{G.label}</span>
                             <span className="text-[11px] font-semibold text-stone-400">{BAHASA[c.lang]} · <Clock className="inline size-3" /> {c.minutes}m</span>
+                            {!akses.soal(c) && <Lock className="size-3.5 shrink-0 text-stone-500" aria-label="Pro" />}
                             {rekom && <span className="rounded-full bg-aksen-500 px-2 py-0.5 text-[10px] font-bold text-white">{tx("Berikutnya")}</span>}
                           </div>
                           <div className="mt-1 flex items-start gap-3"><span className="flex-1 font-bold leading-snug text-stone-800"><Konten teks={c.title} /></span><span className="pt-0.5"><Bintang n={b} /></span></div>

@@ -1,0 +1,171 @@
+/** Penjualan: info publik, daftar tunggu, Bongkar Kode AI, pesanan pengguna, webhook Midtrans, dan pengelolaan admin. */
+import { Hono } from 'hono';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { ambilPengaturan, catatKejadian, db } from '../db.ts';
+import { wajibAdmin, type Env } from '../auth.ts';
+import { buatPembatas, cekEmail, cekTurnstile } from '../keamanan.ts';
+import { GagalError, bacaJson, ipKlien, teks } from '../util.ts';
+import { batalkan, cariPesanan, infoJual, instruksiBayar, lunaskan, refundkan, simpanJual, tambahMasa, aksesPenuh, type Pesanan } from '../langganan.ts';
+import { buatHalamanBayar, midtransAktif, midtransProduksi, segarkanPesanan, tandaSah } from '../midtrans.ts';
+import { emailAktif, kirimEmail } from '../email.ts';
+import { infoCadangan, salinDatabase, statusLuar } from '../cadangan.ts';
+import { PAKET, rupiah, type KodePaket, type ModeJual } from '../../shared/paket.ts';
+import { KUNCI_BONGKAR, SOAL_BONGKAR } from '../data/bongkar.ts';
+
+const BANYAK = 'Terlalu banyak permintaan. Coba lagi nanti.';
+export const publik = new Hono<Env>();
+
+/* ---------- Publik ---------- */
+const tungguPerIp = buatPembatas(8, 60 * 60e3), bongkarPerIp = buatPembatas(300, 60 * 60e3);
+publik.post('/publik/tunggu', async (c) => {
+  const b = await bacaJson(c);
+  const ip = ipKlien(c);
+  if (tungguPerIp.penuh(ip)) throw new GagalError(BANYAK, 429);
+  tungguPerIp.tambah(ip);
+  const email = cekEmail(b.email);
+  if (b.setuju !== true) throw new GagalError('Centang persetujuan dulu supaya kami boleh menyimpan emailmu.');
+  if (!(await cekTurnstile(b.turnstile, ip, 'tunggu'))) throw new GagalError('Verifikasi keamanan gagal. Muat ulang halaman lalu coba lagi.', 403);
+  db.prepare('INSERT INTO daftar_tunggu (email, asal, dibuat) VALUES (?, ?, ?) ON CONFLICT(email) DO NOTHING').run(email, teks(b.asal, 30) || null, Date.now());
+  catatKejadian('tunggu');
+  return c.json({ ok: true });
+});
+publik.get('/publik/bongkar', (c) => c.json(SOAL_BONGKAR));
+publik.post('/publik/bongkar/:id', async (c) => {
+  const ip = ipKlien(c);
+  if (bongkarPerIp.penuh(ip)) throw new GagalError(BANYAK, 429);
+  bongkarPerIp.tambah(ip);
+  const id = c.req.param('id');
+  const k = KUNCI_BONGKAR[id];
+  if (!k) throw new GagalError('Soal tidak ditemukan.', 404);
+  const { baris } = await bacaJson(c);
+  const jawab = Number.isInteger(baris) ? (baris as number) : -1;
+  const benar = k.baris.length ? k.baris.includes(jawab) : jawab === 0;
+  catatKejadian(`bongkar:${id}:${benar ? 'benar' : 'salah'}`);
+  return c.json({ benar, ...k });
+});
+
+/* ---------- Webhook Midtrans ---------- */
+publik.post('/bayar/midtrans', async (c) => {
+  const b = await bacaJson(c);
+  if (!tandaSah(b)) return c.json({ pesan: 'Tanda tangan tidak valid.' }, 403);
+  const kode = String(b.order_id);
+  const { berubah } = await segarkanPesanan(kode);
+  if (berubah) kabari(kode);
+  return c.json({ ok: true });
+});
+function kabari(kode: string) {
+  const p = cariPesanan(kode);
+  if (!p?.pengguna_id || p.status !== 'lunas') return;
+  const u = db.prepare('SELECT nama, email, langganan_sampai FROM pengguna WHERE id = ?').get(p.pengguna_id) as { nama: string; email: string | null; langganan_sampai: number } | undefined;
+  if (u?.email) void kirimEmail(u.email, `Pembayaran Tempa ${p.kode} diterima`, `Halo ${u.nama},\n\nPembayaran ${rupiah(p.jumlah)} untuk ${PAKET[p.paket]?.nama ?? p.paket} sudah diterima.\nNomor pesanan: ${p.kode}\nAktif sampai: ${new Date(u.langganan_sampai).toLocaleDateString('id-ID', { dateStyle: 'long' })}\n\nLangganan tidak diperpanjang otomatis.\n{alamat}/langganan`);
+}
+
+/* ---------- Pengguna ---------- */
+export const bayar = new Hono<Env>();
+const pesanPerAkun = buatPembatas(10, 60 * 60e3);
+const rapikan = (p: Pesanan) => ({ kode: p.kode, paket: p.paket, jumlah: p.jumlah, status: p.status, gerbang: p.gerbang, tautan: p.status === 'menunggu' ? p.tautan : null, dibuat: p.dibuat, dibayar: p.dibayar });
+const HARI = 864e5;
+bayar.get('/bayar/saya', (c) => {
+  const p = c.get('pengguna');
+  const rows = db.prepare('SELECT * FROM pesanan WHERE pengguna_id = ? ORDER BY id DESC LIMIT 20').all(p.id) as Pesanan[];
+  return c.json({ ...infoJual(), akses: aksesPenuh(p), sampai: p.langganan_sampai ?? null, otomatis: midtransAktif(), instruksi: rows.some((x) => x.status === 'menunggu' && x.gerbang === 'manual') ? instruksiBayar() : '', pesanan: rows.map(rapikan) });
+});
+bayar.post('/bayar/pesan', async (c) => {
+  const p = c.get('pengguna');
+  if (p.lewat) throw new GagalError('Sesi Master Admin tidak bisa membuat pesanan.', 403);
+  const { paket, setuju } = await bacaJson(c);
+  const info = infoJual();
+  if (info.mode !== 'buka') throw new GagalError('Penjualan belum dibuka.', 403);
+  if (paket !== 'bulanan' && paket !== 'tahunan') throw new GagalError('Paket tidak dikenal.');
+  if (setuju !== true) throw new GagalError('Setujui syarat layanan dan kebijakan refund dulu.');
+  if (pesanPerAkun.penuh(String(p.id))) throw new GagalError(BANYAK, 429);
+  const gerbang = midtransAktif() ? 'midtrans' : 'manual';
+  const jumlah = info.harga[paket as KodePaket];
+  const lama = db.prepare("SELECT * FROM pesanan WHERE pengguna_id = ? AND paket = ? AND jumlah = ? AND gerbang = ? AND status = 'menunggu' AND dibuat > ? ORDER BY id DESC LIMIT 1").get(p.id, paket, jumlah, gerbang, Date.now() - HARI) as Pesanan | undefined;
+  if (lama) return c.json(rapikan(lama));
+  pesanPerAkun.tambah(String(p.id));
+  const kode = `TMP-${new Date().toISOString().slice(2, 10).replaceAll('-', '')}-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
+  let tautan: string | null = null;
+  if (gerbang === 'midtrans') {
+    try { tautan = await buatHalamanBayar({ kode, jumlah }, PAKET[paket as KodePaket].nama, p); }
+    catch (e) { console.error('[bayar]', (e as Error).message); throw new GagalError('Halaman pembayaran belum bisa dibuka. Coba lagi sebentar lagi.', 502); }
+  }
+  db.prepare('INSERT INTO pesanan (kode, pengguna_id, username, paket, hari, jumlah, gerbang, tautan, dibuat) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(kode, p.id, p.username, paket, PAKET[paket as KodePaket].hari, jumlah, gerbang, tautan, Date.now());
+  catatKejadian('pesan');
+  return c.json(rapikan(cariPesanan(kode)!));
+});
+bayar.post('/bayar/pesanan/:kode/periksa', async (c) => {
+  const kode = c.req.param('kode');
+  const p = cariPesanan(kode);
+  if (!p || p.pengguna_id !== c.get('pengguna').id) throw new GagalError('Pesanan tidak ditemukan.', 404);
+  const k = `cek:${p.pengguna_id}`;
+  if (pesanPerAkun.penuh(k)) throw new GagalError(BANYAK, 429);
+  pesanPerAkun.tambah(k);
+  if (p.status === 'menunggu') { try { const { berubah } = await segarkanPesanan(kode); if (berubah) kabari(kode); } catch (e) { console.error('[bayar]', (e as Error).message); } }
+  return c.json(rapikan(cariPesanan(kode)!));
+});
+
+/* ---------- Admin ---------- */
+export const adminJual = new Hono<Env>();
+adminJual.use('/admin/*', wajibAdmin);
+const syarat = () => {
+  const i = infoJual();
+  return [
+    { kunci: 'kontak', beres: Boolean(i.kontak), wajib: true },
+    { kunci: 'penjual', beres: Boolean(i.penjual), wajib: true },
+    { kunci: 'bayar', beres: midtransAktif() || Boolean(instruksiBayar()), wajib: true },
+    { kunci: 'daftar', beres: ambilPengaturan().mode_pendaftaran !== 'undangan', wajib: true },
+    { kunci: 'email', beres: emailAktif(), wajib: false },
+    { kunci: 'produksi', beres: midtransAktif() && midtransProduksi(), wajib: false },
+    { kunci: 'cadangan', beres: statusLuar().beres, wajib: false },
+  ];
+};
+adminJual.get('/admin/penjualan', (c) => c.json({
+  ...infoJual(), instruksi: instruksiBayar(), syarat: syarat(), cadangan: infoCadangan(), luar: statusLuar(),
+  pesanan: db.prepare('SELECT kode, username, paket, jumlah, status, gerbang, metode, dibuat, dibayar, oleh FROM pesanan ORDER BY id DESC LIMIT 100').all(),
+  tunggu: db.prepare('SELECT id, email, asal, dibuat FROM daftar_tunggu ORDER BY id DESC LIMIT 500').all(),
+  kejadian: db.prepare("SELECT nama, SUM(jumlah) jumlah FROM kejadian WHERE hari >= date('now','localtime','-30 days') GROUP BY nama ORDER BY nama").all(),
+}));
+adminJual.put('/admin/penjualan', async (c) => {
+  const b = await bacaJson(c);
+  const harga = (v: unknown) => { if (v === undefined) return undefined; const n = Number(v); if (!Number.isInteger(n) || n < 10000 || n > 50e6) throw new GagalError('Harga harus bilangan bulat Rp10.000 sampai Rp50.000.000.'); return n; };
+  const isi = (v: unknown, n: number) => (typeof v === 'string' ? teks(v, n) : undefined);
+  const mode = b.mode as ModeJual | undefined;
+  if (mode !== undefined && !['tutup', 'tunggu', 'buka'].includes(mode)) throw new GagalError('Mode penjualan tidak valid.');
+  simpanJual({ bulanan: harga(b.bulanan), tahunan: harga(b.tahunan), kontak: isi(b.kontak, 160), penjual: isi(b.penjual, 120), instruksi: isi(b.instruksi, 1500) });
+  if (mode === 'buka' && syarat().some((s) => s.wajib && !s.beres)) throw new GagalError('Belum bisa dibuka: lengkapi dulu semua syarat wajib.');
+  if (mode === undefined && infoJual().mode === 'buka' && syarat().some((s) => s.wajib && !s.beres)) simpanJual({ mode: 'tunggu' });
+  simpanJual({ mode });
+  return c.json({ ok: true });
+});
+adminJual.post('/admin/pesanan/:kode/:aksi', async (c) => {
+  const { kode, aksi } = c.req.param();
+  const oleh = c.get('pengguna').username;
+  const beres = aksi === 'lunas' ? lunaskan(kode, 'manual', oleh) : aksi === 'batal' ? batalkan(kode, oleh) : aksi === 'refund' ? refundkan(kode, oleh) : null;
+  if (beres === null) throw new GagalError('Aksi tidak dikenal.', 404);
+  if (!beres) throw new GagalError('Status pesanan sudah berubah. Muat ulang halaman.', 409);
+  if (aksi === 'lunas') kabari(kode);
+  return c.json({ ok: true });
+});
+adminJual.post('/admin/akses/:id', async (c) => {
+  const { hari } = await bacaJson(c);
+  const n = Number(hari);
+  if (!Number.isInteger(n) || n < 1 || n > 1100) throw new GagalError('Jumlah hari 1 sampai 1.100.');
+  const sampai = tambahMasa(Number(c.req.param('id')), n);
+  if (!sampai) throw new GagalError('Pengguna tidak ditemukan.', 404);
+  return c.json({ sampai });
+});
+adminJual.delete('/admin/tunggu/:id', (c) => { db.prepare('DELETE FROM daftar_tunggu WHERE id = ?').run(Number(c.req.param('id'))); return c.json({ ok: true }); });
+adminJual.get('/admin/cadangan', (c) => {
+  const f = path.join(os.tmpdir(), `tempa-${crypto.randomUUID()}.db`);
+  salinDatabase(f);
+  const isi = fs.readFileSync(f);
+  fs.rmSync(f, { force: true });
+  c.header('Content-Disposition', `attachment; filename="tempa-cadangan-${new Date().toISOString().slice(0, 10)}.db"`);
+  c.header('Content-Type', 'application/octet-stream');
+  return c.body(isi);
+});

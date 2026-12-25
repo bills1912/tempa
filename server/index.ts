@@ -12,14 +12,19 @@ import path from 'node:path';
 import { db, ambilPengaturan, kunciRahasia, transaksi, DATA_DIR } from './db.ts';
 import { kendali } from './fitur.ts';
 import {
-  bacaSesi, bersihkanSesi, buatSesi, cabutSesi, cocokSandi, cocokSandiTiruan, hapusCookie, hashSandi,
+  bacaSesi, bersihkanSesi, buatSesi, cabutSemuaSesi, cabutSesi, cocokSandi, cocokSandiTiruan, hapusCookie, hashSandi,
   penggunaDariSesi, samaPersis, wajibLogin, type Env,
 } from './auth.ts';
-import { buatPembatas, cekKodeTotp, cekSandiBaru, cekTurnstile, KUNCI_SITUS, turnstileAktif } from './keamanan.ts';
+import { buatPembatas, cekEmail, cekKodeTotp, cekSandiBaru, cekTurnstile, KUNCI_SITUS, turnstileAktif } from './keamanan.ts';
 import { GagalError, bacaJson, ipKlien, teks } from './util.ts';
 import { akun } from './routes/akun.ts';
 import { admin, hashToken } from './routes/admin.ts';
 import { apiMaster } from './routes/master.ts';
+import { isi } from './routes/isi.ts';
+import { publik, bayar, adminJual } from './routes/jual.ts';
+import { infoJual, aksesPenuh } from './langganan.ts';
+import { emailAktif, kirimEmail } from './email.ts';
+import { jadwalkanCadangan } from './cadangan.ts';
 import { jalankanPemulihanAdmin } from './pemulihan.ts';
 import { TANTANGAN } from '../shared/kurikulum/index.ts';
 
@@ -127,17 +132,18 @@ function catatMasuk(c: Context, username: string, hasil: string) {
 
 app.get('/api/auth/saya', (c) => {
   const perluSetup = jumlahPengguna() === 0;
+  const saya = penggunaDariSesi(c);
   return c.json({
-    pengguna: penggunaDariSesi(c), perluSetup, perluKodeSetup: perluSetup && Boolean(SETUP_TOKEN),
+    pengguna: saya, akses: saya ? aksesPenuh(saya) : false, jual: infoJual(), lupaSandi: emailAktif(), perluSetup, perluKodeSetup: perluSetup && Boolean(SETUP_TOKEN),
     // fitur yang dimatikan dari Master Admin untuk akun ini → menunya disembunyikan
     fiturNonaktif: (() => { const p = penggunaDariSesi(c); return p ? kendali.nonaktif({ peran: p.peran, penggunaId: p.id }) : []; })(),
     modePendaftaran: ambilPengaturan().mode_pendaftaran, turnstile: turnstileAktif() ? KUNCI_SITUS : null,
   });
 });
 
-type Undangan = { id: number; peran: string; untuk: string | null };
+type Undangan = { id: number; peran: string; untuk: string | null; organisasi: string | null };
 const cariUndangan = (token: unknown) => (typeof token === 'string' && token.length >= 20 && token.length <= 100
-  ? db.prepare("SELECT id, peran, untuk FROM undangan WHERE hash_token = ? AND dipakai IS NULL AND dibatalkan IS NULL AND kedaluwarsa > datetime('now','localtime')").get(hashToken(token)) as Undangan | undefined
+  ? db.prepare("SELECT id, peran, untuk, organisasi FROM undangan WHERE hash_token = ? AND dipakai IS NULL AND dibatalkan IS NULL AND kedaluwarsa > datetime('now','localtime')").get(hashToken(token)) as Undangan | undefined
   : undefined);
 app.get('/api/auth/undangan/:token', (c) => {
   const ip = ipKlien(c);
@@ -174,14 +180,16 @@ app.post('/api/auth/daftar', async (c) => {
     daftarPerIp.tambah(ip);
     throw new GagalError('Kode setup salah. Kode ada di Railway → Variables → SETUP_TOKEN.', 403);
   }
+  const email = teks(body.email, 200) || !(pertama || undangan) ? cekEmail(body.email) : null;
+  if (email && db.prepare('SELECT 1 FROM pengguna WHERE email = ?').get(email)) { daftarPerIp.tambah(ip); throw new GagalError('Email itu sudah terdaftar. Silakan masuk.'); }
   const hash = await hashSandi(body.sandi);
   daftarPerIp.tambah(ip);
   const aktif = pertama || Boolean(undangan) || mode === 'terbuka';
   let id = 0;
   try {
     transaksi(() => {
-      id = Number(db.prepare('INSERT INTO pengguna (username, nama, password_hash, peran, status) VALUES (?, ?, ?, ?, ?)')
-        .run(username, nama, hash, peran, aktif ? 'aktif' : 'menunggu').lastInsertRowid);
+      id = Number(db.prepare('INSERT INTO pengguna (username, nama, password_hash, peran, status, email, organisasi) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .run(username, nama, hash, peran, aktif ? 'aktif' : 'menunggu', email, undangan?.organisasi ?? null).lastInsertRowid);
       if (undangan) {
         const t = db.prepare("UPDATE undangan SET dipakai = datetime('now','localtime'), dipakai_oleh = ? WHERE id = ? AND dipakai IS NULL").run(username, undangan.id);
         if (!t.changes) throw new Error('undangan terpakai');
@@ -251,6 +259,44 @@ app.post('/api/auth/masuk-2fa', async (c) => {
   return c.json({ ok: true });
 });
 
+/* ---------- Lupa kata sandi (hanya bila email server diatur) ---------- */
+const lupaPerIp = buatPembatas(5, 60 * 60e3), lupaPerEmail = buatPembatas(3, 60 * 60e3), aturPerIp = buatPembatas(15, 60 * 60e3);
+const MASA_TOKEN = 30 * 60e3;
+app.post('/api/auth/lupa', async (c) => {
+  if (!emailAktif()) throw new GagalError('Pemulihan lewat email belum aktif. Hubungi admin.', 503);
+  const body = await bacaJson(c);
+  const ip = ipKlien(c);
+  const email = cekEmail(body.email);
+  if (lupaPerIp.penuh(ip)) throw new GagalError(PESAN_BANYAK, 429);
+  lupaPerIp.tambah(ip);
+  if (!(await cekTurnstile(body.turnstile, ip, 'lupa'))) throw new GagalError(PESAN_CAPTCHA, 403);
+  const u = db.prepare("SELECT id, nama FROM pengguna WHERE email = ? COLLATE NOCASE AND status = 'aktif'").get(email) as { id: number; nama: string } | undefined;
+  if (u && !lupaPerEmail.penuh(email)) {
+    lupaPerEmail.tambah(email);
+    const token = crypto.randomBytes(32).toString('base64url');
+    db.prepare('DELETE FROM token_sandi WHERE pengguna_id = ?').run(u.id);
+    db.prepare('INSERT INTO token_sandi (hash, pengguna_id, kedaluwarsa) VALUES (?, ?, ?)').run(hashToken(token), u.id, Date.now() + MASA_TOKEN);
+    // tidak ditunggu, supaya lama respons tidak membocorkan email mana yang terdaftar
+    void kirimEmail(email, 'Atur ulang kata sandi Tempa', `Halo ${u.nama},\n\nBuka tautan ini untuk membuat kata sandi baru. Tautan berlaku 30 menit dan hanya bisa dipakai sekali.\n\n{alamat}/atur-ulang#${token}\n\nKalau kamu tidak memintanya, abaikan email ini.`);
+  }
+  return c.json({ ok: true });
+});
+app.post('/api/auth/atur-ulang', async (c) => {
+  const body = await bacaJson(c);
+  const ip = ipKlien(c);
+  if (aturPerIp.penuh(ip)) throw new GagalError(PESAN_BANYAK, 429);
+  aturPerIp.tambah(ip);
+  const hash = hashToken(teks(body.token, 100));
+  const u = db.prepare("SELECT p.id, p.username, p.peran FROM token_sandi t JOIN pengguna p ON p.id = t.pengguna_id WHERE t.hash = ? AND t.kedaluwarsa > ? AND p.status = 'aktif'").get(hash, Date.now()) as { id: number; username: string; peran: string } | undefined;
+  if (!u) throw new GagalError('Tautan tidak berlaku atau sudah lewat 30 menit. Minta tautan baru.', 403);
+  const baru = await hashSandi(cekSandiBaru(body.sandi, u.username, u.peran));
+  if (!db.prepare('DELETE FROM token_sandi WHERE hash = ?').run(hash).changes) throw new GagalError('Tautan sudah dipakai.', 403);
+  db.prepare('UPDATE pengguna SET password_hash = ? WHERE id = ?').run(baru, u.id);
+  cabutSemuaSesi(u.id);
+  catatMasuk(c, u.username, 'kata sandi diatur ulang lewat email');
+  return c.json({ ok: true });
+});
+
 app.post('/api/auth/keluar', (c) => {
   const s = bacaSesi(c);
   if (s) cabutSesi(s.id);
@@ -261,6 +307,7 @@ app.post('/api/auth/keluar', (c) => {
 /* ---------- API yang memerlukan login ---------- */
 /* API Master Admin (tanda tangan HMAC) & login sekali klik — sebelum wajibLogin */
 app.route('/api', apiMaster);
+app.route('/api', publik);
 app.use('/api/*', wajibLogin);
 /* Kendali fitur dari Master Admin (per peran / pengguna) */
 app.use('/api/*', async (c, next) => {
@@ -270,7 +317,10 @@ app.use('/api/*', async (c, next) => {
   await next();
 });
 app.route('/api', akun);
+app.route('/api', isi);
+app.route('/api', bayar);
 app.route('/api', admin);
+app.route('/api', adminJual);
 app.all('/api/*', (c) => c.json({ pesan: 'Alamat API tidak ditemukan.' }, 404));
 
 /* ---------- Tampilan web ---------- */
@@ -282,6 +332,8 @@ if (fs.existsSync(DIST)) {
 }
 
 await jalankanPemulihanAdmin().catch((e) => console.error('[pemulihan] gagal:', e));
+
+jadwalkanCadangan();
 
 const PORT = Number(process.env.PORT || 3000);
 serve({ fetch: app.fetch, port: PORT, hostname: '0.0.0.0' }, () => {

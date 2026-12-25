@@ -31,7 +31,7 @@ export function Skor() {
           </div>
         </motion.div>
         <motion.div variants={muncul} className="kartu p-6">
-          <h2 className="mb-4 text-lg font-extrabold">{tx("Sertifikasi tier")}</h2>
+          <h2 className="mb-4 text-lg font-extrabold">{tx("Lencana tier")}</h2>
           <div className="space-y-3">
             {DAFTAR_TIER.map((t, k) => {
               const s = statistikTier(progres, t);
@@ -45,7 +45,7 @@ export function Skor() {
               );
             })}
           </div>
-          <p className="mt-4 text-xs text-stone-500">{tx("Sertifikasi: ≥ 70% dari seluruh poin tier itu di semua bahasa.")}</p>
+          <p className="mt-4 text-xs text-stone-500">{tx("Lencana: ≥ 70% dari seluruh poin tier itu di semua bahasa.")}</p>
         </motion.div>
       </div>
 

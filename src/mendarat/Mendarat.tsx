@@ -17,6 +17,8 @@ import { GimTempa } from './GimTempa';
 import { Alur } from './Alur';
 import { TautVoxel } from './TautVoxel';
 import { Judul, Stasiun } from './Judul';
+import { Harga } from '../publik/Harga';
+import { TautanDokumen } from '../publik/Publik';
 import { bukaSampul } from '../lib/sampul';
 import { Lapis, Latar, useParalaks } from './Latar';
 import type { Panggung } from './voxel/bengkel';
@@ -110,10 +112,10 @@ function Pembuka({ hidup, daftar }: { hidup: boolean; daftar: Ajakan }) {
       <canvas ref={kanvas} aria-hidden style={{ opacity: siap ? 1 : 0 }} />
       </div>
       <div className="pembuka-isi">
-        <Judul h={1} besar pembuka bagian={[{ teks: pilih('Tempa skill coding', 'Forge your coding'), plat: 'biru' }, { teks: pilih('dari nol', 'from scratch'), plat: 'bara' }]} />
-        <p className="pembuka-sub">{pilih('Tulis kodenya sendiri, jalankan di browser, lalu lihat tesnya lolos atau ditolak. Untuk data science, computer vision, dan AI engineering.', 'Write the code yourself, run it in the browser, and see whether the tests pass. For data science, computer vision, and AI engineering.')}</p>
+        <Judul h={1} besar pembuka bagian={[{ teks: pilih('Pakai AI boleh.', 'Use AI, sure.'), plat: 'biru' }, { teks: pilih('Bergantung jangan.', 'Don’t depend on it.'), plat: 'bara' }]} />
+        <p className="pembuka-sub">{pilih('Latihan Python, SQL, dan data untuk kamu yang sehari-hari dibantu AI: tetap bisa menulis kodenya sendiri, dan tahu saat hasil AI diam-diam salah.', 'Python, SQL, and data practice for people who work with AI every day: keep writing code yourself, and know when the AI answer is quietly wrong.')}</p>
         <div className="pembuka-aksi">
-          <a className="tmb tmb-bara" href="#coba">{pilih('Coba satu soal', 'Try one problem')}</a>
+          <Link className="tmb tmb-bara" to="/bongkar">{pilih('Bongkar Kode AI', 'Break the AI Code')}</Link>
           <Link className="tmb" to={daftar.ke}>{daftar.label}</Link>
         </div>
       </div>
@@ -145,7 +147,7 @@ function Tier() {
       <Stasiun>{pilih('Lima tier', 'Five tiers')}</Stasiun>
       <div className="kepala">
         <Judul bagian={[{ teks: pilih('Dari bijih mentah', 'From raw ore') }, { teks: pilih('sampai mengorbit', 'to orbit'), plat: 'biru' }]} />
-        <p>{pilih(`${TANTANGAN.length} tantangan disusun dalam lima tier, dari soal 12 menit sampai komponen yang butuh satu jam penuh. Kuasai 70% poin sebuah tier untuk mendapat sertifikatnya. Tidak harus urut: tes penempatan bisa membawamu langsung ke tier yang pas.`, `${TANTANGAN.length} challenges arranged in five tiers, from 12-minute warm-ups to components that take a full hour. Earn 70% of a tier's points to get its certificate. You can skip ahead too: the placement test takes you straight to the right tier.`)}</p>
+        <p>{pilih(`${TANTANGAN.length} tantangan disusun dalam lima tier, dari soal 12 menit sampai komponen yang butuh satu jam penuh. Kuasai 70% poin sebuah tier untuk mendapat lencananya. Tidak harus urut: tes penempatan bisa membawamu langsung ke tier yang pas.`, `${TANTANGAN.length} challenges arranged in five tiers, from 12-minute warm-ups to components that take a full hour. Earn 70% of a tier's points to earn its badge. You can skip ahead too: the placement test takes you straight to the right tier.`)}</p>
       </div>
       <div className="tier">
         <ol ref={daftar}>
@@ -243,8 +245,9 @@ function Tanya() {
     [pilih('Saya belum pernah coding. Mulai dari mana?', 'I have never coded. Where do I start?'), pilih('Dari Modul Belajar Level 1. Materi pertamanya menampilkan teks ke layar, lalu naik pelan-pelan ke variable, function, dan seterusnya.', 'Start with Learning Modules Level 1. The first lesson prints text to the screen, then moves gradually to variables, functions, and beyond.')],
     [pilih('Saya sudah bisa coding. Apakah harus mengulang dari Tier 1?', 'I already code. Must I start at Tier 1?'), pilih(`Tidak. Kerjakan tes penempatan berisi ${SOAL_PENEMPATAN.length} soal, sekitar 8 menit. Hasilnya menunjukkan tier yang cocok untuk mulai.`, `No. Take the ${SOAL_PENEMPATAN.length}-question placement test, about 8 minutes. It shows which tier suits you.`)],
     [pilih('Bolehkah memakai AI saat mengerjakan?', 'Can I use AI while solving?'), pilih('Sebaiknya coba sendiri dulu, baru bandingkan dengan solusi referensi. Tempa dibuat supaya dasar coding-mu tetap kuat, juga kalau sehari-hari kamu bekerja dengan bantuan AI.', 'Try it yourself first, then compare with the reference solution. Tempa exists to keep your fundamentals strong, even if you work with AI every day.')],
-    [pilih('Apakah progres saya tersimpan?', 'Is my progress saved?'), pilih('Ya, di akunmu, jadi bisa dilanjutkan dari perangkat lain. Kamu juga bisa mengaktifkan verifikasi 2 langkah untuk menjaga akunnya.', 'Yes, in your account, so you can continue on another device. You can also turn on two-step verification to protect it.')],
-    [pilih('Tersedia dalam bahasa Inggris?', 'Is it available in English?'), pilih('Menu dan tampilannya tersedia dalam dua bahasa. Isi materi ditulis dalam bahasa Indonesia dan bisa diterjemahkan otomatis di Chrome desktop.', 'Menus and interface come in both languages. Lessons are written in Indonesian and can be translated automatically in desktop Chrome.')],
+    [pilih('Apakah dapat sertifikat?', 'Do I get a certificate?'), pilih('Belum. Yang ada sekarang lencana kemajuan di akunmu. Tes berjalan di perangkatmu sendiri, jadi hasilnya belum layak dipakai sebagai bukti kompetensi.', 'Not yet. You get progress badges in your account. Tests run on your own device, so the results are not proof of competence.')],
+    [pilih('Apakah progres saya tersimpan?', 'Is my progress saved?'), pilih('Skor latihan tersimpan di akunmu, jadi bisa dilanjutkan dari perangkat lain. Draf kode dan skor ujian modul hanya tersimpan di browser yang kamu pakai.', 'Practice scores are saved in your account, so you can continue on another device. Code drafts and module exam scores stay in the browser you used.')],
+    [pilih('Tersedia dalam bahasa Inggris?', 'Is it available in English?'), pilih('Ya. Menu, materi, dan soal tersedia dalam bahasa Indonesia dan Inggris. Ganti lewat tombol ID/EN di atas.', 'Yes. Menus, lessons, and problems come in Indonesian and English. Switch with the ID/EN button at the top.')],
   ];
   return <div className="tanya">{ISI.map(([t, j]) => <details key={t} className="kotak-isi"><summary>{t}</summary><p>{j}</p></details>)}</div>;
 }
@@ -263,7 +266,7 @@ export function Mendarat({ info }: { info: InfoSaya }) {
     addEventListener('keydown', tutup); addEventListener('pointerdown', tutup);
     return () => { removeEventListener('keydown', tutup); removeEventListener('pointerdown', tutup); };
   }, [menu]);
-  const MENU = [['#coba', pilih('Coba soal', 'Try it')], ['#alur', pilih('Cara kerja', 'How it works')], ['#tier', 'Tier'], ['#cara', pilih('Cara belajar', 'Ways to learn')], ['#rating', 'Rating'], ['#tanya', pilih('Tanya jawab', 'FAQ')]];
+  const MENU = [['#coba', pilih('Coba soal', 'Try it')], ['#alur', pilih('Cara kerja', 'How it works')], ['#tier', 'Tier'], ['#cara', pilih('Cara belajar', 'Ways to learn')], ['#rating', 'Rating'], ...(info.jual && info.jual.mode !== 'tutup' ? [['#harga', pilih('Harga', 'Pricing')]] : []), ['#tanya', pilih('Tanya jawab', 'FAQ')]];
   const terbuka = info.modePendaftaran !== 'undangan';
   const daftar: Ajakan = terbuka ? { ke: '/daftar', label: pilih('Buat akun', 'Create an account') } : { ke: '/masuk', label: pilih('Masuk ke Tempa', 'Sign in to Tempa') };
   useEffect(() => {
@@ -353,9 +356,21 @@ export function Mendarat({ info }: { info: InfoSaya }) {
                 <h3>{pilih('Untuk kelas, tim, dan perusahaan', 'For classes, teams, and companies')}</h3>
                 <p>{pilih('Undang anggota, atur peran mentor dan pelajar, lalu pantau progres semuanya di satu halaman.', 'Invite members, assign mentor and learner roles, and follow everyone’s progress on one page.')}</p>
               </div>
-              <a className="tmb" href={GITHUB} target="_blank" rel="noopener noreferrer">{pilih('Tanya soal lisensi', 'Ask about licensing')}</a>
+              <a className="tmb" href={/^[^\s@]+@[^\s@]+$/.test(info.jual?.kontak ?? '') ? `mailto:${info.jual!.kontak}` : GITHUB} target="_blank" rel="noopener noreferrer">{pilih('Tanya soal lisensi', 'Ask about licensing')}</a>
             </aside>
           </section>
+
+          {info.jual && info.jual.mode !== 'tutup' && (
+            <section id="harga" className="bagian">
+              <Latar alam="padang" />
+              <Stasiun>{pilih('Harga', 'Pricing')}</Stasiun>
+              <div className="kepala">
+                <Judul bagian={[{ teks: pilih('Mulai gratis.', 'Start for free.') }, { teks: pilih('Lanjut kalau cocok', 'Go on if it fits'), plat: 'biru' }]} />
+                <p>{info.jual.mode === 'buka' ? pilih('Coba dulu isi gratisnya sampai yakin. Paket Pro membuka semuanya.', 'Use the free content until you are sure. The Pro plan opens everything.') : pilih('Pembayaran belum dibuka. Ini rencana harganya, dan kamu bisa ikut daftar tunggu.', 'Payments are not open yet. These are the planned prices, and you can join the waitlist.')}</p>
+              </div>
+              <Harga info={info} />
+            </section>
+          )}
 
           <section id="tanya" className="bagian">
             <Latar alam="gunung" />
@@ -383,6 +398,7 @@ export function Mendarat({ info }: { info: InfoSaya }) {
         </div>
         <div className="akhir-kredit">
           <p>{pilih('Gaya tampilan halaman ini terinspirasi dari situs ', 'The look of this page is inspired by the ')}<TautVoxel ke="https://www.gdgocipb.com/" teks="GDGoC IPB" />{pilih('. Terima kasih untuk tim pembuatnya.', ' website. Thank you to the team behind it.')}</p>
+          <TautanDokumen />
           <Kredit />
         </div>
       </section>

@@ -2,7 +2,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Circle, Clock, Hammer, ScrollText, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Circle, Clock, Hammer, ScrollText, Trophy, Lock } from 'lucide-react';
 import { ATURAN, ATURAN_RUST } from '../../shared/modul/pep8.ts';
 import { UjianModul, skorUjian } from '../components/UjianModul';
 import { KartuAturan } from '../components/Materi';
@@ -13,6 +13,7 @@ import type { Progres } from '../../shared/progres.ts';
 import { JudulHalaman, Tombol, bertahap, cx, muncul, pegas, Konten } from '../components/ui';
 import { LogoBahasa } from '../components/LogoBahasa';
 import { tx } from '../lib/bahasa';
+import { useAkses } from '../lib/isi';
 
 const URUT_BAHASA: Bahasa[] = ['python', 'rust', 'javascript', 'r', 'sql', 'sparql'];
 const JUDUL: Partial<Record<Bahasa, { judul: string; isi: string }>> = {
@@ -137,6 +138,7 @@ function ChipLevel({ aktif, onClick, children }: { aktif: boolean; onClick: () =
 }
 
 function KartuModul({ m, progres }: { m: DataModul; progres: Progres }) {
+  const akses = useAkses();
   const tuntas = m.pelajaran.filter((c) => selesai(progres, c)).length;
   return (
     <div className="kartu flex flex-col p-5">
@@ -162,6 +164,7 @@ function KartuModul({ m, progres }: { m: DataModul; progres: Progres }) {
                 {c.modul?.tugas && <span className="shrink-0 rounded-md bg-violet-100 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-violet-700">{tx("Tugas")}</span>}
                 <span className="hidden shrink-0 items-center gap-1 text-xs text-stone-400 sm:inline-flex"><Clock className="size-3" />{c.minutes}m</span>
                 {skor !== undefined && <span className="angka shrink-0 text-xs font-semibold text-stone-500">{skor}/{POIN_MODUL[m.level]}</span>}
+                {!akses.soal(c) && <Lock className="size-3.5 shrink-0 text-stone-500" aria-label="Pro" />}
                 <ArrowRight className="size-4 shrink-0 text-stone-300 transition-transform group-hover:translate-x-0.5 group-hover:text-aksen-500" />
               </Link>
             </li>
@@ -173,6 +176,7 @@ function KartuModul({ m, progres }: { m: DataModul; progres: Progres }) {
 }
 
 function DaftarMateri({ m, progres }: { m: DataModul; progres: Progres }) {
+  const akses = useAkses();
   const perId = new Map(m.pelajaran.map((c) => [c.id, c]));
   return (
     <ol className="mt-4 space-y-2">
@@ -188,6 +192,7 @@ function DaftarMateri({ m, progres }: { m: DataModul; progres: Progres }) {
               <span className="min-w-0 flex-1"><span className={cx('block truncate text-sm font-semibold', ok === task.length ? 'text-stone-500' : 'text-stone-800')}><Konten teks={mt.judul} /></span></span>
               {tugas && <span className="shrink-0 rounded-md bg-violet-100 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-violet-700">{tx("Tugas")}</span>}
               <span className="angka shrink-0 text-xs font-semibold text-stone-500">{ok}/{task.length}</span>
+              {!akses.soal(task[0]) && <Lock className="size-3.5 shrink-0 text-stone-500" aria-label="Pro" />}
               <ArrowRight className="size-4 shrink-0 text-stone-300 transition-transform group-hover:translate-x-0.5 group-hover:text-aksen-500" />
             </Link>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-[3.1rem]">
@@ -219,7 +224,7 @@ function TombolUjian({ m }: { m: DataModul }) {
         <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-stone-800">{tx("Ujian modul ·")}{" "}{m.ujian!.length}{" "}{tx("soal")}</span><span className="block text-xs text-stone-500">{tx("Pilihan ganda, lulus bila ≥ 80% benar")}</span></span>
         {skor ? <span className={cx('angka rounded-full px-2 py-0.5 text-xs font-bold', skor.skor / skor.total >= 0.8 ? 'bg-emerald-100 text-emerald-700' : 'bg-stone-100 text-stone-600')}>{skor.skor}/{skor.total}</span> : <ArrowRight className="size-4 text-stone-400" />}
       </button>
-      <UjianModul id={m.id} judul={`Ujian: ${m.judul}`} soal={m.ujian!} bahasa={m.bahasa} buka={buka} tutup={() => { setBuka(false); setSkor(skorUjian(m.id)); }} />
+      <UjianModul id={m.id} judul={`Ujian: ${m.judul}`} bahasa={m.bahasa} buka={buka} tutup={() => { setBuka(false); setSkor(skorUjian(m.id)); }} />
     </>
   );
 }
@@ -236,7 +241,7 @@ function KartuUjianAkhir({ bahasa, soal }: { bahasa: Bahasa; soal: Soal[] }) {
         <div className="text-sm text-stone-500">{tx("20 soal acak dari bank")}{" "}{soal.length}{" "}{tx("soal semua modul. Setiap percobaan mendapat soal berbeda.")}{skor ? ` Skor terbaik ${skor.skor}/${skor.total}.` : ''}</div>
       </div>
       <Tombol ikon={<Trophy className="size-4" />} onClick={() => setBuka(true)}>{tx("Mulai ujian akhir")}</Tombol>
-      <UjianModul id={id} judul={`Ujian akhir ${BAHASA[bahasa]}`} soal={soal} jumlah={20} bahasa={bahasa} buka={buka} tutup={() => { setBuka(false); setSkor(skorUjian(id)); }} />
+      <UjianModul id={id} judul={`Ujian akhir ${BAHASA[bahasa]}`} jumlah={20} bahasa={bahasa} buka={buka} tutup={() => { setBuka(false); setSkor(skorUjian(id)); }} />
     </div>
   );
 }

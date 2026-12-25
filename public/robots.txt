@@ -1,2 +1,5 @@
 User-agent: *
-Disallow: /
+Disallow: /api/
+Disallow: /atur-ulang
+Disallow: /pengaturan
+Allow: /

@@ -3,11 +3,13 @@ import { Link } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Check, Medal, X } from 'lucide-react';
 import { useBelajar } from '../lib/belajar';
-import { JALUR, SOAL_PENEMPATAN, TIER, type Jalur } from '../../shared/kurikulum/index.ts';
+import { JALUR, TIER, type Jalur, type Soal } from '../../shared/kurikulum/index.ts';
 import { rekomendasi, type Penempatan as HasilPenempatan } from '../../shared/progres.ts';
 import { JudulHalaman, LencanaTier, Tombol, cx, pegas } from '../components/ui';
 import { useRayakan } from '../perayaan/Perayaan';
 import { tx } from '../lib/bahasa';
+import { useIsi } from '../lib/isi';
+import { MemuatIsi } from '../components/Terkunci';
 
 function acakUrut(n: number, benih: number) {
   let a = benih >>> 0;
@@ -18,6 +20,11 @@ function acakUrut(n: number, benih: number) {
 }
 
 export function Penempatan() {
+  const { data, galat, ulang } = useIsi<Soal[]>('penempatan');
+  return data ? <Tes SOAL_PENEMPATAN={data} /> : <MemuatIsi galat={galat} ulang={ulang} />;
+}
+
+function Tes({ SOAL_PENEMPATAN }: { SOAL_PENEMPATAN: Soal[] }) {
   const { progres, ubah } = useBelajar();
   const rayakan = useRayakan();
   const [i, setI] = useState<number | null>(null);

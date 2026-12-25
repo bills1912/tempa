@@ -1,5 +1,6 @@
 /** Daftar kursus Akademi. Tambah kursus baru di sini (id pelajaran harus unik global). */
 import type { Kursus, Pelajaran } from './tipe.ts';
+import { tandaiPelajaranGratis } from '../paket.ts';
 import RDF1 from './rdf-1.ts';
 import RDF2 from './rdf-2.ts';
 import RDF3 from './rdf-3.ts';
@@ -83,5 +84,6 @@ for (const k of KURSUS) {
   const semua = k.bab.flatMap((b, bi) => b.pelajaran.map((p) => ({ p, bi })));
   semua.forEach(({ p, bi }, i) => PELAJARAN.set(p.id, { kursus: k, bab: bi, urut: i + 1, pelajaran: p, sebelum: semua[i - 1]?.p, sesudah: semua[i + 1]?.p }));
 }
+for (const k of KURSUS) { const p = k.bab[0]?.pelajaran[0]; if (p) tandaiPelajaranGratis(p.id); }
 export const pelajaranKursus = (k: Kursus) => k.bab.flatMap((b) => b.pelajaran);
 export const KURSUS_PER_ID = new Map(KURSUS.map((k) => [k.id, k]));

@@ -30,6 +30,10 @@ const HalamanExplainer = lazy(() => import('./pages/Explainer').then((m) => ({ d
 const HalamanVisualizer = lazy(() => import('./pages/Explainer').then((m) => ({ default: m.HalamanVisualizer })));
 const AlihEksplorasi = lazy(() => import('./pages/Explainer').then((m) => ({ default: m.AlihEksplorasi })));
 
+const Bongkar = lazy(() => import('./publik/Bongkar').then((m) => ({ default: m.Bongkar })));
+const Dokumen = lazy(() => import('./publik/Dokumen').then((m) => ({ default: m.Dokumen })));
+const AturUlang = lazy(() => import('./publik/AturUlang').then((m) => ({ default: m.AturUlang })));
+const Langganan = lazy(() => import('./pages/Langganan').then((m) => ({ default: m.Langganan })));
 const Mendarat = lazy(() => import('./mendarat/Mendarat').then((m) => ({ default: m.Mendarat })));
 
 function LapisanBahasa() {
@@ -59,6 +63,10 @@ export default function App() {
   }, [sudahMasuk]);
   useEffect(() => { if (!isLoading && !depan) buangSampul(); }, [isLoading, depan]);
   if (isLoading || !data) return memuat;
+  const publik = lokasi.pathname.replace(/\/$/, '');
+  const halaman = publik === '/bongkar' ? <Bongkar info={data} /> : publik === '/atur-ulang' ? <AturUlang />
+    : publik === '/syarat' || publik === '/privasi' || publik === '/refund' ? <Dokumen jenis={publik.slice(1) as 'syarat'} info={data} /> : null;
+  if (halaman) return <Suspense fallback={memuat}>{halaman}</Suspense>;
   if (depan)
     return <Suspense fallback={memuat}><Mendarat info={data} /></Suspense>;
   if (!data.pengguna) return <><LapisanBahasa /><Masuk info={data} /></>;
@@ -103,6 +111,7 @@ function Isi({ pengguna }: { pengguna: Pengguna }) {
           <Route path="/pengingat" element={<Fitur kode="pengingat"><Pengingat /></Fitur>} />
           <Route path="/pengaturan" element={<Pengaturan pengguna={pengguna} />} />
           {pengguna.peran !== 'pelajar' && <Route path="/tim" element={<Fitur kode="tim"><Tim /></Fitur>} />}
+          <Route path="/langganan" element={<Langganan />} />
           <Route path="/panduan" element={<Panduan />} />
           <Route path="*" element={<Kosong ikon={<Compass className="size-7" />} judul={tx("Halaman tidak ditemukan")} aksi={<Link to="/"><Tombol>{tx("Kembali ke Beranda")}</Tombol></Link>} />} />
         </Routes>

@@ -15,9 +15,10 @@ import { Avatar, JudulHalaman, Kolom, Label, Masukan, MasukanSandi, Pilihan, Sak
 import { relatif, waktu } from '../lib/format';
 import { PanelTampilan } from '../components/PemilihTampilan';
 import { PanelBahasa } from '../components/PemilihBahasa';
-import { tx } from '../lib/bahasa';
+import { pilih, tx } from '../lib/bahasa';
+import { Penjualan } from './Penjualan';
 
-type TabNama = 'akun' | 'tampilan' | 'perayaan' | 'data' | 'pengguna' | 'undangan' | 'keamanan';
+type TabNama = 'akun' | 'tampilan' | 'perayaan' | 'data' | 'pengguna' | 'undangan' | 'keamanan' | 'penjualan';
 
 export function Pengaturan({ pengguna }: { pengguna: Pengguna }) {
   const [tab, setTab] = useState<TabNama>('akun');
@@ -29,6 +30,7 @@ export function Pengaturan({ pengguna }: { pengguna: Pengguna }) {
       <div className="mb-6"><Tab id="tab-pengaturan" nilai={tab} ubah={setTab} opsi={[
         { nilai: 'akun', label: tx("Akun & keamanan") }, { nilai: 'tampilan', label: tx("Tampilan") }, { nilai: 'perayaan', label: tx("Perayaan") }, { nilai: 'data', label: tx("Data progres") },
         ...(admin ? [
+          { nilai: 'penjualan' as const, label: pilih('Penjualan', 'Sales') },
           ...(fitur('kelola_pengguna') ? [{ nilai: 'pengguna' as const, label: tx("Pengguna") }] : []),
           ...(fitur('undangan') ? [{ nilai: 'undangan' as const, label: tx("Undangan & pendaftaran") }] : []),
           ...(fitur('log_keamanan') ? [{ nilai: 'keamanan' as const, label: tx("Log keamanan") }] : []),
@@ -39,7 +41,8 @@ export function Pengaturan({ pengguna }: { pengguna: Pengguna }) {
           {tab === 'akun' && <Akun pengguna={pengguna} />}
           {tab === 'tampilan' && <div className="kartu max-w-3xl p-6"><h2 className="mb-1 text-lg font-extrabold text-stone-900">{tx("Tampilan")}</h2><p className="mb-5 text-sm text-stone-500">{tx("Pilih mode terang, gelap, atau ikuti sistem, lalu palet warna favoritmu.")}</p><PanelTampilan besar /><div className="mt-6 border-t border-stone-200/70 pt-5"><PanelBahasa /></div></div>}
           {tab === 'perayaan' && <Perayaan />}
-          {tab === 'data' && <Data />}
+          {tab === 'data' && <><Data /><AkunSaya pengguna={pengguna} /></>}
+          {tab === 'penjualan' && <Penjualan />}
           {tab === 'pengguna' && <DaftarPengguna saya={pengguna} />}
           {tab === 'undangan' && <Undangan />}
           {tab === 'keamanan' && <LogKeamanan />}
@@ -115,7 +118,7 @@ function Perayaan() {
     <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
       <div className="kartu p-6">
         <h3 className="flex items-center gap-2 text-lg font-extrabold"><PartyPopper className="size-5 text-aksen-500" />{" "}{tx("Animasi saat tantangan selesai")}</h3>
-        <p className="mt-1 text-sm text-stone-500">{tx("Muncul saat semua tes lulus, saat rekor pribadi naik, dan saat sebuah tier tersertifikasi.")}</p>
+        <p className="mt-1 text-sm text-stone-500">{tx("Muncul saat semua tes lulus, saat rekor pribadi naik, dan saat lencana sebuah tier didapat.")}</p>
         <div className="mt-5 space-y-4">
           <Saklar aktif={p.aktif} ubah={(v) => set((x) => { x.aktif = v; })} label={tx("Aktifkan perayaan")} />
           <Saklar aktif={p.rekor} ubah={(v) => set((x) => { x.rekor = v; })} label={tx("Rayakan juga rekor pribadi")} keterangan={tx("Banner kecil saat skor terbaik naik walau belum lulus semua tes.")} />
@@ -141,7 +144,7 @@ function Perayaan() {
         <p className="text-sm text-stone-500">{tx("Coba setiap jenis perayaan dengan pengaturan di samping.")}</p>
         <Tombol ikon={<Play className="size-4" />} onClick={() => rayakan({ jenis: 'lulus', judul: 'IoU & NMS class-aware untuk deteksi kapal', skor: 350, maks: 350, tier: 3, pengaturan: { ...p, aktif: true } })}>{tx("Semua tes lulus")}</Tombol>
         <Tombol varian="kedua" onClick={() => rayakan({ jenis: 'rekor', judul: 'Autopilot 3', skor: 280, sebelumnya: 140, pengaturan: { ...p, aktif: true } })}>{tx("Rekor pribadi")}</Tombol>
-        <Tombol varian="gelap" onClick={() => rayakan({ jenis: 'tier', judul: '', tier: 3, pengaturan: { ...p, aktif: true } })}>{tx("Tier tersertifikasi")}</Tombol>
+        <Tombol varian="gelap" onClick={() => rayakan({ jenis: 'tier', judul: '', tier: 3, pengaturan: { ...p, aktif: true } })}>{tx("Lencana tier didapat")}</Tombol>
         <p className="mt-auto rounded-xl bg-stone-50 p-3 text-xs text-stone-500">{tx("Untuk developer: gaya, warna, teks, durasi, dan jumlah partikel diatur di")}{" "}<code className="kode-inline">src/perayaan/konfigurasi.ts</code>{tx("; panggil")}{" "}<code className="kode-inline">useRayakan()</code>{" "}{tx("dari komponen mana pun.")}</p>
       </div>
     </div>
@@ -172,8 +175,43 @@ function Data() {
             beritahu('sukses', tx("Progres diimpor dan digabung."));
           } catch { beritahu('galat', tx("File bukan JSON yang valid.")); }
         }} />
-        <Tombol varian="bahaya" ikon={<Trash2 className="size-4" />} onClick={async () => { if (await konfirmasi({ judul: tx("Hapus semua progres?"), pesan: tx("Skor, riwayat, dan hasil tes penempatan akan dihapus permanen. Ekspor dulu bila perlu."), tombol: tx("Hapus semua"), bahaya: true })) { ganti(progresKosong()); beritahu('info', tx("Progres dihapus.")); } }}>{tx("Hapus semua progres")}</Tombol>
+        <Tombol varian="bahaya" ikon={<Trash2 className="size-4" />} onClick={async () => { if (await konfirmasi({ judul: tx("Hapus semua progres?"), pesan: tx("Skor, riwayat, dan hasil tes penempatan akan dihapus permanen. Ekspor dulu bila perlu."), tombol: tx("Hapus semua"), bahaya: true })) { await api.del('/progres'); ganti(progresKosong()); beritahu('info', tx("Progres dihapus.")); } }}>{tx("Hapus semua progres")}</Tombol>
       </div>
+    </div>
+  );
+}
+
+/* ---------------- Email, salinan data, hapus akun ---------------- */
+function AkunSaya({ pengguna }: { pengguna: Pengguna }) {
+  const { beritahu, konfirmasi } = useUmpan();
+  const qc = useQueryClient();
+  const [email, setEmail] = useState(pengguna.email ?? ''), [sandi, setSandi] = useState(''), [sandiHapus, setSandiHapus] = useState('');
+  if (pengguna.lewat) return null;
+  return (
+    <div translate="no" className="mt-5 grid max-w-2xl gap-5">
+      <form className="kartu space-y-3 p-6" onSubmit={async (e) => { e.preventDefault(); try { await api.put('/akun/email', { email, sandi }); setSandi(''); beritahu('sukses', pilih('Email disimpan.', 'Email saved.')); void qc.invalidateQueries({ queryKey: ['saya'] }); } catch (x) { beritahu('galat', (x as Error).message); } }}>
+        <h3 className="text-lg font-extrabold">{pilih('Email akun', 'Account email')}</h3>
+        <p className="text-sm text-stone-600">{pilih('Dipakai untuk memulihkan akun dan mengirim bukti pembayaran.', 'Used to recover your account and send payment receipts.')}</p>
+        <Kolom label="Email"><Masukan type="email" autoComplete="email" maxLength={160} required value={email} onChange={(e) => setEmail(e.target.value)} /></Kolom>
+        <Kolom label={pilih('Kata sandi', 'Password')}><MasukanSandi autoComplete="current-password" required value={sandi} onChange={(e) => setSandi(e.target.value)} /></Kolom>
+        <Tombol type="submit">{pilih('Simpan email', 'Save email')}</Tombol>
+      </form>
+      <div className="kartu p-6">
+        <h3 className="text-lg font-extrabold">{pilih('Salinan semua datamu', 'A copy of all your data')}</h3>
+        <p className="mt-1 text-sm text-stone-600">{pilih('Berisi data akun, progres, sesi, catatan masuk, dan pesanan.', 'Includes account details, progress, sessions, sign-in log, and orders.')}</p>
+        <a className="mt-3 inline-block" href="/api/akun/unduh"><Tombol varian="kedua" ikon={<Download className="size-4" />}>{pilih('Unduh data saya', 'Download my data')}</Tombol></a>
+      </div>
+      {pengguna.peran !== 'admin' && (
+        <form className="kartu space-y-3 p-6" onSubmit={async (e) => {
+          e.preventDefault();
+          if (!(await konfirmasi({ judul: pilih('Hapus akun ini?', 'Delete this account?'), pesan: pilih('Akun, progres, dan sisa masa langganan hilang permanen.', 'Your account, progress, and remaining subscription time are gone for good.'), tombol: pilih('Hapus akun', 'Delete account'), bahaya: true }))) return;
+          try { await api.post('/akun/hapus', { sandi: sandiHapus }); location.replace('/'); } catch (x) { beritahu('galat', (x as Error).message); }
+        }}>
+          <h3 className="text-lg font-extrabold">{pilih('Hapus akun', 'Delete account')}</h3>
+          <Kolom label={pilih('Kata sandi', 'Password')}><MasukanSandi autoComplete="current-password" required value={sandiHapus} onChange={(e) => setSandiHapus(e.target.value)} /></Kolom>
+          <Tombol type="submit" varian="bahaya" ikon={<Trash2 className="size-4" />}>{pilih('Hapus akun', 'Delete account')}</Tombol>
+        </form>
+      )}
     </div>
   );
 }
@@ -186,21 +224,25 @@ const OPSI_PERAN = [
 type NilaiPeran = (typeof OPSI_PERAN)[number]['nilai'];
 
 /* ---------------- Admin: pengguna ---------------- */
-type BarisPengguna = { id: number; username: string; nama: string; peran: string; status: string; totp_aktif: number; dibuat: string };
+type BarisPengguna = { id: number; username: string; nama: string; peran: string; status: string; totp_aktif: number; dibuat: string; email: string | null; organisasi: string | null; langganan_sampai: number | null };
 function DaftarPengguna({ saya }: { saya: Pengguna }) {
   const { beritahu } = useUmpan();
   const q = useQuery({ queryKey: ['admin-pengguna'], queryFn: () => api.get<BarisPengguna[]>('/admin/pengguna') });
   const ubah = async (id: number, isi: Record<string, string>) => { try { await api.put(`/admin/pengguna/${id}`, isi); q.refetch(); beritahu('sukses', tx("Disimpan.")); } catch (e) { beritahu('galat', (e as Error).message); } };
   return (
-    <div className="kartu overflow-hidden">
+    <div className="kartu overflow-x-auto">
       <table className="w-full text-sm">
-        <thead><tr className="text-left text-xs text-stone-500"><th className="px-5 py-3 font-semibold">{tx("Pengguna")}</th><th className="px-3 py-3 font-semibold">{tx("Peran")}</th><th className="px-3 py-3 font-semibold">Status</th><th className="px-5 py-3 font-semibold">{tx("Aksi")}</th></tr></thead>
+        <thead><tr className="text-left text-xs text-stone-500"><th className="px-5 py-3 font-semibold">{tx("Pengguna")}</th><th className="px-3 py-3 font-semibold">{tx("Peran")}</th><th className="px-3 py-3 font-semibold">Status</th><th className="px-3 py-3 font-semibold">{pilih('Organisasi & paket', 'Organisation & plan')}</th><th className="px-5 py-3 font-semibold">{tx("Aksi")}</th></tr></thead>
         <tbody>
           {q.data?.map((u) => (
             <motion.tr key={u.id} layout className="border-t border-stone-100">
               <td className="px-5 py-3"><div className="flex items-center gap-3"><Avatar nama={u.nama} /><div><div className="font-semibold">{u.nama} {u.totp_aktif ? <ShieldCheck className="inline size-3.5 text-emerald-500" /> : null}</div><div className="text-xs text-stone-400">@{u.username}{" "}{tx("· sejak")}{" "}{u.dibuat.slice(0, 10)}</div></div></div></td>
               <td className="px-3 py-3"><Pilihan kecil label={`Peran ${u.nama}`} className="w-32" nilai={u.peran as NilaiPeran} disabled={u.id === saya.id} opsi={OPSI_PERAN} ubah={(v) => ubah(u.id, { peran: v })} /></td>
               <td className="px-3 py-3"><Label warna={u.status === 'aktif' ? 'hijau' : u.status === 'menunggu' ? 'aksen' : 'merah'}>{u.status}</Label></td>
+              <td className="px-3 py-3" translate="no"><div className="flex items-center gap-2">
+                <input defaultValue={u.organisasi ?? ''} maxLength={80} aria-label={pilih(`Organisasi ${u.nama}`, `Organisation of ${u.nama}`)} placeholder={pilih('Tanpa organisasi', 'No organisation')} className="w-36 rounded-lg border border-stone-200 bg-permukaan px-2 py-1.5 text-xs" onBlur={(e) => { if (e.target.value.trim() !== (u.organisasi ?? '')) void ubah(u.id, { organisasi: e.target.value }); }} />
+                <Tombol kecil varian="kedua" onClick={async () => { const hari = window.prompt(pilih('Tambah akses Pro berapa hari?', 'How many days of Pro access to add?'), '30'); if (!hari) return; try { await api.post(`/admin/akses/${u.id}`, { hari: Number(hari) }); q.refetch(); beritahu('sukses', tx("Disimpan.")); } catch (e) { beritahu('galat', (e as Error).message); } }}>+ Pro</Tombol>
+              </div>{(u.langganan_sampai ?? 0) > Date.now() && <div className="mt-1 text-xs text-emerald-700">Pro {pilih('sampai', 'until')} {new Date(u.langganan_sampai!).toISOString().slice(0, 10)}</div>}</td>
               <td className="px-5 py-3">{u.id !== saya.id && (u.status === 'aktif'
                 ? <Tombol kecil varian="hantu" onClick={() => ubah(u.id, { status: 'nonaktif' })}>{tx("Nonaktifkan")}</Tombol>
                 : <Tombol kecil varian="lembut" ikon={<UserCheck className="size-3.5" />} onClick={() => ubah(u.id, { status: 'aktif' })}>{u.status === 'menunggu' ? tx("Setujui") : tx("Aktifkan")}</Tombol>)}</td>
@@ -218,7 +260,7 @@ function Undangan() {
   const { beritahu } = useUmpan();
   const set = useQuery({ queryKey: ['admin-pengaturan'], queryFn: () => api.get<{ mode_pendaftaran: 'undangan' | 'persetujuan' | 'terbuka' }>('/admin/pengaturan') });
   const daftar = useQuery({ queryKey: ['admin-undangan'], queryFn: () => api.get<BarisUndangan[]>('/admin/undangan') });
-  const [baru, setBaru] = useState({ peran: 'pelajar', untuk: '' });
+  const [baru, setBaru] = useState({ peran: 'pelajar', untuk: '', organisasi: '' });
   const [tautan, setTautan] = useState('');
   return (
     <div className="grid gap-5 lg:grid-cols-2">
@@ -231,6 +273,7 @@ function Undangan() {
         <div className="mt-3 grid grid-cols-[auto_1fr] gap-3">
           <Pilihan label={tx("Peran undangan")} className="w-36" nilai={baru.peran as NilaiPeran} opsi={OPSI_PERAN} ubah={(v) => setBaru({ ...baru, peran: v })} />
           <Masukan placeholder={tx("Untuk siapa (opsional)")} value={baru.untuk} onChange={(e) => setBaru({ ...baru, untuk: e.target.value })} />
+          <Masukan className="col-span-2" translate="no" maxLength={80} placeholder={pilih('Organisasi atau kelas (opsional)', 'Organisation or class (optional)')} value={baru.organisasi} onChange={(e) => setBaru({ ...baru, organisasi: e.target.value })} />
         </div>
         <Tombol className="mt-3" ikon={<Link2 className="size-4" />} onClick={async () => { const r = await api.post<{ token: string }>('/admin/undangan', baru); setTautan(`${location.origin}/?undangan=${r.token}`); daftar.refetch(); }}>{tx("Buat tautan (berlaku 72 jam)")}</Tombol>
         <AnimatePresence>{tautan && (

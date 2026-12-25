@@ -1,0 +1,25 @@
+/** Paket berbayar dan batas isi gratis. Dipakai server (penegakan) dan tampilan (ikon kunci). */
+import type { Tantangan } from './kurikulum/tipe.ts';
+
+export type KodePaket = 'bulanan' | 'tahunan';
+export const PAKET: Record<KodePaket, { nama: string; hari: number; harga: number }> = {
+  bulanan: { nama: 'Pro bulanan', hari: 30, harga: 59000 },
+  tahunan: { nama: 'Pro tahunan', hari: 365, harga: 399000 },
+};
+/** tutup = tanpa harga; tunggu = harga perkenalan + daftar tunggu; buka = bisa dibeli dan isi Pro terkunci */
+export type ModeJual = 'tutup' | 'tunggu' | 'buka';
+export type InfoJual = { mode: ModeJual; harga: Record<KodePaket, number>; kontak: string; penjual: string };
+
+const MODUL_GRATIS = new Set(['py-langkah', 'rs-langkah']);
+const PELAJARAN_GRATIS = new Set<string>();
+export const tandaiPelajaranGratis = (id: string) => PELAJARAN_GRATIS.add(id);
+
+/** Gratis: modul pertama tiap bahasa, bab pertama tiap cerita, dan semua tantangan Tier 1. */
+export function soalGratis(c: Pick<Tantangan, 'mode' | 'tier' | 'modul' | 'cerita'>): boolean {
+  if (c.mode === 'modul') return MODUL_GRATIS.has(c.modul?.id ?? '');
+  if (c.mode === 'cerita') return c.cerita?.bab === 1;
+  return c.tier === 1;
+}
+export const pelajaranGratis = (id: string) => PELAJARAN_GRATIS.has(id);
+export const ujianGratis = (id: string) => MODUL_GRATIS.has(id);
+export const rupiah = (n: number) => 'Rp' + n.toLocaleString('id-ID');

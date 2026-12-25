@@ -15,14 +15,17 @@ const PERAN: Peran[] = ['admin', 'mentor', 'pelajar'];
 
 /* ---------- Pantauan tim (admin & mentor) ---------- */
 admin.get('/tim', wajibMentor, (c) => {
+  const saya = c.get('pengguna');
+  // mentor hanya melihat organisasinya sendiri; mentor tanpa organisasi hanya melihat anggota tanpa organisasi yang tidak berlangganan sendiri
+  const batas = saya.peran === 'admin' ? '' : saya.organisasi ? ' AND p.organisasi = ?' : " AND p.organisasi IS NULL AND NOT EXISTS (SELECT 1 FROM pesanan o WHERE o.pengguna_id = p.id)";
   const rows = db.prepare(`SELECT p.id, p.username, p.nama, p.peran, p.status, g.data FROM pengguna p
-    LEFT JOIN progres g ON g.pengguna_id = p.id WHERE p.status = 'aktif' ORDER BY p.nama`).all() as { id: number; username: string; nama: string; peran: string; status: string; data: string | null }[];
+    LEFT JOIN progres g ON g.pengguna_id = p.id WHERE p.status = 'aktif'${batas} ORDER BY p.nama`).all(...(saya.peran !== 'admin' && saya.organisasi ? [saya.organisasi] : [])) as { id: number; username: string; nama: string; peran: string; status: string; data: string | null }[];
   return c.json(rows.map((r) => ({ id: r.id, username: r.username, nama: r.nama, peran: r.peran, ...ringkasan(bersihkan(r.data ? JSON.parse(r.data) : null)) })));
 });
 
 /* ---------- Pengguna ---------- */
 admin.get('/admin/pengguna', wajibAdmin, (c) =>
-  c.json(db.prepare('SELECT id, username, nama, peran, status, totp_aktif, dibuat FROM pengguna ORDER BY status DESC, nama').all()));
+  c.json(db.prepare('SELECT id, username, nama, peran, status, totp_aktif, dibuat, email, organisasi, langganan_sampai FROM pengguna ORDER BY status DESC, nama').all()));
 
 admin.put('/admin/pengguna/:id', wajibAdmin, async (c) => {
   const id = Number(c.req.param('id'));
@@ -39,6 +42,7 @@ admin.put('/admin/pengguna/:id', wajibAdmin, async (c) => {
     if (n <= 1) throw new GagalError('Harus selalu ada minimal satu admin aktif.');
   }
   db.prepare('UPDATE pengguna SET peran = ?, status = ? WHERE id = ?').run(peran, status, id);
+  if (typeof body.organisasi === 'string') db.prepare('UPDATE pengguna SET organisasi = ? WHERE id = ?').run(teks(body.organisasi, 80) || null, id);
   if (peran !== target.peran || status !== 'aktif') cabutSemuaSesi(id);
   return c.json({ ok: true });
 });
@@ -53,15 +57,15 @@ admin.put('/admin/pengaturan', wajibAdmin, async (c) => {
 });
 
 /* ---------- Undangan (tautan sekali pakai, 72 jam) ---------- */
-admin.get('/admin/undangan', wajibAdmin, (c) => c.json(db.prepare(`SELECT id, peran, untuk, dibuat, kedaluwarsa, dipakai, dipakai_oleh, dibatalkan FROM undangan
+admin.get('/admin/undangan', wajibAdmin, (c) => c.json(db.prepare(`SELECT id, peran, untuk, organisasi, dibuat, kedaluwarsa, dipakai, dipakai_oleh, dibatalkan FROM undangan
   ORDER BY id DESC LIMIT 100`).all()));
 admin.post('/admin/undangan', wajibAdmin, async (c) => {
   const body = await bacaJson(c);
   const peran = PERAN.includes(body.peran as Peran) ? (body.peran as Peran) : 'pelajar';
   const untuk = teks(body.untuk, 100) || null;
   const token = crypto.randomBytes(24).toString('base64url');
-  db.prepare("INSERT INTO undangan (hash_token, peran, untuk, dibuat_oleh, kedaluwarsa) VALUES (?, ?, ?, ?, datetime('now','localtime','+72 hours'))")
-    .run(hashToken(token), peran, untuk, c.get('pengguna').id);
+  db.prepare("INSERT INTO undangan (hash_token, peran, untuk, dibuat_oleh, organisasi, kedaluwarsa) VALUES (?, ?, ?, ?, ?, datetime('now','localtime','+72 hours'))")
+    .run(hashToken(token), peran, untuk, c.get('pengguna').id, teks(body.organisasi, 80) || null);
   return c.json({ token });
 });
 admin.delete('/admin/undangan/:id', wajibAdmin, (c) => {

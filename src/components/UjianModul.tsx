@@ -7,6 +7,8 @@ import { bacaSkorUji, simpanSkorUji } from '../lib/uji';
 import { KodePython } from './Materi';
 import { Jendela, TeksKaya, Tombol, cx, pegas } from './ui';
 import { tx } from '../lib/bahasa';
+import { useIsi } from '../lib/isi';
+import { MemuatIsi, Terkunci } from './Terkunci';
 
 type Disiapkan = Soal & { urutan: number[] };
 
@@ -24,9 +26,16 @@ const siapkan = (soal: Soal[], jumlah?: number): Disiapkan[] =>
 
 export const skorUjian = (id: string) => bacaSkorUji('modul:' + id);
 
-export function UjianModul({ id, judul, soal, jumlah, bahasa, buka, tutup }: {
-  id: string; judul: string; soal: Soal[]; jumlah?: number; bahasa: string; buka: boolean; tutup: () => void;
-}) {
+type Prop = { id: string; judul: string; jumlah?: number; bahasa: string; buka: boolean; tutup: () => void };
+export function UjianModul(p: Prop) {
+  const [pernah, setPernah] = useState(false);
+  if (p.buka && !pernah) setPernah(true);
+  const { data, galat, terkunci, ulang } = useIsi<Soal[]>(pernah ? `ujian/${p.id}` : null);
+  if (data) return <Ujian {...p} soal={data} />;
+  return <Jendela buka={p.buka} tutup={p.tutup} judul={p.judul}>{terkunci ? <Terkunci /> : <MemuatIsi galat={galat} ulang={ulang} />}</Jendela>;
+}
+
+function Ujian({ id, judul, soal, jumlah, bahasa, buka, tutup }: Prop & { soal: Soal[] }) {
   const [percobaan, setPercobaan] = useState(0);
   const daftar = useMemo(() => siapkan(soal, jumlah), [soal, jumlah, percobaan]); // eslint-disable-line react-hooks/exhaustive-deps
   const [i, setI] = useState(0);

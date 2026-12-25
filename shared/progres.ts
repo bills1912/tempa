@@ -3,6 +3,7 @@
  * Dipakai bersama: server memvalidasi kiriman dengan `bersihkan()`, tampilan menghitung skor & rekomendasi.
  */
 import { PELAJARAN } from './akademi/index.ts';
+import { PELAJARAN_MODUL } from './modul/index.ts';
 import { BAHASA, JALUR, PER_ID, TANTANGAN, poinMaks, type Bahasa, type Jalur, type Tantangan, type Tier } from './kurikulum/index.ts';
 
 export type GayaPerayaan = 'tempa' | 'konfeti' | 'kembang-api' | 'minimal';
@@ -186,7 +187,7 @@ export function rekomendasi(p: Progres, n = 3) {
   const mulai = p.penempatan?.mulai ?? 1;
   return TANTANGAN.filter((c) => !sudahDikuasai(p, c))
     .map((c) => ({ c, bawah: c.tier < mulai ? 1 : 0, jm: penguasaanJalur(p, c.track), baru: p.terbaik[c.id] ? 0 : 1 }))
-    .sort((a, b) => a.bawah - b.bawah || a.c.tier - b.c.tier || a.baru - b.baru || a.jm - b.jm || a.c.id.localeCompare(b.c.id))
+    .sort((a, b) => a.bawah - b.bawah || a.c.tier - b.c.tier || Number(a.c.lang !== 'python') - Number(b.c.lang !== 'python') || a.baru - b.baru || a.jm - b.jm || a.c.id.localeCompare(b.c.id))
     .slice(0, n).map((x) => x.c);
 }
 
@@ -209,6 +210,8 @@ export function menitMingguIni(p: Progres, kini = Date.now()) {
   return total;
 }
 
+export const latihanTuntas = (p: Progres) => PELAJARAN_MODUL.filter((c) => { const t = p.terbaik[c.id]; return !!t && t.n > 0 && t.p === t.n; }).length;
+
 /** Ringkasan untuk halaman Tim (admin/mentor). */
 export function ringkasan(p: Progres, kini = Date.now()) {
   const terakhir = p.percobaan.reduce((m, a) => Math.max(m, a.t), 0);
@@ -216,6 +219,8 @@ export function ringkasan(p: Progres, kini = Date.now()) {
     rating: Math.round(ratingTempa(p, kini)),
     dikuasai: TANTANGAN.filter((c) => sudahDikuasai(p, c)).length,
     total: TANTANGAN.length,
+    latihan: latihanTuntas(p),
+    totalLatihan: PELAJARAN_MODUL.length,
     beruntun: hariBeruntun(p, kini),
     menit7: menitMingguIni(p, kini),
     tierSertifikat: ([1, 2, 3, 4, 5] as Tier[]).filter((t) => statistikTier(p, t).sertifikat).length,

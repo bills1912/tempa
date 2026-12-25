@@ -28,7 +28,7 @@ export const DURASI_MS: Record<JenisPerayaan, number> = { lulus: 3800, rekor: 24
 export const TEKS: Record<JenisPerayaan, string[]> = {
   lulus: ['Tertempa sempurna!', 'Semua tes lulus!', 'Bilahmu makin tajam!', 'Panas, pukul, jadi!', 'Kode lulus uji tempa!'],
   rekor: ['Rekor pribadi baru!', 'Skor terbaik naik!', 'Selangkah lebih tajam!'],
-  tier: ['Tier tersertifikasi!', 'Naik kelas, pandai besi!', 'Gelar baru ditempa!'],
+  tier: ['Lencana tier didapat!', 'Naik kelas, pandai besi!', 'Gelar baru ditempa!'],
 };
 
 export const acak = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]!;

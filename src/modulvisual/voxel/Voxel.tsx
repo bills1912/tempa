@@ -8,6 +8,7 @@ import { Konten, cx } from '../../components/ui';
 import { PanggungLangkah, type PropsGambar, type Skenario } from '../Panggung';
 import type { Siapa } from '../Karakter';
 import { rekaman } from '../suara';
+import { useSaya } from '../../lib/hooks';
 import { potret, siapkanPotret } from './potret';
 import { pasangPanggung, type Adegan, type PanggungVoxel } from './mesin';
 import { bara, cek, sisik } from './model';
@@ -124,5 +125,7 @@ export function duaBahasa(bangun: (t: Pilih) => { judul: string; skenario: Skena
 
 export function VisualVoxel({ isi, suara, awal, py = true, kontrol, kunci }: { py?: boolean; kontrol?: React.ReactNode; kunci?: string; isi: ReturnType<typeof duaBahasa>; suara?: string; awal?: string }) {
   const bahasa = useBahasa(), { judul, skenario } = isi[bahasa];
-  return <PanggungLangkah<S> py={py} voxel={PotretVoxel} suara={suara ? (sk, i) => rekaman(bahasa, `${suara}-${sk}-${i}`) : undefined} rasio="aspect-[5/4] sm:aspect-[16/9]" judul={judul} skenario={skenario} awal={awal} kontrol={kontrol} kunci={kunci} Gambar={Gambar} />;
+  // rekaman dibuat dengan paket gratis ElevenLabs, yang melarang pemakaian komersial
+  const bolehSuara = useSaya().data?.jual?.mode !== 'buka';
+  return <PanggungLangkah<S> py={py} voxel={PotretVoxel} suara={suara && bolehSuara ? (sk, i) => rekaman(bahasa, `${suara}-${sk}-${i}`) : undefined} rasio="aspect-[5/4] sm:aspect-[16/9]" judul={judul} skenario={skenario} awal={awal} kontrol={kontrol} kunci={kunci} Gambar={Gambar} />;
 }

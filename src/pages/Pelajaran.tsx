@@ -15,6 +15,8 @@ import { LangkahBedah } from '../akademi/Bedah';
 import { LangkahVisual } from '../akademi/visual';
 import { KonteksLabel, KonteksPemeran } from '../akademi/umum';
 import { tx } from '../lib/bahasa';
+import { useIsi } from '../lib/isi';
+import { MemuatIsi, Terkunci } from '../components/Terkunci';
 
 const IKON: Record<Langkah['jenis'], typeof BookMarked> = {
   cerita: BookMarked, materi: Lightbulb, walkthrough: Clapperboard, rakit: Footprints, kuis: MousePointerClick, celah: MousePointerClick, jelajah: Compass, latihan: Hammer, visual: MonitorPlay, bedah: Microscope,
@@ -25,11 +27,19 @@ const NAMA: Record<Langkah['jenis'], string> = {
 
 export function Pelajaran() {
   const { id = '' } = useParams();
+  const ada = PELAJARAN.has(id);
+  const { data, galat, terkunci, ulang } = useIsi<{ langkah: Langkah[] }>(ada ? `pelajaran/${id}` : null);
+  if (terkunci) return <Terkunci />;
+  if (ada && !data) return <MemuatIsi galat={galat} ulang={ulang} />;
+  return <Isi key={id} id={id} langkah={data?.langkah ?? []} />;
+}
+
+function Isi({ id, langkah }: { id: string; langkah: Langkah[] }) {
   const info = PELAJARAN.get(id);
   const { progres, ubah, tandaiAktif } = useBelajar();
   const rayakan = useRayakan();
   const nav = useNavigate();
-  const p = info?.pelajaran;
+  const p = info && { ...info.pelajaran, langkah };
   const tercapai = progres.akademi[id]?.l ?? 0;
   const selesaiPelajaran = !!progres.akademi[id]?.s;
   const [param] = useSearchParams();

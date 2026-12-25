@@ -4,7 +4,7 @@ import { useKunciGulir } from '../lib/kunciGulir';
 import { useGulirRute } from '../lib/gulirRute';
 import { NavLink, useLocation, useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { BellRinging, BookOpenText, Books, ChartLineUp, Compass, GearSix, GraduationCap, House, Medal, TreeStructure, UsersThree } from '@phosphor-icons/react';
+import { BellRinging, BookOpenText, Books, Bug, ChartLineUp, Compass, CreditCard, GearSix, GraduationCap, House, Medal, TreeStructure, UsersThree } from '@phosphor-icons/react';
 import { ChevronsLeft, CloudCheck, CloudOff, CornerDownLeft, Loader2, LogOut, Menu, Search, Timer, X } from 'lucide-react';
 import { api } from '../lib/api';
 import { useBelajar } from '../lib/belajar';
@@ -19,7 +19,7 @@ import { JamDunia } from './JamDunia';
 import { PemilihTampilan } from './PemilihTampilan';
 import { PemilihBahasa } from './PemilihBahasa';
 import { IndikatorTerjemah } from './IndikatorTerjemah';
-import { tx, useBahasa } from '../lib/bahasa';
+import { pilih as pilihTeks, tx, useBahasa } from '../lib/bahasa';
 
 export function Tata({ pengguna, children }: { pengguna: Pengguna; children: ReactNode }) {
   const fitur = useFitur();
@@ -34,6 +34,8 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
     { ke: '/skor', label: tx("Skor & Riwayat"), ikon: ChartLineUp, fitur: 'skor' },
     { ke: '/pengingat', label: tx("Pengingat"), ikon: BellRinging, fitur: 'pengingat' },
     ...(pengguna.peran !== 'pelajar' ? [{ ke: '/tim', label: tx("Tim"), ikon: UsersThree, fitur: 'tim' }] : []),
+    { ke: '/bongkar', label: pilihTeks('Bongkar Kode AI', 'Break the AI Code'), ikon: Bug },
+    { ke: '/langganan', label: pilihTeks('Langganan', 'Subscription'), ikon: CreditCard },
     { ke: '/pengaturan', label: tx("Pengaturan"), ikon: GearSix },
     { ke: '/panduan', label: tx("Panduan"), ikon: BookOpenText },
   ].filter((m) => fitur(m.fitur)), [pengguna.peran, fitur, bahasa]);
@@ -142,7 +144,7 @@ function BilahAtas({ bukaLaci }: { bukaLaci: () => void }) {
   return (
     <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-stone-200/60 bg-kanvas/80 px-4 py-3 backdrop-blur sm:px-6 lg:px-10">
       <button onClick={bukaLaci} className="rounded-xl p-2 text-stone-600 hover:bg-stone-100 lg:hidden" aria-label={tx("Buka menu")}><Menu className="size-5" /></button>
-      <JamDunia />
+      <div className="hidden sm:block"><JamDunia /></div>
       <div className="flex-1" />
       <motion.span key={status} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="hidden items-center gap-1.5 text-xs font-semibold text-stone-400 sm:flex">
         {status === 'menyimpan' ? <><Loader2 className="size-3.5 animate-spin" />{" "}{tx("Menyimpan…")}</> : status === 'gagal' ? <><CloudOff className="size-3.5 text-rose-500" />{" "}{tx("Belum tersinkron")}</> : <><CloudCheck className="size-3.5 text-emerald-500" />{" "}{tx("Tersimpan")}</>}

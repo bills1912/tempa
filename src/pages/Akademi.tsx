@@ -1,7 +1,8 @@
 /** Halaman Akademi: daftar kursus bercerita & peta bab/pelajaran dengan progres. */
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
-import { ArrowRight, BookOpenCheck, CheckCircle2, ClipboardCheck, Clock, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpenCheck, CheckCircle2, ClipboardCheck, Clock, Sparkles, Lock } from 'lucide-react';
+import { useAkses } from '../lib/isi';
 import { useBelajar } from '../lib/belajar';
 import { JENIS_SOAL, bacaSkorUji } from '../lib/uji';
 import { KURSUS, pelajaranKursus, type Kursus, type Pelajaran } from '../../shared/akademi/index.ts';
@@ -30,6 +31,7 @@ export function Akademi() {
 }
 
 function KartuKursus({ k, progres }: { k: Kursus; progres: Progres }) {
+  const akses = useAkses();
   const semua = pelajaranKursus(k);
   const selesai = semua.filter((l) => progres.akademi[l.id]?.s).length;
   const menit = semua.reduce((s, l) => s + l.menit, 0);
@@ -101,7 +103,7 @@ function KartuKursus({ k, progres }: { k: Kursus; progres: Progres }) {
                           {st.selesai ? <CheckCircle2 className="size-5" /> : l.uji ? <ClipboardCheck className="size-5" /> : nomor}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <div className="font-bold leading-snug text-stone-900"><Konten teks={l.judul} /></div>
+                          <div className="flex items-start gap-2 font-bold leading-snug text-stone-900"><Konten teks={l.judul} />{!akses.pelajaran(l.id) && <Lock className="size-3.5 shrink-0 text-stone-500" aria-label="Pro" />}</div>
                           <p className="mt-1 line-clamp-2 text-[13px] text-stone-500"><Konten teks={l.ringkas} /></p>
                         </div>
                       </div>

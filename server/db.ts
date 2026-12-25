@@ -40,6 +40,25 @@ const MIGRASI: string[] = [
      data TEXT NOT NULL, diperbarui INTEGER NOT NULL);`,
   /* 2 — sesi yang dibuka dari aplikasi Master Admin (login sekali klik) ditandai nama pengelolanya */
   `ALTER TABLE sesi ADD COLUMN lewat TEXT;`,
+  /* 3 — email, organisasi, langganan, pesanan, daftar tunggu, dan hitungan kejadian tanpa identitas */
+  `ALTER TABLE pengguna ADD COLUMN email TEXT;
+   ALTER TABLE pengguna ADD COLUMN organisasi TEXT;
+   ALTER TABLE pengguna ADD COLUMN langganan_sampai INTEGER;
+   CREATE UNIQUE INDEX pengguna_email ON pengguna(email COLLATE NOCASE) WHERE email IS NOT NULL;
+   ALTER TABLE undangan ADD COLUMN organisasi TEXT;
+   CREATE TABLE token_sandi (
+     hash TEXT PRIMARY KEY, pengguna_id INTEGER NOT NULL REFERENCES pengguna(id) ON DELETE CASCADE, kedaluwarsa INTEGER NOT NULL);
+   CREATE TABLE pesanan (
+     id INTEGER PRIMARY KEY, kode TEXT NOT NULL UNIQUE,
+     pengguna_id INTEGER REFERENCES pengguna(id) ON DELETE SET NULL, username TEXT NOT NULL,
+     paket TEXT NOT NULL, hari INTEGER NOT NULL, jumlah INTEGER NOT NULL,
+     status TEXT NOT NULL DEFAULT 'menunggu' CHECK (status IN ('menunggu','lunas','batal','refund')),
+     gerbang TEXT NOT NULL, tautan TEXT, metode TEXT, dibuat INTEGER NOT NULL, dibayar INTEGER, oleh TEXT);
+   CREATE INDEX pesanan_pengguna ON pesanan(pengguna_id);
+   CREATE TABLE daftar_tunggu (
+     id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE COLLATE NOCASE, asal TEXT, dibuat INTEGER NOT NULL);
+   CREATE TABLE kejadian (
+     hari TEXT NOT NULL, nama TEXT NOT NULL, jumlah INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (hari, nama));`,
 ];
 
 db.exec('CREATE TABLE IF NOT EXISTS migrasi (versi INTEGER PRIMARY KEY)');
@@ -71,6 +90,12 @@ export function ambilPengaturan(): { mode_pendaftaran: ModePendaftaran } {
   return { mode_pendaftaran: m === 'persetujuan' || m === 'terbuka' ? m : 'undangan' };
 }
 export function simpanModePendaftaran(m: ModePendaftaran) { simpan('mode_pendaftaran', m); }
+
+export const ambilNilai = ambil;
+export const simpanNilai = simpan;
+export function catatKejadian(nama: string) {
+  db.prepare("INSERT INTO kejadian (hari, nama, jumlah) VALUES (date('now','localtime'), ?, 1) ON CONFLICT(hari, nama) DO UPDATE SET jumlah = jumlah + 1").run(nama);
+}
 
 /** Kunci rahasia penandatangan cookie sesi. Dari env SESSION_SECRET, atau dibuat sekali & disimpan di DB. */
 let rahasia: string | null = null;

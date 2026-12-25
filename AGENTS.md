@@ -24,6 +24,15 @@
 - **Perayaan** (animasi saat tantangan selesai): atur di `src/perayaan/konfigurasi.ts`; panggil `useRayakan()` dari komponen mana pun; mesin partikel di `src/perayaan/partikel.ts`.
 - Setelah perubahan jalankan `npm run build` sebelum commit. Railway otomatis deploy dari cabang `main` (Dockerfile).
 
+Penjualan & isi terkunci:
+- **Isi belajar tidak ikut bundle web**: plugin `alat/isi-ringkas.ts` membuang soal, tes, solusi, materi, dan kunci ujian dari `shared/{kurikulum,modul,akademi}` saat build; halaman mengambilnya lewat `useIsi()` (`src/lib/isi.ts`) dari `server/routes/isi.ts`, yang membalas 402 bila perlu paket Pro. File isi baru otomatis ikut dibuang; file yang harus utuh di web didaftarkan di `UTUH`.
+- Batas gratis hanya di `shared/paket.ts`. Mode penjualan (`tutup`/`tunggu`/`buka`), harga, kontak, dan penjual diatur admin di Pengaturan > Penjualan. Selama belum `buka`, semua akun mendapat akses penuh.
+- Pembayaran: `server/midtrans.ts` (webhook `/api/bayar/midtrans`); status selalu diambil ulang dari Midtrans. Perubahan status pesanan hanya lewat `lunaskan`/`batalkan`/`refundkan` di `server/langganan.ts`.
+- **Bongkar Kode AI** (`/bongkar`): soal dibuat `test/bongkar.py` (keluaran dari kode yang dijalankan), kunci hanya di server. Halaman publik di `src/publik/`; ubah `Dokumen.tsx` bila pemrosesan data berubah.
+- Skor masih dilaporkan browser: jangan menyebutnya sertifikat atau bukti kompetensi.
+- Suara narator disembunyikan saat mode `buka` karena rekamannya memakai lisensi nonkomersial.
+- Uji: `npm run test:jual`.
+
 Master Admin (`server/routes/master.ts`, repo `bills1912/master-admin-apps`):
 - `/api/master/*` dipanggil server Master Admin, ditandatangani HMAC-SHA256 dengan `MASTER_API_SECRET` (+ waktu ±5 menit, nonce sekali pakai). Kosong = mati (503). Dipasang SEBELUM `wajibLogin`.
 - Tempa tidak memakai satker (`multiSatker: false`). Rute: `info` (+`fitur`), `statistik`, `pengguna` (GET; POST = undangan), `pengguna/:id` (PATCH peran/aktif/resetPassword), `undangan/batal`, `pengaturan` (GET skema formulir / PATCH `{nilai}`), `log-masuk`, `sesi` + `sesi/cabut`, `sso`.

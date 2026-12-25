@@ -12,7 +12,7 @@ import { db, kunciRahasia } from './db.ts';
 import { ipKlien } from './util.ts';
 
 export type Peran = 'admin' | 'mentor' | 'pelajar';
-export type Pengguna = { id: number; username: string; nama: string; peran: Peran; totp_aktif: number; /** nama pengelola bila sesi dibuka dari Master Admin */ lewat?: string | null };
+export type Pengguna = { id: number; username: string; nama: string; peran: Peran; totp_aktif: number; email?: string | null; organisasi?: string | null; langganan_sampai?: number | null; /** nama pengelola bila sesi dibuka dari Master Admin */ lewat?: string | null };
 export type Env = { Variables: { pengguna: Pengguna } };
 
 const PRODUKSI = process.env.NODE_ENV === 'production';
@@ -84,12 +84,13 @@ export function bacaSesi(c: Context): BarisSesi | null {
 export function penggunaDariSesi(c: Context): Pengguna | null {
   const s = bacaSesi(c);
   if (!s) return null;
-  const p = db.prepare("SELECT id, username, nama, peran, totp_aktif FROM pengguna WHERE id = ? AND status = 'aktif'").get(s.pengguna_id) as Pengguna | undefined;
+  const p = db.prepare("SELECT id, username, nama, peran, totp_aktif, email, organisasi, langganan_sampai FROM pengguna WHERE id = ? AND status = 'aktif'").get(s.pengguna_id) as Pengguna | undefined;
   return p ? { ...p, lewat: s.lewat } : null;
 }
 export function bersihkanSesi() {
   db.prepare('DELETE FROM sesi WHERE dibuat < ?').run(Date.now() - 30 * MS_HARI);
   db.prepare("DELETE FROM log_masuk WHERE waktu < datetime('now','localtime','-90 days')").run();
+  db.prepare('DELETE FROM token_sandi WHERE kedaluwarsa < ?').run(Date.now());
   db.prepare("DELETE FROM undangan WHERE kedaluwarsa < datetime('now','localtime','-30 days')").run();
 }
 
@@ -98,7 +99,7 @@ export async function wajibLogin(c: Context<Env>, next: Next) {
   if (!p) return c.json({ pesan: 'Sesi berakhir, silakan masuk kembali.' }, 401);
   c.set('pengguna', p);
   // sesi dari Master Admin: kata sandi & verifikasi 2 langkah hanya bisa diubah pemilik akun
-  if (p.lewat && (c.req.path === '/api/akun/ganti-sandi' || c.req.path.startsWith('/api/akun/2fa'))) {
+  if (p.lewat && (['/api/akun/ganti-sandi', '/api/akun/email', '/api/akun/hapus'].includes(c.req.path) || c.req.path.startsWith('/api/akun/2fa'))) {
     return c.json({ pesan: 'Sesi ini dibuka dari Master Admin. Kata sandi dan verifikasi 2 langkah hanya bisa diubah oleh pemilik akun.' }, 403);
   }
   await next();

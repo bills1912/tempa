@@ -10,10 +10,10 @@ import { Kolom, Masukan, Segmen, Tombol, cx, pegas } from '../components/ui';
 import { Turnstile, type PeganganTurnstile } from '../components/Turnstile';
 import { IlustrasiLandasan, LatarBara } from '../components/Latar';
 import { Kredit } from '../components/Kredit';
-import { tx } from '../lib/bahasa';
+import { pilih, tx } from '../lib/bahasa';
 import { PemilihBahasa } from '../components/PemilihBahasa';
 
-type Mode = 'masuk' | 'daftar';
+type Mode = 'masuk' | 'daftar' | 'lupa';
 
 export function Masuk({ info }: { info: InfoSaya }) {
   const lokasi = useLocation();
@@ -28,7 +28,7 @@ export function Masuk({ info }: { info: InfoSaya }) {
   const [lihatSandi, setLihatSandi] = useState(false);
   const [token, setToken] = useState('');
   const ts = useRef<PeganganTurnstile>(null);
-  const [f, setF] = useState({ nama: '', username: '', sandi: '', kode_setup: '', kode: '' });
+  const [f, setF] = useState({ nama: '', email: '', username: '', sandi: '', kode_setup: '', kode: '' });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 
   useEffect(() => {
@@ -44,11 +44,15 @@ export function Masuk({ info }: { info: InfoSaya }) {
     try {
       if (tiket2fa) {
         await api.post('/auth/masuk-2fa', { tiket: tiket2fa, kode: f.kode });
+      } else if (mode === 'lupa') {
+        await api.post('/auth/lupa', { email: f.email, turnstile: token });
+        setSukses(pilih('Kalau email itu terdaftar, tautan untuk membuat sandi baru sudah dikirim. Berlaku 30 menit.', 'If that email is registered, a link to create a new password has been sent. It works for 30 minutes.'));
+        ts.current?.reset(); setProses(false); return;
       } else if (mode === 'masuk') {
         const r = await api.post<{ perlu2fa?: boolean; tiket?: string }>('/auth/masuk', { username: f.username, sandi: f.sandi, turnstile: token });
         if (r.perlu2fa && r.tiket) { setTiket2fa(r.tiket); setProses(false); return; }
       } else {
-        const r = await api.post<{ masuk: boolean }>('/auth/daftar', { nama: f.nama, username: f.username, sandi: f.sandi, kode_setup: f.kode_setup, undangan, turnstile: token });
+        const r = await api.post<{ masuk: boolean }>('/auth/daftar', { nama: f.nama, email: f.email, username: f.username, sandi: f.sandi, kode_setup: f.kode_setup, undangan, turnstile: token });
         if (!r.masuk) { setSukses(tx("Pendaftaran terkirim. Akun aktif setelah disetujui admin.")); setMode('masuk'); ts.current?.reset(); setProses(false); return; }
       }
       await queryClient.invalidateQueries({ queryKey: ['saya'] });
@@ -61,14 +65,14 @@ export function Masuk({ info }: { info: InfoSaya }) {
   };
 
   const bolehDaftar = info.perluSetup || Boolean(undangan) || info.modePendaftaran !== 'undangan';
-  const judul = tiket2fa ? tx("Verifikasi 2 langkah") : info.perluSetup ? tx("Siapkan admin pertama") : mode === 'masuk' ? tx("Selamat datang kembali") : tx("Buat akun Tempa");
+  const judul = tiket2fa ? tx("Verifikasi 2 langkah") : info.perluSetup ? tx("Siapkan admin pertama") : mode === 'lupa' ? pilih('Lupa kata sandi', 'Forgot password') : mode === 'masuk' ? tx("Selamat datang kembali") : tx("Buat akun Tempa");
 
   return (
     <div className="relative min-h-dvh overflow-hidden bg-gradient-to-br from-kanvas via-aksen-50/60 to-amber-50">
       <LatarBara />
       {!info.perluSetup && <Link to="/" className="absolute left-4 top-4 z-10 flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-stone-600 hover:text-stone-900"><ArrowLeft className="size-4" />{tx("Halaman depan")}</Link>}
       <div className="absolute right-4 top-4 z-10"><PemilihBahasa /></div>
-      <div className="relative mx-auto grid min-h-dvh max-w-6xl items-center gap-10 px-5 py-10 lg:grid-cols-[1.1fr_1fr]">
+      <div className="relative mx-auto grid min-h-dvh max-w-6xl items-center gap-10 px-5 pb-10 pt-20 lg:py-10 lg:grid-cols-[1.1fr_1fr]">
         <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ ...pegas, delay: 0.05 }} className="hidden lg:block">
           <div className="mb-6 flex items-center gap-3">
             <Logo className="size-12" />
@@ -89,13 +93,13 @@ export function Masuk({ info }: { info: InfoSaya }) {
                   {tiket2fa ? tx("Masukkan 6 angka dari aplikasi autentikator di HP Anda.")
                     : info.perluSetup ? tx("Akun pertama otomatis menjadi admin.")
                     : infoUndangan?.sah ? `Anda diundang sebagai ${infoUndangan.peran}${infoUndangan.untuk ? ` (${infoUndangan.untuk})` : ''}.`
-                    : mode === 'masuk' ? tx("Lanjutkan latihan dari titik terakhir.") : info.modePendaftaran === 'persetujuan' ? tx("Akun aktif setelah disetujui admin.") : tx("Mulai menempa skill hari ini.")}
+                    : mode === 'lupa' ? pilih('Masukkan email akunmu.', 'Enter your account email.') : mode === 'masuk' ? tx("Lanjutkan latihan dari titik terakhir.") : info.modePendaftaran === 'persetujuan' ? tx("Akun aktif setelah disetujui admin.") : tx("Mulai menempa skill hari ini.")}
                 </p>
               </motion.div>
             </AnimatePresence>
 
             {!tiket2fa && !info.perluSetup && bolehDaftar && (
-              <div className="mt-5"><Segmen id="mode-masuk" nilai={mode} ubah={(m) => { setMode(m); setGalat(''); }} opsi={[{ nilai: 'masuk', label: tx("Masuk") }, { nilai: 'daftar', label: tx("Daftar") }]} /></div>
+              <div className="mt-5"><Segmen id="mode-masuk" nilai={mode} ubah={(m) => { setMode(m); setGalat(''); }} opsi={[{ nilai: 'masuk' as Mode, label: tx("Masuk") }, { nilai: 'daftar' as Mode, label: tx("Daftar") }]} /></div>
             )}
             {undangan && infoUndangan && !infoUndangan.sah && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">{tx("Tautan undangan tidak berlaku (sudah dipakai, dibatalkan, atau lewat 72 jam).")}</p>}
 
@@ -108,7 +112,8 @@ export function Masuk({ info }: { info: InfoSaya }) {
                 ) : (
                   <motion.div key={mode} layout initial={{ opacity: 0, x: mode === 'daftar' ? 20 : -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="space-y-4">
                     {mode === 'daftar' && <Kolom label={tx("Nama lengkap")} wajib><Masukan value={f.nama} onChange={set('nama')} autoComplete="name" maxLength={100} required /></Kolom>}
-                    <Kolom label="Username" wajib><Masukan value={f.username} onChange={set('username')} autoComplete="username" maxLength={30} required autoFocus={mode === 'masuk'} /></Kolom>
+                    {(mode === 'lupa' || (mode === 'daftar' && !info.perluSetup)) && <Kolom label="Email" wajib={mode === 'lupa' || !undangan} petunjuk={mode === 'daftar' ? pilih('Untuk memulihkan akun dan bukti pembayaran.', 'For account recovery and payment receipts.') : undefined}><Masukan type="email" value={f.email} onChange={set('email')} autoComplete="email" maxLength={160} required={mode === 'lupa' || !undangan} /></Kolom>}
+                    {mode !== 'lupa' && <><Kolom label="Username" wajib><Masukan value={f.username} onChange={set('username')} autoComplete="username" maxLength={30} required autoFocus={mode === 'masuk'} /></Kolom>
                     <Kolom label={tx("Kata sandi")} wajib petunjuk={mode === 'daftar' ? `Minimal ${info.perluSetup ? 12 : 8} karakter, hindari sandi umum.` : undefined}>
                       <div className="relative">
                         <Masukan type={lihatSandi ? 'text' : 'password'} value={f.sandi} onChange={set('sandi')} autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'} maxLength={128} required className="pr-11" />
@@ -117,6 +122,7 @@ export function Masuk({ info }: { info: InfoSaya }) {
                         </button>
                       </div>
                     </Kolom>
+                    </>}
                     {mode === 'daftar' && info.perluKodeSetup && (
                       <Kolom label={tx("Kode setup")} wajib petunjuk={tx("Ada di Railway → Variables → SETUP_TOKEN.")}><Masukan value={f.kode_setup} onChange={set('kode_setup')} autoComplete="off" required /></Kolom>
                     )}
@@ -132,8 +138,10 @@ export function Masuk({ info }: { info: InfoSaya }) {
               </AnimatePresence>
 
               <Tombol type="submit" besar memuat={proses} className="w-full" ikon={tiket2fa ? <KeyRound className="size-4" /> : mode === 'masuk' ? <LogIn className="size-4" /> : <UserPlus className="size-4" />}>
-                {tiket2fa ? tx("Verifikasi") : mode === 'masuk' ? tx("Masuk") : info.perluSetup ? tx("Buat akun admin") : tx("Daftar")}
+                {tiket2fa ? tx("Verifikasi") : mode === 'lupa' ? pilih('Kirim tautan', 'Send the link') : mode === 'masuk' ? tx("Masuk") : info.perluSetup ? tx("Buat akun admin") : tx("Daftar")}
               </Tombol>
+              {!tiket2fa && mode === 'masuk' && info.lupaSandi && <button type="button" onClick={() => { setMode('lupa'); setGalat(''); setSukses(''); }} className="mx-auto block min-h-11 text-sm font-semibold text-stone-600 underline">{pilih('Lupa kata sandi?', 'Forgot your password?')}</button>}
+              {!tiket2fa && mode === 'daftar' && !info.perluSetup && <p translate="no" className="text-center text-xs text-stone-500">{pilih('Dengan mendaftar kamu menyetujui ', 'By signing up you agree to the ')}<Link className="underline" to="/syarat">{pilih('syarat layanan', 'terms')}</Link>{pilih(' dan ', ' and ')}<Link className="underline" to="/privasi">{pilih('kebijakan privasi', 'privacy policy')}</Link>.</p>}
               {tiket2fa && <button type="button" onClick={() => { setTiket2fa(null); setF({ ...f, kode: '' }); }} className="mx-auto flex items-center gap-1 text-sm font-semibold text-stone-500 hover:text-stone-800"><ArrowLeft className="size-4" />{" "}{tx("Kembali")}</button>}
             </form>
             <p className={cx('mt-5 flex items-center justify-center gap-1.5 text-xs text-stone-400')}><ShieldCheck className="size-3.5" />{" "}{tx("Sesi terenkripsi · dilindungi CAPTCHA & pembatas percobaan")}</p>
