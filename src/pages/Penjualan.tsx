@@ -68,7 +68,7 @@ function Panel({ d, segarkan }: { d: Isi; segarkan: () => Promise<unknown> }) {
         {!d.pesanan.length && <p className="mt-2 text-sm text-stone-500">{pilih('Belum ada pesanan.', 'No orders yet.')}</p>}
         <ul className="mt-3 space-y-2">{d.pesanan.map((p) => (
           <li key={p.kode} className="flex flex-wrap items-center gap-2 rounded-2xl border border-stone-200 p-3 text-sm">
-            <div className="min-w-52 flex-1"><div className="font-semibold">@{p.username} · {rupiah(p.jumlah)}</div><div className="text-xs text-stone-500"><span className="font-mono">{p.kode}</span> · {p.paket} · {p.metode ?? p.gerbang} · {jam(p.dibuat)}</div></div>
+            <div className="min-w-52 flex-1"><div className="font-semibold">@{p.username} · {rupiah(p.jumlah)}</div><div className="text-xs text-stone-500"><span className="font-mono">{p.kode}</span> · {p.paket} · {p.gerbang === 'sandbox' ? pilih('uji sandbox', 'sandbox test') : p.metode ?? p.gerbang} · {jam(p.dibuat)}</div></div>
             <Label warna={p.status === 'lunas' ? 'hijau' : p.status === 'menunggu' ? 'aksen' : 'merah'}>{p.status}</Label>
             {p.status === 'menunggu' && <><Tombol kecil onClick={() => aksi(p, 'lunas', pilih('Tandai lunas', 'Mark as paid'))}>{pilih('Tandai lunas', 'Mark as paid')}</Tombol><Tombol kecil varian="hantu" onClick={() => aksi(p, 'batal', pilih('Batalkan', 'Cancel order'))}>{pilih('Batalkan', 'Cancel order')}</Tombol></>}
             {p.status === 'lunas' && <Tombol kecil varian="hantu" onClick={() => aksi(p, 'refund', 'Refund')}>Refund</Tombol>}

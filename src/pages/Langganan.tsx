@@ -13,7 +13,7 @@ import { tautanKontak } from '../../shared/kontak.ts';
 import { PAKET, rupiah, type InfoJual, type KodePaket } from '../../shared/paket.ts';
 
 type Pesanan = { kode: string; paket: KodePaket; jumlah: number; status: 'menunggu' | 'lunas' | 'batal' | 'refund'; gerbang: string; tautan: string | null; token: string | null; dibuat: number; dibayar: number | null };
-type Saya = InfoJual & { akses: boolean; sampai: number | null; otomatis: boolean; snap: { url: string; kunci: string } | null; instruksi: string; pesanan: Pesanan[] };
+type Saya = InfoJual & { akses: boolean; sampai: number | null; otomatis: boolean; uji: boolean; snap: { url: string; kunci: string } | null; instruksi: string; pesanan: Pesanan[] };
 const tanggal = (n: number) => new Date(n).toLocaleDateString(pilih('id-ID', 'en-GB'), { dateStyle: 'long' });
 
 export function Langganan() {
@@ -88,6 +88,7 @@ export function Langganan() {
           {dipilih && <button type="button" className="mt-2 min-h-11 text-sm font-semibold text-stone-600 underline" onClick={() => setKueri({}, { replace: true })}>{pilih('Ganti paket', 'Change plan')}</button>}
           <dl className="mt-4 flex items-center justify-between border-y border-stone-200 py-3"><dt className="text-sm font-semibold text-stone-600">Total</dt><dd className="angka text-xl font-extrabold text-stone-900">{rupiah(d.harga[paket])}</dd></dl>
           <label className="mt-4 flex items-start gap-3 text-sm text-stone-700"><input type="checkbox" className="mt-0.5 size-5 accent-aksen-600" checked={setuju} onChange={(e) => setSetuju(e.target.checked)} /><span>{pilih('Saya setuju dengan ', 'I agree to the ')}<Link className="font-semibold underline" to="/syarat">{pilih('syarat layanan', 'terms of service')}</Link>{pilih(' dan ', ' and the ')}<Link className="font-semibold underline" to="/refund">{pilih('kebijakan refund', 'refund policy')}</Link>.</span></label>
+          {d.uji && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{pilih('Mode uji Midtrans (sandbox), hanya terlihat oleh admin. Jangan bayar dengan uang sungguhan, pakai simulator Midtrans. Pembeli lain memesan lewat WhatsApp.', 'Midtrans test mode (sandbox), visible to admins only. Do not pay with real money, use the Midtrans simulator. Other buyers order on WhatsApp.')}</p>}
           <Tombol className="mt-4" besar disabled={!setuju} memuat={proses === 'pesan'} onClick={pesan}>{d.otomatis ? pilih(`Bayar ${rupiah(d.harga[paket])}`, `Pay ${rupiah(d.harga[paket])}`) : pilih('Buat pesanan', 'Place order')}</Tombol>
         </section>
       )}
@@ -102,7 +103,7 @@ export function Langganan() {
               <div className="min-w-48 flex-1"><div className="font-semibold">{nama(p.paket)} · {rupiah(p.jumlah)}</div><div className="text-xs text-stone-500"><span className="font-mono">{p.kode}</span> · {tanggal(p.dibuat)}</div></div>
               <Label warna={STATUS[p.status][0]}>{STATUS[p.status][1]}</Label>
               {p.status === 'menunggu' && p.tautan && <Tombol kecil ikon={<CreditCard className="size-3.5" />} onClick={() => bukaBayar(p)}>{pilih('Lanjut bayar', 'Continue to pay')}</Tombol>}
-              {p.status === 'menunggu' && p.gerbang === 'midtrans' && <Tombol kecil varian="kedua" memuat={proses === p.kode} ikon={<RefreshCw className="size-3.5" />} onClick={() => periksa(p.kode)}>{pilih('Periksa', 'Check')}</Tombol>}
+              {p.status === 'menunggu' && p.tautan && <Tombol kecil varian="kedua" memuat={proses === p.kode} ikon={<RefreshCw className="size-3.5" />} onClick={() => periksa(p.kode)}>{pilih('Periksa', 'Check')}</Tombol>}
             </li>
           ))}</ul>
         </section>

@@ -22,7 +22,7 @@ import { admin, hashToken } from './routes/admin.ts';
 import { apiMaster } from './routes/master.ts';
 import { isi } from './routes/isi.ts';
 import { buatKodePulih, cariDenganKode, gantiDenganKode, punyaKodePulih } from './kodePulih.ts';
-import { asalSnap } from './midtrans.ts';
+import { asalSnap, keadaanBayar, periksaKunci } from './midtrans.ts';
 import { bukaPenjualanSekali } from './langganan.ts';
 import { ujian, ujianPublik } from './routes/ujian.ts';
 import { publik, bayar, adminJual } from './routes/jual.ts';
@@ -110,7 +110,7 @@ app.use('/api/*', async (c, next) => {
   await next();
 });
 
-app.get('/api/sehat', (c) => c.json({ ok: true }));
+app.get('/api/sehat', (c) => c.json({ ok: true, bayar: keadaanBayar() }));
 
 /* ---------- Pembatas laju ---------- */
 const gagalPerAkun = buatPembatas(6, 10 * 60e3);
@@ -369,6 +369,7 @@ await jalankanPemulihanAdmin().catch((e) => console.error('[pemulihan] gagal:', 
 
 jadwalkanCadangan();
 bukaPenjualanSekali();
+void periksaKunci();
 
 const PORT = Number(process.env.PORT || 3000);
 serve({ fetch: app.fetch, port: PORT, hostname: '0.0.0.0' }, () => {

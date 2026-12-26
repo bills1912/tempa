@@ -23,7 +23,7 @@ const palsu = http.createServer((q, r) => {
 const RAHASIA_MASTER = 'rahasia-master-untuk-uji-saja-1234567890';
 const srv = spawn(process.execPath, ['--experimental-strip-types', '--disable-warning=ExperimentalWarning', 'server/index.ts'], {
   stdio: ['ignore', 'ignore', 'inherit'],
-  env: { ...process.env, DATA_DIR: dir, PORT: String(PORT), SETUP_TOKEN: 'uji', NODE_ENV: 'development', MIDTRANS_SERVER_KEY: KUNCI, MIDTRANS_CLIENT_KEY: 'klien-uji', MIDTRANS_SNAP_URL: `http://127.0.0.1:${PALSU}`, MIDTRANS_API_URL: `http://127.0.0.1:${PALSU}`, RESEND_API_KEY: 'uji', EMAIL_PENGIRIM: 'uji@contoh.id', RESEND_URL: `http://127.0.0.1:${PALSU}/email`, ALAMAT_SITUS: S, CADANGAN_URL: '', MASTER_API_SECRET: RAHASIA_MASTER, TURNSTILE_SITE_KEY: '', TURNSTILE_SECRET_KEY: '' },
+  env: { ...process.env, DATA_DIR: dir, PORT: String(PORT), SETUP_TOKEN: 'uji', NODE_ENV: 'development', MIDTRANS_PRODUKSI: '1', MIDTRANS_SERVER_KEY: KUNCI, MIDTRANS_CLIENT_KEY: 'klien-uji', MIDTRANS_SNAP_URL: `http://127.0.0.1:${PALSU}`, MIDTRANS_API_URL: `http://127.0.0.1:${PALSU}`, RESEND_API_KEY: 'uji', EMAIL_PENGIRIM: 'uji@contoh.id', RESEND_URL: `http://127.0.0.1:${PALSU}/email`, ALAMAT_SITUS: S, CADANGAN_URL: '', MASTER_API_SECRET: RAHASIA_MASTER, TURNSTILE_SITE_KEY: '', TURNSTILE_SECRET_KEY: '' },
 });
 let n = 0, gagal = 0;
 const cek = (nama: string, ok: unknown) => { n++; if (!ok) { gagal++; console.error('GAGAL', nama); } };
@@ -76,6 +76,29 @@ async function ujiUjian(k: string) {
   cek('sertifikat bisa diperiksa tanpa akun', sp.nama === 'budi' && sp.total === 30 && !('pengguna_id' in sp));
   cek('kode palsu', (await minta('GET', '/publik/sertifikat/TMP-AAAAA-AAAAA')).s === 404);
   cek('sudah lulus', (await minta('POST', '/ujian/mulai', {}, k)).s === 409);
+}
+async function ujiSandbox() {
+  const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'uji-sandbox-')), S2 = `http://127.0.0.1:${PORT + 2}`;
+  const s2 = spawn(process.execPath, srv.spawnargs.slice(1), { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, DATA_DIR: dir2, PORT: String(PORT + 2), SETUP_TOKEN: 'uji', NODE_ENV: 'development', MIDTRANS_PRODUKSI: '', MIDTRANS_SERVER_KEY: KUNCI, MIDTRANS_CLIENT_KEY: 'klien-uji', MIDTRANS_SNAP_URL: `http://127.0.0.1:${PALSU}`, MIDTRANS_API_URL: `http://127.0.0.1:${PALSU}`, RESEND_API_KEY: '', CADANGAN_URL: '', TURNSTILE_SITE_KEY: '', TURNSTILE_SECRET_KEY: '' } });
+  const m = async (cara: string, url: string, isi?: unknown, kue = '') => { const r = await fetch(S2 + '/api' + url, { method: cara, headers: { 'Content-Type': 'application/json', cookie: kue }, body: isi ? JSON.stringify(isi) : undefined }); return { d: await r.json() as any, kue: (r.headers.getSetCookie()[0] ?? '').split(';')[0]! }; };
+  try {
+    for (let i = 0; i < 80; i++) { try { await fetch(S2 + '/api/sehat'); break; } catch { await new Promise((r) => setTimeout(r, 150)); } }
+    const x = { nama: 'uji', sandi: SANDI, email: 'uji@contoh.id' };
+    const a = (await m('POST', '/auth/daftar', { ...x, username: 'bosuji', kode_setup: 'uji' })).kue;
+    await m('PUT', '/admin/pengaturan', { mode_pendaftaran: 'terbuka' }, a); await m('PUT', '/admin/penjualan', { mode: 'buka' }, a);
+    const u = (await m('POST', '/auth/daftar', { ...x, email: 'pembeli@contoh.id', username: 'pembeli' })).kue;
+    const beli = (k: string) => m('POST', '/bayar/pesan', { paket: 'bulanan', setuju: true }, k);
+    const pu = (await beli(u)).d, pa = (await beli(a)).d, su = (await m('GET', '/bayar/saya', undefined, u)).d;
+    cek('sandbox: pembeli biasa tetap manual', pu.gerbang === 'manual' && !pu.token && !su.otomatis && !su.snap && su.instruksi);
+    cek('sandbox: admin memakai jendela uji', pa.gerbang === 'sandbox' && pa.token && (await m('GET', '/bayar/saya', undefined, a)).d.uji);
+    const d = new DatabaseSync(path.join(dir2, 'tempa-v2.db'));
+    d.prepare("UPDATE pesanan SET gerbang = 'midtrans' WHERE kode = ?").run(pu.kode); d.close();
+    status.set(pu.kode, { order_id: pu.kode, status_code: '200', transaction_status: 'settlement', gross_amount: `${pu.jumlah}.00`, currency: 'IDR' });
+    await m('POST', `/bayar/pesanan/${pu.kode}/periksa`, {}, u);
+    cek('sandbox: bayar simulasi tidak membuka Pro', !(await m('GET', '/bayar/saya', undefined, u)).d.akses);
+    status.set(pa.kode, { order_id: pa.kode, status_code: '200', transaction_status: 'settlement', gross_amount: `${pa.jumlah}.00`, currency: 'IDR' });
+    cek('sandbox: admin bisa menguji sampai lunas', (await m('POST', `/bayar/pesanan/${pa.kode}/periksa`, {}, a)).d.status === 'lunas');
+  } finally { s2.kill(); fs.rmSync(dir2, { recursive: true, force: true }); }
 }
 function sql(f: (d: DatabaseSync) => void) { const d = new DatabaseSync(path.join(dir, 'tempa-v2.db')); try { f(d); } finally { d.close(); } }
 try {
@@ -194,6 +217,7 @@ try {
   cek('master tidak bisa membuka tanpa pendaftaran', (await master('PATCH', '/master/pengaturan', { nilai: { jual_mode: 'buka' } })).s === 400);
   cek('master membuka penjualan', (await master('PATCH', '/master/pengaturan', { nilai: { jual_mode: 'buka', mode_pendaftaran: 'terbuka' } })).s === 200 && (await isian()).jual_mode === 'buka');
   await master('PATCH', '/master/pengaturan', { nilai: { harga_bulanan: semula.harga_bulanan } });
+  await ujiSandbox();
   cek('cadangan hanya admin', (await minta('GET', '/admin/cadangan', undefined, u)).s === 403 && (await minta('GET', '/admin/cadangan', undefined, a)).s === 200);
   let k = 0; for (let i = 0; i < 9; i++) if ((await minta('PUT', '/akun/email', { email: 'b@contoh.id', sandi: 'salah' }, u)).s === 429) k++;
   cek('tebak sandi dibatasi', k > 0);

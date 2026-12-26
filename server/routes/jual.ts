@@ -9,7 +9,7 @@ import { wajibAdmin, type Env } from '../auth.ts';
 import { buatPembatas, cekEmail, cekTurnstile } from '../keamanan.ts';
 import { GagalError, bacaJson, ipKlien, teks } from '../util.ts';
 import { batalkan, cariPesanan, infoJual, instruksiBayar, lunaskan, refundkan, simpanJual, tambahMasa, aksesPenuh, type Pesanan } from '../langganan.ts';
-import { buatHalamanBayar, midtransAktif, midtransProduksi, segarkanPesanan, snapWeb, tandaSah, tokenSnap } from '../midtrans.ts';
+import { GERBANG, bisaMidtrans, buatHalamanBayar, midtransAktif, midtransProduksi, segarkanPesanan, snapWeb, tandaSah, tokenSnap } from '../midtrans.ts';
 import { emailAktif, kirimEmail } from '../email.ts';
 import { infoCadangan, salinDatabase, statusLuar } from '../cadangan.ts';
 import { PAKET, rupiah, type KodePaket, type ModeJual } from '../../shared/paket.ts';
@@ -64,12 +64,13 @@ function kabari(kode: string) {
 /* ---------- Pengguna ---------- */
 export const bayar = new Hono<Env>();
 const pesanPerAkun = buatPembatas(10, 60 * 60e3);
-const rapikan = (p: Pesanan) => ({ kode: p.kode, paket: p.paket, jumlah: p.jumlah, status: p.status, gerbang: p.gerbang, tautan: p.status === 'menunggu' ? p.tautan : null, token: p.status === 'menunggu' ? tokenSnap(p.tautan) : null, dibuat: p.dibuat, dibayar: p.dibayar });
+const bisaBayar = (p: Pesanan) => p.status === 'menunggu' && p.gerbang === GERBANG;
+const rapikan = (p: Pesanan) => ({ kode: p.kode, paket: p.paket, jumlah: p.jumlah, status: p.status, gerbang: p.gerbang, tautan: bisaBayar(p) ? p.tautan : null, token: bisaBayar(p) ? tokenSnap(p.tautan) : null, dibuat: p.dibuat, dibayar: p.dibayar });
 const HARI = 864e5;
 bayar.get('/bayar/saya', (c) => {
   const p = c.get('pengguna');
   const rows = db.prepare('SELECT * FROM pesanan WHERE pengguna_id = ? ORDER BY id DESC LIMIT 20').all(p.id) as Pesanan[];
-  return c.json({ ...infoJual(), akses: aksesPenuh(p), sampai: p.langganan_sampai ?? null, otomatis: midtransAktif(), snap: snapWeb(), instruksi: rows.some((x) => x.status === 'menunggu' && x.gerbang === 'manual') ? instruksiBayar() : '', pesanan: rows.map(rapikan) });
+  return c.json({ ...infoJual(), akses: aksesPenuh(p), sampai: p.langganan_sampai ?? null, otomatis: bisaMidtrans(p.peran), snap: bisaMidtrans(p.peran) ? snapWeb() : null, uji: bisaMidtrans(p.peran) && !midtransProduksi(), instruksi: rows.some((x) => x.status === 'menunggu' && x.gerbang === 'manual') ? instruksiBayar() : '', pesanan: rows.map(rapikan) });
 });
 bayar.post('/bayar/pesan', async (c) => {
   const p = c.get('pengguna');
@@ -80,14 +81,14 @@ bayar.post('/bayar/pesan', async (c) => {
   if (paket !== 'bulanan' && paket !== 'tahunan') throw new GagalError('Paket tidak dikenal.');
   if (setuju !== true) throw new GagalError('Setujui syarat layanan dan kebijakan refund dulu.');
   if (pesanPerAkun.penuh(String(p.id))) throw new GagalError(BANYAK, 429);
-  const gerbang = midtransAktif() ? 'midtrans' : 'manual';
+  const gerbang = bisaMidtrans(p.peran) ? GERBANG : 'manual';
   const jumlah = info.harga[paket as KodePaket];
   const lama = db.prepare("SELECT * FROM pesanan WHERE pengguna_id = ? AND paket = ? AND jumlah = ? AND gerbang = ? AND status = 'menunggu' AND dibuat > ? ORDER BY id DESC LIMIT 1").get(p.id, paket, jumlah, gerbang, Date.now() - HARI) as Pesanan | undefined;
   if (lama) return c.json(rapikan(lama));
   pesanPerAkun.tambah(String(p.id));
   const kode = `TMP-${new Date().toISOString().slice(2, 10).replaceAll('-', '')}-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
   let tautan: string | null = null;
-  if (gerbang === 'midtrans') {
+  if (gerbang !== 'manual') {
     try { tautan = await buatHalamanBayar({ kode, jumlah }, PAKET[paket as KodePaket].nama, p); }
     catch (e) { console.error('[bayar]', (e as Error).message); throw new GagalError('Halaman pembayaran belum bisa dibuka. Coba lagi sebentar lagi.', 502); }
   }
@@ -115,7 +116,7 @@ const syarat = () => {
   return [
     { kunci: 'kontak', beres: Boolean(i.kontak), wajib: true },
     { kunci: 'penjual', beres: Boolean(i.penjual), wajib: true },
-    { kunci: 'bayar', beres: midtransAktif() || Boolean(instruksiBayar()), wajib: true },
+    { kunci: 'bayar', beres: (midtransAktif() && midtransProduksi()) || Boolean(instruksiBayar()), wajib: true },
     { kunci: 'daftar', beres: ambilPengaturan().mode_pendaftaran !== 'undangan', wajib: true },
     { kunci: 'email', beres: emailAktif(), wajib: false },
     { kunci: 'produksi', beres: midtransAktif() && midtransProduksi(), wajib: false },

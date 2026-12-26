@@ -16,7 +16,7 @@ Latihan coding bertier (Tier 1 Fondasi → Tier 5 Riset) untuk Data Science, ML/
 | Nama | Fungsi |
 |---|---|
 | `DATA_DIR` | Lokasi database (mount volume di `/data`) |
-| `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_PRODUKSI` | Pembayaran otomatis di dalam halaman (tanpa client key pembeli dialihkan ke Midtrans); `1` untuk transaksi sungguhan. Webhook: `/api/bayar/midtrans` |
+| `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_PRODUKSI` | Pembayaran otomatis di dalam halaman (tanpa client key pembeli dialihkan ke Midtrans); `1` untuk transaksi sungguhan. Tanpa itu mode sandbox, hanya untuk akun admin. Webhook: `/api/bayar/midtrans` |
 | `RESEND_API_KEY`, `EMAIL_PENGIRIM` | Opsional: bukti bayar dan tautan lupa sandi lewat email |
 | `ALAMAT_SITUS` | Alamat lengkap situs untuk tautan email dan pembayaran (bila memakai domain sendiri) |
 | `CADANGAN_URL`, `CADANGAN_KUNCI` | Salinan database harian ke luar server. Pemulihan: hentikan layanan, `gunzip` salinannya, simpan sebagai `$DATA_DIR/tempa-v2.db` (hapus `-wal` dan `-shm` lama), jalankan lagi |

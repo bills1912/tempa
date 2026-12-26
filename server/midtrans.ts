@@ -9,6 +9,20 @@ const PRODUKSI = process.env.MIDTRANS_PRODUKSI === '1';
 const SNAP = process.env.MIDTRANS_SNAP_URL ?? (PRODUKSI ? 'https://app.midtrans.com' : 'https://app.sandbox.midtrans.com');
 const API = process.env.MIDTRANS_API_URL ?? (PRODUKSI ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com');
 export const midtransAktif = () => Boolean(KUNCI);
+/** Sandbox memakai uang simulasi, jadi hanya admin yang boleh memakainya. */
+export const GERBANG = PRODUKSI ? 'midtrans' : 'sandbox';
+export const bisaMidtrans = (peran: string) => midtransAktif() && (PRODUKSI || peran === 'admin');
+let keadaan: 'mati' | 'diperiksa' | 'siap' | 'ditolak' | 'tidak terhubung' = KUNCI ? 'diperiksa' : 'mati';
+export const keadaanBayar = () => ({ mode: PRODUKSI ? 'produksi' : 'sandbox', kunci: keadaan });
+export async function periksaKunci() {
+  if (!KUNCI) return;
+  try {
+    const r = await fetch(`${API}/v2/TMP-PERIKSA-KUNCI/status`, { headers: kepala(), signal: AbortSignal.timeout(15000) });
+    const s = (await r.json().catch(() => ({}))) as { status_code?: string };
+    keadaan = r.status === 401 || s.status_code === '401' ? 'ditolak' : r.status < 500 ? 'siap' : 'tidak terhubung';
+  } catch { keadaan = 'tidak terhubung'; }
+  console.log(`[bayar] Midtrans ${GERBANG}: kunci ${keadaan}`);
+}
 const KUNCI_KLIEN = (process.env.MIDTRANS_CLIENT_KEY ?? '').trim();
 /** Untuk jendela bayar di dalam halaman; tanpa client key, pembeli dialihkan ke halaman Midtrans. */
 export const snapWeb = () => (KUNCI && KUNCI_KLIEN ? { url: `${SNAP}/snap/snap.js`, kunci: KUNCI_KLIEN } : null);
@@ -42,14 +56,14 @@ export function tandaSah(k: Kabar) {
 /** Status selalu diambil langsung dari Midtrans; kabar webhook hanya menjadi pemicunya. */
 export async function segarkanPesanan(kode: string): Promise<{ berubah: boolean }> {
   const p = cariPesanan(kode);
-  if (!KUNCI || !p || p.gerbang !== 'midtrans') return { berubah: false };
+  if (!KUNCI || !p || p.gerbang !== GERBANG) return { berubah: false };
   const r = await fetch(`${API}/v2/${encodeURIComponent(kode)}/status`, { headers: kepala(), signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error(`status Midtrans HTTP ${r.status}`);
   const s = (await r.json()) as { order_id?: string; status_code?: string; transaction_status?: string; fraud_status?: string; gross_amount?: string; currency?: string; payment_type?: string };
   if (s.status_code === '404' || s.order_id !== kode) return { berubah: false };
   if (Number(s.gross_amount) !== p.jumlah || (s.currency && s.currency !== 'IDR')) { console.error('[bayar] jumlah tidak cocok:', kode); return { berubah: false }; }
   const t = s.transaction_status;
-  if ((t === 'settlement' || t === 'capture') && (!s.fraud_status || s.fraud_status === 'accept')) return { berubah: lunaskan(kode, s.payment_type ?? 'midtrans', 'midtrans') };
+  if ((t === 'settlement' || t === 'capture') && (!s.fraud_status || s.fraud_status === 'accept')) return { berubah: lunaskan(kode, s.payment_type ?? GERBANG, GERBANG) };
   if (t === 'deny' || t === 'cancel' || t === 'expire') return { berubah: batalkan(kode, 'midtrans') };
   if (t === 'refund' || t === 'chargeback') return { berubah: refundkan(kode, 'midtrans') };
   return { berubah: false };
