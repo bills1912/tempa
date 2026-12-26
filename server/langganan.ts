@@ -1,5 +1,5 @@
 /** Mode penjualan, hak akses isi Pro, dan masa langganan. */
-import { ambilNilai, db, simpanNilai, transaksi } from './db.ts';
+import { ambilNilai, db, simpanModePendaftaran, simpanNilai, transaksi } from './db.ts';
 import type { Pengguna } from './auth.ts';
 import { PAKET, type InfoJual, type KodePaket, type ModeJual } from '../shared/paket.ts';
 
@@ -27,6 +27,20 @@ export function tambahMasa(id: number, hari: number) {
   const sampai = Math.max(Date.now(), r.s ?? 0) + hari * 864e5;
   db.prepare('UPDATE pengguna SET langganan_sampai = ? WHERE id = ?').run(sampai, id);
   return sampai;
+}
+
+/** Pembukaan penjualan pertama di production: sekali saja, setelah itu diatur dari Pengaturan atau Master Admin. */
+export function bukaPenjualanSekali() {
+  if (process.env.RAILWAY_ENVIRONMENT_NAME !== 'production' || ambilNilai('jual_dibuka')) return;
+  const n = transaksi(() => {
+    const lama = db.prepare("SELECT id FROM pengguna WHERE peran = 'pelajar'").all() as { id: number }[];
+    for (const p of lama) tambahMasa(p.id, 365);
+    simpanModePendaftaran('terbuka');
+    simpanJual({ mode: 'buka' });
+    simpanNilai('jual_dibuka', String(Date.now()));
+    return lama.length;
+  });
+  console.log(`[jual] penjualan dibuka, ${n} akun pelajar lama diberi akses 365 hari`);
 }
 
 export type Pesanan = { id: number; kode: string; pengguna_id: number | null; username: string; paket: KodePaket; hari: number; jumlah: number; status: 'menunggu' | 'lunas' | 'batal' | 'refund'; gerbang: string; tautan: string | null; metode: string | null; dibuat: number; dibayar: number | null; oleh: string | null };

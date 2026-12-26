@@ -23,6 +23,8 @@ import { SESI_BERLAKU, batasWaktu, perangkat } from './akun.ts';
 import { hashToken } from './admin.ts';
 import { GagalError } from '../util.ts';
 import { kendali } from '../fitur.ts';
+import { infoJual, instruksiBayar } from '../langganan.ts';
+import { aturPenjualan } from './jual.ts';
 
 const RAHASIA = (process.env.MASTER_API_SECRET ?? '').trim();
 const sha = (b: string | Buffer) => crypto.createHash('sha256').update(b).digest('hex');
@@ -209,6 +211,22 @@ apiMaster.post('/master/pengguna/:id/hapus', (c) => {
 });
 
 /* ---------- Pengaturan aplikasi (formulir dibangun otomatis di Master Admin) ---------- */
+const JUAL = { jual_mode: 'mode', harga_bulanan: 'bulanan', harga_tahunan: 'tahunan', kontak: 'kontak', penjual: 'penjual', instruksi_bayar: 'instruksi' } as const;
+const bagianJual = () => {
+  const j = infoJual();
+  return { judul: 'Penjualan', keterangan: 'Paket Tempa Pro. Pesanan dan tanda lunas ada di Tempa: Pengaturan, tab Penjualan.', isian: [
+    { kunci: 'jual_mode', label: 'Mode penjualan', jenis: 'pilihan', nilai: j.mode, opsi: [
+      { nilai: 'tutup', label: 'Ditutup', keterangan: 'Harga dan daftar tunggu disembunyikan' },
+      { nilai: 'tunggu', label: 'Daftar tunggu', keterangan: 'Harga tampil, pengunjung meninggalkan email' },
+      { nilai: 'buka', label: 'Dibuka', keterangan: 'Bisa dipesan, isi Pro terkunci untuk pelajar tanpa paket. Pendaftaran tidak boleh hanya lewat undangan' },
+    ] },
+    { kunci: 'harga_bulanan', label: 'Harga bulanan (Rp)', jenis: 'angka', nilai: j.harga.bulanan, min: 10000, max: 50e6 },
+    { kunci: 'harga_tahunan', label: 'Harga tahunan (Rp)', jenis: 'angka', nilai: j.harga.tahunan, min: 10000, max: 50e6 },
+    { kunci: 'kontak', label: 'Kontak', jenis: 'teks', nilai: j.kontak, bantuan: 'Nomor WhatsApp atau email. Tampil untuk umum.' },
+    { kunci: 'penjual', label: 'Nama penjual', jenis: 'teks', nilai: j.penjual },
+    { kunci: 'instruksi_bayar', label: 'Cara bayar manual', jenis: 'teks', nilai: instruksiBayar(), bantuan: 'Dipakai selama Midtrans belum aktif.' },
+  ] };
+};
 apiMaster.get('/master/pengaturan', (c) => c.json({ bagian: [{
   judul: 'Pendaftaran akun', keterangan: 'Siapa yang boleh membuat akun Tempa.',
   isian: [{ kunci: 'mode_pendaftaran', label: 'Mode pendaftaran', jenis: 'pilihan', nilai: ambilPengaturan().mode_pendaftaran, opsi: [
@@ -216,13 +234,18 @@ apiMaster.get('/master/pengaturan', (c) => c.json({ bagian: [{
     { nilai: 'persetujuan', label: 'Daftar sendiri, perlu persetujuan', keterangan: 'Siapa pun bisa mendaftar, akun aktif setelah disetujui' },
     { nilai: 'terbuka', label: 'Terbuka', keterangan: 'Siapa pun bisa mendaftar dan langsung aktif sebagai pelajar' },
   ] }],
-}] }));
+}, bagianJual()] }));
 apiMaster.patch('/master/pengaturan', (c) => {
   const nilai = (isi(c).nilai ?? {}) as Record<string, unknown>;
   if (nilai.mode_pendaftaran !== undefined) {
     if (!MODE.includes(nilai.mode_pendaftaran as ModePendaftaran)) throw new GagalError('Mode pendaftaran tidak valid.');
     simpanModePendaftaran(nilai.mode_pendaftaran as ModePendaftaran);
     catat('master-admin', `tindakan Master Admin: mode pendaftaran → ${nilai.mode_pendaftaran}`);
+  }
+  const jual = Object.entries(JUAL).filter(([k]) => nilai[k] !== undefined);
+  if (jual.length) {
+    aturPenjualan(Object.fromEntries(jual.map(([k, v]) => [v, nilai[k]])));
+    catat('master-admin', `tindakan Master Admin: penjualan (${jual.map(([k]) => k).join(', ')})`);
   }
   return c.json({ ok: true });
 });

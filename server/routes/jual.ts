@@ -128,8 +128,7 @@ adminJual.get('/admin/penjualan', (c) => c.json({
   tunggu: db.prepare('SELECT id, email, asal, dibuat FROM daftar_tunggu ORDER BY id DESC LIMIT 500').all(),
   kejadian: db.prepare("SELECT nama, SUM(jumlah) jumlah FROM kejadian WHERE hari >= date('now','localtime','-30 days') GROUP BY nama ORDER BY nama").all(),
 }));
-adminJual.put('/admin/penjualan', async (c) => {
-  const b = await bacaJson(c);
+export function aturPenjualan(b: Record<string, unknown>) {
   const harga = (v: unknown) => { if (v === undefined) return undefined; const n = Number(v); if (!Number.isInteger(n) || n < 10000 || n > 50e6) throw new GagalError('Harga harus bilangan bulat Rp10.000 sampai Rp50.000.000.'); return n; };
   const isi = (v: unknown, n: number) => (typeof v === 'string' ? teks(v, n) : undefined);
   const mode = b.mode as ModeJual | undefined;
@@ -138,8 +137,8 @@ adminJual.put('/admin/penjualan', async (c) => {
   if (mode === 'buka' && syarat().some((s) => s.wajib && !s.beres)) throw new GagalError('Belum bisa dibuka: lengkapi dulu semua syarat wajib.');
   if (mode === undefined && infoJual().mode === 'buka' && syarat().some((s) => s.wajib && !s.beres)) simpanJual({ mode: 'tunggu' });
   simpanJual({ mode });
-  return c.json({ ok: true });
-});
+}
+adminJual.put('/admin/penjualan', async (c) => { aturPenjualan(await bacaJson(c)); return c.json({ ok: true }); });
 adminJual.post('/admin/pesanan/:kode/:aksi', async (c) => {
   const { kode, aksi } = c.req.param();
   const oleh = c.get('pengguna').username;

@@ -20,9 +20,10 @@ const palsu = http.createServer((q, r) => {
     surat = b; r.end('{}');
   });
 }).listen(PALSU);
+const RAHASIA_MASTER = 'rahasia-master-untuk-uji-saja-1234567890';
 const srv = spawn(process.execPath, ['--experimental-strip-types', '--disable-warning=ExperimentalWarning', 'server/index.ts'], {
   stdio: ['ignore', 'ignore', 'inherit'],
-  env: { ...process.env, DATA_DIR: dir, PORT: String(PORT), SETUP_TOKEN: 'uji', NODE_ENV: 'development', MIDTRANS_SERVER_KEY: KUNCI, MIDTRANS_CLIENT_KEY: 'klien-uji', MIDTRANS_SNAP_URL: `http://127.0.0.1:${PALSU}`, MIDTRANS_API_URL: `http://127.0.0.1:${PALSU}`, RESEND_API_KEY: 'uji', EMAIL_PENGIRIM: 'uji@contoh.id', RESEND_URL: `http://127.0.0.1:${PALSU}/email`, ALAMAT_SITUS: S, CADANGAN_URL: '', TURNSTILE_SITE_KEY: '', TURNSTILE_SECRET_KEY: '' },
+  env: { ...process.env, DATA_DIR: dir, PORT: String(PORT), SETUP_TOKEN: 'uji', NODE_ENV: 'development', MIDTRANS_SERVER_KEY: KUNCI, MIDTRANS_CLIENT_KEY: 'klien-uji', MIDTRANS_SNAP_URL: `http://127.0.0.1:${PALSU}`, MIDTRANS_API_URL: `http://127.0.0.1:${PALSU}`, RESEND_API_KEY: 'uji', EMAIL_PENGIRIM: 'uji@contoh.id', RESEND_URL: `http://127.0.0.1:${PALSU}/email`, ALAMAT_SITUS: S, CADANGAN_URL: '', MASTER_API_SECRET: RAHASIA_MASTER, TURNSTILE_SITE_KEY: '', TURNSTILE_SECRET_KEY: '' },
 });
 let n = 0, gagal = 0;
 const cek = (nama: string, ok: unknown) => { n++; if (!ok) { gagal++; console.error('GAGAL', nama); } };
@@ -31,6 +32,12 @@ async function minta(cara: string, url: string, isi?: unknown, kue = ''): Promis
   const r = await fetch(S + '/api' + url, { method: cara, headers: { ...(cara !== 'GET' ? { 'Content-Type': 'application/json' } : {}), cookie: kue }, body: isi ? JSON.stringify(isi) : undefined });
   const t = await r.text(); let d: unknown = t; try { d = JSON.parse(t); } catch { /* */ }
   return { s: r.status, d, kue: (r.headers.getSetCookie()[0] ?? '').split(';')[0]! };
+}
+async function master(cara: string, url: string, isi?: unknown) {
+  const b = isi ? JSON.stringify(isi) : '', w = Date.now(), nonce = crypto.randomUUID();
+  const tanda = crypto.createHmac('sha256', RAHASIA_MASTER).update(`${cara}\n/api${url}\n${w}\n${nonce}\n${crypto.createHash('sha256').update(b).digest('hex')}`).digest('hex');
+  const r = await fetch(S + '/api' + url, { method: cara, headers: { 'Content-Type': 'application/json', 'x-master-waktu': String(w), 'x-master-nonce': nonce, 'x-master-tanda': tanda }, body: b || undefined });
+  return { s: r.status, d: await r.json() as any };
 }
 const SANDI = 'KataSandiUji-12345';
 const daftar = (u: string, x: object = {}) => minta('POST', '/auth/daftar', { nama: u, username: u, sandi: SANDI, email: `${u}@contoh.id`, ...x });
@@ -178,6 +185,15 @@ try {
   const bk = (await minta('GET', '/publik/bongkar')).d as Record<string, unknown>[];
   cek('bongkar tanpa kunci jawaban', bk.length === 10 && bk.every((x) => !('baris' in x) && !('betul' in x) && !('sebab' in x)));
   cek('bongkar dinilai', typeof (await minta('POST', `/publik/bongkar/${bk[0]!.id}`, { baris: 0 })).d.benar === 'boolean');
+  const isian = async () => Object.fromEntries((await master('GET', '/master/pengaturan')).d.bagian.flatMap((x: any) => x.isian).map((x: any) => [x.kunci, x.nilai]));
+  const semula = await isian();
+  cek('master melihat penjualan', semula.jual_mode && semula.harga_bulanan > 0 && semula.kontak);
+  cek('master mengubah harga', (await master('PATCH', '/master/pengaturan', { nilai: { harga_bulanan: 75000 } })).s === 200 && (await isian()).harga_bulanan === 75000);
+  cek('master menolak harga salah', (await master('PATCH', '/master/pengaturan', { nilai: { harga_bulanan: 5 } })).s === 400);
+  await master('PATCH', '/master/pengaturan', { nilai: { mode_pendaftaran: 'undangan', jual_mode: 'tunggu' } });
+  cek('master tidak bisa membuka tanpa pendaftaran', (await master('PATCH', '/master/pengaturan', { nilai: { jual_mode: 'buka' } })).s === 400);
+  cek('master membuka penjualan', (await master('PATCH', '/master/pengaturan', { nilai: { jual_mode: 'buka', mode_pendaftaran: 'terbuka' } })).s === 200 && (await isian()).jual_mode === 'buka');
+  await master('PATCH', '/master/pengaturan', { nilai: { harga_bulanan: semula.harga_bulanan } });
   cek('cadangan hanya admin', (await minta('GET', '/admin/cadangan', undefined, u)).s === 403 && (await minta('GET', '/admin/cadangan', undefined, a)).s === 200);
   let k = 0; for (let i = 0; i < 9; i++) if ((await minta('PUT', '/akun/email', { email: 'b@contoh.id', sandi: 'salah' }, u)).s === 429) k++;
   cek('tebak sandi dibatasi', k > 0);

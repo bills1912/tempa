@@ -23,6 +23,7 @@ import { apiMaster } from './routes/master.ts';
 import { isi } from './routes/isi.ts';
 import { buatKodePulih, cariDenganKode, gantiDenganKode, punyaKodePulih } from './kodePulih.ts';
 import { asalSnap } from './midtrans.ts';
+import { bukaPenjualanSekali } from './langganan.ts';
 import { ujian, ujianPublik } from './routes/ujian.ts';
 import { publik, bayar, adminJual } from './routes/jual.ts';
 import { infoJual, aksesPenuh } from './langganan.ts';
@@ -367,6 +368,7 @@ if (fs.existsSync(DIST)) {
 await jalankanPemulihanAdmin().catch((e) => console.error('[pemulihan] gagal:', e));
 
 jadwalkanCadangan();
+bukaPenjualanSekali();
 
 const PORT = Number(process.env.PORT || 3000);
 serve({ fetch: app.fetch, port: PORT, hostname: '0.0.0.0' }, () => {
