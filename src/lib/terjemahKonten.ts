@@ -3,6 +3,7 @@
  * lalu dikembalikan persis. Hasil disimpan di IndexedDB agar halaman berikutnya langsung tampil dalam English. */
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { bahasaAktif, useBahasa } from './bahasa';
+import { KONTEN_EN } from './konten-en';
 
 type Penerjemah = { translate: (t: string) => Promise<string> };
 type ApiPenerjemah = {
@@ -60,9 +61,9 @@ export function siapkanPenerjemah(dariKlik = false): Promise<Penerjemah | null> 
 }
 
 /* ---------- cache (memori + IndexedDB) ---------- */
-const memori = new Map<string, string>();
+const memori = new Map<string, string>(Object.entries(KONTEN_EN));
 /** Hasil terjemahan yang sudah berbahasa English (agar lapisan DOM tidak menerjemahkan ulang). */
-const hasilEnglish = new Set<string>();
+const hasilEnglish = new Set<string>(Object.values(KONTEN_EN));
 export function cacheSinkron(teks: string): string | undefined {
   return memori.get(teks);
 }

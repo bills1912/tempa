@@ -2,7 +2,9 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { motion } from 'motion/react';
 
-export const W = { tinta: '#1a2045', redup: '#5f6787', garis: '#c9d1e8', biru: '#2c5cf0', biruMuda: '#e3ebff', kuning: '#ffcf4d', toska: '#0c7f70', toskaMuda: '#d5f3ec', merah: '#c02f1d', merahMuda: '#ffe3de', putih: '#fff', abu: '#eef1f9' };
+/** Warna mengikuti mode terang atau gelap; nilainya di `.skema` pada index.css. */
+export const W = { tinta: 'var(--sk-tinta)', redup: 'var(--sk-redup)', garis: 'var(--sk-garis)', biru: 'var(--sk-biru)', biruMuda: 'var(--sk-biru-muda)', kuning: '#ffcf4d', toska: 'var(--sk-toska)', toskaMuda: 'var(--sk-toska-muda)', merah: 'var(--sk-merah)', merahMuda: 'var(--sk-merah-muda)', putih: 'var(--sk-kartu)', abu: 'var(--sk-abu)', panel: 'var(--sk-panel)' };
+const BIRU = '#2c5cf0', PUTIH = '#fff', GELAP = '#1a2045';
 const MONO = "'Google Sans Code Variable', ui-monospace, monospace";
 const GERAK = 'transform .7s cubic-bezier(.3,.75,.2,1), opacity .45s ease, fill .4s ease, stroke .4s ease';
 export const lebar = (t: string, s = 13) => [...t].length * s * 0.6;
@@ -15,7 +17,7 @@ export const Judul = (p: { x: number; y: number; children: ReactNode; on?: boole
 
 export type Rupa = 'putih' | 'biru' | 'kuning' | 'gelap' | 'toska' | 'merah' | 'redup' | 'muda';
 const RUPA: Record<Rupa, [string, string, string]> = {
-  putih: [W.putih, W.tinta, W.tinta], biru: [W.biru, W.biru, W.putih], kuning: [W.kuning, W.tinta, W.tinta], gelap: [W.tinta, W.tinta, W.putih],
+  putih: [W.putih, W.tinta, W.tinta], biru: [BIRU, W.biru, PUTIH], kuning: [W.kuning, 'var(--sk-tepi-kuning)', GELAP], gelap: [W.panel, W.garis, PUTIH],
   toska: [W.toskaMuda, W.toska, W.toska], merah: [W.merahMuda, W.merah, W.merah], redup: [W.abu, W.garis, W.redup], muda: [W.biruMuda, W.biru, W.tinta],
 };
 /** Kotak berisi teks; `x` adalah tepi kiri. */
@@ -31,7 +33,7 @@ export function Kotak({ x, y, isi, w, h = 26, rupa = 'putih', on = true, d = 0, 
 }
 
 export function Panah({ d, on = true, c = W.tinta, t = 0, polos }: { d: string; on?: boolean; c?: string; t?: number; polos?: boolean }) {
-  const u = 'p' + c.slice(1);
+  const u = 'p' + c.replace(/\W/g, '');
   return (
     <g style={{ opacity: on ? 1 : 0, transition: 'opacity .3s ease', transitionDelay: on ? `${t}s` : '0s' }}>
       <defs><marker id={u} viewBox="0 0 8 8" refX={7} refY={4} markerWidth={7} markerHeight={7} orient="auto-start-reverse"><path d="M0 0.5 7.5 4 0 7.5z" fill={c} /></marker></defs>
@@ -54,7 +56,7 @@ export const TB = 21;
 export function Kode({ y = 10, x = 12, w = 376, baris, aktif, galat, tampil = baris.length }: { y?: number; x?: number; w?: number; baris: string[]; aktif?: number; galat?: number; tampil?: number }) {
   return (
     <g style={{ transform: `translate(${x}px, ${y}px)` }}>
-      <rect width={w} height={baris.length * TB + 14} rx={8} fill={W.tinta} />
+      <rect width={w} height={baris.length * TB + 14} rx={8} fill={W.panel} stroke="var(--sk-tepi-panel)" />
       <rect x={5} width={w - 10} height={TB} rx={4} style={{ fill: galat && galat === aktif ? '#c02f1d' : '#3a55c4', transform: `translateY(${7 + ((aktif ?? 1) - 1) * TB}px)`, opacity: aktif ? 1 : 0, transition: GERAK }} />
       {baris.map((b, i) => (
         <text key={i} y={7 + i * TB + 15} xmlSpace="preserve" style={{ fontFamily: MONO, fontSize: 13, fill: '#eef2ff', opacity: i < tampil ? 1 : 0, transition: GERAK, whiteSpace: 'pre' }}>
@@ -68,7 +70,7 @@ export function Kode({ y = 10, x = 12, w = 376, baris, aktif, galat, tampil = ba
 export function Layar({ y, x = 12, w = 376, h, baris, n = baris.length, label = 'Output', c = W.tinta }: { y: number; x?: number; w?: number; h: number; baris: string[]; n?: number; label?: string; c?: string }) {
   return (
     <g style={{ transform: `translate(${x}px, ${y}px)` }}>
-      <rect width={w} height={h} rx={8} fill="#fff" stroke={W.tinta} strokeWidth={1.5} />
+      <rect width={w} height={h} rx={8} fill={W.putih} stroke={W.tinta} strokeWidth={1.5} />
       <T x={12} y={16} s={11} b={700} c={W.redup} sans>{label}</T>
       {baris.map((b, i) => <T key={i} x={12} y={35 + i * 19} on={i < n} d={0.35} c={c}>{b}</T>)}
     </g>
@@ -81,7 +83,7 @@ export function Kirim({ dari, ke, c = W.biru }: { dari: [number, number]; ke: [n
 export function Simpul({ teks, on }: { teks: string; on: boolean }) {
   return (
     <g style={gaya(12, on ? 264 : 272, on)}>
-      <rect width={376} height={28} rx={6} fill={W.tinta} />
+      <rect width={376} height={28} rx={6} fill="var(--sk-simpul)" />
       <text x={188} y={18.5} textAnchor="middle" xmlSpace="preserve" style={{ fontFamily: MONO, fontSize: Math.min(13, 356 / (teks.length * 0.6)), fontWeight: 600, fill: '#fff', whiteSpace: 'pre' }}>{teks}</text>
     </g>
   );

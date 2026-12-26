@@ -366,6 +366,14 @@ h1, h2, .font-judul { font-family: var(--font-judul); font-optical-sizing: auto;
    Tanpa ini, selisih 1px tinggi isi membuat roda mouse/geser jari di atas tabel tidak menggulir halaman. */
 .overflow-x-auto { overflow-y: hidden; }
 
+.skema {
+  --sk-kartu: #fff; --sk-tinta: #1a2045; --sk-redup: #5f6787; --sk-garis: #c9d1e8; --sk-abu: #eef1f9; --sk-kisi: #eef1f9; --sk-panel: #1a2045; --sk-tepi-panel: #1a2045; --sk-simpul: #1a2045; --sk-tombol: #1a2045; --sk-tirai: rgb(255 255 255 / .7);
+  --sk-biru: #2c5cf0; --sk-biru-muda: #e3ebff; --sk-tepi-kuning: #1a2045; --sk-toska: #0c7f70; --sk-toska-muda: #d5f3ec; --sk-merah: #c02f1d; --sk-merah-muda: #ffe3de; --sk-kode: #1f3fae;
+}
+[data-mode='gelap'] .skema {
+  --sk-kartu: #171a21; --sk-tinta: #e4e8f4; --sk-redup: #a2abc4; --sk-garis: #3a4256; --sk-abu: #232836; --sk-kisi: #1e222c; --sk-panel: #0b0e15; --sk-tepi-panel: #3a4256; --sk-simpul: #2a3458; --sk-tombol: #2c5cf0; --sk-tirai: rgb(15 17 23 / .72);
+  --sk-biru: #8aa8ff; --sk-biru-muda: #1f2c55; --sk-tepi-kuning: #ffcf4d; --sk-toska: #6fdcc8; --sk-toska-muda: #12382f; --sk-merah: #ff9a8a; --sk-merah-muda: #45211d; --sk-kode: #b3c6ff;
+}
 .skema-masuk { animation: skema-masuk .45s ease-out both; }
 @keyframes skema-masuk { from { opacity: 0; } }
 

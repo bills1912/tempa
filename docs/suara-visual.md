@@ -3,6 +3,7 @@
 Narasi direkam di muka dengan ElevenLabs, jadi tidak bergantung pada suara bawaan browser.
 
 - Naskah lisan: `src/modulvisual/python/ucapan.ts`, kunci `<visual>-<skenario>`, satu pasang `[Indonesia, English]` per langkah. Jumlahnya harus sama dengan jumlah langkah.
+- Naskah skema: `src/modulvisual/skema/naskah.ts`, satu sumber untuk teks layar dan suara. Cara baca kode ditulis di dalam `⟨ ⟩` tepat setelahnya dan tidak tampil. Kunci rekamannya `skema-<materi>-<gambar>`, suaranya Maya (Indonesia) dan Jessica (English). Tombol suara muncul sendiri begitu rekaman materinya ada.
 - Pemutar: `src/modulvisual/suara.ts`, satu elemen audio untuk semua panggung. Mulut tokoh mengikuti kolom `m` di manifes.
 - Keterangan "Suara narator dibuat dengan AI (elevenlabs.io)" di bawah panggung wajib ada.
 - Lisensi: rekaman sekarang dibuat dengan paket gratis ElevenLabs, yang tidak mencakup pemakaian komersial. Rekam ulang dengan paket berbayar sebelum Tempa dijual.

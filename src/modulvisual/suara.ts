@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import MANIFES from './suara-manifes.json' with { type: 'json' };
 
-/** f = berkas, d = lama (detik), m = bentuk mulut 12 kali per detik (0 sampai 9). */
-export type Rekaman = { f: string; d: number; m: string };
-export const rekaman = (bahasa: string, kunci: string): Rekaman | undefined => (MANIFES as Record<string, Rekaman>)[`${bahasa}/${kunci}`];
+/** f = berkas, d = lama (detik), m = bentuk mulut tokoh 12 kali per detik (0 sampai 9), bila ada. */
+export type Rekaman = { f: string; d: number; m?: string };
+export const rekaman = (bahasa: string, kunci: string): Rekaman | undefined => (MANIFES as unknown as Record<string, Rekaman>)[`${bahasa}/${kunci}`];
 
 const KUNCI = 'tempa-suara-visual';
 let nyala = (() => { try { return localStorage.getItem(KUNCI) !== 'mati'; } catch { return true; } })();
@@ -26,12 +26,13 @@ export const pemutar = {
   },
   jeda(siapa: object) { if (pemilik === siapa) el?.pause(); },
   /** Lanjutkan bila memang terjeda di tengah; false bila tidak ada yang bisa dilanjutkan. */
-  lanjut(siapa: object) { if (pemilik !== siapa || !el || !kini || el.ended || el.currentTime === 0) return false; void el.play().catch(() => {}); return true; },
+  lanjut(siapa: object, r?: Rekaman) { if (pemilik !== siapa || (r && r !== kini) || !el || !kini || el.ended || el.currentTime === 0) return false; void el.play().catch(() => {}); return true; },
+  terjeda: (siapa: object) => pemilik === siapa && !!el && el.paused && !el.ended && el.currentTime > 0,
   laju(siapa: object, v: number) { if (pemilik === siapa && el) el.playbackRate = v; },
   henti(siapa: object) { if (pemilik !== siapa) return; kabar = null; el?.pause(); kini = null; pemilik = null; },
   mulut(siapa: object) {
     if (pemilik !== siapa || !el || !kini || el.paused || el.ended) return 0;
-    const v = Number(kini.m[Math.floor(el.currentTime * 12)] ?? 0);
+    const v = Number(kini.m?.[Math.floor(el.currentTime * 12)] ?? 0);
     return v < 2 ? 0 : v < 4 ? 1 : v < 7 ? 2 : 3;
   },
   siapkan(r?: Rekaman) { if (r) void fetch(`/suara/${r.f}`).catch(() => {}); },

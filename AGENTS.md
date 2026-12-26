@@ -37,7 +37,8 @@ Penjualan & isi terkunci:
 - Sertifikat ada dua: **modul** (semua latihan lulus menurut progres di server, tertulis sebagai penyelesaian karena latihan dinilai di browser) dan **ujian akhir** per bahasa (`/ujian/python`, `/ujian/rust`, dinilai `server/routes/ujian.ts`). Jangan menyamakan keduanya. Galerinya `/sertifikat`; modul baru wajib punya judul di `JUDUL_MODUL_EN` (`shared/sertifikat.ts`). Bank soal dibuat `test/ujian.py` dan `test/ujian_rust.py` (jawaban dari kode yang dijalankan). Kunci `server/data/*.json` tidak boleh ikut ke web.
 - Bongkar Kode AI punya 10 soal publik (`/publik/bongkar`) dan 20 soal Pro (`/isi/bongkar`); hanya jawaban pertama yang dicatat.
 - Lupa sandi tidak bergantung pada email: kode pemulihan sekali pakai (`server/kodePulih.ts`, dibuat saat daftar atau di Pengaturan) atau tautan 24 jam dari admin (Pengaturan > Pengguna). Email hanya pilihan tambahan bila Resend diatur.
-- Suara narator disembunyikan saat mode `buka` karena rekamannya memakai lisensi nonkomersial.
+- Suara narator visual lama disembunyikan saat mode `buka` karena rekamannya memakai lisensi nonkomersial. Rekaman skema baru wajib dibuat dengan paket ElevenLabs berbayar (lihat `docs/suara-visual.md`).
+- Naskah skema di `src/modulvisual/skema/naskah.ts`. Skema memakai variable `--sk-*` di `index.css` supaya ikut mode gelap, jadi jangan menulis warna hex langsung.
 - Uji: `npm run test:jual`.
 
 Master Admin (`server/routes/master.ts`, repo `bills1912/master-admin-apps`):
