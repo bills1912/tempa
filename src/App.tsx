@@ -38,6 +38,7 @@ const Sertifikat = lazy(() => import('./publik/Sertifikat').then((m) => ({ defau
 const Kontak = lazy(() => import('./publik/Kontak').then((m) => ({ default: m.Kontak })));
 const Invoice = lazy(() => import('./publik/Invoice').then((m) => ({ default: m.Invoice })));
 const Paket = lazy(() => import('./publik/Paket').then((m) => ({ default: m.Paket })));
+const MenuSertifikat = lazy(() => import('./pages/Sertifikat').then((m) => ({ default: m.MenuSertifikat })));
 const Langganan = lazy(() => import('./pages/Langganan').then((m) => ({ default: m.Langganan })));
 const Mendarat = lazy(() => import('./mendarat/Mendarat').then((m) => ({ default: m.Mendarat })));
 
@@ -118,7 +119,9 @@ function Isi({ pengguna }: { pengguna: Pengguna }) {
           <Route path="/pengingat" element={<Fitur kode="pengingat"><Pengingat /></Fitur>} />
           <Route path="/pengaturan" element={<Pengaturan pengguna={pengguna} />} />
           {pengguna.peran !== 'pelajar' && <Route path="/tim" element={<Fitur kode="tim"><Tim /></Fitur>} />}
-          <Route path="/ujian" element={<UjianSertifikat />} />
+          <Route path="/ujian" element={<Navigate to="/modul" replace />} />
+          <Route path="/ujian/:bahasa" element={<UjianSertifikat />} />
+          <Route path="/sertifikat" element={<MenuSertifikat />} />
           <Route path="/langganan" element={<Langganan />} />
           <Route path="/panduan" element={<Panduan />} />
           <Route path="*" element={<Kosong ikon={<Compass className="size-7" />} judul={tx("Halaman tidak ditemukan")} aksi={<Link to="/"><Tombol>{tx("Kembali ke Beranda")}</Tombol></Link>} />} />

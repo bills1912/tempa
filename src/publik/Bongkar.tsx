@@ -78,7 +78,7 @@ function Permainan({ info, soal, awal, pro }: { info: InfoSaya; soal: SoalBongka
               <button className="tmb tmb-bara" onClick={async () => { try { await navigator.clipboard.writeText(pilih(`Saya menangkap ${skor} dari ${soal.length} kode AI yang angkanya mencurigakan. Kamu berapa? ${location.origin}/bongkar`, `I judged ${skor} of ${soal.length} suspicious AI code samples correctly. How about you? ${location.origin}/bongkar`)); setSalin(true); } catch { /* */ } }}>{salin ? pilih('Tersalin', 'Copied') : pilih('Salin hasil untuk dibagikan', 'Copy result to share')}</button>
               <button className="tmb" onClick={ulang}>{pilih('Ulangi dari awal', 'Start over')}</button>
               {info.pengguna && !pro && <Link className="tmb tmb-biru" to="/bongkar?set=pro">{pilih('Lanjut ke 20 soal Pro', 'Go on to the 20 Pro problems')}</Link>}
-              {info.pengguna && pro && <Link className="tmb tmb-biru" to="/ujian">{pilih('Ambil ujian sertifikat', 'Take the certificate exam')}</Link>}
+              {info.pengguna && pro && <Link className="tmb tmb-biru" to="/ujian/python">{pilih('Ambil ujian sertifikat', 'Take the certificate exam')}</Link>}
               {info.pengguna && <Link className="tmb" to="/">{pilih('Ke aplikasi', 'Open the app')}</Link>}
             </div>
           </div>

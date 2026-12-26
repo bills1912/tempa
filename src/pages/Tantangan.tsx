@@ -21,7 +21,7 @@ import { ATURAN_PER_KODE, labelAturan, type Aturan } from '../../shared/modul/pe
 import { ReplaySimulasi, VizHasil } from '../components/Visual';
 import { AngkaNaik, Kosong, Label, LencanaTier, Tab, TeksKaya, Tombol, cx, pegas, Konten } from '../components/ui';
 import { persen } from '../lib/format';
-import { tx } from '../lib/bahasa';
+import { pilih, tx } from '../lib/bahasa';
 import { useIsi } from '../lib/isi';
 import { MemuatIsi, Terkunci } from '../components/Terkunci';
 
@@ -97,6 +97,8 @@ function Isi({ id, c }: { id: string; c: DataTantangan | undefined }) {
     if (lulusPenuh && (pertamaLulus || naik)) rayakan({ jenis: 'lulus', judul: c.title, skor: r.skor, maks: poinMaks(c), tier: c.tier });
     else if (naik && r.skor > 0 && progres.perayaan.rekor) rayakan({ jenis: 'rekor', judul: c.title, skor: r.skor, sebelumnya: sebelum?.s ?? 0 });
     else if (!naik && lulusPenuh) beritahu('sukses', tx("Semua tes lulus — skor terbaikmu tetap."));
+    const mdlIni = c.mode === 'modul' && c.modul ? MODUL_PER_ID.get(c.modul.id) : undefined;
+    if (pertamaLulus && mdlIni?.pelajaran.every((x) => { const t = setelah.terbaik[x.id]; return !!t && t.n > 0 && t.p === t.n; })) beritahu('sukses', pilih('Modul selesai. Ambil sertifikatnya di menu Sertifikat.', 'Module finished. Get your certificate from the Certificates menu.'));
     if (c.mode !== 'cerita' && c.mode !== 'modul' && !tierSebelum && statistikTier(setelah, c.tier).sertifikat) rayakan({ jenis: 'tier', judul: c.title, tier: c.tier });
   }, [c, proses, progres, ubah, rayakan, beritahu]);
 

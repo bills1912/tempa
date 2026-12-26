@@ -359,7 +359,7 @@ if (fs.existsSync(DIST)) {
     .replace(/(<meta property="og:title" content=")[^"]*/, `$1${judul}`)
     .replace(/(<meta property="og:url" content="https:\/\/[^/"]*\/)[^"]*/, `$1${jalur}`);
   const bongkarHtml = pratinjau('Bongkar Kode AI · Tempa', 'Kodenya jalan tanpa error, tetapi angkanya mungkin salah. Tunjuk barisnya sebelum melihat jawaban. 10 soal, tanpa akun.', 'bongkar');
-  const sertifikatHtml = pratinjau('Sertifikat Python &amp; Data · Tempa', 'Periksa keaslian sertifikat ujian Python &amp; Data dari Tempa.', 'sertifikat');
+  const sertifikatHtml = pratinjau('Sertifikat · Tempa', 'Periksa keaslian sertifikat modul dan ujian akhir dari Tempa.', 'sertifikat');
   app.get('/bongkar', (c) => c.html(bongkarHtml));
   app.get('/sertifikat/:kode', (c) => c.html(sertifikatHtml));
   app.get('*', (c) => (path.extname(c.req.path) ? c.text('Tidak ditemukan', 404) : c.html(indexHtml)));

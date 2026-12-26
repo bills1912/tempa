@@ -1,4 +1,4 @@
-/** Bongkar Kode AI Pro, ujian yang dinilai di server, dan sertifikat yang bisa diperiksa siapa pun. */
+/** Bongkar Kode AI Pro, ujian akhir per bahasa yang dinilai di server, dan sertifikat yang bisa diperiksa siapa pun. */
 import { Hono } from 'hono';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -9,12 +9,17 @@ import { aksesPenuh } from '../langganan.ts';
 import { buatPembatas } from '../keamanan.ts';
 import { GagalError, bacaJson, ipKlien } from '../util.ts';
 import { KUNCI_BONGKAR, SOAL_BONGKAR_PRO, bongkarBenar } from '../data/bongkar.ts';
-import { TOTAL_UJIAN, UJIAN, type Rincian, type SertifikatPublik, type SoalUjian, type StatusUjian, type Topik, type UjianBerjalan } from '../../shared/ujian.ts';
+import { UJIAN, UJIAN_BAHASA, type BahasaUjian, type Rincian, type SoalUjian, type StatusUjian, type Topik, type UjianBerjalan } from '../../shared/ujian.ts';
+import { JUDUL_MODUL_EN, type SertifikatPublik, type SertifikatSaya } from '../../shared/sertifikat.ts';
+import { MODUL_PER_ID } from '../../shared/modul/index.ts';
+import { ujianGratis } from '../../shared/paket.ts';
+import type { Progres } from '../../shared/progres.ts';
 
 type Butir = { id: string; pola: string; topik: Topik; kode: string; data?: string; jawab: string };
-type Baris = { id: number; soal: string; jawaban: string; mulai: number; batas: number; selesai: number | null; skor: number | null; rincian: string | null };
-const BANK = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../data/ujian.json'), 'utf8')) as Butir[];
-const PER_ID = new Map(BANK.map((b) => [b.id, b])), PRO = new Map(SOAL_BONGKAR_PRO.map((s) => [s.id, s]));
+type Baris = { id: number; bahasa: BahasaUjian; soal: string; jawaban: string; mulai: number; batas: number; selesai: number | null; skor: number | null; rincian: string | null };
+const baca = (f: string) => JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../data', f), 'utf8')) as Butir[];
+const BANK: Record<BahasaUjian, Butir[]> = { python: baca('ujian.json'), rust: baca('ujian-rust.json') };
+const PER_ID = new Map(Object.values(BANK).flat().map((b) => [b.id, b])), PRO = new Map(SOAL_BONGKAR_PRO.map((s) => [s.id, s]));
 const TENGGANG = 30_000;
 
 export const ujian = new Hono<Env>();
@@ -47,17 +52,18 @@ function acak<T>(xs: T[]): T[] {
   return a;
 }
 /** Satu varian per pola, topik terbagi rata, dan varian yang pernah keluar untuk orang ini dihindari. */
-function susun(pernah: Set<string>): string[] {
-  const topik = acak([...new Set(BANK.map((b) => b.topik))]);
+function susun(bahasa: BahasaUjian, pernah: Set<string>): string[] {
+  const bank = BANK[bahasa], { bongkar } = UJIAN_BAHASA[bahasa], jumlah = UJIAN.total - bongkar;
+  const topik = acak([...new Set(bank.map((b) => b.topik))]);
   const output = topik.flatMap((t, i) => {
-    const n = Math.floor(UJIAN.output / topik.length) + (i < UJIAN.output % topik.length ? 1 : 0);
-    return acak([...new Set(BANK.filter((b) => b.topik === t).map((b) => b.pola))]).slice(0, n).map((pola) => {
-      const v = acak(BANK.filter((b) => b.pola === pola));
+    const n = Math.floor(jumlah / topik.length) + (i < jumlah % topik.length ? 1 : 0);
+    return acak([...new Set(bank.filter((b) => b.topik === t).map((b) => b.pola))]).slice(0, n).map((pola) => {
+      const v = acak(bank.filter((b) => b.pola === pola));
       return (v.find((b) => !pernah.has(b.id)) ?? v[0]!).id;
     });
   });
   const bk = acak([...PRO.keys()]).sort((a, b) => Number(pernah.has('b:' + a)) - Number(pernah.has('b:' + b)));
-  return [...acak(output), ...bk.slice(0, UJIAN.bongkar).map((id) => 'b:' + id)];
+  return [...acak(output), ...bk.slice(0, bongkar).map((id) => 'b:' + id)];
 }
 const rapikan = (s: string) => s.trim().replace(/[‘’]/g, "'").replace(/[“”"]/g, "'").replace(/\s+/g, ' ').replace(/ ?([,:()[\]{}]) ?/g, '$1');
 function cocok(id: string, j: unknown): boolean {
@@ -70,10 +76,20 @@ const tampil = (id: string): SoalUjian => {
   const { topik, kode, data } = PER_ID.get(id)!;
   return { jenis: 'output', topik, kode, data };
 };
-const sertifikat = (kolom: 'kode' | 'pengguna_id', nilai: string | number): SertifikatPublik | null => {
-  const r = db.prepare(`SELECT kode, nama, skor, total, rincian, dibuat FROM sertifikat WHERE ${kolom} = ? ORDER BY dibuat DESC LIMIT 1`).get(nilai) as (Omit<SertifikatPublik, 'rincian'> & { rincian: string }) | undefined;
-  return r ? { ...r, rincian: JSON.parse(r.rincian) } : null;
+type BarisSertifikat = { kode: string; jenis: 'ujian' | 'modul'; acuan: string; nama: string; skor: number; total: number; rincian: string; dibuat: number };
+function lengkapi(r: BarisSertifikat): SertifikatPublik {
+  const { acuan, ...x } = r, m = r.jenis === 'modul' ? MODUL_PER_ID.get(acuan) : undefined;
+  const bahasa = (m?.bahasa ?? (acuan === 'rust' || acuan.startsWith('rs-') ? 'rust' : 'python')) as BahasaUjian;
+  const judul = m?.judul.replaceAll('`', '') ?? (r.jenis === 'ujian' ? UJIAN_BAHASA[bahasa].nama : JUDUL_MODUL_EN[acuan] ?? acuan);
+  return { ...x, bahasa, judul: [judul, r.jenis === 'modul' ? JUDUL_MODUL_EN[acuan] ?? judul : judul], menit: m?.pelajaran.reduce((n, c) => n + c.minutes, 0) ?? 0, rincian: JSON.parse(r.rincian) };
+}
+const KOLOM = 'SELECT kode, jenis, acuan, nama, skor, total, rincian, dibuat FROM sertifikat';
+const sertifikatSaya = (id: number, jenis: string, acuan: string) => {
+  const r = db.prepare(`${KOLOM} WHERE pengguna_id = ? AND jenis = ? AND acuan = ?`).get(id, jenis, acuan) as BarisSertifikat | undefined;
+  return r ? lengkapi(r) : null;
 };
+const terbitkan = (p: Pick<Pengguna, 'id' | 'nama'>, jenis: 'ujian' | 'modul', acuan: string, skor: number, total: number, rincian: Rincian) =>
+  db.prepare('INSERT INTO sertifikat (kode, pengguna_id, nama, skor, total, rincian, dibuat, jenis, acuan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (pengguna_id, jenis, acuan) DO NOTHING').run(kodeBaru(), p.id, p.nama, skor, total, JSON.stringify(rincian), Date.now(), jenis, acuan);
 const HURUF = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const kodeBaru = () => 'TMP-' + Array.from({ length: 10 }, (_, i) => (i === 5 ? '-' : '') + HURUF[crypto.randomInt(HURUF.length)]).join('');
 
@@ -89,45 +105,47 @@ function nilai(p: Pick<Pengguna, 'id' | 'nama'>, u: Baris) {
   if (!r.changes) return;
   const lulus = skor * 100 >= UJIAN.lulus * soal.length;
   catatKejadian(lulus ? 'ujian-lulus' : 'ujian-belum');
-  if (lulus) db.prepare('INSERT INTO sertifikat (kode, pengguna_id, nama, skor, total, rincian, dibuat) VALUES (?, ?, ?, ?, ?, ?, ?)').run(kodeBaru(), p.id, p.nama, skor, soal.length, JSON.stringify(rincian), Date.now());
+  if (lulus) terbitkan(p, 'ujian', u.bahasa, skor, soal.length, rincian);
 }
 /** Ujian yang waktunya habis dinilai saat pertama kali dilihat lagi. */
-function terbuka(p: Pengguna): Baris | null {
-  const u = db.prepare('SELECT * FROM ujian WHERE pengguna_id = ? AND selesai IS NULL ORDER BY id DESC LIMIT 1').get(p.id) as Baris | undefined;
+function terbuka(p: Pengguna, bahasa: BahasaUjian): Baris | null {
+  const u = db.prepare('SELECT * FROM ujian WHERE pengguna_id = ? AND bahasa = ? AND selesai IS NULL ORDER BY id DESC LIMIT 1').get(p.id, bahasa) as Baris | undefined;
   if (!u) return null;
   if (Date.now() <= u.batas + TENGGANG) return u;
   nilai(p, u);
   return null;
 }
-function status(p: Pengguna): StatusUjian {
-  const u = terbuka(p);
-  const t = db.prepare('SELECT * FROM ujian WHERE pengguna_id = ? AND selesai IS NOT NULL ORDER BY id DESC LIMIT 1').get(p.id) as Baris | undefined;
+function status(p: Pengguna, bahasa: BahasaUjian): StatusUjian {
+  const u = terbuka(p, bahasa);
+  const t = db.prepare('SELECT * FROM ujian WHERE pengguna_id = ? AND bahasa = ? AND selesai IS NOT NULL ORDER BY id DESC LIMIT 1').get(p.id, bahasa) as Baris | undefined;
   return {
-    sertifikat: sertifikat('pengguna_id', p.id), berjalan: u ? { id: u.id, batas: u.batas } : null,
+    sertifikat: sertifikatSaya(p.id, 'ujian', bahasa), berjalan: u ? { id: u.id, batas: u.batas } : null,
     bolehLagi: t ? t.mulai + UJIAN.jedaJam * 3600e3 : 0,
-    terakhir: t ? { skor: t.skor!, total: TOTAL_UJIAN, rincian: JSON.parse(t.rincian!), selesai: t.selesai! } : null,
+    terakhir: t ? { skor: t.skor!, total: UJIAN.total, rincian: JSON.parse(t.rincian!), selesai: t.selesai! } : null,
   };
 }
-const kirim = (u: Baris): UjianBerjalan => ({ id: u.id, batas: u.batas, sekarang: Date.now(), soal: (JSON.parse(u.soal) as string[]).map(tampil), jawaban: JSON.parse(u.jawaban) });
+const kirim = (u: Baris): UjianBerjalan => ({ id: u.id, bahasa: u.bahasa, batas: u.batas, sekarang: Date.now(), soal: (JSON.parse(u.soal) as string[]).map(tampil), jawaban: JSON.parse(u.jawaban) });
 
-ujian.get('/ujian', (c) => c.json(status(c.get('pengguna'))));
-ujian.post('/ujian/mulai', (c) => {
-  const p = c.get('pengguna');
+const bahasaUjian = (x: string): BahasaUjian => { if (!Object.hasOwn(UJIAN_BAHASA, x)) throw new GagalError('Ujian tidak ditemukan.', 404); return x as BahasaUjian; };
+ujian.get('/ujian/:bahasa', (c) => c.json(status(c.get('pengguna'), bahasaUjian(c.req.param('bahasa')))));
+ujian.post('/ujian/:bahasa/mulai', (c) => {
+  const p = c.get('pengguna'), bahasa = bahasaUjian(c.req.param('bahasa'));
   if (p.lewat) throw new GagalError('Ujian hanya bisa dikerjakan dari akunnya sendiri.', 403);
-  const jalan = terbuka(p);
+  const jalan = terbuka(p, bahasa);
   if (jalan) return c.json(kirim(jalan));
   jaga(p);
-  const s = status(p);
+  const s = status(p, bahasa);
   if (s.sertifikat) throw new GagalError('Kamu sudah lulus ujian ini.', 409);
   if (s.bolehLagi > Date.now()) throw new GagalError('Ujian bisa diulang 24 jam setelah percobaan terakhir.', 429);
-  const pernah = new Set((db.prepare('SELECT soal FROM ujian WHERE pengguna_id = ?').all(p.id) as { soal: string }[]).flatMap((x) => JSON.parse(x.soal) as string[]));
-  const soal = susun(pernah), kini = Date.now();
-  const id = Number(db.prepare('INSERT INTO ujian (pengguna_id, soal, jawaban, mulai, batas) VALUES (?, ?, ?, ?, ?)').run(p.id, JSON.stringify(soal), JSON.stringify(soal.map(() => null)), kini, kini + UJIAN.menit * 60e3).lastInsertRowid);
+  const pernah = new Set((db.prepare('SELECT soal FROM ujian WHERE pengguna_id = ? AND bahasa = ?').all(p.id, bahasa) as { soal: string }[]).flatMap((x) => JSON.parse(x.soal) as string[]));
+  const soal = susun(bahasa, pernah), kini = Date.now();
+  const id = Number(db.prepare('INSERT INTO ujian (pengguna_id, bahasa, soal, jawaban, mulai, batas) VALUES (?, ?, ?, ?, ?, ?)').run(p.id, bahasa, JSON.stringify(soal), JSON.stringify(soal.map(() => null)), kini, kini + UJIAN.menit * 60e3).lastInsertRowid);
   catatKejadian('ujian-mulai');
   return c.json(kirim(db.prepare('SELECT * FROM ujian WHERE id = ?').get(id) as Baris));
 });
 const milik = (p: Pengguna, id: string) => {
-  const u = terbuka(p);
+  const x = db.prepare('SELECT bahasa FROM ujian WHERE id = ? AND pengguna_id = ?').get(Number(id), p.id) as { bahasa: BahasaUjian } | undefined;
+  const u = x && terbuka(p, x.bahasa);
   if (!u || u.id !== Number(id)) throw new GagalError('Ujian ini sudah selesai atau waktunya habis.', 409);
   return u;
 };
@@ -143,8 +161,29 @@ ujian.put('/ujian/:id/jawab', async (c) => {
 });
 ujian.post('/ujian/:id/selesai', (c) => {
   const p = c.get('pengguna');
-  nilai(p, milik(p, c.req.param('id')));
-  return c.json(status(p));
+  const u = milik(p, c.req.param('id'));
+  nilai(p, u);
+  return c.json(status(p, u.bahasa));
+});
+
+/* ---------- Sertifikat modul: semua latihan lulus menurut progres yang tersimpan di server ---------- */
+ujian.get('/sertifikat-saya', (c) => {
+  const isi: SertifikatSaya = { daftar: db.prepare('SELECT kode, jenis, acuan, dibuat FROM sertifikat WHERE pengguna_id = ? ORDER BY dibuat').all(c.get('pengguna').id) as SertifikatSaya['daftar'] };
+  return c.json(isi);
+});
+ujian.post('/sertifikat-saya/modul/:id', (c) => {
+  const p = c.get('pengguna'), m = MODUL_PER_ID.get(c.req.param('id'));
+  if (!m) throw new GagalError('Modul tidak ditemukan.', 404);
+  if (p.lewat) throw new GagalError('Sertifikat hanya bisa diambil dari akunnya sendiri.', 403);
+  const ada = sertifikatSaya(p.id, 'modul', m.id);
+  if (ada) return c.json(ada);
+  if (!ujianGratis(m.id)) jaga(p);
+  const g = db.prepare('SELECT data FROM progres WHERE pengguna_id = ?').get(p.id) as { data: string } | undefined;
+  const terbaik = g ? (JSON.parse(g.data) as Progres).terbaik : {}, total = m.pelajaran.length;
+  const lulus = m.pelajaran.filter((x) => { const t = terbaik[x.id]; return t && t.n > 0 && t.p === t.n; }).length;
+  if (lulus < total) throw new GagalError(`Latihan yang lulus baru ${lulus} dari ${total}. Kalau baru saja selesai, tunggu sampai progresmu tersimpan.`, 409);
+  if (terbitkan(p, 'modul', m.id, total, total, {}).changes) catatKejadian(`sertifikat:${m.id}`);
+  return c.json(sertifikatSaya(p.id, 'modul', m.id));
 });
 
 const cekPerIp = buatPembatas(60, 10 * 60e3);
@@ -152,7 +191,7 @@ ujianPublik.get('/publik/sertifikat/:kode', (c) => {
   const ip = ipKlien(c);
   if (cekPerIp.penuh(ip)) throw new GagalError('Terlalu banyak permintaan. Coba lagi nanti.', 429);
   cekPerIp.tambah(ip);
-  const s = sertifikat('kode', c.req.param('kode').toUpperCase().slice(0, 20));
+  const s = db.prepare(`${KOLOM} WHERE kode = ?`).get(c.req.param('kode').toUpperCase().slice(0, 20)) as BarisSertifikat | undefined;
   if (!s) throw new GagalError('Sertifikat dengan kode itu tidak ditemukan.', 404);
-  return c.json(s);
+  return c.json(lengkapi(s));
 });

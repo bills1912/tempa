@@ -3,8 +3,8 @@ import { Hono, type Context } from 'hono';
 import type { Env } from '../auth.ts';
 import { aksesPenuh } from '../langganan.ts';
 import { GagalError } from '../util.ts';
-import { PER_ID, SOAL_PENEMPATAN, type Bahasa } from '../../shared/kurikulum/index.ts';
-import { MODUL_PER_BAHASA, MODUL_PER_ID } from '../../shared/modul/index.ts';
+import { PER_ID, SOAL_PENEMPATAN } from '../../shared/kurikulum/index.ts';
+import { MODUL_PER_ID } from '../../shared/modul/index.ts';
 import { PELAJARAN } from '../../shared/akademi/index.ts';
 import { pelajaranGratis, soalGratis, ujianGratis } from '../../shared/paket.ts';
 
@@ -34,10 +34,6 @@ isi.get('/isi/pelajaran/:id', (c) => {
 });
 isi.get('/isi/ujian/:id', (c) => {
   const id = c.req.param('id');
-  if (id.startsWith('akhir-')) {
-    jaga(c, false);
-    return c.json(MODUL_PER_BAHASA(id.slice(6) as Bahasa).flatMap((m) => m.ujian ?? []));
-  }
   const m = MODUL_PER_ID.get(id);
   if (!m) throw new GagalError('Ujian tidak ditemukan.', 404);
   jaga(c, ujianGratis(id));

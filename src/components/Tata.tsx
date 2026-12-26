@@ -35,7 +35,7 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
     { ke: '/pengingat', label: tx("Pengingat"), ikon: BellRinging, fitur: 'pengingat' },
     ...(pengguna.peran !== 'pelajar' ? [{ ke: '/tim', label: tx("Tim"), ikon: UsersThree, fitur: 'tim' }] : []),
     { ke: '/bongkar', label: pilihTeks('Bongkar Kode AI', 'Break the AI Code'), ikon: Bug },
-    { ke: '/ujian', label: pilihTeks('Sertifikat', 'Certificate'), ikon: Certificate },
+    { ke: '/sertifikat', label: pilihTeks('Sertifikat', 'Certificates'), ikon: Certificate },
     { ke: '/pengaturan', label: tx("Pengaturan"), ikon: GearSix },
     { ke: '/panduan', label: tx("Panduan"), ikon: BookOpenText },
   ].filter((m) => fitur(m.fitur)), [pengguna.peran, fitur, bahasa]);

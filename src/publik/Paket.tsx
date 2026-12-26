@@ -11,7 +11,7 @@ const isiPro = (): [string, string][] => [
   [pilih('Semua modul Python', 'Every Python module'), pilih('Dari Pemula sampai Industri: dasar, NumPy, pandas, scikit-learn, dan PyTorch.', 'Beginner to Industry: basics, NumPy, pandas, scikit-learn, and PyTorch.')],
   [pilih('Semua tantangan dan bab cerita', 'All challenges and story chapters'), pilih('Tulis kodenya sendiri, lalu diuji langsung di browser.', 'Write the code yourself and have it tested right in the browser.')],
   [pilih('30 soal Bongkar Kode AI', '30 Break the AI Code problems'), pilih('Latihan menemukan kesalahan yang lolos tanpa error di Python dan SQL.', 'Practice finding Python and SQL mistakes that raise no error.')],
-  [pilih('Ujian Python & Data', 'Python & Data exam'), pilih('Dinilai di server, dengan sertifikat yang bisa diperiksa siapa pun.', 'Graded on the server, with a certificate anyone can check.')],
+  [pilih('Sertifikat', 'Certificates'), pilih('Satu untuk tiap modul yang selesai, ditambah ujian akhir Python & Data dan Rust. Kodenya bisa diperiksa siapa pun.', 'One for each module you finish, plus final exams for Python & Data and Rust. Anyone can check the code.')],
   [pilih('Akademi', 'Academy'), pilih('Kursus graph database dan RF-DETR.', 'Courses on graph databases and RF-DETR.')],
   [pilih('Modul Rust', 'Rust modules'), pilih('Bonus untuk yang ingin belajar bahasa kedua.', 'A bonus if you want a second language.')],
 ];

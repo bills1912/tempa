@@ -1,8 +1,8 @@
-/** Ujian Python & Data: aturan, pengerjaan berbatas waktu, dan hasil. Penilaian sepenuhnya di server. */
+/** Ujian akhir per bahasa: aturan, pengerjaan berbatas waktu, dan hasil. Penilaian sepenuhnya di server. */
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, Navigate, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, ExternalLink, Timer } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, ExternalLink, Timer } from 'lucide-react';
 import { ApiError, api } from '../lib/api';
 import { pilih, useBahasa } from '../lib/bahasa';
 import { useAkses } from '../lib/isi';
@@ -10,29 +10,36 @@ import { useSaya } from '../lib/hooks';
 import { useUmpan } from '../components/umpan';
 import { JudulHalaman, Tombol, cx } from '../components/ui';
 import { MemuatIsi, Terkunci } from '../components/Terkunci';
-import { TOPIK, TOTAL_UJIAN, UJIAN, type Rincian, type StatusUjian, type Topik, type UjianBerjalan } from '../../shared/ujian.ts';
+import { MINIMAL_BENAR, TOPIK, UJIAN, UJIAN_BAHASA, type BahasaUjian, type Rincian, type StatusUjian, type Topik, type UjianBerjalan } from '../../shared/ujian.ts';
 
 export function UjianSertifikat() {
+  const { bahasa = '' } = useParams();
+  return Object.hasOwn(UJIAN_BAHASA, bahasa) ? <Ujian key={bahasa} bahasa={bahasa as BahasaUjian} /> : <Navigate to="/modul" replace />;
+}
+
+function Ujian({ bahasa }: { bahasa: BahasaUjian }) {
+  const uj = UJIAN_BAHASA[bahasa], output = UJIAN.total - uj.bongkar;
   useBahasa();
   const { beritahu, konfirmasi } = useUmpan();
   const qc = useQueryClient();
   const akses = useAkses(), nama = useSaya().data?.pengguna?.nama ?? '';
-  const q = useQuery({ queryKey: ['ujian'], queryFn: () => api.get<StatusUjian>('/ujian') });
+  const q = useQuery({ queryKey: ['ujian', bahasa], queryFn: () => api.get<StatusUjian>(`/ujian/${bahasa}`) });
   const [jalan, setJalan] = useState<UjianBerjalan | null>(null);
   const [proses, setProses] = useState(false);
   const d = q.data;
   if (!d) return <MemuatIsi galat={q.error} ulang={() => q.refetch()} />;
-  if (jalan) return <Kerjakan u={jalan} selesai={(s) => { if (s) qc.setQueryData(['ujian'], s); else void q.refetch(); setJalan(null); window.scrollTo(0, 0); }} />;
+  if (jalan) return <Kerjakan u={jalan} selesai={(s) => { void qc.invalidateQueries({ queryKey: ['sertifikat-saya'] }); if (s) qc.setQueryData(['ujian', bahasa], s); else void q.refetch(); setJalan(null); window.scrollTo(0, 0); }} />;
   const mulai = async () => {
     if (!d.berjalan && !(await konfirmasi({ judul: pilih('Mulai ujian sekarang?', 'Start the exam now?'), pesan: pilih(`Waktunya ${UJIAN.menit} menit dan terus berjalan walau halaman ditutup. Nama di sertifikat: ${nama}.`, `You have ${UJIAN.menit} minutes and the clock keeps running even if you close the page. Name on the certificate: ${nama}.`), tombol: pilih('Mulai', 'Start') }))) return;
     setProses(true);
-    try { setJalan(await api.post<UjianBerjalan>('/ujian/mulai')); } catch (e) { beritahu('galat', (e as Error).message); void q.refetch(); }
+    try { setJalan(await api.post<UjianBerjalan>(`/ujian/${bahasa}/mulai`)); } catch (e) { beritahu('galat', (e as Error).message); void q.refetch(); }
     setProses(false);
   };
   const tunggu = d.bolehLagi > Date.now();
   return (
     <div translate="no">
-      <JudulHalaman judul={pilih('Sertifikat Python & Data', 'Python & Data certificate')} sub={pilih('Ujian yang dinilai di server, dengan sertifikat yang bisa diperiksa siapa pun.', 'An exam graded on the server, with a certificate anyone can check.')} />
+      <Link to={`/modul?bahasa=${bahasa}`} className="mb-3 inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-stone-600 hover:text-stone-900"><ArrowLeft className="size-4" />{pilih('Modul Belajar', 'Learning Modules')}</Link>
+      <JudulHalaman judul={pilih(`Ujian akhir ${uj.nama}`, `${uj.nama} final exam`)} sub={pilih('Ujian yang dinilai di server, dengan sertifikat yang bisa diperiksa siapa pun.', 'An exam graded on the server, with a certificate anyone can check.')} />
       {d.sertifikat ? (
         <section className="kartu max-w-3xl p-6">
           <h2 className="text-xl font-extrabold">{pilih('Kamu lulus', 'You passed')}: {d.sertifikat.skor}/{d.sertifikat.total}</h2>
@@ -42,13 +49,13 @@ export function UjianSertifikat() {
         </section>
       ) : !akses.penuh && !d.berjalan ? <Terkunci /> : (
         <>
-          {d.terakhir && <section className="kartu mb-5 max-w-3xl p-6"><h2 className="text-lg font-extrabold">{pilih('Percobaan terakhir', 'Last attempt')}: {d.terakhir.skor}/{d.terakhir.total}</h2><p className="mt-1 text-sm text-stone-600">{pilih(`Batas lulus ${Math.ceil(TOTAL_UJIAN * UJIAN.lulus / 100)} benar. Ulangi topik yang nilainya rendah.`, `You need ${Math.ceil(TOTAL_UJIAN * UJIAN.lulus / 100)} correct to pass. Go over the topics with low scores.`)}</p><Hasil r={d.terakhir.rincian} /></section>}
+          {d.terakhir && <section className="kartu mb-5 max-w-3xl p-6"><h2 className="text-lg font-extrabold">{pilih('Percobaan terakhir', 'Last attempt')}: {d.terakhir.skor}/{d.terakhir.total}</h2><p className="mt-1 text-sm text-stone-600">{pilih(`Batas lulus ${MINIMAL_BENAR} benar. Ulangi topik yang nilainya rendah.`, `You need ${MINIMAL_BENAR} correct to pass. Go over the topics with low scores.`)}</p><Hasil r={d.terakhir.rincian} /></section>}
           <section className="kartu max-w-3xl p-6">
             <h2 className="text-lg font-extrabold">{pilih('Aturannya', 'The rules')}</h2>
             <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] text-stone-700">
-              <li>{pilih(`${UJIAN.output} soal: tulis output dari kode yang ditampilkan.`, `${UJIAN.output} questions: write the output of the code shown.`)}</li>
-              <li>{pilih(`${UJIAN.bongkar} soal: temukan baris yang membuat angkanya salah, atau nyatakan kodenya benar.`, `${UJIAN.bongkar} questions: find the line that makes the number wrong, or say the code is fine.`)}</li>
-              <li>{pilih(`Waktu ${UJIAN.menit} menit. Lulus dengan ${Math.ceil(TOTAL_UJIAN * UJIAN.lulus / 100)} dari ${TOTAL_UJIAN} benar.`, `${UJIAN.menit} minutes. Pass with ${Math.ceil(TOTAL_UJIAN * UJIAN.lulus / 100)} of ${TOTAL_UJIAN} correct.`)}</li>
+              <li>{pilih(`${output} soal: tulis output dari kode yang ditampilkan.`, `${output} questions: write the output of the code shown.`)}</li>
+              {uj.bongkar > 0 && <li>{pilih(`${uj.bongkar} soal: temukan baris yang membuat angkanya salah, atau nyatakan kodenya benar.`, `${uj.bongkar} questions: find the line that makes the number wrong, or say the code is fine.`)}</li>}
+              <li>{pilih(`Waktu ${UJIAN.menit} menit. Lulus dengan ${MINIMAL_BENAR} dari ${UJIAN.total} benar.`, `${UJIAN.menit} minutes. Pass with ${MINIMAL_BENAR} of ${UJIAN.total} correct.`)}</li>
               <li>{pilih('Jawaban tersimpan setiap kali kamu pindah soal.', 'Answers are saved each time you move to another question.')}</li>
               <li>{pilih(`Belum lulus? Coba lagi ${UJIAN.jedaJam} jam kemudian dengan soal lain.`, `Did not pass? Try again ${UJIAN.jedaJam} hours later with different questions.`)}</li>
               <li>{pilih('Kerjakan sendiri, tanpa menjalankan kodenya dan tanpa AI.', 'Work alone, without running the code and without AI.')}</li>

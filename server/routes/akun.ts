@@ -74,8 +74,8 @@ akun.get('/akun/unduh', (c) => {
     sesi: semua('SELECT dibuat, terakhir_aktif, ip, user_agent FROM sesi WHERE pengguna_id = ?'),
     catatanMasuk: semua('SELECT waktu, ip, user_agent, hasil FROM log_masuk WHERE username = ? COLLATE NOCASE', c.get('pengguna').username),
     bongkar: semua('SELECT soal, baris, benar, dibuat FROM bongkar_jawab WHERE pengguna_id = ?'),
-    ujian: semua('SELECT mulai, selesai, skor, rincian FROM ujian WHERE pengguna_id = ?'),
-    sertifikat: semua('SELECT kode, nama, skor, total, dibuat FROM sertifikat WHERE pengguna_id = ?'),
+    ujian: semua('SELECT bahasa, mulai, selesai, skor, rincian FROM ujian WHERE pengguna_id = ?'),
+    sertifikat: semua('SELECT kode, jenis, acuan, nama, skor, total, dibuat FROM sertifikat WHERE pengguna_id = ?'),
     pesanan: semua('SELECT kode, paket, jumlah, status, metode, dibuat, dibayar FROM pesanan WHERE pengguna_id = ?'),
   });
 });

@@ -1,4 +1,4 @@
-/** Ujian Modul Belajar: soal pilihan ganda satu per satu, umpan balik langsung, skor terbaik disimpan lokal. */
+/** Kuis Modul Belajar (latihan, tidak memengaruhi sertifikat): soal pilihan ganda satu per satu, umpan balik langsung, skor terbaik disimpan lokal. */
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Check, RotateCcw, Trophy, X } from 'lucide-react';
@@ -113,7 +113,7 @@ function Ujian({ id, judul, soal, jumlah, bahasa, buka, tutup }: Prop & { soal: 
             ))}
           </div>
           <div className="mt-5 flex justify-center gap-2">
-            <Tombol varian="kedua" ikon={<RotateCcw className="size-4" />} onClick={ulang}>{tx("Ulangi ujian")}</Tombol>
+            <Tombol varian="kedua" ikon={<RotateCcw className="size-4" />} onClick={ulang}>{tx("Ulangi kuis")}</Tombol>
             <Tombol onClick={tutup}>{tx("Selesai")}</Tombol>
           </div>
         </motion.div>

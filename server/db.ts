@@ -73,6 +73,11 @@ const MIGRASI: string[] = [
      nama TEXT NOT NULL, skor INTEGER NOT NULL, total INTEGER NOT NULL, rincian TEXT NOT NULL, dibuat INTEGER NOT NULL);`,
   /* 5 — hash kode pemulihan kata sandi */
   `ALTER TABLE pengguna ADD COLUMN kode_pulih TEXT;`,
+  /* 6 — ujian akhir per bahasa dan sertifikat per modul */
+  `ALTER TABLE ujian ADD COLUMN bahasa TEXT NOT NULL DEFAULT 'python';
+   ALTER TABLE sertifikat ADD COLUMN jenis TEXT NOT NULL DEFAULT 'ujian';
+   ALTER TABLE sertifikat ADD COLUMN acuan TEXT NOT NULL DEFAULT 'python';
+   CREATE UNIQUE INDEX sertifikat_unik ON sertifikat(pengguna_id, jenis, acuan);`,
 ];
 
 db.exec('CREATE TABLE IF NOT EXISTS migrasi (versi INTEGER PRIMARY KEY)');

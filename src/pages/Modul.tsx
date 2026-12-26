@@ -2,17 +2,21 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Circle, Clock, Hammer, ScrollText, Trophy, Lock } from 'lucide-react';
+import { ArrowRight, Award, BookOpen, CheckCircle2, ChevronDown, Circle, Clock, Hammer, ScrollText, Trophy, Lock } from 'lucide-react';
 import { ATURAN, ATURAN_RUST } from '../../shared/modul/pep8.ts';
 import { UjianModul, skorUjian } from '../components/UjianModul';
 import { KartuAturan } from '../components/Materi';
 import { useBelajar } from '../lib/belajar';
 import { BAHASA, type Bahasa, type Tantangan } from '../../shared/kurikulum/index.ts';
-import { LEVEL, MODUL_PER_BAHASA, POIN_MODUL, ringkasLevel, type Level, type Modul as DataModul, type Soal } from '../../shared/modul/index.ts';
+import { LEVEL, MODUL_PER_BAHASA, POIN_MODUL, ringkasLevel, type Level, type Modul as DataModul } from '../../shared/modul/index.ts';
 import type { Progres } from '../../shared/progres.ts';
 import { JudulHalaman, Tombol, bertahap, cx, muncul, pegas, Konten } from '../components/ui';
 import { LogoBahasa } from '../components/LogoBahasa';
-import { tx } from '../lib/bahasa';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../lib/api';
+import { pilih, tx } from '../lib/bahasa';
+import { MINIMAL_BENAR, UJIAN, UJIAN_BAHASA, type BahasaUjian } from '../../shared/ujian.ts';
+import type { SertifikatSaya } from '../../shared/sertifikat.ts';
 import { useAkses } from '../lib/isi';
 
 const URUT_BAHASA: Bahasa[] = ['python', 'rust', 'javascript', 'r', 'sql', 'sparql'];
@@ -45,7 +49,7 @@ export function Modul() {
 
   return (
     <div>
-      <JudulHalaman judul={tx("Modul Belajar")} sub={tx("Jalur belajar terstruktur dari Pemula sampai level Industri. Setiap pelajaran berisi materi, contoh kode yang rapi sesuai standar gaya bahasanya, lalu latihan yang dinilai otomatis. Setiap modul ditutup tugas dan ujian.")} />
+      <JudulHalaman judul={tx("Modul Belajar")} sub={tx("Jalur belajar terstruktur dari Pemula sampai level Industri. Setiap pelajaran berisi materi, contoh kode yang rapi sesuai standar gaya bahasanya, lalu latihan yang dinilai otomatis. Setiap modul ditutup tugas dan kuis.")} />
 
       <div role="tablist" className="gulir-tipis -mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1">
         {URUT_BAHASA.map((b) => {
@@ -80,7 +84,7 @@ export function Modul() {
               <LogoBahasa bahasa={bahasa} className="size-16 rounded-2xl" />
               <div className="min-w-0 flex-1">
                 <h2 className="font-judul text-[26px] font-extrabold leading-tight sm:text-[32px]">{JUDUL[bahasa]?.judul ?? BAHASA[bahasa]}</h2>
-                <p className="mt-1 text-sm text-stone-300">{daftar.length}{" "}{tx("modul ·")}{" "}{daftar.reduce((s, m) => s + (m.materiList?.length ?? m.pelajaran.length), 0)}{" "}{tx("materi ·")}{" "}{semua.length}{" "}{tx("latihan · ±")}{Math.round(semua.reduce((s, c) => s + c.minutes, 0) / 60)}{" "}{tx("jam")}{" "}{ujianTotal ? ` · ${ujianTotal} soal ujian` : ''} · {JUDUL[bahasa]?.isi}</p>
+                <p className="mt-1 text-sm text-stone-300">{daftar.length}{" "}{tx("modul ·")}{" "}{daftar.reduce((s, m) => s + (m.materiList?.length ?? m.pelajaran.length), 0)}{" "}{tx("materi ·")}{" "}{semua.length}{" "}{tx("latihan · ±")}{Math.round(semua.reduce((s, c) => s + c.minutes, 0) / 60)}{" "}{tx("jam")}{" "}{ujianTotal ? ` · ${ujianTotal} soal kuis` : ''} · {JUDUL[bahasa]?.isi}</p>
               </div>
             </div>
             <div className="relative mt-6 flex flex-wrap items-center gap-5">
@@ -100,7 +104,7 @@ export function Modul() {
 
           {bahasa === 'python' && <motion.div variants={muncul}><KamusPep8 /></motion.div>}
           {bahasa === 'rust' && <motion.div variants={muncul}><KamusRust /></motion.div>}
-          {ujianTotal >= 20 && <motion.div variants={muncul}><KartuUjianAkhir bahasa={bahasa} soal={daftar.flatMap((m) => m.ujian ?? [])} /></motion.div>}
+          {(bahasa === 'python' || bahasa === 'rust') && <motion.div variants={muncul}><KartuUjianAkhir bahasa={bahasa} /></motion.div>}
 
           <motion.div variants={muncul} className="gulir-tipis mb-6 flex gap-2 overflow-x-auto pb-1">
             <ChipLevel aktif={!levelDipilih} onClick={() => atur('level', null)}>{tx("Semua level")}</ChipLevel>
@@ -150,6 +154,7 @@ function KartuModul({ m, progres }: { m: DataModul; progres: Progres }) {
         </div>
         <span className="angka shrink-0 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-bold text-stone-600">{tuntas}/{m.pelajaran.length}</span>
       </div>
+      {tuntas === m.pelajaran.length && <Link translate="no" to="/sertifikat" className="mt-4 flex min-h-11 items-center gap-3 rounded-2xl bg-emerald-50 px-3 text-sm font-bold text-emerald-900"><Award className="size-5" />{pilih('Modul selesai. Lihat sertifikatnya', 'Module finished. See the certificate')}</Link>}
       {!!m.ujian?.length && <TombolUjian m={m} />}
       {m.materiList ? <DaftarMateri m={m} progres={progres} /> : <ol className="mt-4 space-y-1">
         {m.pelajaran.map((c, i) => {
@@ -221,27 +226,25 @@ function TombolUjian({ m }: { m: DataModul }) {
     <>
       <button type="button" onClick={() => setBuka(true)} className="mt-4 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50/60 px-3 py-2.5 text-left transition hover:border-amber-300">
         <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-600"><Trophy className="size-4" /></span>
-        <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-stone-800">{tx("Ujian modul ·")}{" "}{m.ujian!.length}{" "}{tx("soal")}</span><span className="block text-xs text-stone-500">{tx("Pilihan ganda, lulus bila ≥ 80% benar")}</span></span>
+        <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-stone-800">{tx("Kuis modul ·")}{" "}{m.ujian!.length}{" "}{tx("soal")}</span><span className="block text-xs text-stone-500">{tx("Pilihan ganda, lulus bila ≥ 80% benar")}</span></span>
         {skor ? <span className={cx('angka rounded-full px-2 py-0.5 text-xs font-bold', skor.skor / skor.total >= 0.8 ? 'bg-emerald-100 text-emerald-700' : 'bg-stone-100 text-stone-600')}>{skor.skor}/{skor.total}</span> : <ArrowRight className="size-4 text-stone-400" />}
       </button>
-      <UjianModul id={m.id} judul={`Ujian: ${m.judul}`} bahasa={m.bahasa} buka={buka} tutup={() => { setBuka(false); setSkor(skorUjian(m.id)); }} />
+      <UjianModul id={m.id} judul={`Kuis: ${m.judul}`} bahasa={m.bahasa} buka={buka} tutup={() => { setBuka(false); setSkor(skorUjian(m.id)); }} />
     </>
   );
 }
 
-function KartuUjianAkhir({ bahasa, soal }: { bahasa: Bahasa; soal: Soal[] }) {
-  const [buka, setBuka] = useState(false);
-  const id = 'akhir-' + bahasa;
-  const [skor, setSkor] = useState(() => skorUjian(id));
+function KartuUjianAkhir({ bahasa }: { bahasa: BahasaUjian }) {
+  const kode = useQuery({ queryKey: ['sertifikat-saya'], queryFn: () => api.get<SertifikatSaya>('/sertifikat-saya') }).data?.daftar.find((x) => x.jenis === 'ujian' && x.acuan === bahasa)?.kode;
+  const { nama } = UJIAN_BAHASA[bahasa];
   return (
-    <div className="kartu mb-6 flex flex-wrap items-center gap-4 p-4">
+    <div translate="no" className="kartu mb-6 flex flex-wrap items-center gap-4 p-4">
       <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white"><Trophy className="size-5" /></span>
-      <div className="min-w-0 flex-1">
-        <div className="font-extrabold text-stone-900">{tx("Ujian akhir")}{" "}{BAHASA[bahasa]}</div>
-        <div className="text-sm text-stone-500">{tx("20 soal acak dari bank")}{" "}{soal.length}{" "}{tx("soal semua modul. Setiap percobaan mendapat soal berbeda.")}{skor ? ` Skor terbaik ${skor.skor}/${skor.total}.` : ''}</div>
+      <div className="min-w-56 flex-1">
+        <div className="font-extrabold text-stone-900">{pilih(`Ujian akhir ${nama}`, `${nama} final exam`)}</div>
+        <div className="text-sm text-stone-600">{kode ? pilih('Kamu sudah lulus ujian ini.', 'You have passed this exam.') : pilih(`${UJIAN.total} soal, ${UJIAN.menit} menit, dinilai di server. Lulus dengan ${MINIMAL_BENAR} benar dan dapatkan sertifikatnya.`, `${UJIAN.total} questions, ${UJIAN.menit} minutes, graded on the server. Get ${MINIMAL_BENAR} right to pass and earn the certificate.`)}</div>
       </div>
-      <Tombol ikon={<Trophy className="size-4" />} onClick={() => setBuka(true)}>{tx("Mulai ujian akhir")}</Tombol>
-      <UjianModul id={id} judul={`Ujian akhir ${BAHASA[bahasa]}`} jumlah={20} bahasa={bahasa} buka={buka} tutup={() => { setBuka(false); setSkor(skorUjian(id)); }} />
+      <Link to={kode ? `/sertifikat/${kode}` : `/ujian/${bahasa}`}><Tombol ikon={<Trophy className="size-4" />}>{kode ? pilih('Buka sertifikat', 'Open certificate') : pilih('Buka ujian akhir', 'Open the final exam')}</Tombol></Link>
     </div>
   );
 }

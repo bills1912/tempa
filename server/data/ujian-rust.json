@@ -1,0 +1,1514 @@
+[
+{
+"id": "RD1-1",
+"pola": "RD1",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let x = 30;\n    let y = 7;\n    println!(\"{} {}\", x / y, x % y);\n}",
+"jawab": "4 2"
+},
+{
+"id": "RD1-2",
+"pola": "RD1",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let x = 27;\n    let y = 4;\n    println!(\"{} {}\", x / y, x % y);\n}",
+"jawab": "6 3"
+},
+{
+"id": "RD1-3",
+"pola": "RD1",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let x = 58;\n    let y = 7;\n    println!(\"{} {}\", x / y, x % y);\n}",
+"jawab": "8 2"
+},
+{
+"id": "RD1-4",
+"pola": "RD1",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let x = 40;\n    let y = 7;\n    println!(\"{} {}\", x / y, x % y);\n}",
+"jawab": "5 5"
+},
+{
+"id": "RD1-5",
+"pola": "RD1",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let x = 40;\n    let y = 6;\n    println!(\"{} {}\", x / y, x % y);\n}",
+"jawab": "6 4"
+},
+{
+"id": "RD1-6",
+"pola": "RD1",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let x = 93;\n    let y = 5;\n    println!(\"{} {}\", x / y, x % y);\n}",
+"jawab": "18 3"
+},
+{
+"id": "RD2-1",
+"pola": "RD2",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let x = 6;\n    let x = x * 5;\n    {\n        let x = x + 1;\n        let _ = x;\n    }\n    println!(\"{x}\");\n}",
+"jawab": "30"
+},
+{
+"id": "RD2-2",
+"pola": "RD2",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let x = 4;\n    let x = x * 5;\n    {\n        let x = x + 1;\n        let _ = x;\n    }\n    println!(\"{x}\");\n}",
+"jawab": "20"
+},
+{
+"id": "RD2-3",
+"pola": "RD2",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let x = 7;\n    let x = x * 2;\n    {\n        let x = x + 1;\n        let _ = x;\n    }\n    println!(\"{x}\");\n}",
+"jawab": "14"
+},
+{
+"id": "RD2-4",
+"pola": "RD2",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let x = 9;\n    let x = x * 3;\n    {\n        let x = x + 1;\n        let _ = x;\n    }\n    println!(\"{x}\");\n}",
+"jawab": "27"
+},
+{
+"id": "RD2-5",
+"pola": "RD2",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let x = 9;\n    let x = x * 2;\n    {\n        let x = x + 1;\n        let _ = x;\n    }\n    println!(\"{x}\");\n}",
+"jawab": "18"
+},
+{
+"id": "RD2-6",
+"pola": "RD2",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let x = 5;\n    let x = x * 5;\n    {\n        let x = x + 1;\n        let _ = x;\n    }\n    println!(\"{x}\");\n}",
+"jawab": "25"
+},
+{
+"id": "RD3-1",
+"pola": "RD3",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let x = 24_f64;\n    let n = 24 / 4;\n    println!(\"{:.1} {}\", x / 4.0, n);\n}",
+"jawab": "6.0 6"
+},
+{
+"id": "RD3-2",
+"pola": "RD3",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let x = 23_f64;\n    let n = 23 / 3;\n    println!(\"{:.1} {}\", x / 3.0, n);\n}",
+"jawab": "7.7 7"
+},
+{
+"id": "RD3-3",
+"pola": "RD3",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let x = 9_f64;\n    let n = 9 / 3;\n    println!(\"{:.1} {}\", x / 3.0, n);\n}",
+"jawab": "3.0 3"
+},
+{
+"id": "RD3-4",
+"pola": "RD3",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let x = 14_f64;\n    let n = 14 / 2;\n    println!(\"{:.1} {}\", x / 2.0, n);\n}",
+"jawab": "7.0 7"
+},
+{
+"id": "RD3-5",
+"pola": "RD3",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let x = 8_f64;\n    let n = 8 / 2;\n    println!(\"{:.1} {}\", x / 2.0, n);\n}",
+"jawab": "4.0 4"
+},
+{
+"id": "RD3-6",
+"pola": "RD3",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let x = 27_f64;\n    let n = 27 / 4;\n    println!(\"{:.1} {}\", x / 4.0, n);\n}",
+"jawab": "6.8 6"
+},
+{
+"id": "RD4-1",
+"pola": "RD4",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let s = 20;\n    let g = if s >= 80 { \"A\" } else if s >= 60 { \"B\" } else { \"C\" };\n    println!(\"{} {}\", g, s >= 50 && s < 80);\n}",
+"jawab": "C false"
+},
+{
+"id": "RD4-2",
+"pola": "RD4",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let s = 62;\n    let g = if s >= 80 { \"A\" } else if s >= 60 { \"B\" } else { \"C\" };\n    println!(\"{} {}\", g, s >= 50 && s < 80);\n}",
+"jawab": "B true"
+},
+{
+"id": "RD4-3",
+"pola": "RD4",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let s = 85;\n    let g = if s >= 80 { \"A\" } else if s >= 60 { \"B\" } else { \"C\" };\n    println!(\"{} {}\", g, s >= 50 && s < 80);\n}",
+"jawab": "A false"
+},
+{
+"id": "RD4-4",
+"pola": "RD4",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let s = 56;\n    let g = if s >= 80 { \"A\" } else if s >= 60 { \"B\" } else { \"C\" };\n    println!(\"{} {}\", g, s >= 50 && s < 80);\n}",
+"jawab": "C true"
+},
+{
+"id": "RD4-5",
+"pola": "RD4",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let s = 67;\n    let g = if s >= 80 { \"A\" } else if s >= 60 { \"B\" } else { \"C\" };\n    println!(\"{} {}\", g, s >= 50 && s < 80);\n}",
+"jawab": "B true"
+},
+{
+"id": "RD4-6",
+"pola": "RD4",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let s = 84;\n    let g = if s >= 80 { \"A\" } else if s >= 60 { \"B\" } else { \"C\" };\n    println!(\"{} {}\", g, s >= 50 && s < 80);\n}",
+"jawab": "A false"
+},
+{
+"id": "RD5-1",
+"pola": "RD5",
+"topik": "rs-dasar",
+"kode": "fn f(n: i32) -> i32 {\n    let k = n * 2;\n    k + 1\n}\n\nfn main() {\n    println!(\"{}\", f(2) + f(9));\n}",
+"jawab": "24"
+},
+{
+"id": "RD5-2",
+"pola": "RD5",
+"topik": "rs-dasar",
+"kode": "fn f(n: i32) -> i32 {\n    let k = n * 2;\n    k + 1\n}\n\nfn main() {\n    println!(\"{}\", f(6) + f(4));\n}",
+"jawab": "22"
+},
+{
+"id": "RD5-3",
+"pola": "RD5",
+"topik": "rs-dasar",
+"kode": "fn f(n: i32) -> i32 {\n    let k = n * 2;\n    k + 1\n}\n\nfn main() {\n    println!(\"{}\", f(5) + f(7));\n}",
+"jawab": "26"
+},
+{
+"id": "RD5-4",
+"pola": "RD5",
+"topik": "rs-dasar",
+"kode": "fn f(n: i32) -> i32 {\n    let k = n * 2;\n    k + 1\n}\n\nfn main() {\n    println!(\"{}\", f(5) + f(3));\n}",
+"jawab": "18"
+},
+{
+"id": "RD5-5",
+"pola": "RD5",
+"topik": "rs-dasar",
+"kode": "fn f(n: i32) -> i32 {\n    let k = n * 2;\n    k + 1\n}\n\nfn main() {\n    println!(\"{}\", f(3) + f(6));\n}",
+"jawab": "20"
+},
+{
+"id": "RD5-6",
+"pola": "RD5",
+"topik": "rs-dasar",
+"kode": "fn f(n: i32) -> i32 {\n    let k = n * 2;\n    k + 1\n}\n\nfn main() {\n    println!(\"{}\", f(9) + f(8));\n}",
+"jawab": "36"
+},
+{
+"id": "RD6-1",
+"pola": "RD6",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let a: u8 = 252;\n    println!(\"{} {:?}\", a.wrapping_add(5), a.checked_add(5));\n}",
+"jawab": "1 None"
+},
+{
+"id": "RD6-2",
+"pola": "RD6",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let a: u8 = 254;\n    println!(\"{} {:?}\", a.wrapping_add(4), a.checked_add(4));\n}",
+"jawab": "2 None"
+},
+{
+"id": "RD6-3",
+"pola": "RD6",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let a: u8 = 254;\n    println!(\"{} {:?}\", a.wrapping_add(6), a.checked_add(6));\n}",
+"jawab": "4 None"
+},
+{
+"id": "RD6-4",
+"pola": "RD6",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let a: u8 = 252;\n    println!(\"{} {:?}\", a.wrapping_add(9), a.checked_add(9));\n}",
+"jawab": "5 None"
+},
+{
+"id": "RD6-5",
+"pola": "RD6",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let a: u8 = 252;\n    println!(\"{} {:?}\", a.wrapping_add(4), a.checked_add(4));\n}",
+"jawab": "0 None"
+},
+{
+"id": "RD6-6",
+"pola": "RD6",
+"topik": "rs-dasar",
+"kode": "fn main() {\n    let a: u8 = 250;\n    println!(\"{} {:?}\", a.wrapping_add(3), a.checked_add(3));\n}",
+"jawab": "253 Some(253)"
+},
+{
+"id": "RA1-1",
+"pola": "RA1",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut total = 0;\n    for i in 1..12 {\n        if i % 4 == 0 {\n            continue;\n        }\n        total += i;\n    }\n    println!(\"{total}\");\n}",
+"jawab": "54"
+},
+{
+"id": "RA1-2",
+"pola": "RA1",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut total = 0;\n    for i in 1..14 {\n        if i % 2 == 0 {\n            continue;\n        }\n        total += i;\n    }\n    println!(\"{total}\");\n}",
+"jawab": "49"
+},
+{
+"id": "RA1-3",
+"pola": "RA1",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut total = 0;\n    for i in 1..9 {\n        if i % 4 == 0 {\n            continue;\n        }\n        total += i;\n    }\n    println!(\"{total}\");\n}",
+"jawab": "24"
+},
+{
+"id": "RA1-4",
+"pola": "RA1",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut total = 0;\n    for i in 1..14 {\n        if i % 3 == 0 {\n            continue;\n        }\n        total += i;\n    }\n    println!(\"{total}\");\n}",
+"jawab": "61"
+},
+{
+"id": "RA1-5",
+"pola": "RA1",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut total = 0;\n    for i in 1..9 {\n        if i % 2 == 0 {\n            continue;\n        }\n        total += i;\n    }\n    println!(\"{total}\");\n}",
+"jawab": "16"
+},
+{
+"id": "RA1-6",
+"pola": "RA1",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut total = 0;\n    for i in 1..14 {\n        if i % 4 == 0 {\n            continue;\n        }\n        total += i;\n    }\n    println!(\"{total}\");\n}",
+"jawab": "67"
+},
+{
+"id": "RA2-1",
+"pola": "RA2",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut n = 42;\n    let mut step = 0;\n    while n > 5 {\n        n /= 2;\n        step += 1;\n    }\n    println!(\"{step} {n}\");\n}",
+"jawab": "3 5"
+},
+{
+"id": "RA2-2",
+"pola": "RA2",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut n = 32;\n    let mut step = 0;\n    while n > 4 {\n        n /= 2;\n        step += 1;\n    }\n    println!(\"{step} {n}\");\n}",
+"jawab": "3 4"
+},
+{
+"id": "RA2-3",
+"pola": "RA2",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut n = 79;\n    let mut step = 0;\n    while n > 4 {\n        n /= 2;\n        step += 1;\n    }\n    println!(\"{step} {n}\");\n}",
+"jawab": "4 4"
+},
+{
+"id": "RA2-4",
+"pola": "RA2",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut n = 50;\n    let mut step = 0;\n    while n > 3 {\n        n /= 2;\n        step += 1;\n    }\n    println!(\"{step} {n}\");\n}",
+"jawab": "4 3"
+},
+{
+"id": "RA2-5",
+"pola": "RA2",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut n = 80;\n    let mut step = 0;\n    while n > 7 {\n        n /= 2;\n        step += 1;\n    }\n    println!(\"{step} {n}\");\n}",
+"jawab": "4 5"
+},
+{
+"id": "RA2-6",
+"pola": "RA2",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut n = 29;\n    let mut step = 0;\n    while n > 6 {\n        n /= 2;\n        step += 1;\n    }\n    println!(\"{step} {n}\");\n}",
+"jawab": "3 3"
+},
+{
+"id": "RA3-1",
+"pola": "RA3",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut n = 1;\n    let hasil = loop {\n        n *= 3;\n        if n > 33 {\n            break n - 33;\n        }\n    };\n    println!(\"{hasil} {n}\");\n}",
+"jawab": "48 81"
+},
+{
+"id": "RA3-2",
+"pola": "RA3",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut n = 1;\n    let hasil = loop {\n        n *= 7;\n        if n > 38 {\n            break n - 38;\n        }\n    };\n    println!(\"{hasil} {n}\");\n}",
+"jawab": "11 49"
+},
+{
+"id": "RA3-3",
+"pola": "RA3",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut n = 1;\n    let hasil = loop {\n        n *= 7;\n        if n > 24 {\n            break n - 24;\n        }\n    };\n    println!(\"{hasil} {n}\");\n}",
+"jawab": "25 49"
+},
+{
+"id": "RA3-4",
+"pola": "RA3",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut n = 1;\n    let hasil = loop {\n        n *= 4;\n        if n > 33 {\n            break n - 33;\n        }\n    };\n    println!(\"{hasil} {n}\");\n}",
+"jawab": "31 64"
+},
+{
+"id": "RA3-5",
+"pola": "RA3",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut n = 1;\n    let hasil = loop {\n        n *= 7;\n        if n > 49 {\n            break n - 49;\n        }\n    };\n    println!(\"{hasil} {n}\");\n}",
+"jawab": "294 343"
+},
+{
+"id": "RA3-6",
+"pola": "RA3",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut n = 1;\n    let hasil = loop {\n        n *= 3;\n        if n > 30 {\n            break n - 30;\n        }\n    };\n    println!(\"{hasil} {n}\");\n}",
+"jawab": "51 81"
+},
+{
+"id": "RA4-1",
+"pola": "RA4",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let n = 14;\n    let t = match n {\n        1..=3 => \"satu\",\n        4 | 6 | 8 => \"dua\",\n        x if x % 2 == 1 => \"tiga\",\n        _ => \"lain\",\n    };\n    println!(\"{t}\");\n}",
+"jawab": "lain"
+},
+{
+"id": "RA4-2",
+"pola": "RA4",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let n = 5;\n    let t = match n {\n        1..=3 => \"satu\",\n        4 | 6 | 8 => \"dua\",\n        x if x % 2 == 1 => \"tiga\",\n        _ => \"lain\",\n    };\n    println!(\"{t}\");\n}",
+"jawab": "tiga"
+},
+{
+"id": "RA4-3",
+"pola": "RA4",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let n = 8;\n    let t = match n {\n        1..=3 => \"satu\",\n        4 | 6 | 8 => \"dua\",\n        x if x % 2 == 1 => \"tiga\",\n        _ => \"lain\",\n    };\n    println!(\"{t}\");\n}",
+"jawab": "dua"
+},
+{
+"id": "RA4-4",
+"pola": "RA4",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let n = 3;\n    let t = match n {\n        1..=3 => \"satu\",\n        4 | 6 | 8 => \"dua\",\n        x if x % 2 == 1 => \"tiga\",\n        _ => \"lain\",\n    };\n    println!(\"{t}\");\n}",
+"jawab": "satu"
+},
+{
+"id": "RA4-5",
+"pola": "RA4",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let n = 10;\n    let t = match n {\n        1..=3 => \"satu\",\n        4 | 6 | 8 => \"dua\",\n        x if x % 2 == 1 => \"tiga\",\n        _ => \"lain\",\n    };\n    println!(\"{t}\");\n}",
+"jawab": "lain"
+},
+{
+"id": "RA4-6",
+"pola": "RA4",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let n = 7;\n    let t = match n {\n        1..=3 => \"satu\",\n        4 | 6 | 8 => \"dua\",\n        x if x % 2 == 1 => \"tiga\",\n        _ => \"lain\",\n    };\n    println!(\"{t}\");\n}",
+"jawab": "tiga"
+},
+{
+"id": "RA5-1",
+"pola": "RA5",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut n = 0;\n    'luar: for i in 1..=5 {\n        for j in 1..=4 {\n            if i * j == 6 {\n                break 'luar;\n            }\n            n += 1;\n        }\n    }\n    println!(\"{n}\");\n}",
+"jawab": "6"
+},
+{
+"id": "RA5-2",
+"pola": "RA5",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut n = 0;\n    'luar: for i in 1..=6 {\n        for j in 1..=5 {\n            if i * j == 4 {\n                break 'luar;\n            }\n            n += 1;\n        }\n    }\n    println!(\"{n}\");\n}",
+"jawab": "3"
+},
+{
+"id": "RA5-3",
+"pola": "RA5",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut n = 0;\n    'luar: for i in 1..=3 {\n        for j in 1..=5 {\n            if i * j == 6 {\n                break 'luar;\n            }\n            n += 1;\n        }\n    }\n    println!(\"{n}\");\n}",
+"jawab": "7"
+},
+{
+"id": "RA5-4",
+"pola": "RA5",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut n = 0;\n    'luar: for i in 1..=6 {\n        for j in 1..=6 {\n            if i * j == 7 {\n                break 'luar;\n            }\n            n += 1;\n        }\n    }\n    println!(\"{n}\");\n}",
+"jawab": "36"
+},
+{
+"id": "RA5-5",
+"pola": "RA5",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut n = 0;\n    'luar: for i in 1..=3 {\n        for j in 1..=5 {\n            if i * j == 9 {\n                break 'luar;\n            }\n            n += 1;\n        }\n    }\n    println!(\"{n}\");\n}",
+"jawab": "12"
+},
+{
+"id": "RA5-6",
+"pola": "RA5",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let mut n = 0;\n    'luar: for i in 1..=4 {\n        for j in 1..=6 {\n            if i * j == 8 {\n                break 'luar;\n            }\n            n += 1;\n        }\n    }\n    println!(\"{n}\");\n}",
+"jawab": "9"
+},
+{
+"id": "RA6-1",
+"pola": "RA6",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let v: Vec<i32> = (1..=13).rev().step_by(2).collect();\n    println!(\"{} {}\", v.len(), v[1]);\n}",
+"jawab": "7 11"
+},
+{
+"id": "RA6-2",
+"pola": "RA6",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let v: Vec<i32> = (1..=16).rev().step_by(3).collect();\n    println!(\"{} {}\", v.len(), v[1]);\n}",
+"jawab": "6 13"
+},
+{
+"id": "RA6-3",
+"pola": "RA6",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let v: Vec<i32> = (1..=18).rev().step_by(4).collect();\n    println!(\"{} {}\", v.len(), v[1]);\n}",
+"jawab": "5 14"
+},
+{
+"id": "RA6-4",
+"pola": "RA6",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let v: Vec<i32> = (1..=16).rev().step_by(4).collect();\n    println!(\"{} {}\", v.len(), v[1]);\n}",
+"jawab": "4 12"
+},
+{
+"id": "RA6-5",
+"pola": "RA6",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let v: Vec<i32> = (1..=13).rev().step_by(5).collect();\n    println!(\"{} {}\", v.len(), v[1]);\n}",
+"jawab": "3 8"
+},
+{
+"id": "RA6-6",
+"pola": "RA6",
+"topik": "rs-alur",
+"kode": "fn main() {\n    let v: Vec<i32> = (1..=20).rev().step_by(4).collect();\n    println!(\"{} {}\", v.len(), v[1]);\n}",
+"jawab": "5 16"
+},
+{
+"id": "RM1-1",
+"pola": "RM1",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let a = vec![9, 4, 8];\n    let mut b = a.clone();\n    b.push(31);\n    println!(\"{} {}\", a.len(), b.iter().sum::<i32>());\n}",
+"jawab": "3 52"
+},
+{
+"id": "RM1-2",
+"pola": "RM1",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let a = vec![2, 8, 5];\n    let mut b = a.clone();\n    b.push(35);\n    println!(\"{} {}\", a.len(), b.iter().sum::<i32>());\n}",
+"jawab": "3 50"
+},
+{
+"id": "RM1-3",
+"pola": "RM1",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let a = vec![2, 6, 5];\n    let mut b = a.clone();\n    b.push(10);\n    println!(\"{} {}\", a.len(), b.iter().sum::<i32>());\n}",
+"jawab": "3 23"
+},
+{
+"id": "RM1-4",
+"pola": "RM1",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let a = vec![7, 1, 6];\n    let mut b = a.clone();\n    b.push(25);\n    println!(\"{} {}\", a.len(), b.iter().sum::<i32>());\n}",
+"jawab": "3 39"
+},
+{
+"id": "RM1-5",
+"pola": "RM1",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let a = vec![3, 6, 8];\n    let mut b = a.clone();\n    b.push(32);\n    println!(\"{} {}\", a.len(), b.iter().sum::<i32>());\n}",
+"jawab": "3 49"
+},
+{
+"id": "RM1-6",
+"pola": "RM1",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let a = vec![8, 6, 2];\n    let mut b = a.clone();\n    b.push(38);\n    println!(\"{} {}\", a.len(), b.iter().sum::<i32>());\n}",
+"jawab": "3 54"
+},
+{
+"id": "RM2-1",
+"pola": "RM2",
+"topik": "rs-milik",
+"kode": "fn ubah(n: &mut i32) {\n    *n += 9;\n}\n\nfn main() {\n    let mut x = 8;\n    let y = x;\n    ubah(&mut x);\n    println!(\"{x} {y}\");\n}",
+"jawab": "17 8"
+},
+{
+"id": "RM2-2",
+"pola": "RM2",
+"topik": "rs-milik",
+"kode": "fn ubah(n: &mut i32) {\n    *n += 3;\n}\n\nfn main() {\n    let mut x = 5;\n    let y = x;\n    ubah(&mut x);\n    println!(\"{x} {y}\");\n}",
+"jawab": "8 5"
+},
+{
+"id": "RM2-3",
+"pola": "RM2",
+"topik": "rs-milik",
+"kode": "fn ubah(n: &mut i32) {\n    *n += 5;\n}\n\nfn main() {\n    let mut x = 2;\n    let y = x;\n    ubah(&mut x);\n    println!(\"{x} {y}\");\n}",
+"jawab": "7 2"
+},
+{
+"id": "RM2-4",
+"pola": "RM2",
+"topik": "rs-milik",
+"kode": "fn ubah(n: &mut i32) {\n    *n += 5;\n}\n\nfn main() {\n    let mut x = 9;\n    let y = x;\n    ubah(&mut x);\n    println!(\"{x} {y}\");\n}",
+"jawab": "14 9"
+},
+{
+"id": "RM2-5",
+"pola": "RM2",
+"topik": "rs-milik",
+"kode": "fn ubah(n: &mut i32) {\n    *n += 6;\n}\n\nfn main() {\n    let mut x = 3;\n    let y = x;\n    ubah(&mut x);\n    println!(\"{x} {y}\");\n}",
+"jawab": "9 3"
+},
+{
+"id": "RM2-6",
+"pola": "RM2",
+"topik": "rs-milik",
+"kode": "fn ubah(n: &mut i32) {\n    *n += 8;\n}\n\nfn main() {\n    let mut x = 2;\n    let y = x;\n    ubah(&mut x);\n    println!(\"{x} {y}\");\n}",
+"jawab": "10 2"
+},
+{
+"id": "RM3-1",
+"pola": "RM3",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let s = String::from(\"statistik\");\n    let t = &s[..4];\n    println!(\"{} {}\", t, s.len() - t.len());\n}",
+"jawab": "stat 5"
+},
+{
+"id": "RM3-2",
+"pola": "RM3",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let s = String::from(\"gelombang\");\n    let t = &s[..2];\n    println!(\"{} {}\", t, s.len() - t.len());\n}",
+"jawab": "ge 7"
+},
+{
+"id": "RM3-3",
+"pola": "RM3",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let s = String::from(\"jembatan\");\n    let t = &s[..2];\n    println!(\"{} {}\", t, s.len() - t.len());\n}",
+"jawab": "je 6"
+},
+{
+"id": "RM3-4",
+"pola": "RM3",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let s = String::from(\"perahu\");\n    let t = &s[..3];\n    println!(\"{} {}\", t, s.len() - t.len());\n}",
+"jawab": "per 3"
+},
+{
+"id": "RM3-5",
+"pola": "RM3",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let s = String::from(\"statistik\");\n    let t = &s[..2];\n    println!(\"{} {}\", t, s.len() - t.len());\n}",
+"jawab": "st 7"
+},
+{
+"id": "RM3-6",
+"pola": "RM3",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let s = String::from(\"lautan\");\n    let t = &s[..3];\n    println!(\"{} {}\", t, s.len() - t.len());\n}",
+"jawab": "lau 3"
+},
+{
+"id": "RM4-1",
+"pola": "RM4",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let mut v = vec![10, 20, 5, 18];\n    let lama = std::mem::replace(&mut v[1], 0);\n    let akhir = v.pop();\n    println!(\"{} {:?} {}\", lama, akhir, v.len());\n}",
+"jawab": "20 Some(18) 3"
+},
+{
+"id": "RM4-2",
+"pola": "RM4",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let mut v = vec![19, 12, 8, 1];\n    let lama = std::mem::replace(&mut v[1], 0);\n    let akhir = v.pop();\n    println!(\"{} {:?} {}\", lama, akhir, v.len());\n}",
+"jawab": "12 Some(1) 3"
+},
+{
+"id": "RM4-3",
+"pola": "RM4",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let mut v = vec![10, 7, 4, 2];\n    let lama = std::mem::replace(&mut v[1], 0);\n    let akhir = v.pop();\n    println!(\"{} {:?} {}\", lama, akhir, v.len());\n}",
+"jawab": "7 Some(2) 3"
+},
+{
+"id": "RM4-4",
+"pola": "RM4",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let mut v = vec![5, 8, 12, 4];\n    let lama = std::mem::replace(&mut v[1], 0);\n    let akhir = v.pop();\n    println!(\"{} {:?} {}\", lama, akhir, v.len());\n}",
+"jawab": "8 Some(4) 3"
+},
+{
+"id": "RM4-5",
+"pola": "RM4",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let mut v = vec![2, 15, 3, 20];\n    let lama = std::mem::replace(&mut v[1], 0);\n    let akhir = v.pop();\n    println!(\"{} {:?} {}\", lama, akhir, v.len());\n}",
+"jawab": "15 Some(20) 3"
+},
+{
+"id": "RM4-6",
+"pola": "RM4",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let mut v = vec![18, 5, 14, 13];\n    let lama = std::mem::replace(&mut v[1], 0);\n    let akhir = v.pop();\n    println!(\"{} {:?} {}\", lama, akhir, v.len());\n}",
+"jawab": "5 Some(13) 3"
+},
+{
+"id": "RM5-1",
+"pola": "RM5",
+"topik": "rs-milik",
+"kode": "use std::rc::Rc;\n\nfn main() {\n    let a = Rc::new(5);\n    let b = Rc::clone(&a);\n    let mut v = vec![a.clone(); 6];\n    v.truncate(4);\n    println!(\"{} {}\", Rc::strong_count(&b), v.len());\n}",
+"jawab": "6 4"
+},
+{
+"id": "RM5-2",
+"pola": "RM5",
+"topik": "rs-milik",
+"kode": "use std::rc::Rc;\n\nfn main() {\n    let a = Rc::new(5);\n    let b = Rc::clone(&a);\n    let mut v = vec![a.clone(); 2];\n    v.truncate(0);\n    println!(\"{} {}\", Rc::strong_count(&b), v.len());\n}",
+"jawab": "2 0"
+},
+{
+"id": "RM5-3",
+"pola": "RM5",
+"topik": "rs-milik",
+"kode": "use std::rc::Rc;\n\nfn main() {\n    let a = Rc::new(5);\n    let b = Rc::clone(&a);\n    let mut v = vec![a.clone(); 2];\n    v.truncate(1);\n    println!(\"{} {}\", Rc::strong_count(&b), v.len());\n}",
+"jawab": "3 1"
+},
+{
+"id": "RM5-4",
+"pola": "RM5",
+"topik": "rs-milik",
+"kode": "use std::rc::Rc;\n\nfn main() {\n    let a = Rc::new(5);\n    let b = Rc::clone(&a);\n    let mut v = vec![a.clone(); 3];\n    v.truncate(2);\n    println!(\"{} {}\", Rc::strong_count(&b), v.len());\n}",
+"jawab": "4 2"
+},
+{
+"id": "RM5-5",
+"pola": "RM5",
+"topik": "rs-milik",
+"kode": "use std::rc::Rc;\n\nfn main() {\n    let a = Rc::new(5);\n    let b = Rc::clone(&a);\n    let mut v = vec![a.clone(); 6];\n    v.truncate(5);\n    println!(\"{} {}\", Rc::strong_count(&b), v.len());\n}",
+"jawab": "7 5"
+},
+{
+"id": "RM5-6",
+"pola": "RM5",
+"topik": "rs-milik",
+"kode": "use std::rc::Rc;\n\nfn main() {\n    let a = Rc::new(5);\n    let b = Rc::clone(&a);\n    let mut v = vec![a.clone(); 4];\n    v.truncate(3);\n    println!(\"{} {}\", Rc::strong_count(&b), v.len());\n}",
+"jawab": "5 3"
+},
+{
+"id": "RM6-1",
+"pola": "RM6",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let mut n = 9;\n    let mut tambah = |k: i32| n += k;\n    tambah(2);\n    tambah(1);\n    println!(\"{n}\");\n}",
+"jawab": "12"
+},
+{
+"id": "RM6-2",
+"pola": "RM6",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let mut n = 7;\n    let mut tambah = |k: i32| n += k;\n    tambah(2);\n    tambah(1);\n    println!(\"{n}\");\n}",
+"jawab": "10"
+},
+{
+"id": "RM6-3",
+"pola": "RM6",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let mut n = 8;\n    let mut tambah = |k: i32| n += k;\n    tambah(5);\n    tambah(1);\n    println!(\"{n}\");\n}",
+"jawab": "14"
+},
+{
+"id": "RM6-4",
+"pola": "RM6",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let mut n = 3;\n    let mut tambah = |k: i32| n += k;\n    tambah(5);\n    tambah(1);\n    println!(\"{n}\");\n}",
+"jawab": "9"
+},
+{
+"id": "RM6-5",
+"pola": "RM6",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let mut n = 6;\n    let mut tambah = |k: i32| n += k;\n    tambah(4);\n    tambah(1);\n    println!(\"{n}\");\n}",
+"jawab": "11"
+},
+{
+"id": "RM6-6",
+"pola": "RM6",
+"topik": "rs-milik",
+"kode": "fn main() {\n    let mut n = 4;\n    let mut tambah = |k: i32| n += k;\n    tambah(8);\n    tambah(1);\n    println!(\"{n}\");\n}",
+"jawab": "13"
+},
+{
+"id": "RT1-1",
+"pola": "RT1",
+"topik": "rs-tipe",
+"kode": "struct Persegi {\n    p: u32,\n    l: u32,\n}\n\nimpl Persegi {\n    fn luas(&self) -> u32 {\n        self.p * self.l\n    }\n    fn skala(&mut self, k: u32) {\n        self.p *= k;\n    }\n}\n\nfn main() {\n    let mut p = Persegi { p: 4, l: 7 };\n    p.skala(4);\n    println!(\"{}\", p.luas());\n}",
+"jawab": "112"
+},
+{
+"id": "RT1-2",
+"pola": "RT1",
+"topik": "rs-tipe",
+"kode": "struct Persegi {\n    p: u32,\n    l: u32,\n}\n\nimpl Persegi {\n    fn luas(&self) -> u32 {\n        self.p * self.l\n    }\n    fn skala(&mut self, k: u32) {\n        self.p *= k;\n    }\n}\n\nfn main() {\n    let mut p = Persegi { p: 6, l: 5 };\n    p.skala(2);\n    println!(\"{}\", p.luas());\n}",
+"jawab": "60"
+},
+{
+"id": "RT1-3",
+"pola": "RT1",
+"topik": "rs-tipe",
+"kode": "struct Persegi {\n    p: u32,\n    l: u32,\n}\n\nimpl Persegi {\n    fn luas(&self) -> u32 {\n        self.p * self.l\n    }\n    fn skala(&mut self, k: u32) {\n        self.p *= k;\n    }\n}\n\nfn main() {\n    let mut p = Persegi { p: 8, l: 6 };\n    p.skala(4);\n    println!(\"{}\", p.luas());\n}",
+"jawab": "192"
+},
+{
+"id": "RT1-4",
+"pola": "RT1",
+"topik": "rs-tipe",
+"kode": "struct Persegi {\n    p: u32,\n    l: u32,\n}\n\nimpl Persegi {\n    fn luas(&self) -> u32 {\n        self.p * self.l\n    }\n    fn skala(&mut self, k: u32) {\n        self.p *= k;\n    }\n}\n\nfn main() {\n    let mut p = Persegi { p: 5, l: 4 };\n    p.skala(2);\n    println!(\"{}\", p.luas());\n}",
+"jawab": "40"
+},
+{
+"id": "RT1-5",
+"pola": "RT1",
+"topik": "rs-tipe",
+"kode": "struct Persegi {\n    p: u32,\n    l: u32,\n}\n\nimpl Persegi {\n    fn luas(&self) -> u32 {\n        self.p * self.l\n    }\n    fn skala(&mut self, k: u32) {\n        self.p *= k;\n    }\n}\n\nfn main() {\n    let mut p = Persegi { p: 7, l: 2 };\n    p.skala(4);\n    println!(\"{}\", p.luas());\n}",
+"jawab": "56"
+},
+{
+"id": "RT1-6",
+"pola": "RT1",
+"topik": "rs-tipe",
+"kode": "struct Persegi {\n    p: u32,\n    l: u32,\n}\n\nimpl Persegi {\n    fn luas(&self) -> u32 {\n        self.p * self.l\n    }\n    fn skala(&mut self, k: u32) {\n        self.p *= k;\n    }\n}\n\nfn main() {\n    let mut p = Persegi { p: 6, l: 2 };\n    p.skala(3);\n    println!(\"{}\", p.luas());\n}",
+"jawab": "36"
+},
+{
+"id": "RT2-1",
+"pola": "RT2",
+"topik": "rs-tipe",
+"kode": "enum Bentuk {\n    Kotak(i32),\n    Datar { p: i32, l: i32 },\n}\n\nfn luas(b: &Bentuk) -> i32 {\n    match b {\n        Bentuk::Kotak(s) => s * s,\n        Bentuk::Datar { p, l } => p * l,\n    }\n}\n\nfn main() {\n    let v = [Bentuk::Kotak(4), Bentuk::Datar { p: 2, l: 8 }];\n    let n: i32 = v.iter().map(luas).sum();\n    println!(\"{n}\");\n}",
+"jawab": "32"
+},
+{
+"id": "RT2-2",
+"pola": "RT2",
+"topik": "rs-tipe",
+"kode": "enum Bentuk {\n    Kotak(i32),\n    Datar { p: i32, l: i32 },\n}\n\nfn luas(b: &Bentuk) -> i32 {\n    match b {\n        Bentuk::Kotak(s) => s * s,\n        Bentuk::Datar { p, l } => p * l,\n    }\n}\n\nfn main() {\n    let v = [Bentuk::Kotak(2), Bentuk::Datar { p: 5, l: 3 }];\n    let n: i32 = v.iter().map(luas).sum();\n    println!(\"{n}\");\n}",
+"jawab": "19"
+},
+{
+"id": "RT2-3",
+"pola": "RT2",
+"topik": "rs-tipe",
+"kode": "enum Bentuk {\n    Kotak(i32),\n    Datar { p: i32, l: i32 },\n}\n\nfn luas(b: &Bentuk) -> i32 {\n    match b {\n        Bentuk::Kotak(s) => s * s,\n        Bentuk::Datar { p, l } => p * l,\n    }\n}\n\nfn main() {\n    let v = [Bentuk::Kotak(9), Bentuk::Datar { p: 6, l: 6 }];\n    let n: i32 = v.iter().map(luas).sum();\n    println!(\"{n}\");\n}",
+"jawab": "117"
+},
+{
+"id": "RT2-4",
+"pola": "RT2",
+"topik": "rs-tipe",
+"kode": "enum Bentuk {\n    Kotak(i32),\n    Datar { p: i32, l: i32 },\n}\n\nfn luas(b: &Bentuk) -> i32 {\n    match b {\n        Bentuk::Kotak(s) => s * s,\n        Bentuk::Datar { p, l } => p * l,\n    }\n}\n\nfn main() {\n    let v = [Bentuk::Kotak(6), Bentuk::Datar { p: 3, l: 7 }];\n    let n: i32 = v.iter().map(luas).sum();\n    println!(\"{n}\");\n}",
+"jawab": "57"
+},
+{
+"id": "RT2-5",
+"pola": "RT2",
+"topik": "rs-tipe",
+"kode": "enum Bentuk {\n    Kotak(i32),\n    Datar { p: i32, l: i32 },\n}\n\nfn luas(b: &Bentuk) -> i32 {\n    match b {\n        Bentuk::Kotak(s) => s * s,\n        Bentuk::Datar { p, l } => p * l,\n    }\n}\n\nfn main() {\n    let v = [Bentuk::Kotak(5), Bentuk::Datar { p: 3, l: 7 }];\n    let n: i32 = v.iter().map(luas).sum();\n    println!(\"{n}\");\n}",
+"jawab": "46"
+},
+{
+"id": "RT2-6",
+"pola": "RT2",
+"topik": "rs-tipe",
+"kode": "enum Bentuk {\n    Kotak(i32),\n    Datar { p: i32, l: i32 },\n}\n\nfn luas(b: &Bentuk) -> i32 {\n    match b {\n        Bentuk::Kotak(s) => s * s,\n        Bentuk::Datar { p, l } => p * l,\n    }\n}\n\nfn main() {\n    let v = [Bentuk::Kotak(9), Bentuk::Datar { p: 3, l: 2 }];\n    let n: i32 = v.iter().map(luas).sum();\n    println!(\"{n}\");\n}",
+"jawab": "87"
+},
+{
+"id": "RT3-1",
+"pola": "RT3",
+"topik": "rs-tipe",
+"kode": "struct Titik {\n    x: i32,\n    y: i32,\n}\n\nfn main() {\n    let a = Titik { x: 8, y: 3 };\n    let b = Titik { x: a.y, ..a };\n    println!(\"{} {}\", b.x + b.y, a.x);\n}",
+"jawab": "6 8"
+},
+{
+"id": "RT3-2",
+"pola": "RT3",
+"topik": "rs-tipe",
+"kode": "struct Titik {\n    x: i32,\n    y: i32,\n}\n\nfn main() {\n    let a = Titik { x: 3, y: 6 };\n    let b = Titik { x: a.y, ..a };\n    println!(\"{} {}\", b.x + b.y, a.x);\n}",
+"jawab": "12 3"
+},
+{
+"id": "RT3-3",
+"pola": "RT3",
+"topik": "rs-tipe",
+"kode": "struct Titik {\n    x: i32,\n    y: i32,\n}\n\nfn main() {\n    let a = Titik { x: 3, y: 7 };\n    let b = Titik { x: a.y, ..a };\n    println!(\"{} {}\", b.x + b.y, a.x);\n}",
+"jawab": "14 3"
+},
+{
+"id": "RT3-4",
+"pola": "RT3",
+"topik": "rs-tipe",
+"kode": "struct Titik {\n    x: i32,\n    y: i32,\n}\n\nfn main() {\n    let a = Titik { x: 5, y: 9 };\n    let b = Titik { x: a.y, ..a };\n    println!(\"{} {}\", b.x + b.y, a.x);\n}",
+"jawab": "18 5"
+},
+{
+"id": "RT3-5",
+"pola": "RT3",
+"topik": "rs-tipe",
+"kode": "struct Titik {\n    x: i32,\n    y: i32,\n}\n\nfn main() {\n    let a = Titik { x: 9, y: 4 };\n    let b = Titik { x: a.y, ..a };\n    println!(\"{} {}\", b.x + b.y, a.x);\n}",
+"jawab": "8 9"
+},
+{
+"id": "RT3-6",
+"pola": "RT3",
+"topik": "rs-tipe",
+"kode": "struct Titik {\n    x: i32,\n    y: i32,\n}\n\nfn main() {\n    let a = Titik { x: 8, y: 8 };\n    let b = Titik { x: a.y, ..a };\n    println!(\"{} {}\", b.x + b.y, a.x);\n}",
+"jawab": "16 8"
+},
+{
+"id": "RT4-1",
+"pola": "RT4",
+"topik": "rs-tipe",
+"kode": "trait Ukur {\n    fn dasar(&self) -> i32;\n    fn nilai(&self) -> i32 {\n        self.dasar() * 10\n    }\n}\n\nstruct Kapal(i32);\nstruct Perahu(i32);\n\nimpl Ukur for Kapal {\n    fn dasar(&self) -> i32 {\n        self.0 + 1\n    }\n}\n\nimpl Ukur for Perahu {\n    fn dasar(&self) -> i32 {\n        self.0\n    }\n    fn nilai(&self) -> i32 {\n        self.dasar() + 1\n    }\n}\n\nfn main() {\n    println!(\"{} {}\", Kapal(4).nilai(), Perahu(8).nilai());\n}",
+"jawab": "50 9"
+},
+{
+"id": "RT4-2",
+"pola": "RT4",
+"topik": "rs-tipe",
+"kode": "trait Ukur {\n    fn dasar(&self) -> i32;\n    fn nilai(&self) -> i32 {\n        self.dasar() * 10\n    }\n}\n\nstruct Kapal(i32);\nstruct Perahu(i32);\n\nimpl Ukur for Kapal {\n    fn dasar(&self) -> i32 {\n        self.0 + 1\n    }\n}\n\nimpl Ukur for Perahu {\n    fn dasar(&self) -> i32 {\n        self.0\n    }\n    fn nilai(&self) -> i32 {\n        self.dasar() + 1\n    }\n}\n\nfn main() {\n    println!(\"{} {}\", Kapal(2).nilai(), Perahu(4).nilai());\n}",
+"jawab": "30 5"
+},
+{
+"id": "RT4-3",
+"pola": "RT4",
+"topik": "rs-tipe",
+"kode": "trait Ukur {\n    fn dasar(&self) -> i32;\n    fn nilai(&self) -> i32 {\n        self.dasar() * 10\n    }\n}\n\nstruct Kapal(i32);\nstruct Perahu(i32);\n\nimpl Ukur for Kapal {\n    fn dasar(&self) -> i32 {\n        self.0 + 1\n    }\n}\n\nimpl Ukur for Perahu {\n    fn dasar(&self) -> i32 {\n        self.0\n    }\n    fn nilai(&self) -> i32 {\n        self.dasar() + 1\n    }\n}\n\nfn main() {\n    println!(\"{} {}\", Kapal(5).nilai(), Perahu(7).nilai());\n}",
+"jawab": "60 8"
+},
+{
+"id": "RT4-4",
+"pola": "RT4",
+"topik": "rs-tipe",
+"kode": "trait Ukur {\n    fn dasar(&self) -> i32;\n    fn nilai(&self) -> i32 {\n        self.dasar() * 10\n    }\n}\n\nstruct Kapal(i32);\nstruct Perahu(i32);\n\nimpl Ukur for Kapal {\n    fn dasar(&self) -> i32 {\n        self.0 + 1\n    }\n}\n\nimpl Ukur for Perahu {\n    fn dasar(&self) -> i32 {\n        self.0\n    }\n    fn nilai(&self) -> i32 {\n        self.dasar() + 1\n    }\n}\n\nfn main() {\n    println!(\"{} {}\", Kapal(3).nilai(), Perahu(9).nilai());\n}",
+"jawab": "40 10"
+},
+{
+"id": "RT4-5",
+"pola": "RT4",
+"topik": "rs-tipe",
+"kode": "trait Ukur {\n    fn dasar(&self) -> i32;\n    fn nilai(&self) -> i32 {\n        self.dasar() * 10\n    }\n}\n\nstruct Kapal(i32);\nstruct Perahu(i32);\n\nimpl Ukur for Kapal {\n    fn dasar(&self) -> i32 {\n        self.0 + 1\n    }\n}\n\nimpl Ukur for Perahu {\n    fn dasar(&self) -> i32 {\n        self.0\n    }\n    fn nilai(&self) -> i32 {\n        self.dasar() + 1\n    }\n}\n\nfn main() {\n    println!(\"{} {}\", Kapal(5).nilai(), Perahu(2).nilai());\n}",
+"jawab": "60 3"
+},
+{
+"id": "RT4-6",
+"pola": "RT4",
+"topik": "rs-tipe",
+"kode": "trait Ukur {\n    fn dasar(&self) -> i32;\n    fn nilai(&self) -> i32 {\n        self.dasar() * 10\n    }\n}\n\nstruct Kapal(i32);\nstruct Perahu(i32);\n\nimpl Ukur for Kapal {\n    fn dasar(&self) -> i32 {\n        self.0 + 1\n    }\n}\n\nimpl Ukur for Perahu {\n    fn dasar(&self) -> i32 {\n        self.0\n    }\n    fn nilai(&self) -> i32 {\n        self.dasar() + 1\n    }\n}\n\nfn main() {\n    println!(\"{} {}\", Kapal(7).nilai(), Perahu(4).nilai());\n}",
+"jawab": "80 5"
+},
+{
+"id": "RT5-1",
+"pola": "RT5",
+"topik": "rs-tipe",
+"kode": "fn pilih<T: PartialOrd + Copy>(v: &[T]) -> T {\n    let mut m = v[0];\n    for &x in v {\n        if x < m {\n            m = x;\n        }\n    }\n    m\n}\n\nfn main() {\n    println!(\"{} {}\", pilih(&[1, 6, 26, 17]), pilih(&['d', 'k', 'b']));\n}",
+"jawab": "1 b"
+},
+{
+"id": "RT5-2",
+"pola": "RT5",
+"topik": "rs-tipe",
+"kode": "fn pilih<T: PartialOrd + Copy>(v: &[T]) -> T {\n    let mut m = v[0];\n    for &x in v {\n        if x < m {\n            m = x;\n        }\n    }\n    m\n}\n\nfn main() {\n    println!(\"{} {}\", pilih(&[22, 4, 16, 12]), pilih(&['d', 'k', 'b']));\n}",
+"jawab": "4 b"
+},
+{
+"id": "RT5-3",
+"pola": "RT5",
+"topik": "rs-tipe",
+"kode": "fn pilih<T: PartialOrd + Copy>(v: &[T]) -> T {\n    let mut m = v[0];\n    for &x in v {\n        if x > m {\n            m = x;\n        }\n    }\n    m\n}\n\nfn main() {\n    println!(\"{} {}\", pilih(&[25, 11, 37, 28]), pilih(&['d', 'k', 'b']));\n}",
+"jawab": "37 k"
+},
+{
+"id": "RT5-4",
+"pola": "RT5",
+"topik": "rs-tipe",
+"kode": "fn pilih<T: PartialOrd + Copy>(v: &[T]) -> T {\n    let mut m = v[0];\n    for &x in v {\n        if x < m {\n            m = x;\n        }\n    }\n    m\n}\n\nfn main() {\n    println!(\"{} {}\", pilih(&[25, 7, 8, 32]), pilih(&['d', 'k', 'b']));\n}",
+"jawab": "7 b"
+},
+{
+"id": "RT5-5",
+"pola": "RT5",
+"topik": "rs-tipe",
+"kode": "fn pilih<T: PartialOrd + Copy>(v: &[T]) -> T {\n    let mut m = v[0];\n    for &x in v {\n        if x > m {\n            m = x;\n        }\n    }\n    m\n}\n\nfn main() {\n    println!(\"{} {}\", pilih(&[2, 29, 8, 12]), pilih(&['d', 'k', 'b']));\n}",
+"jawab": "29 k"
+},
+{
+"id": "RT5-6",
+"pola": "RT5",
+"topik": "rs-tipe",
+"kode": "fn pilih<T: PartialOrd + Copy>(v: &[T]) -> T {\n    let mut m = v[0];\n    for &x in v {\n        if x < m {\n            m = x;\n        }\n    }\n    m\n}\n\nfn main() {\n    println!(\"{} {}\", pilih(&[34, 24, 17, 18]), pilih(&['d', 'k', 'b']));\n}",
+"jawab": "17 b"
+},
+{
+"id": "RT6-1",
+"pola": "RT6",
+"topik": "rs-tipe",
+"kode": "struct Jejak(i32);\n\nimpl Drop for Jejak {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn main() {\n    let _a = Jejak(4);\n    let b = Jejak(6);\n    drop(b);\n    print!(\"akhir \");\n}",
+"jawab": "6 akhir 4"
+},
+{
+"id": "RT6-2",
+"pola": "RT6",
+"topik": "rs-tipe",
+"kode": "struct Jejak(i32);\n\nimpl Drop for Jejak {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn main() {\n    let _a = Jejak(7);\n    let b = Jejak(5);\n    drop(b);\n    print!(\"akhir \");\n}",
+"jawab": "5 akhir 7"
+},
+{
+"id": "RT6-3",
+"pola": "RT6",
+"topik": "rs-tipe",
+"kode": "struct Jejak(i32);\n\nimpl Drop for Jejak {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn main() {\n    let _a = Jejak(2);\n    let b = Jejak(4);\n    drop(b);\n    print!(\"akhir \");\n}",
+"jawab": "4 akhir 2"
+},
+{
+"id": "RT6-4",
+"pola": "RT6",
+"topik": "rs-tipe",
+"kode": "struct Jejak(i32);\n\nimpl Drop for Jejak {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn main() {\n    let _a = Jejak(3);\n    let b = Jejak(2);\n    drop(b);\n    print!(\"akhir \");\n}",
+"jawab": "2 akhir 3"
+},
+{
+"id": "RT6-5",
+"pola": "RT6",
+"topik": "rs-tipe",
+"kode": "struct Jejak(i32);\n\nimpl Drop for Jejak {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn main() {\n    let _a = Jejak(9);\n    let b = Jejak(5);\n    drop(b);\n    print!(\"akhir \");\n}",
+"jawab": "5 akhir 9"
+},
+{
+"id": "RT6-6",
+"pola": "RT6",
+"topik": "rs-tipe",
+"kode": "struct Jejak(i32);\n\nimpl Drop for Jejak {\n    fn drop(&mut self) {\n        print!(\"{} \", self.0);\n    }\n}\n\nfn main() {\n    let _a = Jejak(8);\n    let b = Jejak(6);\n    drop(b);\n    print!(\"akhir \");\n}",
+"jawab": "6 akhir 8"
+},
+{
+"id": "RK1-1",
+"pola": "RK1",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let v = vec![12, 17, 27, 29, 14, 11];\n    let h: Vec<i32> = v.iter().filter(|x| *x % 2 == 0).map(|x| x * 2).collect();\n    println!(\"{h:?}\");\n}",
+"jawab": "[24, 28]"
+},
+{
+"id": "RK1-2",
+"pola": "RK1",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let v = vec![23, 2, 24, 13, 6, 20];\n    let h: Vec<i32> = v.iter().filter(|x| *x % 2 == 0).map(|x| x * 2).collect();\n    println!(\"{h:?}\");\n}",
+"jawab": "[4, 48, 12, 40]"
+},
+{
+"id": "RK1-3",
+"pola": "RK1",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let v = vec![15, 20, 8, 4, 3, 22];\n    let h: Vec<i32> = v.iter().filter(|x| *x % 2 == 0).map(|x| x * 2).collect();\n    println!(\"{h:?}\");\n}",
+"jawab": "[40, 16, 8, 44]"
+},
+{
+"id": "RK1-4",
+"pola": "RK1",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let v = vec![15, 21, 1, 10, 14, 3];\n    let h: Vec<i32> = v.iter().filter(|x| *x % 2 == 0).map(|x| x * 2).collect();\n    println!(\"{h:?}\");\n}",
+"jawab": "[20, 28]"
+},
+{
+"id": "RK1-5",
+"pola": "RK1",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let v = vec![23, 28, 7, 19, 9, 16];\n    let h: Vec<i32> = v.iter().filter(|x| *x % 2 == 0).map(|x| x * 2).collect();\n    println!(\"{h:?}\");\n}",
+"jawab": "[56, 32]"
+},
+{
+"id": "RK1-6",
+"pola": "RK1",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let v = vec![8, 7, 2, 27, 23, 6];\n    let h: Vec<i32> = v.iter().filter(|x| *x % 2 == 0).map(|x| x * 2).collect();\n    println!(\"{h:?}\");\n}",
+"jawab": "[16, 4, 12]"
+},
+{
+"id": "RK2-1",
+"pola": "RK2",
+"topik": "rs-koleksi",
+"kode": "use std::collections::HashMap;\n\nfn main() {\n    let mut d: HashMap<i32, i32> = HashMap::new();\n    for x in [1, 2, 1, 2, 2, 5] {\n        *d.entry(x).or_insert(0) += 1;\n    }\n    println!(\"{} {}\", d.len(), d.values().max().unwrap());\n}",
+"jawab": "3 3"
+},
+{
+"id": "RK2-2",
+"pola": "RK2",
+"topik": "rs-koleksi",
+"kode": "use std::collections::HashMap;\n\nfn main() {\n    let mut d: HashMap<i32, i32> = HashMap::new();\n    for x in [5, 1, 2, 1, 1, 4] {\n        *d.entry(x).or_insert(0) += 1;\n    }\n    println!(\"{} {}\", d.len(), d.values().max().unwrap());\n}",
+"jawab": "4 3"
+},
+{
+"id": "RK2-3",
+"pola": "RK2",
+"topik": "rs-koleksi",
+"kode": "use std::collections::HashMap;\n\nfn main() {\n    let mut d: HashMap<i32, i32> = HashMap::new();\n    for x in [3, 5, 1, 5, 3, 4] {\n        *d.entry(x).or_insert(0) += 1;\n    }\n    println!(\"{} {}\", d.len(), d.values().max().unwrap());\n}",
+"jawab": "4 2"
+},
+{
+"id": "RK2-4",
+"pola": "RK2",
+"topik": "rs-koleksi",
+"kode": "use std::collections::HashMap;\n\nfn main() {\n    let mut d: HashMap<i32, i32> = HashMap::new();\n    for x in [1, 3, 4, 4, 1, 3] {\n        *d.entry(x).or_insert(0) += 1;\n    }\n    println!(\"{} {}\", d.len(), d.values().max().unwrap());\n}",
+"jawab": "3 2"
+},
+{
+"id": "RK2-5",
+"pola": "RK2",
+"topik": "rs-koleksi",
+"kode": "use std::collections::HashMap;\n\nfn main() {\n    let mut d: HashMap<i32, i32> = HashMap::new();\n    for x in [2, 3, 1, 5, 4, 5] {\n        *d.entry(x).or_insert(0) += 1;\n    }\n    println!(\"{} {}\", d.len(), d.values().max().unwrap());\n}",
+"jawab": "5 2"
+},
+{
+"id": "RK2-6",
+"pola": "RK2",
+"topik": "rs-koleksi",
+"kode": "use std::collections::HashMap;\n\nfn main() {\n    let mut d: HashMap<i32, i32> = HashMap::new();\n    for x in [4, 5, 4, 5, 3, 5] {\n        *d.entry(x).or_insert(0) += 1;\n    }\n    println!(\"{} {}\", d.len(), d.values().max().unwrap());\n}",
+"jawab": "3 3"
+},
+{
+"id": "RK3-1",
+"pola": "RK3",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let mut v = vec![10, 21, 13, 22, 28];\n    v.sort();\n    v.swap(0, 4);\n    println!(\"{:?}\", &v[..3]);\n}",
+"jawab": "[28, 13, 21]"
+},
+{
+"id": "RK3-2",
+"pola": "RK3",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let mut v = vec![9, 19, 16, 7, 24];\n    v.sort();\n    v.swap(0, 4);\n    println!(\"{:?}\", &v[..3]);\n}",
+"jawab": "[24, 9, 16]"
+},
+{
+"id": "RK3-3",
+"pola": "RK3",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let mut v = vec![11, 16, 17, 22, 2];\n    v.sort();\n    v.swap(0, 4);\n    println!(\"{:?}\", &v[..3]);\n}",
+"jawab": "[22, 11, 16]"
+},
+{
+"id": "RK3-4",
+"pola": "RK3",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let mut v = vec![10, 6, 9, 4, 14];\n    v.sort();\n    v.swap(0, 4);\n    println!(\"{:?}\", &v[..3]);\n}",
+"jawab": "[14, 6, 9]"
+},
+{
+"id": "RK3-5",
+"pola": "RK3",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let mut v = vec![2, 17, 6, 27, 18];\n    v.sort();\n    v.swap(0, 4);\n    println!(\"{:?}\", &v[..3]);\n}",
+"jawab": "[27, 6, 17]"
+},
+{
+"id": "RK3-6",
+"pola": "RK3",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let mut v = vec![3, 4, 5, 14, 1];\n    v.sort();\n    v.swap(0, 4);\n    println!(\"{:?}\", &v[..3]);\n}",
+"jawab": "[14, 3, 4]"
+},
+{
+"id": "RK4-1",
+"pola": "RK4",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let x = [1, 6, 9];\n    let y = [25, 13, 30, 14];\n    let n: i32 = x.iter().zip(y.iter()).map(|(a, b)| a * b).sum();\n    println!(\"{n}\");\n}",
+"jawab": "373"
+},
+{
+"id": "RK4-2",
+"pola": "RK4",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let x = [7, 5, 8];\n    let y = [14, 27, 40, 29];\n    let n: i32 = x.iter().zip(y.iter()).map(|(a, b)| a * b).sum();\n    println!(\"{n}\");\n}",
+"jawab": "553"
+},
+{
+"id": "RK4-3",
+"pola": "RK4",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let x = [8, 6, 2];\n    let y = [10, 17, 23, 35];\n    let n: i32 = x.iter().zip(y.iter()).map(|(a, b)| a * b).sum();\n    println!(\"{n}\");\n}",
+"jawab": "228"
+},
+{
+"id": "RK4-4",
+"pola": "RK4",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let x = [3, 5, 4];\n    let y = [35, 21, 27, 23];\n    let n: i32 = x.iter().zip(y.iter()).map(|(a, b)| a * b).sum();\n    println!(\"{n}\");\n}",
+"jawab": "318"
+},
+{
+"id": "RK4-5",
+"pola": "RK4",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let x = [7, 1, 2];\n    let y = [21, 16, 20, 27];\n    let n: i32 = x.iter().zip(y.iter()).map(|(a, b)| a * b).sum();\n    println!(\"{n}\");\n}",
+"jawab": "203"
+},
+{
+"id": "RK4-6",
+"pola": "RK4",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let x = [8, 5, 1];\n    let y = [18, 16, 17, 11];\n    let n: i32 = x.iter().zip(y.iter()).map(|(a, b)| a * b).sum();\n    println!(\"{n}\");\n}",
+"jawab": "241"
+},
+{
+"id": "RK5-1",
+"pola": "RK5",
+"topik": "rs-koleksi",
+"kode": "use std::collections::BTreeSet;\n\nfn main() {\n    let a = BTreeSet::from([6, 2, 7, 5]);\n    let b = BTreeSet::from([7, 1, 3, 6]);\n    let c: Vec<_> = a.intersection(&b).collect();\n    println!(\"{:?} {}\", c, a.union(&b).count());\n}",
+"jawab": "[6, 7] 6"
+},
+{
+"id": "RK5-2",
+"pola": "RK5",
+"topik": "rs-koleksi",
+"kode": "use std::collections::BTreeSet;\n\nfn main() {\n    let a = BTreeSet::from([2, 1, 4, 3]);\n    let b = BTreeSet::from([3, 1, 6, 7]);\n    let c: Vec<_> = a.intersection(&b).collect();\n    println!(\"{:?} {}\", c, a.union(&b).count());\n}",
+"jawab": "[1, 3] 6"
+},
+{
+"id": "RK5-3",
+"pola": "RK5",
+"topik": "rs-koleksi",
+"kode": "use std::collections::BTreeSet;\n\nfn main() {\n    let a = BTreeSet::from([5, 7, 4, 1]);\n    let b = BTreeSet::from([7, 1, 2, 3]);\n    let c: Vec<_> = a.intersection(&b).collect();\n    println!(\"{:?} {}\", c, a.union(&b).count());\n}",
+"jawab": "[1, 7] 6"
+},
+{
+"id": "RK5-4",
+"pola": "RK5",
+"topik": "rs-koleksi",
+"kode": "use std::collections::BTreeSet;\n\nfn main() {\n    let a = BTreeSet::from([6, 5, 3, 7]);\n    let b = BTreeSet::from([2, 1, 6, 5]);\n    let c: Vec<_> = a.intersection(&b).collect();\n    println!(\"{:?} {}\", c, a.union(&b).count());\n}",
+"jawab": "[5, 6] 6"
+},
+{
+"id": "RK5-5",
+"pola": "RK5",
+"topik": "rs-koleksi",
+"kode": "use std::collections::BTreeSet;\n\nfn main() {\n    let a = BTreeSet::from([5, 7, 3, 2]);\n    let b = BTreeSet::from([4, 1, 6, 7]);\n    let c: Vec<_> = a.intersection(&b).collect();\n    println!(\"{:?} {}\", c, a.union(&b).count());\n}",
+"jawab": "[7] 7"
+},
+{
+"id": "RK5-6",
+"pola": "RK5",
+"topik": "rs-koleksi",
+"kode": "use std::collections::BTreeSet;\n\nfn main() {\n    let a = BTreeSet::from([1, 7, 4, 5]);\n    let b = BTreeSet::from([5, 1, 7, 4]);\n    let c: Vec<_> = a.intersection(&b).collect();\n    println!(\"{:?} {}\", c, a.union(&b).count());\n}",
+"jawab": "[1, 4, 5, 7] 4"
+},
+{
+"id": "RK6-1",
+"pola": "RK6",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let v = [7, 4, 2, 8, 1];\n    let n = v.iter().enumerate().fold(3, |t, (i, x)| if i % 2 == 0 { t + x } else { t - x });\n    println!(\"{n}\");\n}",
+"jawab": "1"
+},
+{
+"id": "RK6-2",
+"pola": "RK6",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let v = [5, 4, 9, 7, 3];\n    let n = v.iter().enumerate().fold(19, |t, (i, x)| if i % 2 == 0 { t + x } else { t - x });\n    println!(\"{n}\");\n}",
+"jawab": "25"
+},
+{
+"id": "RK6-3",
+"pola": "RK6",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let v = [1, 7, 9, 6, 3];\n    let n = v.iter().enumerate().fold(6, |t, (i, x)| if i % 2 == 0 { t + x } else { t - x });\n    println!(\"{n}\");\n}",
+"jawab": "6"
+},
+{
+"id": "RK6-4",
+"pola": "RK6",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let v = [6, 4, 1, 5, 8];\n    let n = v.iter().enumerate().fold(11, |t, (i, x)| if i % 2 == 0 { t + x } else { t - x });\n    println!(\"{n}\");\n}",
+"jawab": "17"
+},
+{
+"id": "RK6-5",
+"pola": "RK6",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let v = [9, 7, 4, 6, 5];\n    let n = v.iter().enumerate().fold(15, |t, (i, x)| if i % 2 == 0 { t + x } else { t - x });\n    println!(\"{n}\");\n}",
+"jawab": "20"
+},
+{
+"id": "RK6-6",
+"pola": "RK6",
+"topik": "rs-koleksi",
+"kode": "fn main() {\n    let v = [9, 1, 7, 3, 2];\n    let n = v.iter().enumerate().fold(5, |t, (i, x)| if i % 2 == 0 { t + x } else { t - x });\n    println!(\"{n}\");\n}",
+"jawab": "19"
+},
+{
+"id": "RG1-1",
+"pola": "RG1",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let n = \"4.5\".parse::<i32>().map(|x| x * 4).unwrap_or(-1);\n    println!(\"{n}\");\n}",
+"jawab": "-1"
+},
+{
+"id": "RG1-2",
+"pola": "RG1",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let n = \"18\".parse::<i32>().map(|x| x * 4).unwrap_or(-1);\n    println!(\"{n}\");\n}",
+"jawab": "72"
+},
+{
+"id": "RG1-3",
+"pola": "RG1",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let n = \"30\".parse::<i32>().map(|x| x * 4).unwrap_or(-1);\n    println!(\"{n}\");\n}",
+"jawab": "120"
+},
+{
+"id": "RG1-4",
+"pola": "RG1",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let n = \"-5\".parse::<i32>().map(|x| x * 2).unwrap_or(-1);\n    println!(\"{n}\");\n}",
+"jawab": "-10"
+},
+{
+"id": "RG1-5",
+"pola": "RG1",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let n = \"30\".parse::<i32>().map(|x| x * 2).unwrap_or(-1);\n    println!(\"{n}\");\n}",
+"jawab": "60"
+},
+{
+"id": "RG1-6",
+"pola": "RG1",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let n = \"12\".parse::<i32>().map(|x| x * 3).unwrap_or(-1);\n    println!(\"{n}\");\n}",
+"jawab": "36"
+},
+{
+"id": "RG2-1",
+"pola": "RG2",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let v = [15, 5, 17, 13].to_vec();\n    match v.get(1) {\n        Some(x) if *x > 10 => println!(\"besar {x}\"),\n        Some(x) => println!(\"kecil {x}\"),\n        None => println!(\"kosong {}\", v.len()),\n    }\n}",
+"jawab": "kecil 5"
+},
+{
+"id": "RG2-2",
+"pola": "RG2",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let v = [5, 12, 1, 14].to_vec();\n    match v.get(3) {\n        Some(x) if *x > 10 => println!(\"besar {x}\"),\n        Some(x) => println!(\"kecil {x}\"),\n        None => println!(\"kosong {}\", v.len()),\n    }\n}",
+"jawab": "besar 14"
+},
+{
+"id": "RG2-3",
+"pola": "RG2",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let v = [18, 17, 1, 20].to_vec();\n    match v.get(1) {\n        Some(x) if *x > 10 => println!(\"besar {x}\"),\n        Some(x) => println!(\"kecil {x}\"),\n        None => println!(\"kosong {}\", v.len()),\n    }\n}",
+"jawab": "besar 17"
+},
+{
+"id": "RG2-4",
+"pola": "RG2",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let v = [8, 18, 14, 17].to_vec();\n    match v.get(6) {\n        Some(x) if *x > 10 => println!(\"besar {x}\"),\n        Some(x) => println!(\"kecil {x}\"),\n        None => println!(\"kosong {}\", v.len()),\n    }\n}",
+"jawab": "kosong 4"
+},
+{
+"id": "RG2-5",
+"pola": "RG2",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let v = [3, 13, 8, 5].to_vec();\n    match v.get(2) {\n        Some(x) if *x > 10 => println!(\"besar {x}\"),\n        Some(x) => println!(\"kecil {x}\"),\n        None => println!(\"kosong {}\", v.len()),\n    }\n}",
+"jawab": "kecil 8"
+},
+{
+"id": "RG2-6",
+"pola": "RG2",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let v = [17, 19, 9, 2].to_vec();\n    match v.get(3) {\n        Some(x) if *x > 10 => println!(\"besar {x}\"),\n        Some(x) => println!(\"kecil {x}\"),\n        None => println!(\"kosong {}\", v.len()),\n    }\n}",
+"jawab": "kecil 2"
+},
+{
+"id": "RG3-1",
+"pola": "RG3",
+"topik": "rs-galat",
+"kode": "fn bagi(a: i32, b: i32) -> Result<i32, String> {\n    if b == 0 {\n        return Err(\"nol\".to_string());\n    }\n    Ok(a / b)\n}\n\nfn hitung(a: i32, b: i32) -> Result<i32, String> {\n    let x = bagi(a, b)?;\n    Ok(x + 1)\n}\n\nfn main() {\n    let h = hitung(29, 0);\n    println!(\"{h:?}\");\n}",
+"jawab": "Err(\"nol\")"
+},
+{
+"id": "RG3-2",
+"pola": "RG3",
+"topik": "rs-galat",
+"kode": "fn bagi(a: i32, b: i32) -> Result<i32, String> {\n    if b == 0 {\n        return Err(\"nol\".to_string());\n    }\n    Ok(a / b)\n}\n\nfn hitung(a: i32, b: i32) -> Result<i32, String> {\n    let x = bagi(a, b)?;\n    Ok(x + 1)\n}\n\nfn main() {\n    let h = hitung(49, 3);\n    println!(\"{h:?}\");\n}",
+"jawab": "Ok(17)"
+},
+{
+"id": "RG3-3",
+"pola": "RG3",
+"topik": "rs-galat",
+"kode": "fn bagi(a: i32, b: i32) -> Result<i32, String> {\n    if b == 0 {\n        return Err(\"nol\".to_string());\n    }\n    Ok(a / b)\n}\n\nfn hitung(a: i32, b: i32) -> Result<i32, String> {\n    let x = bagi(a, b)?;\n    Ok(x + 1)\n}\n\nfn main() {\n    let h = hitung(31, 5);\n    println!(\"{h:?}\");\n}",
+"jawab": "Ok(7)"
+},
+{
+"id": "RG3-4",
+"pola": "RG3",
+"topik": "rs-galat",
+"kode": "fn bagi(a: i32, b: i32) -> Result<i32, String> {\n    if b == 0 {\n        return Err(\"nol\".to_string());\n    }\n    Ok(a / b)\n}\n\nfn hitung(a: i32, b: i32) -> Result<i32, String> {\n    let x = bagi(a, b)?;\n    Ok(x + 1)\n}\n\nfn main() {\n    let h = hitung(34, 2);\n    println!(\"{h:?}\");\n}",
+"jawab": "Ok(18)"
+},
+{
+"id": "RG3-5",
+"pola": "RG3",
+"topik": "rs-galat",
+"kode": "fn bagi(a: i32, b: i32) -> Result<i32, String> {\n    if b == 0 {\n        return Err(\"nol\".to_string());\n    }\n    Ok(a / b)\n}\n\nfn hitung(a: i32, b: i32) -> Result<i32, String> {\n    let x = bagi(a, b)?;\n    Ok(x + 1)\n}\n\nfn main() {\n    let h = hitung(21, 5);\n    println!(\"{h:?}\");\n}",
+"jawab": "Ok(5)"
+},
+{
+"id": "RG3-6",
+"pola": "RG3",
+"topik": "rs-galat",
+"kode": "fn bagi(a: i32, b: i32) -> Result<i32, String> {\n    if b == 0 {\n        return Err(\"nol\".to_string());\n    }\n    Ok(a / b)\n}\n\nfn hitung(a: i32, b: i32) -> Result<i32, String> {\n    let x = bagi(a, b)?;\n    Ok(x + 1)\n}\n\nfn main() {\n    let h = hitung(55, 5);\n    println!(\"{h:?}\");\n}",
+"jawab": "Ok(12)"
+},
+{
+"id": "RG4-1",
+"pola": "RG4",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let a = Some(1).filter(|n| n % 2 == 0);\n    let b = a.or(Some(9)).map(|n| n + 1);\n    println!(\"{a:?} {b:?}\");\n}",
+"jawab": "None Some(10)"
+},
+{
+"id": "RG4-2",
+"pola": "RG4",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let a = Some(9).filter(|n| n % 2 == 0);\n    let b = a.or(Some(3)).map(|n| n + 1);\n    println!(\"{a:?} {b:?}\");\n}",
+"jawab": "None Some(4)"
+},
+{
+"id": "RG4-3",
+"pola": "RG4",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let a = Some(10).filter(|n| n % 2 == 0);\n    let b = a.or(Some(8)).map(|n| n + 1);\n    println!(\"{a:?} {b:?}\");\n}",
+"jawab": "Some(10) Some(11)"
+},
+{
+"id": "RG4-4",
+"pola": "RG4",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let a = Some(4).filter(|n| n % 2 == 0);\n    let b = a.or(Some(8)).map(|n| n + 1);\n    println!(\"{a:?} {b:?}\");\n}",
+"jawab": "Some(4) Some(5)"
+},
+{
+"id": "RG4-5",
+"pola": "RG4",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let a = Some(5).filter(|n| n % 2 == 0);\n    let b = a.or(Some(4)).map(|n| n + 1);\n    println!(\"{a:?} {b:?}\");\n}",
+"jawab": "None Some(5)"
+},
+{
+"id": "RG4-6",
+"pola": "RG4",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let a = Some(2).filter(|n| n % 2 == 0);\n    let b = a.or(Some(8)).map(|n| n + 1);\n    println!(\"{a:?} {b:?}\");\n}",
+"jawab": "Some(2) Some(3)"
+},
+{
+"id": "RG5-1",
+"pola": "RG5",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let v = [\"1\", \"x\", \"9\", \"9\"];\n    let semua: Result<Vec<i32>, _> = v.iter().map(|s| s.parse::<i32>()).collect();\n    let baik = v.iter().filter_map(|s| s.parse::<i32>().ok()).sum::<i32>();\n    println!(\"{} {baik}\", semua.is_ok());\n}",
+"jawab": "false 19"
+},
+{
+"id": "RG5-2",
+"pola": "RG5",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let v = [\"5\", \"9\", \"1\", \"7\"];\n    let semua: Result<Vec<i32>, _> = v.iter().map(|s| s.parse::<i32>()).collect();\n    let baik = v.iter().filter_map(|s| s.parse::<i32>().ok()).sum::<i32>();\n    println!(\"{} {baik}\", semua.is_ok());\n}",
+"jawab": "true 22"
+},
+{
+"id": "RG5-3",
+"pola": "RG5",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let v = [\"9\", \"1\", \"3\", \"2\"];\n    let semua: Result<Vec<i32>, _> = v.iter().map(|s| s.parse::<i32>()).collect();\n    let baik = v.iter().filter_map(|s| s.parse::<i32>().ok()).sum::<i32>();\n    println!(\"{} {baik}\", semua.is_ok());\n}",
+"jawab": "true 15"
+},
+{
+"id": "RG5-4",
+"pola": "RG5",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let v = [\"9\", \"6\", \"x\", \"2\"];\n    let semua: Result<Vec<i32>, _> = v.iter().map(|s| s.parse::<i32>()).collect();\n    let baik = v.iter().filter_map(|s| s.parse::<i32>().ok()).sum::<i32>();\n    println!(\"{} {baik}\", semua.is_ok());\n}",
+"jawab": "false 17"
+},
+{
+"id": "RG5-5",
+"pola": "RG5",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let v = [\"3\", \"1\", \"x\", \"7\"];\n    let semua: Result<Vec<i32>, _> = v.iter().map(|s| s.parse::<i32>()).collect();\n    let baik = v.iter().filter_map(|s| s.parse::<i32>().ok()).sum::<i32>();\n    println!(\"{} {baik}\", semua.is_ok());\n}",
+"jawab": "false 11"
+},
+{
+"id": "RG5-6",
+"pola": "RG5",
+"topik": "rs-galat",
+"kode": "fn main() {\n    let v = [\"x\", \"x\", \"x\", \"x\"];\n    let semua: Result<Vec<i32>, _> = v.iter().map(|s| s.parse::<i32>()).collect();\n    let baik = v.iter().filter_map(|s| s.parse::<i32>().ok()).sum::<i32>();\n    println!(\"{} {baik}\", semua.is_ok());\n}",
+"jawab": "false 0"
+},
+{
+"id": "RG6-1",
+"pola": "RG6",
+"topik": "rs-galat",
+"kode": "fn panjang<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() >= b.len() { a } else { b }\n}\n\nfn main() {\n    println!(\"{} {}\", panjang(\"jembatan\", \"nelayan\"), \"jembatan\".len());\n}",
+"jawab": "jembatan 8"
+},
+{
+"id": "RG6-2",
+"pola": "RG6",
+"topik": "rs-galat",
+"kode": "fn panjang<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() >= b.len() { a } else { b }\n}\n\nfn main() {\n    println!(\"{} {}\", panjang(\"komputer\", \"jembatan\"), \"komputer\".len());\n}",
+"jawab": "komputer 8"
+},
+{
+"id": "RG6-3",
+"pola": "RG6",
+"topik": "rs-galat",
+"kode": "fn panjang<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() >= b.len() { a } else { b }\n}\n\nfn main() {\n    println!(\"{} {}\", panjang(\"nelayan\", \"perahu\"), \"nelayan\".len());\n}",
+"jawab": "nelayan 7"
+},
+{
+"id": "RG6-4",
+"pola": "RG6",
+"topik": "rs-galat",
+"kode": "fn panjang<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() >= b.len() { a } else { b }\n}\n\nfn main() {\n    println!(\"{} {}\", panjang(\"statistik\", \"jembatan\"), \"statistik\".len());\n}",
+"jawab": "statistik 9"
+},
+{
+"id": "RG6-5",
+"pola": "RG6",
+"topik": "rs-galat",
+"kode": "fn panjang<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() >= b.len() { a } else { b }\n}\n\nfn main() {\n    println!(\"{} {}\", panjang(\"lautan\", \"nelayan\"), \"lautan\".len());\n}",
+"jawab": "nelayan 6"
+},
+{
+"id": "RG6-6",
+"pola": "RG6",
+"topik": "rs-galat",
+"kode": "fn panjang<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() >= b.len() { a } else { b }\n}\n\nfn main() {\n    println!(\"{} {}\", panjang(\"pelabuhan\", \"pelabuhan\"), \"pelabuhan\".len());\n}",
+"jawab": "pelabuhan 9"
+}
+]
