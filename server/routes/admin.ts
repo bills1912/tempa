@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import { db, ambilPengaturan, simpanModePendaftaran, type ModePendaftaran } from '../db.ts';
 import { bacaSesi, cabutSemuaSesi, cabutSesi, wajibAdmin, wajibMentor, type Env, type Peran } from '../auth.ts';
 import { bersihkan, ringkasan } from '../../shared/progres.ts';
-import { GagalError, bacaJson, teks } from '../util.ts';
+import { GagalError, bacaJson, ipKlien, teks } from '../util.ts';
 import { SESI_BERLAKU, batasWaktu, rapikanSesi } from './akun.ts';
 
 export const admin = new Hono<Env>();
@@ -49,6 +49,18 @@ admin.put('/admin/pengguna/:id', wajibAdmin, async (c) => {
 
 /* ---------- Mode pendaftaran ---------- */
 admin.get('/admin/pengaturan', wajibAdmin, (c) => c.json(ambilPengaturan()));
+/** Tautan sekali pakai untuk pengguna yang lupa sandi dan tidak punya kode pemulihan. Admin mengirimkannya sendiri. */
+admin.post('/admin/pengguna/:id/tautan-sandi', wajibAdmin, (c) => {
+  const saya = c.get('pengguna'), id = Number(c.req.param('id'));
+  const u = db.prepare("SELECT id, username, peran FROM pengguna WHERE id = ? AND status = 'aktif'").get(id) as { id: number; username: string; peran: Peran } | undefined;
+  if (!u) throw new GagalError('Pengguna aktif tidak ditemukan.', 404);
+  if (u.peran === 'admin' && saya.lewat) throw new GagalError('Sandi admin tidak bisa diatur ulang dari Master Admin.', 403);
+  const token = crypto.randomBytes(32).toString('base64url');
+  db.prepare('DELETE FROM token_sandi WHERE pengguna_id = ?').run(u.id);
+  db.prepare('INSERT INTO token_sandi (hash, pengguna_id, kedaluwarsa) VALUES (?, ?, ?)').run(hashToken(token), u.id, Date.now() + 24 * 3600e3);
+  db.prepare('INSERT INTO log_masuk (username, ip, hasil) VALUES (?, ?, ?)').run(u.username, ipKlien(c), `tautan sandi dibuat admin @${saya.username}`);
+  return c.json({ token });
+});
 admin.put('/admin/pengaturan', wajibAdmin, async (c) => {
   const { mode_pendaftaran } = await bacaJson(c);
   if (!['undangan', 'persetujuan', 'terbuka'].includes(mode_pendaftaran as string)) throw new GagalError('Mode pendaftaran tidak valid.');

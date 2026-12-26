@@ -15,5 +15,7 @@ export type InfoSaya = {
   jual?: InfoJual;
   /** pemulihan kata sandi lewat email tersedia */
   lupaSandi?: boolean;
+  /** akun ini sudah punya kode pemulihan */
+  punyaKode?: boolean;
 };
 export type Sesi = { id: string; nama?: string; username?: string; perangkat: string; ip: string | null; masuk: string; terakhir_aktif: string; ini: boolean };

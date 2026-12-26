@@ -19,7 +19,7 @@ const SYARAT: Record<string, [string, string]> = {
   kontak: ['Kontak pelanggan diisi', 'Customer contact filled in'], penjual: ['Nama penjual diisi', 'Seller name filled in'],
   bayar: ['Cara bayar tersedia: kunci Midtrans di Railway atau instruksi manual', 'Payment available: Midtrans key in Railway or manual instructions'],
   daftar: ['Pendaftaran tidak lagi khusus undangan', 'Sign-up is no longer invite-only'],
-  email: ['Email server aktif (RESEND_API_KEY) untuk lupa sandi dan bukti bayar', 'Server email active (RESEND_API_KEY) for password resets and receipts'],
+  email: ['Email server aktif (RESEND_API_KEY) untuk mengirim bukti bayar', 'Server email active (RESEND_API_KEY) for sending receipts'],
   produksi: ['Midtrans memakai mode produksi', 'Midtrans in production mode'], cadangan: ['Cadangan database tersalin ke luar server', 'Database backup copied off the server'],
 };
 const jam = (n: number) => new Date(n).toLocaleString(pilih('id-ID', 'en-GB'), { dateStyle: 'medium', timeStyle: 'short' });

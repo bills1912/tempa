@@ -71,6 +71,8 @@ const MIGRASI: string[] = [
    CREATE TABLE sertifikat (
      kode TEXT PRIMARY KEY, pengguna_id INTEGER NOT NULL REFERENCES pengguna(id) ON DELETE CASCADE,
      nama TEXT NOT NULL, skor INTEGER NOT NULL, total INTEGER NOT NULL, rincian TEXT NOT NULL, dibuat INTEGER NOT NULL);`,
+  /* 5 — hash kode pemulihan kata sandi */
+  `ALTER TABLE pengguna ADD COLUMN kode_pulih TEXT;`,
 ];
 
 db.exec('CREATE TABLE IF NOT EXISTS migrasi (versi INTEGER PRIMARY KEY)');

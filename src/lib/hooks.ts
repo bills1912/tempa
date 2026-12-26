@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { api } from './api';
 import type { InfoSaya } from './types';
 
-export const useSaya = () => useQuery({ queryKey: ['saya'], queryFn: () => api.get<InfoSaya>('/auth/saya'), staleTime: 60_000 });
+export const useSaya = () => useQuery({ queryKey: ['saya'], queryFn: () => api.get<InfoSaya>('/auth/saya'), staleTime: 60_000, refetchOnReconnect: false });
 /** fitur(kode) → false bila fitur itu dimatikan dari Master Admin untuk akun ini */
 export function useFitur() {
   const mati = useSaya().data?.fiturNonaktif ?? [];

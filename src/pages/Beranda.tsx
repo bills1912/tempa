@@ -34,6 +34,7 @@ export function Beranda({ pengguna }: { pengguna: Pengguna }) {
   return (
     <motion.div variants={bertahap(0.07)} initial="hidden" animate="show">
       <motion.p variants={muncul} className="text-sm font-semibold text-aksen-600">{sapa}, {pengguna.nama.split(' ')[0]} 👋</motion.p>
+      {info?.punyaKode === false && !pengguna.lewat && <Link translate="no" to="/pengaturan" className="mt-3 flex min-h-11 items-center rounded-2xl border border-stone-200 bg-permukaan px-4 py-2 text-sm font-semibold text-stone-700">{pilih('Buat kode pemulihan supaya kamu bisa mengganti kata sandi sendiri saat lupa.', 'Create a recovery code so you can change your password yourself if you forget it.')}</Link>}
       {sisaPro !== null && <Link translate="no" to="/langganan" className="mt-3 flex min-h-11 items-center rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-950">{sisaPro > 0 ? pilih(`Paket Pro habis ${sisaPro} hari lagi. Perpanjang supaya materi tetap terbuka.`, `Your Pro plan ends in ${sisaPro} days. Extend it to keep the lessons open.`) : pilih('Paket Pro sudah habis. Progresmu tetap tersimpan.', 'Your Pro plan has ended. Your progress is still saved.')}</Link>}
       <div className="mt-3 grid gap-5 lg:grid-cols-[1.15fr_1fr]">
         <motion.div variants={muncul} whileHover={{ y: -3 }} transition={pegas} className="permukaan-gelap relative overflow-hidden rounded-[28px] bg-arang-900 p-7 text-white shadow-melayang">

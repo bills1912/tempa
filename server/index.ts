@@ -21,6 +21,7 @@ import { akun } from './routes/akun.ts';
 import { admin, hashToken } from './routes/admin.ts';
 import { apiMaster } from './routes/master.ts';
 import { isi } from './routes/isi.ts';
+import { buatKodePulih, cariDenganKode, gantiDenganKode, punyaKodePulih } from './kodePulih.ts';
 import { ujian, ujianPublik } from './routes/ujian.ts';
 import { publik, bayar, adminJual } from './routes/jual.ts';
 import { infoJual, aksesPenuh } from './langganan.ts';
@@ -135,7 +136,7 @@ app.get('/api/auth/saya', (c) => {
   const perluSetup = jumlahPengguna() === 0;
   const saya = penggunaDariSesi(c);
   return c.json({
-    pengguna: saya, akses: saya ? aksesPenuh(saya) : false, jual: infoJual(), lupaSandi: emailAktif(), perluSetup, perluKodeSetup: perluSetup && Boolean(SETUP_TOKEN),
+    pengguna: saya, akses: saya ? aksesPenuh(saya) : false, jual: infoJual(), lupaSandi: emailAktif(), punyaKode: saya ? punyaKodePulih(saya.id) : false, perluSetup, perluKodeSetup: perluSetup && Boolean(SETUP_TOKEN),
     // fitur yang dimatikan dari Master Admin untuk akun ini → menunya disembunyikan
     fiturNonaktif: (() => { const p = penggunaDariSesi(c); return p ? kendali.nonaktif({ peran: p.peran, penggunaId: p.id }) : []; })(),
     modePendaftaran: ambilPengaturan().mode_pendaftaran, turnstile: turnstileAktif() ? KUNCI_SITUS : null,
@@ -199,8 +200,9 @@ app.post('/api/auth/daftar', async (c) => {
   } catch {
     throw new GagalError('Username sudah dipakai. Pilih username lain.');
   }
-  if (aktif) { buatSesi(c, id); return c.json({ ok: true, masuk: true }); }
-  return c.json({ ok: true, masuk: false });
+  const kode = buatKodePulih(id);
+  if (aktif) buatSesi(c, id);
+  return c.json({ ok: true, masuk: aktif, kode });
 });
 
 /* Tiket 2 langkah: diberikan setelah sandi benar, berlaku 5 menit, ditandatangani server. */
@@ -260,9 +262,25 @@ app.post('/api/auth/masuk-2fa', async (c) => {
   return c.json({ ok: true });
 });
 
-/* ---------- Lupa kata sandi (hanya bila email server diatur) ---------- */
-const lupaPerIp = buatPembatas(5, 60 * 60e3), lupaPerEmail = buatPembatas(3, 60 * 60e3), aturPerIp = buatPembatas(15, 60 * 60e3);
+/* ---------- Lupa kata sandi: kode pemulihan, tautan dari admin, atau email bila server email diatur ---------- */
+const lupaPerIp = buatPembatas(5, 60 * 60e3), lupaPerEmail = buatPembatas(3, 60 * 60e3), aturPerIp = buatPembatas(15, 60 * 60e3), pulihPerIp = buatPembatas(10, 60 * 60e3);
 const MASA_TOKEN = 30 * 60e3;
+app.post('/api/auth/pulihkan', async (c) => {
+  const body = await bacaJson(c);
+  const ip = ipKlien(c);
+  if (pulihPerIp.penuh(ip)) throw new GagalError(PESAN_BANYAK, 429);
+  pulihPerIp.tambah(ip);
+  if (!(await cekTurnstile(body.turnstile, ip, 'lupa'))) throw new GagalError(PESAN_CAPTCHA, 403);
+  const username = teks(body.username, 40);
+  const u = cariDenganKode(username, body.kode);
+  if (!u) { catatMasuk(c, username, 'kode pemulihan salah'); throw new GagalError('Username atau kode pemulihan salah.', 403); }
+  const baru = await hashSandi(cekSandiBaru(body.sandi, u.username, u.peran));
+  if (!gantiDenganKode(u, baru)) throw new GagalError('Username atau kode pemulihan salah.', 403);
+  db.prepare('DELETE FROM token_sandi WHERE pengguna_id = ?').run(u.id);
+  cabutSemuaSesi(u.id);
+  catatMasuk(c, u.username, 'kata sandi diatur ulang dengan kode pemulihan');
+  return c.json({ ok: true, kode: buatKodePulih(u.id) });
+});
 app.post('/api/auth/lupa', async (c) => {
   if (!emailAktif()) throw new GagalError('Pemulihan lewat email belum aktif. Hubungi admin.', 503);
   const body = await bacaJson(c);
@@ -289,12 +307,12 @@ app.post('/api/auth/atur-ulang', async (c) => {
   aturPerIp.tambah(ip);
   const hash = hashToken(teks(body.token, 100));
   const u = db.prepare("SELECT p.id, p.username, p.peran FROM token_sandi t JOIN pengguna p ON p.id = t.pengguna_id WHERE t.hash = ? AND t.kedaluwarsa > ? AND p.status = 'aktif'").get(hash, Date.now()) as { id: number; username: string; peran: string } | undefined;
-  if (!u) throw new GagalError('Tautan tidak berlaku atau sudah lewat 30 menit. Minta tautan baru.', 403);
+  if (!u) throw new GagalError('Tautan tidak berlaku atau sudah lewat waktunya. Minta tautan baru.', 403);
   const baru = await hashSandi(cekSandiBaru(body.sandi, u.username, u.peran));
   if (!db.prepare('DELETE FROM token_sandi WHERE hash = ?').run(hash).changes) throw new GagalError('Tautan sudah dipakai.', 403);
   db.prepare('UPDATE pengguna SET password_hash = ? WHERE id = ?').run(baru, u.id);
   cabutSemuaSesi(u.id);
-  catatMasuk(c, u.username, 'kata sandi diatur ulang lewat email');
+  catatMasuk(c, u.username, 'kata sandi diatur ulang lewat tautan');
   return c.json({ ok: true });
 });
 

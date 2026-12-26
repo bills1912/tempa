@@ -146,8 +146,23 @@ try {
   cek('sandi diganti', (await minta('POST', '/auth/atur-ulang', { token: tok, sandi: 'SandiBaru-9988' })).s === 200);
   cek('token sekali pakai', (await minta('POST', '/auth/atur-ulang', { token: tok, sandi: 'SandiLain-9988' })).s >= 400);
   cek('sesi lama dicabut', (await minta('GET', '/progres', undefined, v)).s === 401);
-  const v2 = (await minta('POST', '/auth/masuk', { username: 'sari', sandi: 'SandiBaru-9988' })).kue;
+  let v2 = (await minta('POST', '/auth/masuk', { username: 'sari', sandi: 'SandiBaru-9988' })).kue;
   cek('masuk dengan sandi baru', v2);
+  const pulih = (kode: string, sandi: string, username = 'sari') => minta('POST', '/auth/pulihkan', { username, kode, sandi });
+  cek('kode perlu sandi', (await minta('POST', '/akun/kode-pemulihan', { sandi: 'salah' }, v2)).s === 400);
+  const kd = (await minta('POST', '/akun/kode-pemulihan', { sandi: 'SandiBaru-9988' }, v2)).d.kode as string;
+  cek('kode salah', (await pulih('AAAAA-AAAAA-AAAAA-AAAAA', 'SandiTiga-9988')).s === 403 && (await pulih('', 'SandiTiga-9988')).s === 403);
+  cek('kode orang lain', (await pulih(kd, 'SandiTiga-9988', 'budi')).s === 403);
+  cek('sandi lemah tidak menghabiskan kode', (await pulih(kd, '123')).s === 400);
+  const rp = await pulih(kd.toLowerCase().replace(/-/g, ' '), 'SandiTiga-9988');
+  cek('pulih dengan kode', rp.s === 200 && rp.d.kode !== kd && (await minta('GET', '/progres', undefined, v2)).s === 401);
+  cek('kode sekali pakai', (await pulih(kd, 'SandiEmpat-9988')).s === 403);
+  const idSari = ((await minta('GET', '/admin/pengguna', undefined, a)).d as { id: number; username: string }[]).find((x) => x.username === 'sari')!.id;
+  cek('tautan sandi hanya admin', (await minta('POST', `/admin/pengguna/${idSari}/tautan-sandi`, {}, u)).s === 403);
+  const ta = (await minta('POST', `/admin/pengguna/${idSari}/tautan-sandi`, {}, a)).d.token;
+  cek('tautan admin dipakai', (await minta('POST', '/auth/atur-ulang', { token: ta, sandi: 'SandiBaru-9988' })).s === 200);
+  v2 = (await minta('POST', '/auth/masuk', { username: 'sari', sandi: 'SandiBaru-9988' })).kue;
+  cek('masuk lagi', v2);
   cek('hapus akun perlu sandi', (await minta('POST', '/akun/hapus', { sandi: 'salah' }, v2)).s === 400);
   cek('ganti nama', (await minta('PUT', '/akun/nama', { nama: 'Sari Dewi' }, v2)).s === 200 && (await minta('GET', '/auth/saya', undefined, v2)).d.pengguna.nama === 'Sari Dewi');
   cek('unduh data', (await minta('GET', '/akun/unduh', undefined, v2)).d.akun?.username === 'sari');
@@ -163,8 +178,8 @@ try {
   cek('tebak sandi dibatasi', k > 0);
   const cad = path.join(dir, 'cadangan', fs.readdirSync(path.join(dir, 'cadangan')).filter((f) => f.endsWith('.db')).at(-1)!);
   const unduh = Buffer.from(await (await fetch(S + '/api/admin/cadangan', { headers: { cookie: a } })).arrayBuffer());
-  const pulih = path.join(dir, 'pulih.db'); fs.writeFileSync(pulih, gunzipSync(gzipSync(unduh)));
-  const dp = new DatabaseSync(pulih, { readOnly: true });
+  const berkas = path.join(dir, 'pulih.db'); fs.writeFileSync(berkas, gunzipSync(gzipSync(unduh)));
+  const dp = new DatabaseSync(berkas, { readOnly: true });
   cek('cadangan utuh dan berisi akun', (dp.prepare('PRAGMA integrity_check').get() as any).integrity_check === 'ok' && (dp.prepare("SELECT COUNT(*) n FROM pengguna WHERE username = 'budi'").get() as any).n === 1 && (dp.prepare('SELECT COUNT(*) n FROM sertifikat').get() as any).n === 1);
   dp.close(); cek('salinan harian ada', fs.statSync(cad).size > 0);
 } finally { srv.kill(); palsu.close(); fs.rmSync(dir, { recursive: true, force: true }); }

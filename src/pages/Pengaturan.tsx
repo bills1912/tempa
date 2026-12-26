@@ -18,6 +18,7 @@ import { PanelTampilan } from '../components/PemilihTampilan';
 import { PanelBahasa } from '../components/PemilihBahasa';
 import { pilih, tx } from '../lib/bahasa';
 import { Penjualan } from './Penjualan';
+import { KodePulih } from '../components/KodePulih';
 
 type TabNama = 'akun' | 'tampilan' | 'perayaan' | 'data' | 'pengguna' | 'undangan' | 'keamanan' | 'penjualan';
 
@@ -39,7 +40,7 @@ export function Pengaturan({ pengguna }: { pengguna: Pengguna }) {
       ]} /></div>
       <AnimatePresence mode="wait">
         <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}>
-          {tab === 'akun' && <Akun pengguna={pengguna} />}
+          {tab === 'akun' && <><Akun pengguna={pengguna} />{!pengguna.lewat && <div className="mt-5 max-w-2xl"><KodeAkun username={pengguna.username} /></div>}</>}
           {tab === 'tampilan' && <div className="kartu max-w-3xl p-6"><h2 className="mb-1 text-lg font-extrabold text-stone-900">{tx("Tampilan")}</h2><p className="mb-5 text-sm text-stone-500">{tx("Pilih mode terang, gelap, atau ikuti sistem, lalu palet warna favoritmu.")}</p><PanelTampilan besar /><div className="mt-6 border-t border-stone-200/70 pt-5"><PanelBahasa /></div></div>}
           {tab === 'perayaan' && <Perayaan />}
           {tab === 'data' && <><Data /><AkunSaya pengguna={pengguna} /></>}
@@ -184,6 +185,25 @@ function Data() {
   );
 }
 
+function KodeAkun({ username }: { username: string }) {
+  const { beritahu } = useUmpan();
+  const qc = useQueryClient();
+  const punya = useSaya().data?.punyaKode;
+  const [sandi, setSandi] = useState(''), [kode, setKode] = useState('');
+  return (
+    <div translate="no" className="kartu p-6">
+      <h3 className="text-lg font-extrabold">{pilih('Kode pemulihan', 'Recovery code')}</h3>
+      {kode ? <div className="mt-2"><KodePulih kode={kode} username={username} lanjut={() => { setKode(''); void qc.invalidateQueries({ queryKey: ['saya'] }); }} /></div> : (
+        <form className="mt-1 space-y-3" onSubmit={async (e) => { e.preventDefault(); try { setKode((await api.post<{ kode: string }>('/akun/kode-pemulihan', { sandi })).kode); setSandi(''); } catch (x) { beritahu('galat', (x as Error).message); } }}>
+          <p className="text-sm text-stone-600">{punya ? pilih('Kamu sudah punya kode. Kalau kodenya hilang, buat yang baru. Kode lama langsung tidak berlaku.', 'You already have a code. If you lost it, create a new one. The old code stops working right away.') : pilih('Kamu belum punya kode. Tanpa kode ini, hanya admin yang bisa membantu saat kamu lupa kata sandi.', 'You do not have a code yet. Without it, only the admin can help if you forget your password.')}</p>
+          <Kolom label={pilih('Kata sandi', 'Password')}><MasukanSandi autoComplete="current-password" required value={sandi} onChange={(e) => setSandi(e.target.value)} /></Kolom>
+          <Tombol type="submit">{punya ? pilih('Buat kode baru', 'Create a new code') : pilih('Buat kode', 'Create a code')}</Tombol>
+        </form>
+      )}
+    </div>
+  );
+}
+
 /* ---------------- Email, salinan data, hapus akun ---------------- */
 function AkunSaya({ pengguna }: { pengguna: Pengguna }) {
   const { beritahu, konfirmasi } = useUmpan();
@@ -236,7 +256,7 @@ type NilaiPeran = (typeof OPSI_PERAN)[number]['nilai'];
 /* ---------------- Admin: pengguna ---------------- */
 type BarisPengguna = { id: number; username: string; nama: string; peran: string; status: string; totp_aktif: number; dibuat: string; email: string | null; organisasi: string | null; langganan_sampai: number | null };
 function DaftarPengguna({ saya }: { saya: Pengguna }) {
-  const { beritahu } = useUmpan();
+  const { beritahu, konfirmasi } = useUmpan();
   const q = useQuery({ queryKey: ['admin-pengguna'], queryFn: () => api.get<BarisPengguna[]>('/admin/pengguna') });
   const ubah = async (id: number, isi: Record<string, string>) => { try { await api.put(`/admin/pengguna/${id}`, isi); q.refetch(); beritahu('sukses', tx("Disimpan.")); } catch (e) { beritahu('galat', (e as Error).message); } };
   return (
@@ -251,7 +271,8 @@ function DaftarPengguna({ saya }: { saya: Pengguna }) {
               <td className="px-3 py-3"><Label warna={u.status === 'aktif' ? 'hijau' : u.status === 'menunggu' ? 'aksen' : 'merah'}>{u.status}</Label></td>
               <td className="px-3 py-3" translate="no"><div className="flex items-center gap-2">
                 <input defaultValue={u.organisasi ?? ''} maxLength={80} aria-label={pilih(`Organisasi ${u.nama}`, `Organisation of ${u.nama}`)} placeholder={pilih('Tanpa organisasi', 'No organisation')} className="w-36 rounded-lg border border-stone-200 bg-permukaan px-2 py-1.5 text-xs" onBlur={(e) => { if (e.target.value.trim() !== (u.organisasi ?? '')) void ubah(u.id, { organisasi: e.target.value }); }} />
-                <Tombol kecil varian="kedua" onClick={async () => { const hari = window.prompt(pilih('Tambah akses Pro berapa hari?', 'How many days of Pro access to add?'), '30'); if (!hari) return; try { await api.post(`/admin/akses/${u.id}`, { hari: Number(hari) }); q.refetch(); beritahu('sukses', tx("Disimpan.")); } catch (e) { beritahu('galat', (e as Error).message); } }}>+ Pro</Tombol>
+                <Tombol kecil varian="kedua" className="shrink-0 whitespace-nowrap" onClick={async () => { const hari = window.prompt(pilih('Tambah akses Pro berapa hari?', 'How many days of Pro access to add?'), '30'); if (!hari) return; try { await api.post(`/admin/akses/${u.id}`, { hari: Number(hari) }); q.refetch(); beritahu('sukses', tx("Disimpan.")); } catch (e) { beritahu('galat', (e as Error).message); } }}>+ Pro</Tombol>
+                {u.status === 'aktif' && <Tombol kecil varian="kedua" className="shrink-0 whitespace-nowrap" onClick={async () => { if (!(await konfirmasi({ judul: pilih('Buat tautan ganti sandi?', 'Create a password link?'), pesan: pilih(`Pastikan yang meminta benar-benar ${u.nama}, lalu kirim lewat kontak yang kamu kenal. Berlaku 24 jam, sekali pakai.`, `Make sure the request really comes from ${u.nama}, and send it through a contact you know. Works once, for 24 hours.`), tombol: pilih('Buat dan salin', 'Create and copy') }))) return; try { const { token } = await api.post<{ token: string }>(`/admin/pengguna/${u.id}/tautan-sandi`); const t = `${location.origin}/atur-ulang#${token}`; try { await navigator.clipboard.writeText(t); beritahu('sukses', pilih('Tautan disalin.', 'Link copied.')); } catch { window.prompt(pilih('Salin tautan ini:', 'Copy this link:'), t); } } catch (e) { beritahu('galat', (e as Error).message); } }}>{pilih('Tautan sandi', 'Password link')}</Tombol>}
               </div>{(u.langganan_sampai ?? 0) > Date.now() && <div className="mt-1 text-xs text-emerald-700">Pro {pilih('sampai', 'until')} {new Date(u.langganan_sampai!).toISOString().slice(0, 10)}</div>}</td>
               <td className="px-5 py-3">{u.id !== saya.id && (u.status === 'aktif'
                 ? <Tombol kecil varian="hantu" onClick={() => ubah(u.id, { status: 'nonaktif' })}>{tx("Nonaktifkan")}</Tombol>

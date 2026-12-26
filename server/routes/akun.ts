@@ -7,6 +7,7 @@ import { db } from '../db.ts';
 import { bacaSesi, cabutSemuaSesi, cabutSesi, cocokSandi, hapusCookie, hashSandi, type Env, type Pengguna } from '../auth.ts';
 import { alamatOtpauth, buatPembatas, cekEmail, cekKodeTotp, cekSandiBaru, rahasiaTotpBaru } from '../keamanan.ts';
 import { bersihkan, gabungkan, progresKosong } from '../../shared/progres.ts';
+import { buatKodePulih } from '../kodePulih.ts';
 import { GagalError, bacaJson, teks } from '../util.ts';
 
 export const akun = new Hono<Env>();
@@ -98,6 +99,13 @@ akun.post('/akun/ganti-sandi', async (c) => {
   db.prepare('UPDATE pengguna SET password_hash = ? WHERE id = ?').run(await hashSandi(sandi), p.id);
   cabutSemuaSesi(p.id, bacaSesi(c)!.id);
   return c.json({ ok: true });
+});
+
+akun.post('/akun/kode-pemulihan', async (c) => {
+  const p = c.get('pengguna');
+  if (p.lewat) throw new GagalError('Kode pemulihan hanya bisa dibuat dari akunnya sendiri.', 403);
+  await pastikanSandi(p, (await bacaJson(c)).sandi);
+  return c.json({ kode: buatKodePulih(p.id) });
 });
 
 /* ---------- Sesi aktif ---------- */

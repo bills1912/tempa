@@ -32,6 +32,7 @@ Penjualan & isi terkunci:
 - **Bongkar Kode AI** (`/bongkar`): soal dibuat `test/bongkar.py` (keluaran dari kode yang dijalankan), kunci hanya di server. Halaman publik di `src/publik/`; ubah `Dokumen.tsx` bila pemrosesan data berubah.
 - Skor latihan dilaporkan browser: jangan menyebutnya sertifikat. Sertifikat hanya dari ujian `/ujian` yang dinilai `server/routes/ujian.ts`; aturannya di `shared/ujian.ts`, bank soal dibuat `test/ujian.py` (jawaban dari kode yang dijalankan). Kunci `server/data/*.json` tidak boleh ikut ke web.
 - Bongkar Kode AI punya 10 soal publik (`/publik/bongkar`) dan 20 soal Pro (`/isi/bongkar`); hanya jawaban pertama yang dicatat.
+- Lupa sandi tidak bergantung pada email: kode pemulihan sekali pakai (`server/kodePulih.ts`, dibuat saat daftar atau di Pengaturan) atau tautan 24 jam dari admin (Pengaturan > Pengguna). Email hanya pilihan tambahan bila Resend diatur.
 - Suara narator disembunyikan saat mode `buka` karena rekamannya memakai lisensi nonkomersial.
 - Uji: `npm run test:jual`.
 
