@@ -57,9 +57,11 @@ export async function buatHalamanBayar(p: Pick<Pesanan, 'kode' | 'jumlah'>, nama
 }
 
 type Kabar = { order_id?: unknown; status_code?: unknown; gross_amount?: unknown; signature_key?: unknown };
+/** Sejak 28 Oktober 2026 notifikasi ditandatangani dengan Signature Secret Key, yang bisa berbeda dari server key. */
+const KUNCI_TANDA = [...(process.env.MIDTRANS_SIGNATURE_KEY ?? '').split(',').map((x) => x.trim()), KUNCI].filter(Boolean);
 export function tandaSah(k: Kabar) {
   if (!KUNCI || [k.order_id, k.status_code, k.gross_amount, k.signature_key].some((x) => typeof x !== 'string')) return false;
-  return samaPersis(crypto.createHash('sha512').update(`${k.order_id}${k.status_code}${k.gross_amount}${KUNCI}`).digest('hex'), String(k.signature_key));
+  return KUNCI_TANDA.some((x) => samaPersis(crypto.createHash('sha512').update(`${k.order_id}${k.status_code}${k.gross_amount}${x}`).digest('hex'), String(k.signature_key)));
 }
 
 /** Status selalu diambil langsung dari Midtrans; kabar webhook hanya menjadi pemicunya. */

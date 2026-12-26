@@ -78,6 +78,7 @@ async function ujiUjian(k: string) {
   cek('kode palsu', (await minta('GET', '/publik/sertifikat/TMP-AAAAA-AAAAA')).s === 404);
   cek('sudah lulus', (await minta('POST', '/ujian/python/mulai', {}, k)).s === 409);
 }
+async function ujiBatasKabar(kode: string) { let s = 0; for (let i = 0; i < 25; i++) s = (await kabar(kode, '1.00', 'salah')).s; cek('kabar palsu beruntun dibatasi', s === 429); }
 async function ujiSertifikatModul(k: string, a: string) {
   const id = async (x: string) => { const { MODUL_PER_ID } = await import('../shared/modul/index.ts'); return MODUL_PER_ID.get(x)!.pelajaran.map((c) => c.id); };
   const simpan = (ids: string[], kue: string) => minta('PUT', '/progres', { progres: { terbaik: Object.fromEntries(ids.map((x) => [x, { s: 1, p: 5, n: 5, at: 1 }])) } }, kue);
@@ -168,8 +169,9 @@ try {
   cek('CSP mengizinkan jendela bayar', ((await fetch(S + '/')).headers.get('content-security-policy') ?? '').includes(`127.0.0.1:${PALSU}`));
   cek('pesanan dipakai ulang', (await minta('POST', '/bayar/pesan', { paket: 'bulanan', setuju: true }, u)).d.kode === p.kode);
   cek('pesanan orang lain', (await minta('POST', `/bayar/pesanan/${p.kode}/periksa`, {}, v)).s === 404);
-  cek('tanda tangan palsu', (await kabar(p.kode, '59000.00', 'salah')).s === 403);
+  cek('tanda tangan palsu, pesanan tidak dikenal', (await kabar('TMP-000000-TIDAKADA00', '59000.00', 'salah')).s === 403);
   const akses = async (k: string) => (await minta('GET', `/isi/soal/${pro.id}`, undefined, k)).s === 200;
+  cek('tanda tangan palsu tidak membuka akses', (await kabar(p.kode, '59000.00', 'salah')).s === 200 && !(await akses(u)));
   await kabar(p.kode, '59000.00'); cek('kabar sah tetapi Midtrans bilang pending', !(await akses(u)));
   const st = status.get(p.kode)!;
   Object.assign(st, { transaction_status: 'settlement', status_code: '200', gross_amount: '1000.00' });
@@ -178,7 +180,7 @@ try {
   await kabar(p.kode, '59000.00'); cek('menunggu tinjauan fraud', !(await akses(u)));
   st.fraud_status = 'accept';
   cek('ujian terkunci sebelum bayar', (await minta('POST', '/ujian/python/mulai', {}, u)).s === 402 && (await minta('GET', '/isi/bongkar', undefined, u)).s === 402 && (await minta('POST', '/isi/bongkar/count-bintang', { baris: 2 }, u)).s === 402);
-  await kabar(p.kode, '59000.00'); cek('lunas', await akses(u));
+  await kabar(p.kode, '59000.00', 'kunci-tanda-berbeda'); cek('lunas walau Signature Secret Key berbeda', await akses(u));
   await ujiUjian(u);
   const sampai = (await minta('GET', '/bayar/saya', undefined, u)).d.sampai;
   await kabar(p.kode, '59000.00'); await kabar(p.kode, '59000.00');
@@ -245,6 +247,7 @@ try {
   cek('master membuka penjualan', (await master('PATCH', '/master/pengaturan', { nilai: { jual_mode: 'buka', mode_pendaftaran: 'terbuka' } })).s === 200 && (await isian()).jual_mode === 'buka');
   await master('PATCH', '/master/pengaturan', { nilai: { harga_bulanan: semula.harga_bulanan } });
   await ujiSertifikatModul(u, a);
+  await ujiBatasKabar(p.kode);
   const inv = (kode: string, k: string) => minta('GET', `/bayar/pesanan/${kode}/invoice`, undefined, k);
   const kodeInv = (await minta('GET', '/bayar/saya', undefined, u)).d.pesanan[0].kode, iv = (await inv(kodeInv, u)).d;
   cek('invoice pemilik', iv.kode === kodeInv && iv.nama === 'budi' && iv.penjual && iv.jumlah > 0);

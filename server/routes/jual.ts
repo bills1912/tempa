@@ -46,10 +46,16 @@ publik.post('/publik/bongkar/:id', async (c) => {
 });
 
 /* ---------- Webhook Midtrans ---------- */
+// Isi kabar tidak pernah dipercaya: untuk pesanan yang dikenal, statusnya ditanyakan langsung ke Midtrans.
+// Jadi kabar yang tanda tangannya tidak cocok hanya memicu pemeriksaan, dengan batas per pesanan.
+const kabarPerPesanan = buatPembatas(20, 10 * 60e3);
 publik.post('/bayar/midtrans', async (c) => {
-  const b = await bacaJson(c);
-  if (!tandaSah(b)) return c.json({ pesan: 'Tanda tangan tidak valid.' }, 403);
-  const kode = String(b.order_id);
+  const b = await bacaJson(c), kode = teks(b.order_id, 60);
+  if (!tandaSah(b)) {
+    if (!cariPesanan(kode)) return c.json({ pesan: 'Tanda tangan tidak valid.' }, 403);
+    if (kabarPerPesanan.penuh(kode)) return c.json({ pesan: BANYAK }, 429);
+    kabarPerPesanan.tambah(kode);
+  }
   const { berubah } = await segarkanPesanan(kode);
   if (berubah) kabari(kode);
   return c.json({ ok: true });
