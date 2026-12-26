@@ -10,7 +10,9 @@ export const PAKET: Record<KodePaket, { nama: string; hari: number; harga: numbe
 export type ModeJual = 'tutup' | 'tunggu' | 'buka';
 export const USAHA = 'Van Data Alchemist';
 export const PEMILIK = 'Bill Van Ricardo Zalukhu';
-export type InvoicePesanan = { kode: string; paket: KodePaket; hari: number; jumlah: number; status: 'menunggu' | 'lunas' | 'batal' | 'refund'; metode: string | null; uji: boolean; dibuat: number; dibayar: number | null; nama: string; username: string; email: string | null; penjual: string; kontak: string };
+export type KodeCek = { kode: string; jenis: 'diskon' | 'akses'; nilai: number; organisasi: string | null };
+export const potonganDiskon = (harga: number, persen: number) => Math.min(Math.round((harga * persen) / 100), Math.max(0, harga - 10000));
+export type InvoicePesanan = { potongan: number; kodeDiskon: string | null; kode: string; paket: KodePaket; hari: number; jumlah: number; status: 'menunggu' | 'lunas' | 'batal' | 'refund'; metode: string | null; uji: boolean; dibuat: number; dibayar: number | null; nama: string; username: string; email: string | null; penjual: string; kontak: string };
 export type InfoJual = { mode: ModeJual; harga: Record<KodePaket, number>; kontak: string; penjual: string };
 
 const MODUL_GRATIS = new Set(['py-langkah', 'rs-langkah']);

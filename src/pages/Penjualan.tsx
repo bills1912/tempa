@@ -7,11 +7,12 @@ import { api } from '../lib/api';
 import { pilih, useBahasa } from '../lib/bahasa';
 import { useUmpan } from '../components/umpan';
 import { Kolom, Label, Masukan, Segmen, Tombol } from '../components/ui';
+import { CorongPenjualan, KodePenjualan, type Corong } from './KodePenjualan';
 import { MemuatIsi } from '../components/Terkunci';
 import { rupiah, type InfoJual, type ModeJual } from '../../shared/paket.ts';
 
 type Baris = { kode: string; username: string; paket: string; jumlah: number; status: string; gerbang: string; metode: string | null; dibuat: number; oleh: string | null };
-type Isi = InfoJual & {
+type Isi = InfoJual & { corong: Corong;
   instruksi: string; syarat: { kunci: string; beres: boolean; wajib: boolean }[];
   cadangan: string[]; luar: { beres: boolean; terakhir: string | null };
   pesanan: Baris[]; tunggu: { id: number; email: string; asal: string | null; dibuat: number }[]; kejadian: { nama: string; jumlah: number }[];
@@ -64,6 +65,8 @@ function Panel({ d, segarkan }: { d: Isi; segarkan: () => Promise<unknown> }) {
         <Kolom label={pilih('Instruksi bayar manual', 'Manual payment instructions')} petunjuk={pilih('Dipakai selama Midtrans belum aktif.', 'Used while Midtrans is not active.')}><textarea className="min-h-24 w-full rounded-xl border border-stone-200 bg-permukaan p-3 text-sm" maxLength={1500} value={f.instruksi} onChange={(e) => setF({ ...f, instruksi: e.target.value })} /></Kolom>
         <Tombol type="submit">{pilih('Simpan', 'Save')}</Tombol>
       </form>
+      <CorongPenjualan c={d.corong} />
+      <KodePenjualan />
       <section className="kartu p-6 lg:col-span-2">
         <h3 className="text-lg font-extrabold">{pilih('Pesanan', 'Orders')}</h3>
         {!d.pesanan.length && <p className="mt-2 text-sm text-stone-500">{pilih('Belum ada pesanan.', 'No orders yet.')}</p>}

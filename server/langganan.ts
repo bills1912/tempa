@@ -43,7 +43,7 @@ export function bukaPenjualanSekali() {
   console.log(`[jual] penjualan dibuka, ${n} akun pelajar lama diberi akses 365 hari`);
 }
 
-export type Pesanan = { id: number; kode: string; pengguna_id: number | null; username: string; paket: KodePaket; hari: number; jumlah: number; status: 'menunggu' | 'lunas' | 'batal' | 'refund'; gerbang: string; tautan: string | null; metode: string | null; dibuat: number; dibayar: number | null; oleh: string | null };
+export type Pesanan = { id: number; kode: string; pengguna_id: number | null; username: string; paket: KodePaket; hari: number; jumlah: number; status: 'menunggu' | 'lunas' | 'batal' | 'refund'; gerbang: string; tautan: string | null; metode: string | null; dibuat: number; dibayar: number | null; oleh: string | null; kode_diskon: string | null; potongan: number };
 export const cariPesanan = (kode: string) => db.prepare('SELECT * FROM pesanan WHERE kode = ?').get(kode) as Pesanan | undefined;
 
 /** Aman dipanggil berulang: masa aktif hanya bertambah pada perubahan pertama ke status lunas. */

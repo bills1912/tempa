@@ -40,8 +40,8 @@ export function Invoice({ info, kode }: { info: InfoSaya; kode: string }) {
           </dl>
           <table>
             <thead><tr><th scope="col">{pilih('Produk', 'Item')}</th><th scope="col">{pilih('Jumlah', 'Qty')}</th><th scope="col">{pilih('Harga', 'Price')}</th></tr></thead>
-            <tbody><tr><td><b>{v.paket === 'bulanan' ? pilih('Tempa Pro bulanan', 'Tempa Pro monthly') : pilih('Tempa Pro tahunan', 'Tempa Pro yearly')}</b><span>{pilih(`Akses digital ${v.hari} hari, tidak diperpanjang otomatis`, `${v.hari} days of digital access, does not renew automatically`)}</span></td><td>1</td><td>{rupiah(v.jumlah)}</td></tr></tbody>
-            <tfoot><tr><th scope="row" colSpan={2}>Total</th><td>{rupiah(v.jumlah)}</td></tr></tfoot>
+            <tbody><tr><td><b>{v.paket === 'bulanan' ? pilih('Tempa Pro bulanan', 'Tempa Pro monthly') : pilih('Tempa Pro tahunan', 'Tempa Pro yearly')}</b><span>{pilih(`Akses digital ${v.hari} hari, tidak diperpanjang otomatis`, `${v.hari} days of digital access, does not renew automatically`)}</span></td><td>1</td><td>{rupiah(v.jumlah + v.potongan)}</td></tr></tbody>
+            <tfoot>{v.potongan > 0 && <tr className="inv-potong"><th scope="row" colSpan={2}>{pilih('Diskon', 'Discount')} {v.kodeDiskon}</th><td>−{rupiah(v.potongan)}</td></tr>}<tr><th scope="row" colSpan={2}>Total</th><td>{rupiah(v.jumlah)}</td></tr></tfoot>
           </table>
           <footer>{pilih('Invoice ini dibuat otomatis dan sah tanpa tanda tangan. Bukan faktur pajak.', 'This invoice is generated automatically and needs no signature. It is not a tax invoice.')}</footer>
         </article>

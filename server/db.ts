@@ -78,6 +78,15 @@ const MIGRASI: string[] = [
    ALTER TABLE sertifikat ADD COLUMN jenis TEXT NOT NULL DEFAULT 'ujian';
    ALTER TABLE sertifikat ADD COLUMN acuan TEXT NOT NULL DEFAULT 'python';
    CREATE UNIQUE INDEX sertifikat_unik ON sertifikat(pengguna_id, jenis, acuan);`,
+  /* 7 — kode diskon dan kode akses (lisensi tim) */
+  `CREATE TABLE kode (
+     kode TEXT PRIMARY KEY, jenis TEXT NOT NULL CHECK (jenis IN ('diskon','akses')), nilai INTEGER NOT NULL, kuota INTEGER NOT NULL,
+     sampai INTEGER, organisasi TEXT, catatan TEXT, aktif INTEGER NOT NULL DEFAULT 1, dibuat INTEGER NOT NULL);
+   CREATE TABLE kode_pakai (
+     kode TEXT NOT NULL REFERENCES kode(kode) ON DELETE CASCADE, pengguna_id INTEGER NOT NULL REFERENCES pengguna(id) ON DELETE CASCADE,
+     dibuat INTEGER NOT NULL, PRIMARY KEY (kode, pengguna_id));
+   ALTER TABLE pesanan ADD COLUMN kode_diskon TEXT;
+   ALTER TABLE pesanan ADD COLUMN potongan INTEGER NOT NULL DEFAULT 0;`,
 ];
 
 db.exec('CREATE TABLE IF NOT EXISTS migrasi (versi INTEGER PRIMARY KEY)');

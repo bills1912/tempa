@@ -78,6 +78,33 @@ async function ujiUjian(k: string) {
   cek('kode palsu', (await minta('GET', '/publik/sertifikat/TMP-AAAAA-AAAAA')).s === 404);
   cek('sudah lulus', (await minta('POST', '/ujian/python/mulai', {}, k)).s === 409);
 }
+async function ujiKode(k: string, a: string) {
+  const buat = (x: object) => minta('POST', '/admin/kode', x, a), tukar = (kode: string, kue: string) => minta('POST', '/bayar/kode/tukar', { kode }, kue);
+  const tim = (await buat({ jenis: 'akses', nilai: 30, kuota: 1, organisasi: 'Kampus Uji' })).d.kode;
+  cek('kode akses acak', /^TIM-[A-Z0-9]{5}-[A-Z0-9]{5}$/.test(tim));
+  cek('kode hanya admin', (await minta('POST', '/admin/kode', { jenis: 'akses', nilai: 30, kuota: 1 }, k)).s === 403);
+  cek('kode tidak valid ditolak', (await buat({ jenis: 'diskon', nilai: 95, kuota: 5, kode: 'BESAR' })).s === 400 && (await buat({ jenis: 'akses', nilai: 0, kuota: 1 })).s === 400);
+  const awal = (await minta('GET', '/bayar/saya', undefined, k)).d.sampai ?? 0;
+  cek('cek kode tidak mengaktifkan', (await minta('POST', '/bayar/kode', { kode: tim }, k)).d.organisasi === 'Kampus Uji' && ((await minta('GET', '/bayar/saya', undefined, k)).d.sampai ?? 0) === awal);
+  const t = await tukar(tim.toLowerCase(), k);
+  cek('kode akses menambah 30 hari', t.s === 200 && Math.abs(t.d.sampai - Math.max(Date.now(), awal) - 30 * 864e5) < 60e3);
+  cek('kode akses sekali per orang', (await tukar(tim, k)).s === 409);
+  cek('kuota kode akses habis', (await tukar(tim, a)).s === 410);
+  await buat({ jenis: 'diskon', nilai: 25, kuota: 1, kode: 'awal tahun' });
+  cek('kode diskon bukan kode akses', (await tukar('AWALTAHUN', k)).s === 400);
+  const harga = (await minta('GET', '/bayar/saya', undefined, k)).d.harga.tahunan;
+  const o = (await minta('POST', '/bayar/pesan', { paket: 'tahunan', setuju: true, lewat: 'wa', kode: 'AWALTAHUN' }, k)).d;
+  cek('diskon 25% dan jalur WhatsApp', o.gerbang === 'manual' && o.jumlah === harga - Math.round(harga * 0.25));
+  const iv = (await minta('GET', `/bayar/pesanan/${o.kode}/invoice`, undefined, k)).d;
+  cek('invoice memuat diskon', iv.potongan + iv.jumlah === harga && iv.kodeDiskon === 'AWALTAHUN');
+  await minta('POST', `/admin/pesanan/${o.kode}/lunas`, {}, a);
+  cek('diskon tidak bisa dipakai lagi', (await minta('POST', '/bayar/pesan', { paket: 'bulanan', setuju: true, kode: 'AWALTAHUN' }, k)).s === 409);
+  await buat({ jenis: 'diskon', nilai: 10, kuota: 9, kode: 'MATI10' }); await minta('PUT', '/admin/kode/MATI10', { aktif: false }, a);
+  cek('kode mati ditolak', (await minta('POST', '/bayar/kode', { kode: 'MATI10' }, k)).s === 404);
+  await minta('POST', '/publik/jejak', { nama: 'depan' }); await minta('POST', '/publik/jejak', { nama: 'sembarang' });
+  const c = (await minta('GET', '/admin/penjualan', undefined, a)).d;
+  cek('corong penjualan', c.corong.depan === 1 && c.corong.lunas >= 1 && c.corong.pendapatan >= o.jumlah && !JSON.stringify(c.kejadian).includes('sembarang'));
+}
 async function ujiBatasKabar(kode: string) { let s = 0; for (let i = 0; i < 25; i++) s = (await kabar(kode, '1.00', 'salah')).s; cek('kabar palsu beruntun dibatasi', s === 429); }
 async function ujiSertifikatModul(k: string, a: string) {
   const id = async (x: string) => { const { MODUL_PER_ID } = await import('../shared/modul/index.ts'); return MODUL_PER_ID.get(x)!.pelajaran.map((c) => c.id); };
@@ -248,6 +275,7 @@ try {
   await master('PATCH', '/master/pengaturan', { nilai: { harga_bulanan: semula.harga_bulanan } });
   await ujiSertifikatModul(u, a);
   await ujiBatasKabar(p.kode);
+  await ujiKode(u, a);
   const inv = (kode: string, k: string) => minta('GET', `/bayar/pesanan/${kode}/invoice`, undefined, k);
   const kodeInv = (await minta('GET', '/bayar/saya', undefined, u)).d.pesanan[0].kode, iv = (await inv(kodeInv, u)).d;
   cek('invoice pemilik', iv.kode === kodeInv && iv.nama === 'budi' && iv.penjual && iv.jumlah > 0);
@@ -263,7 +291,8 @@ try {
   let k = 0; for (let i = 0; i < 9; i++) if ((await minta('PUT', '/akun/email', { email: 'b@contoh.id', sandi: 'salah' }, u)).s === 429) k++;
   cek('tebak sandi dibatasi', k > 0);
   const cad = path.join(dir, 'cadangan', fs.readdirSync(path.join(dir, 'cadangan')).filter((f) => f.endsWith('.db')).at(-1)!);
-  const unduh = Buffer.from(await (await fetch(S + '/api/admin/cadangan', { headers: { cookie: a } })).arrayBuffer());
+  const rUnduh = await fetch(S + '/api/admin/cadangan', { headers: { cookie: a, 'x-real-ip': '10.0.0.2' } }), unduh = Buffer.from(await rUnduh.arrayBuffer());
+  if (rUnduh.status !== 200) console.error('unduh cadangan:', rUnduh.status, unduh.toString().slice(0, 120));
   const berkas = path.join(dir, 'pulih.db'); fs.writeFileSync(berkas, gunzipSync(gzipSync(unduh)));
   const dp = new DatabaseSync(berkas, { readOnly: true });
   cek('cadangan utuh dan berisi akun', (dp.prepare('PRAGMA integrity_check').get() as any).integrity_check === 'ok' && (dp.prepare("SELECT COUNT(*) n FROM pengguna WHERE username = 'budi'").get() as any).n === 1 && (dp.prepare('SELECT COUNT(*) n FROM sertifikat').get() as any).n >= 1);

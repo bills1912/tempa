@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { pilih, useBahasa } from '../lib/bahasa';
 import type { InfoSaya } from '../lib/types';
 import { PAKET, USAHA, rupiah, type KodePaket } from '../../shared/paket.ts';
+import { useJejak } from '../lib/jejak';
 import { TombolKontak } from './Kontak';
 import { Publik } from './Publik';
 import { Tunggu } from './Tunggu';
@@ -17,7 +18,7 @@ const isiPro = (): [string, string][] => [
 ];
 
 export function Paket({ info, kode }: { info: InfoSaya; kode: KodePaket }) {
-  useBahasa();
+  useBahasa(); useJejak('paket', info.pengguna?.peran !== 'admin');
   const j = info.jual, nama = kode === 'bulanan' ? pilih('Tempa Pro bulanan', 'Tempa Pro monthly') : pilih('Tempa Pro tahunan', 'Tempa Pro yearly');
   const lain: KodePaket = kode === 'bulanan' ? 'tahunan' : 'bulanan', harga = j?.harga[kode] ?? PAKET[kode].harga, hari = PAKET[kode].hari;
   return (

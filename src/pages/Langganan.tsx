@@ -8,9 +8,11 @@ import { pilih, useBahasa } from '../lib/bahasa';
 import { useUmpan } from '../components/umpan';
 import { JudulHalaman, Label, Tombol, cx } from '../components/ui';
 import { MemuatIsi } from '../components/Terkunci';
+import { useJejak } from '../lib/jejak';
+import { useSaya } from '../lib/hooks';
 import { bayarSnap } from '../lib/snap';
 import { tautanKontak } from '../../shared/kontak.ts';
-import { PAKET, rupiah, type InfoJual, type KodePaket } from '../../shared/paket.ts';
+import { PAKET, potonganDiskon, rupiah, type InfoJual, type KodeCek, type KodePaket } from '../../shared/paket.ts';
 
 type Pesanan = { kode: string; paket: KodePaket; jumlah: number; status: 'menunggu' | 'lunas' | 'batal' | 'refund'; gerbang: string; tautan: string | null; token: string | null; dibuat: number; dibayar: number | null };
 type Saya = InfoJual & { akses: boolean; sampai: number | null; otomatis: boolean; uji: boolean; snap: { url: string; kunci: string } | null; instruksi: string; pesanan: Pesanan[] };
@@ -18,13 +20,16 @@ const tanggal = (n: number) => new Date(n).toLocaleDateString(pilih('id-ID', 'en
 
 export function Langganan() {
   useBahasa();
-  const { beritahu } = useUmpan();
+  const { beritahu, konfirmasi } = useUmpan();
+  const peran = useSaya().data?.pengguna?.peran;
+  useJejak('langganan', peran !== undefined && peran !== 'admin');
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['langganan'], queryFn: () => api.get<Saya>('/bayar/saya') });
   const [kueri, setKueri] = useSearchParams();
   const dipilih: KodePaket | null = kueri.get('paket') === 'bulanan' ? 'bulanan' : kueri.get('paket') === 'tahunan' ? 'tahunan' : null;
   const [paket, setPaket] = useState<KodePaket>(dipilih ?? 'tahunan');
   const [setuju, setSetuju] = useState(false), [proses, setProses] = useState(''), [macet, setMacet] = useState<Pesanan | null>(null);
+  const [kode, setKode] = useState(kueri.get('kode') ?? ''), [diskon, setDiskon] = useState<KodeCek | null>(null);
   const d = q.data, lanjut = kueri.get('bayar'), sudah = useRef(false);
   useEffect(() => {
     const p = d?.pesanan.find((x) => x.kode === lanjut && x.status === 'menunggu' && x.token);
@@ -51,10 +56,24 @@ export function Langganan() {
       else setMacet(p);
     }
   }
-  const pesan = async () => {
-    setProses('pesan');
+  const potong = diskon ? potonganDiskon(d.harga[paket], diskon.nilai) : 0, total = d.harga[paket] - potong;
+  const pakaiKode = async () => {
+    setProses('kode');
     try {
-      const p = await api.post<Pesanan>('/bayar/pesan', { paket, setuju });
+      const k = await api.post<KodeCek>('/bayar/kode', { kode });
+      if (k.jenis === 'diskon') { setDiskon(k); beritahu('sukses', pilih(`Diskon ${k.nilai}% dipakai.`, `${k.nilai}% discount applied.`)); }
+      else if (await konfirmasi({ judul: pilih(`Aktifkan Pro ${k.nilai} hari?`, `Activate Pro for ${k.nilai} days?`), pesan: k.organisasi ? pilih(`Kode ini dari ${k.organisasi}. Akunmu akan masuk ke tim itu, dan mentornya bisa melihat progres belajarmu.`, `This code is from ${k.organisasi}. Your account joins that team, and its mentor can see your learning progress.`) : pilih('Kode ini hanya bisa kamu pakai sekali.', 'You can use this code only once.'), tombol: pilih('Aktifkan', 'Activate') })) {
+        await api.post('/bayar/kode/tukar', { kode }); setKode('');
+        beritahu('sukses', pilih('Paket Pro aktif.', 'Your Pro plan is active.'));
+        await q.refetch(); await qc.invalidateQueries({ queryKey: ['saya'] }); qc.removeQueries({ queryKey: ['isi'] });
+      }
+    } catch (e) { beritahu('galat', (e as Error).message); }
+    setProses('');
+  };
+  const pesan = async (lewat?: 'wa') => {
+    setProses(lewat ?? 'pesan');
+    try {
+      const p = await api.post<Pesanan>('/bayar/pesan', { paket, setuju, lewat, kode: diskon?.kode });
       const baru = await q.refetch();
       if (p.tautan) await bukaBayar(p, baru.data?.snap);
       else beritahu('sukses', pilih('Pesanan dibuat. Ikuti cara bayarnya di bawah.', 'Order created. Follow the payment steps below.'));
@@ -94,10 +113,18 @@ export function Langganan() {
             ))}
           </div>
           {dipilih && <button type="button" className="mt-2 min-h-11 text-sm font-semibold text-stone-600 underline" onClick={() => setKueri({}, { replace: true })}>{pilih('Ganti paket', 'Change plan')}</button>}
-          <dl className="mt-4 flex items-center justify-between border-y border-stone-200 py-3"><dt className="text-sm font-semibold text-stone-600">Total</dt><dd className="angka text-xl font-extrabold text-stone-900">{rupiah(d.harga[paket])}</dd></dl>
+          <form className="mt-4 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); void pakaiKode(); }}>
+            <label className="min-w-48 flex-1 text-sm font-semibold text-stone-700">{pilih('Punya kode akses atau diskon?', 'Have an access or discount code?')}<input value={kode} maxLength={40} autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(e) => { setKode(e.target.value); setDiskon(null); }} className="mt-1.5 block h-11 w-full rounded-xl border border-stone-200 bg-permukaan px-3 font-mono text-sm uppercase text-stone-900" /></label>
+            <Tombol type="submit" varian="kedua" disabled={!kode.trim() || !!diskon} memuat={proses === 'kode'}>{diskon ? pilih('Dipakai', 'Applied') : pilih('Pakai', 'Apply')}</Tombol>
+          </form>
+          <dl className="mt-4 space-y-1 border-y border-stone-200 py-3">
+            {potong > 0 && <><div className="flex justify-between text-sm text-stone-600"><dt>{nama(paket)}</dt><dd className="angka">{rupiah(d.harga[paket])}</dd></div><div className="flex justify-between text-sm font-semibold text-emerald-800"><dt>{pilih('Diskon', 'Discount')} {diskon!.nilai}%</dt><dd className="angka">−{rupiah(potong)}</dd></div></>}
+            <div className="flex items-center justify-between"><dt className="text-sm font-semibold text-stone-600">Total</dt><dd className="angka text-xl font-extrabold text-stone-900">{rupiah(total)}</dd></div>
+          </dl>
           <label className="mt-4 flex items-start gap-3 text-sm text-stone-700"><input type="checkbox" className="mt-0.5 size-5 accent-aksen-600" checked={setuju} onChange={(e) => setSetuju(e.target.checked)} /><span>{pilih('Saya setuju dengan ', 'I agree to the ')}<Link className="font-semibold underline" to="/syarat">{pilih('syarat layanan', 'terms of service')}</Link>{pilih(' dan ', ' and the ')}<Link className="font-semibold underline" to="/refund">{pilih('kebijakan refund', 'refund policy')}</Link>.</span></label>
           {d.uji && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{pilih('Mode uji Midtrans (sandbox), hanya terlihat oleh admin. Jangan bayar dengan uang sungguhan, pakai simulator Midtrans. Pembeli lain memesan lewat WhatsApp.', 'Midtrans test mode (sandbox), visible to admins only. Do not pay with real money, use the Midtrans simulator. Other buyers order on WhatsApp.')}</p>}
-          <Tombol className="mt-4" besar disabled={!setuju} memuat={proses === 'pesan'} onClick={pesan}>{d.otomatis ? pilih(`Bayar ${rupiah(d.harga[paket])}`, `Pay ${rupiah(d.harga[paket])}`) : pilih('Buat pesanan', 'Place order')}</Tombol>
+          <Tombol className="mt-4" besar disabled={!setuju} memuat={proses === 'pesan'} onClick={() => pesan()}>{d.otomatis ? pilih(`Bayar ${rupiah(total)}`, `Pay ${rupiah(total)}`) : pilih('Buat pesanan', 'Place order')}</Tombol>
+          {d.otomatis && !d.uji && tautanKontak(d.kontak)?.jenis === 'wa' && <div className="mt-4 border-t border-stone-200 pt-4"><p className="text-sm text-stone-700">{pilih('Metode bayarnya tidak muncul atau gagal? Pesan lewat WhatsApp, nanti kami kirim cara bayarnya.', 'Payment methods missing or failing? Order on WhatsApp and we will send you how to pay.')}</p><Tombol className="mt-2" varian="kedua" disabled={!setuju} memuat={proses === 'wa'} ikon={<MessageCircle className="size-4" />} onClick={() => pesan('wa')}>{pilih('Pesan lewat WhatsApp', 'Order on WhatsApp')}</Tombol></div>}
         </section>
       )}
 

@@ -1,10 +1,11 @@
 import { Link } from 'react-router';
 import { CloudOff, Loader2, Lock } from 'lucide-react';
 import { pilih, useBahasa } from '../lib/bahasa';
+import { useJejak } from '../lib/jejak';
 import { Tombol } from './ui';
 
 export function Terkunci() {
-  useBahasa();
+  useBahasa(); useJejak('terkunci');
   return (
     <div translate="no" className="kartu mx-auto flex max-w-xl flex-col items-center gap-3 px-6 py-12 text-center">
       <span className="grid size-14 place-items-center rounded-2xl bg-aksen-50 text-aksen-600"><Lock className="size-6" /></span>

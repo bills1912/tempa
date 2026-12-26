@@ -1,4 +1,5 @@
 /** Notifikasi kecil (toast) dan dialog konfirmasi yang bisa dipanggil dari mana saja. */
+import { tx } from '../lib/bahasa';
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, CheckCircle2, Info, Undo2, X, XCircle } from 'lucide-react';
@@ -51,7 +52,7 @@ export function PenyediaUmpan({ children }: { children: ReactNode }) {
                   <Undo2 className="size-4" /> Urungkan
                 </button>
               )}
-              <button onClick={() => tutup(t.id)} className="rounded-lg p-1 text-stone-400 hover:bg-stone-100"><X className="size-4" /></button>
+              <button aria-label={tx("Tutup")} onClick={() => tutup(t.id)} className="rounded-lg p-1 text-stone-400 hover:bg-stone-100"><X className="size-4" /></button>
               <motion.span className={cx('absolute bottom-0 left-0 h-0.5', t.jenis === 'galat' ? 'bg-rose-400' : 'bg-aksen-400')}
                 initial={{ width: '100%' }} animate={{ width: 0 }} transition={{ duration: t.durasi / 1000, ease: 'linear' }} />
             </motion.div>

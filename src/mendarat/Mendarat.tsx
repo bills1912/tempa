@@ -20,6 +20,7 @@ import { Judul, Stasiun } from './Judul';
 import { Harga } from '../publik/Harga';
 import { tautanKontak } from '../../shared/kontak.ts';
 import { TautanDokumen } from '../publik/Publik';
+import { useJejak } from '../lib/jejak';
 import { bukaSampul } from '../lib/sampul';
 import { Lapis, Latar, useParalaks } from './Latar';
 import type { Panggung } from './voxel/bengkel';
@@ -256,6 +257,7 @@ function Tanya() {
 type Ajakan = { ke: string; label: string };
 
 export function Mendarat({ info }: { info: InfoSaya }) {
+  useJejak('depan', info.pengguna?.peran !== 'admin');
   const bahasa = useBahasa();
   const [hidup, tukarGerak] = useGerak();
   const akar = useRef<HTMLDivElement>(null);

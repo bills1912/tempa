@@ -94,3 +94,4 @@
 .srt-mini.srt-belum { --pita: #8c96b3; border-style: dashed; border-top-style: solid; box-shadow: none; background: #f6f8fd; } .srt-mini.srt-belum b, .srt-mini.srt-belum i { opacity: .78; }
 @media (prefers-reduced-motion: reduce) { .srt-mini { transition: none; } .srt-meja:hover .srt-mini { transform: none; } }
 @media print { .srt { print-color-adjust: exact; } }
+.inv tfoot .inv-potong th, .inv tfoot .inv-potong td { padding-bottom: 0; font-size: 16px; font-weight: 500; }
