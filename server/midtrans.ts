@@ -12,20 +12,28 @@ export const midtransAktif = () => Boolean(KUNCI);
 /** Sandbox memakai uang simulasi, jadi hanya admin yang boleh memakainya. */
 export const GERBANG = PRODUKSI ? 'midtrans' : 'sandbox';
 export const bisaMidtrans = (peran: string) => midtransAktif() && (PRODUKSI || peran === 'admin');
-let keadaan: 'mati' | 'diperiksa' | 'siap' | 'ditolak' | 'tidak terhubung' = KUNCI ? 'diperiksa' : 'mati';
+let keadaan = KUNCI ? 'diperiksa' : 'mati';
 export const keadaanBayar = () => ({ mode: PRODUKSI ? 'produksi' : 'sandbox', kunci: keadaan });
+/** Meminta status pesanan yang tidak ada: 401 berarti kunci tidak dikenal di lingkungan itu. */
+async function diterima(api: string) {
+  const r = await fetch(`${api}/v2/TMP-PERIKSA-KUNCI/status`, { headers: kepala(), signal: AbortSignal.timeout(15000) });
+  if (r.status >= 500) throw new Error(`HTTP ${r.status}`);
+  const s = (await r.json().catch(() => ({}))) as { status_code?: string };
+  return r.status !== 401 && s.status_code !== '401';
+}
 export async function periksaKunci() {
   if (!KUNCI) return;
   try {
-    const r = await fetch(`${API}/v2/TMP-PERIKSA-KUNCI/status`, { headers: kepala(), signal: AbortSignal.timeout(15000) });
-    const s = (await r.json().catch(() => ({}))) as { status_code?: string };
-    keadaan = r.status === 401 || s.status_code === '401' ? 'ditolak' : r.status < 500 ? 'siap' : 'tidak terhubung';
+    if (/client/i.test(KUNCI)) keadaan = 'server key berisi client key';
+    else if (await diterima(API)) keadaan = /server/i.test(KUNCI_KLIEN) ? 'client key berisi server key' : KUNCI_KLIEN ? 'siap' : 'client key kosong';
+    else if (await diterima(PRODUKSI ? 'https://api.sandbox.midtrans.com' : 'https://api.midtrans.com').catch(() => false)) keadaan = PRODUKSI ? 'kunci sandbox di mode produksi' : 'kunci produksi di mode sandbox';
+    else keadaan = /server/i.test(KUNCI) ? 'ditolak' : 'bukan format server key';
   } catch { keadaan = 'tidak terhubung'; }
   console.log(`[bayar] Midtrans ${GERBANG}: kunci ${keadaan}`);
 }
 const KUNCI_KLIEN = (process.env.MIDTRANS_CLIENT_KEY ?? '').trim();
 /** Untuk jendela bayar di dalam halaman; tanpa client key, pembeli dialihkan ke halaman Midtrans. */
-export const snapWeb = () => (KUNCI && KUNCI_KLIEN ? { url: `${SNAP}/snap/snap.js`, kunci: KUNCI_KLIEN } : null);
+export const snapWeb = () => (KUNCI && KUNCI_KLIEN && !/server/i.test(KUNCI_KLIEN) ? { url: `${SNAP}/snap/snap.js`, kunci: KUNCI_KLIEN } : null);
 export const asalSnap = () => (snapWeb() ? [new URL(SNAP).origin, 'https://*.midtrans.com'] : []);
 export const tokenSnap = (tautan: string | null) => tautan?.match(/\/([0-9a-f-]{20,64})(?:[?#].*)?$/i)?.[1] ?? null;
 export const midtransProduksi = () => PRODUKSI;
