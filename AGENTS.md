@@ -57,3 +57,5 @@ Keamanan:
 - Uji serangan hanya di server lokal (`DATA_DIR` sementara), jangan ke production.
 
 - **Versi**: ubah `"version"` di `package.json` → chip di kaki halaman (`src/components/ChipVersi.tsx`) dan `versi` di `/api/master/info` (Master Admin). Naikkan setiap rilis yang terlihat pengguna.
+- Terjemahan English isi materi ditulis tangan di `server/terjemah/<modul>.json` (teks Indonesia → English), judul dan halaman umum di `judul.json` dan `umum.json`. Isi backtick dan jumlah `**` harus sama; periksa dengan `npm run test:terjemah`. Modul yang belum punya berkas masih memakai penerjemah bawaan browser dan menampilkan keterangan. Mengubah teks Indonesia berarti kunci terjemahannya ikut diubah.
+- Halaman depan harus ringan: `src/App.tsx` tidak boleh mengimpor katalog atau halaman aplikasi (letaknya di `src/Aplikasi.tsx`), angka katalog lewat `src/mendarat/katalog.ts`, dan adegan 3D berjalan di Web Worker (`src/mendarat/voxel/pekerja.ts`).

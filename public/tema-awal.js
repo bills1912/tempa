@@ -13,6 +13,10 @@
   try {
     if (location.pathname === '/' && !/[?&](undangan|mulai)=/.test(location.search) && localStorage.getItem('tempa-sudah-masuk') !== '1') {
       el.setAttribute('data-sampul', localStorage.getItem('tempa-bahasa') === 'en' ? 'en' : 'id');
+      var g = document.createElement('link');
+      g.rel = 'preload'; g.as = 'image'; g.setAttribute('fetchpriority', 'high');
+      g.href = '/img/mendarat/' + (window.matchMedia('(max-width: 767px)').matches ? 'hero-hp' : 'hero') + '.webp';
+      document.head.appendChild(g);
       if (localStorage.getItem('tempa-gerak') === '0') el.setAttribute('data-sampul-diam', '');
     }
   } catch (e) { /* abaikan */ }

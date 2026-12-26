@@ -78,7 +78,7 @@ function minta(inti: string, pasang: (hasil: string) => void) {
 function prosesTeks(n: Text) {
   const nilai = n.nodeValue ?? '';
   const cat = teksNode.get(n);
-  if (cat && nilai === cat.dipasang) return;
+  if (cat && nilai === cat.dipasang && cat.dipasang !== cat.asli) return;
   const asli = nilai;
   const inti = asli.trim();
   if (!perlu(inti) || dilewati(n.parentElement)) return;
@@ -87,7 +87,7 @@ function prosesTeks(n: Text) {
     if ((n.nodeValue ?? '') !== asli && n.nodeValue !== teksNode.get(n)?.dipasang) return;
     const jadi = bungkusSpasi(asli, inti, hasil);
     teksNode.set(n, { asli, dipasang: jadi });
-    n.nodeValue = jadi;
+    if (n.nodeValue !== jadi) n.nodeValue = jadi;
   };
   if (!cat) dilacak.add(new WeakRef(n));
   teksNode.set(n, { asli, dipasang: asli });
@@ -100,7 +100,7 @@ function prosesAtribut(el: Element, nama: string) {
   if (nilai == null) return;
   let peta = atributEl.get(el);
   const cat = peta?.get(nama);
-  if (cat && nilai === cat.dipasang) return;
+  if (cat && nilai === cat.dipasang && cat.dipasang !== cat.asli) return;
   const inti = nilai.trim();
   if (!perlu(inti)) return;
   if (el.closest('[translate="no"],.notranslate,.cm-editor,code,pre')) return;
@@ -109,7 +109,7 @@ function prosesAtribut(el: Element, nama: string) {
   const pasang = (hasil: string) => {
     if (el.getAttribute(nama) !== nilai) return;
     peta!.set(nama, { asli: nilai, dipasang: hasil });
-    el.setAttribute(nama, hasil);
+    if (hasil !== nilai) el.setAttribute(nama, hasil);
   };
   const c = cepat(inti);
   if (c !== null) pasang(c);

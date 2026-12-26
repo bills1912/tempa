@@ -83,6 +83,7 @@ app.use('*', async (c, next) => {
   if (PRODUKSI) h.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   if (p.startsWith('/api/')) h.set('Cache-Control', 'no-store');
   else if (p.startsWith('/assets/') || (p.startsWith('/suara/') && c.res.ok)) h.set('Cache-Control', 'public, max-age=31536000, immutable');
+  else if (p.startsWith('/img/') && c.res.ok) h.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
   else if (!h.has('Cache-Control')) h.set('Cache-Control', 'no-cache');
 });
 
@@ -350,7 +351,7 @@ app.all('/api/*', (c) => c.json({ pesan: 'Alamat API tidak ditemukan.' }, 404));
 /* ---------- Tampilan web ---------- */
 if (fs.existsSync(DIST)) {
   const root = path.relative(process.cwd(), DIST);
-  app.use('/*', serveStatic({ root }));
+  app.use('/*', serveStatic({ root, precompressed: true }));
   const indexHtml = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
   // judul dan deskripsi untuk pratinjau tautan yang dibagikan
   const pratinjau = (judul: string, isi: string, jalur: string) => indexHtml

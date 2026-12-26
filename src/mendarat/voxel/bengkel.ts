@@ -88,13 +88,14 @@ function awan(b: number) {
   return v;
 }
 
-export type Panggung = { jalan: (hidup: boolean) => void; pukul: () => void; buang: () => void; gambar: (t: number) => void };
+export type Bengkel = { jalan: (hidup: boolean) => void; pukul: () => void; buang: () => void; gambar: (t: number) => void; ubah: (l: number, t: number) => void; tunjuk: (x: number, y: number) => void };
 
-export function pasangBengkel(kanvas: HTMLCanvasElement, opsi: { siap?: () => void; lambat?: () => void; dpr?: number; manual?: boolean; posisi?: [number, number]; adegan?: (lebar: number) => number; hemat?: boolean } = {}): Panggung {
+/** Tidak menyentuh DOM, jadi bisa berjalan di Web Worker (lihat pasang.ts). */
+export function pasangBengkel(kanvas: HTMLCanvasElement | OffscreenCanvas, opsi: { ukuran?: [number, number];  siap?: () => void; lambat?: () => void; dpr?: number; manual?: boolean; posisi?: [number, number]; adegan?: (lebar: number) => number; hemat?: boolean } = {}): Bengkel {
   const r = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: opsi.manual });
   r.shadowMap.enabled = true;
   r.shadowMap.type = THREE.PCFShadowMap;
-  let dpr = opsi.dpr ?? Math.min(window.devicePixelRatio || 1, 1.5);
+  let dpr = opsi.dpr ?? 1;
   const s = new THREE.Scene();
   s.fog = new THREE.Fog(0xd9e8ff, 170, 420);
   const kam = new THREE.PerspectiveCamera(FOV, RASIO, 10, 700);
@@ -128,8 +129,9 @@ export function pasangBengkel(kanvas: HTMLCanvasElement, opsi: { siap?: () => vo
   const m4 = new THREE.Matrix4();
 
   const [px, py] = opsi.posisi ?? [0.62, 0.7];
+  let [lebar, tinggi] = opsi.ukuran ?? [(kanvas as HTMLCanvasElement).clientWidth, (kanvas as HTMLCanvasElement).clientHeight];
   const ukur = () => {
-    const w = kanvas.clientWidth, h = kanvas.clientHeight;
+    const w = lebar, h = tinggi;
     if (!w || !h) return;
     r.setPixelRatio(dpr);
     r.setSize(w, h, false);
@@ -137,13 +139,8 @@ export function pasangBengkel(kanvas: HTMLCanvasElement, opsi: { siap?: () => vo
     kam.aspect = RASIO;
     kam.setViewOffset(penuhW, penuhH, (penuhW - w) * px, (penuhH - h) * py, w, h);
   };
-  const amati = new ResizeObserver(() => { ukur(); gambar(waktu); });
 
   const tikus = { x: 0, y: 0, hx: 0, hy: 0 };
-  const gerak = (e: PointerEvent) => {
-    if (e.pointerType === 'touch') return;
-    tikus.x = e.clientX / window.innerWidth - 0.5; tikus.y = e.clientY / window.innerHeight - 0.5; };
-
   const DAUR = 1.7;
   let waktu = 0, lalu = 0, fase = 0, terpukul = false, hidup = false, raf = 0, buang = false;
   const benih = acak(99);
@@ -209,14 +206,15 @@ export function pasangBengkel(kanvas: HTMLCanvasElement, opsi: { siap?: () => vo
     raf = requestAnimationFrame(ulang);
   };
   ukur();
-  if (!opsi.manual) { amati.observe(kanvas); window.addEventListener('pointermove', gerak, { passive: true }); }
 
   return {
     gambar,
     jalan: (v) => { hidup = v; if (v && !raf) { lalu = performance.now(); raf = requestAnimationFrame(ulang); } if (!v && raf) { cancelAnimationFrame(raf); raf = 0; } },
+    ubah: (l, t) => { lebar = l; tinggi = t; ukur(); gambar(waktu); },
+    tunjuk: (x, y) => { tikus.x = x; tikus.y = y; },
     pukul: () => { fase = DAUR * 0.48; terpukul = false; },
     buang: () => {
-      buang = true; cancelAnimationFrame(raf); amati.disconnect(); window.removeEventListener('pointermove', gerak);
+      buang = true; cancelAnimationFrame(raf);
       s.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); });
       r.dispose();
     },

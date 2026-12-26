@@ -10,9 +10,9 @@ export function IndikatorTerjemah() {
   const bahasa = useBahasa();
   const st = useStatusTerjemah();
   const [tutup, setTutup] = useState(false);
-  useEffect(() => { if (bahasa === 'en') void siapkanPenerjemah(); }, [bahasa]);
+  useEffect(() => { if (bahasa === 'en' && st.mesin) void siapkanPenerjemah(); }, [bahasa, st.mesin]);
   useEffect(() => setTutup(false), [st.tahap]);
-  if (bahasa !== 'en') return null;
+  if (bahasa !== 'en' || !st.mesin) return null;
   let isi: ReactNode = null;
   if (st.tahap === 'tidak-didukung' || !didukung()) {
     isi = <>

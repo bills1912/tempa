@@ -1,6 +1,6 @@
 {
   "name": "tempa",
-  "version": "2.62.0",
+  "version": "2.63.0",
   "private": true,
   "type": "module",
   "description": "Tempa — bengkel skill coding from scratch bertier untuk Data Science, ML, CV, dan AI Engineering",
@@ -17,6 +17,7 @@
     "test:akademi": "node --experimental-strip-types --disable-warning=ExperimentalWarning test/uji_akademi.ts",
     "test:jual": "node --experimental-strip-types --disable-warning=ExperimentalWarning test/uji_jual.ts",
     "test:graf": "node --experimental-strip-types --disable-warning=ExperimentalWarning test/uji_graf.ts",
+    "test:terjemah": "node --experimental-strip-types --no-warnings test/uji_terjemah.ts",
     "test:modul": "python3 test/sematkan_torch.py --cek && node --experimental-strip-types --disable-warning=ExperimentalWarning test/ekspor_modul.ts && python3 test/uji_modul.py",
     "test:rust": "node --experimental-strip-types --disable-warning=ExperimentalWarning test/uji_modul_rust.ts",
     "test:rust-contoh": "node --experimental-strip-types --disable-warning=ExperimentalWarning test/contoh_rust.ts"

@@ -1,0 +1,2 @@
+export type Pesan = { t: 'mulai'; kanvas: OffscreenCanvas; kecil: boolean; dpr: number; ukuran: [number, number] } | { t: 'jalan'; v: boolean } | { t: 'ubah'; l: number; h: number } | { t: 'tunjuk'; x: number; y: number } | { t: 'pukul' };
+export const opsiAdegan = (kecil: boolean) => (kecil ? { hemat: true, posisi: [0.6, 1] as [number, number], adegan: (l: number) => Math.min(460, Math.max(320, l * 0.96)) } : {});

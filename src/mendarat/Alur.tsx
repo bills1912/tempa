@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { pilih } from '../lib/bahasa';
-import { POIN } from '../../shared/kurikulum/index.ts';
+import { POIN } from './katalog.ts';
 
 const angka = (n: number) => new Intl.NumberFormat(pilih('id-ID', 'en-US')).format(n);
 

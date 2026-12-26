@@ -6,9 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { aturBahasa, pilih, useBahasa } from '../lib/bahasa';
 import type { InfoSaya } from '../lib/types';
-import { BAHASA, KISAH, SAGA, TANTANGAN, TIER, DAFTAR_TIER, POIN, JALUR, SOAL_PENEMPATAN, type Jalur } from '../../shared/kurikulum/index.ts';
-import { MODUL } from '../../shared/modul/index.ts';
-import { KURSUS, pelajaranKursus } from '../../shared/akademi/index.ts';
+import type { Jalur } from '../../shared/kurikulum/index.ts';
+import { BAHASA, DAFTAR_TIER, JALUR, JUMLAH, POIN, SAGA, TANTANGAN, TIER } from './katalog.ts';
 import { Logo } from '../components/Logo';
 import { Kredit, PEMBUAT } from '../components/Kredit';
 import { Rel } from './Rel';
@@ -23,7 +22,7 @@ import { TautanDokumen } from '../publik/Publik';
 import { useJejak } from '../lib/jejak';
 import { bukaSampul } from '../lib/sampul';
 import { Lapis, Latar, useParalaks } from './Latar';
-import type { Panggung } from './voxel/bengkel';
+import { pasang, type Panggung } from './voxel/pasang';
 
 const GITHUB = `https://github.com/${PEMBUAT.github}`;
 const TIER_EN: Record<number, [string, string]> = {
@@ -85,16 +84,12 @@ function Pembuka({ hidup, daftar }: { hidup: boolean; daftar: Ajakan }) {
   useEffect(() => { mau.current = hidup; atur(); }, [hidup]);
   useEffect(() => {
     if (!hidup || panggung.current || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
-    let batal = false;
     const id = setTimeout(() => {
-      import('./voxel/bengkel').then(({ pasangBengkel }) => {
-        if (batal || !kanvas.current) return;
-        const kecil = matchMedia('(max-width: 767px)').matches;
-        panggung.current = pasangBengkel(kanvas.current, { hemat: kecil, posisi: kecil ? [0.6, 1] : undefined, adegan: kecil ? (l) => Math.min(460, Math.max(320, l * 0.96)) : undefined, siap: () => setSiap(true), lambat: () => setSiap(false) });
-        atur();
-      }).catch(() => setSiap(false));
+      if (!kanvas.current) return;
+      panggung.current = pasang(kanvas.current, matchMedia('(max-width: 767px)').matches, setSiap);
+      atur();
     }, 250);
-    return () => { batal = true; clearTimeout(id); };
+    return () => clearTimeout(id);
   }, [hidup]);
   useEffect(() => {
     const o = new IntersectionObserver(([e]) => { tampak.current = e.isIntersecting; atur(); });
@@ -186,19 +181,16 @@ function Tier() {
 }
 
 function CaraBelajar() {
-  const python = MODUL.filter((m) => m.bahasa === 'python').length, rust = MODUL.filter((m) => m.bahasa === 'rust').length;
-  const task = MODUL.reduce((n, m) => n + m.pelajaran.length, 0);
-  const pelajaran = KURSUS.reduce((n, k) => n + pelajaranKursus(k).length, 0);
-  const materi = MODUL.reduce((n, m) => n + (m.materiList?.length ?? 0), 0);
+  const { python, rust, task, pelajaran, materi } = JUMLAH;
   const KARTU: { g: string; w: string; judul: string; teks: string; poin: string[] }[] = [
     { g: 'cerita', w: 'biru', judul: pilih('Mode Cerita', 'Story Mode'),
-      teks: pilih(`${KISAH.length} misi dalam ${SAGA.length} cerita, dengan tokoh dan adegan 3D yang bergerak mengikuti kodemu. Kamu bisa memprogram robot gudang, mengolah citra satelit, atau melacak pencuri lewat log akses.`, `${KISAH.length} missions across ${SAGA.length} stories, with characters and 3D scenes that move with your code. Program a warehouse robot, process satellite images, or trace a thief through access logs.`),
+      teks: pilih(`${JUMLAH.misi} misi dalam ${SAGA.length} cerita, dengan tokoh dan adegan 3D yang bergerak mengikuti kodemu. Kamu bisa memprogram robot gudang, mengolah citra satelit, atau melacak pencuri lewat log akses.`, `${JUMLAH.misi} missions across ${SAGA.length} stories, with characters and 3D scenes that move with your code. Program a warehouse robot, process satellite images, or trace a thief through access logs.`),
       poin: SAGA.map((x) => pilih(x.judul, SAGA_EN[x.id] ?? x.judul)) },
     { g: 'modul', w: 'bara', judul: pilih('Modul Belajar', 'Learning Modules'),
       teks: pilih(`Untuk yang mulai dari nol: ${python} modul Python dan ${rust} modul Rust. Ada ${materi} materi, dan sebagian besar punya visual yang bisa dimainkan sebelum kamu mengerjakan ${task} task-nya.`, `For complete beginners: ${python} Python modules and ${rust} Rust modules. There are ${materi} lessons, most with visuals to play with before you take on the ${task} tasks.`),
       poin: [pilih('Dari Pemula sampai Industri', 'Beginner to Industry'), pilih('Lima task tiap materi', 'Five tasks per lesson'), pilih('Sertifikat tiap modul', 'A certificate per module')] },
     { g: 'akademi', w: 'toska', judul: pilih('Akademi', 'Academy'),
-      teks: pilih(`${KURSUS.length} kursus panjang dengan ${pelajaran} pelajaran. Satu tentang graph database dengan RDF dan SPARQL, satu lagi membedah RF-DETR untuk mendeteksi sawit dari citra satelit.`, `${KURSUS.length} long courses with ${pelajaran} lessons. One covers graph databases with RDF and SPARQL, the other takes RF-DETR apart to detect oil palms in satellite images.`),
+      teks: pilih(`${JUMLAH.kursus} kursus panjang dengan ${pelajaran} pelajaran. Satu tentang graph database dengan RDF dan SPARQL, satu lagi membedah RF-DETR untuk mendeteksi sawit dari citra satelit.`, `${JUMLAH.kursus} long courses with ${pelajaran} lessons. One covers graph databases with RDF and SPARQL, the other takes RF-DETR apart to detect oil palms in satellite images.`),
       poin: [pilih('Belajar lewat cerita', 'Taught through stories'), pilih('Uji di tiap bab', 'A quiz per chapter')] },
     { g: 'visualizer', w: 'kuning', judul: pilih('Visualizer Model', 'Model Visualizer'),
       teks: pilih('Lihat gambar berubah jadi kotak deteksi, lapis demi lapis, di RF-DETR dan YOLO26. Klik satu tahap untuk melihat bentuk tensor dan peta aktivasinya. Model hasil latihanmu sendiri juga bisa diunggah.', 'Watch an image become detection boxes, layer by layer, in RF-DETR and YOLO26. Click a stage to see its tensor shape and activation maps. You can upload a model you trained yourself too.'),
@@ -245,7 +237,7 @@ function Tanya() {
   const ISI = [
     [pilih('Apakah harus memasang sesuatu dulu?', 'Do I need to install anything?'), pilih('Tidak. Python, R, SQL, dan JavaScript berjalan di browsermu. Pemakaian pertama perlu mengunduh mesinnya sebentar, setelah itu lebih cepat.', 'No. Python, R, SQL, and JavaScript run in your browser. The first run downloads the engine, and it is quicker after that.')],
     [pilih('Saya belum pernah coding. Mulai dari mana?', 'I have never coded. Where do I start?'), pilih('Dari Modul Belajar Level 1. Materi pertamanya menampilkan teks ke layar, lalu naik pelan-pelan ke variable, function, dan seterusnya.', 'Start with Learning Modules Level 1. The first lesson prints text to the screen, then moves gradually to variables, functions, and beyond.')],
-    [pilih('Saya sudah bisa coding. Apakah harus mengulang dari Tier 1?', 'I already code. Must I start at Tier 1?'), pilih(`Tidak. Kerjakan tes penempatan berisi ${SOAL_PENEMPATAN.length} soal, sekitar 8 menit. Hasilnya menunjukkan tier yang cocok untuk mulai.`, `No. Take the ${SOAL_PENEMPATAN.length}-question placement test, about 8 minutes. It shows which tier suits you.`)],
+    [pilih('Saya sudah bisa coding. Apakah harus mengulang dari Tier 1?', 'I already code. Must I start at Tier 1?'), pilih(`Tidak. Kerjakan tes penempatan berisi ${JUMLAH.penempatan} soal, sekitar 8 menit. Hasilnya menunjukkan tier yang cocok untuk mulai.`, `No. Take the ${JUMLAH.penempatan}-question placement test, about 8 minutes. It shows which tier suits you.`)],
     [pilih('Bolehkah memakai AI saat mengerjakan?', 'Can I use AI while solving?'), pilih('Sebaiknya coba sendiri dulu, baru bandingkan dengan solusi referensi. Tempa dibuat supaya dasar coding-mu tetap kuat, juga kalau sehari-hari kamu bekerja dengan bantuan AI.', 'Try it yourself first, then compare with the reference solution. Tempa exists to keep your fundamentals strong, even if you work with AI every day.')],
     [pilih('Apakah dapat sertifikat?', 'Do I get a certificate?'), pilih('Ya, ada dua jenis. Sertifikat modul didapat setelah semua latihan di modul itu lulus. Sertifikat ujian akhir untuk Python & Data dan Rust didapat setelah lulus 30 soal yang dinilai di server. Semuanya punya kode yang bisa diperiksa siapa pun. Tidak ada pengawas, dan itu tertulis di sertifikatnya.', 'Yes, there are two kinds. You get a module certificate once every exercise in that module passes. The final exam certificates for Python & Data and Rust need a pass on 30 questions graded on the server. Each one carries a code anyone can check. Nothing is proctored, and the certificate says so.')],
     [pilih('Apakah progres saya tersimpan?', 'Is my progress saved?'), pilih('Skor latihan tersimpan di akunmu, jadi bisa dilanjutkan dari perangkat lain. Draf kode dan skor kuis modul hanya tersimpan di browser yang kamu pakai.', 'Practice scores are saved in your account, so you can continue on another device. Code drafts and module quiz scores stay in the browser you used.')],

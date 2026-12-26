@@ -664,6 +664,12 @@ export const KAMUS_EN: Record<string, string> = {
 
 /** Pola teks berisi angka/nilai (hasil template string). `{x}` = bagian yang berubah, `{1}`… = urutannya di terjemahan. */
 export const POLA_EN: [string, string][] = [
+  ["Versi aplikasi {x}", "App version {1}"],
+  ["Izin browser: {x}", "Browser permission: {1}"],
+  ["{x} poin", "{1} points"],
+  ["Input {x}", "Input {1}"], ["Output {x}", "Output {1}"], ["Projector {x}", "Projector {1}"], ["Encoder {x}", "Encoder {1}"], ["Patch embed {x}", "Patch embed {1}"], ["Top-K query {x}", "Top-K query {1}"], ["Stem P1–P2 {x}", "Stem P1–P2 {1}"], ["Decoder × 4 {x}", "Decoder × 4 {1}"],
+  ["Blok {x}", "Block {1}"], ["Skor one2many {x}", "one2many scores {1}"], ["Skor one2one {x}", "one2one scores {1}"], ["Kotak l, t, r, b {x}", "Boxes l, t, r, b {1}"],
+  ["Level {x}", "Level {1}"], ["Step {x}", "Step {1}"], ["±{x} minutes", "±{1} minutes"],
   ["Jam {x}, {x}. Buka jam dunia", "{1} time, {2}. Open world clock"],
   ["{x}{x} jam", "{1}{2} h"],
   ["Level {x}: {x} · {x} lap · {x} skenario — jalankan tes untuk melihat replay", "Level {1}: {2} · {3} laps · {4} scenarios — run the tests to see the replay"],

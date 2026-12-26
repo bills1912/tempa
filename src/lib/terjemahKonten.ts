@@ -11,8 +11,9 @@ type ApiPenerjemah = {
   create: (o: { sourceLanguage: string; targetLanguage: string; monitor?: (m: EventTarget) => void }) => Promise<Penerjemah>;
 };
 
-export type StatusTerjemah = { tahap: 'diam' | 'tidak-didukung' | 'mengunduh' | 'siap' | 'gagal'; progres: number; antre: number };
-let status: StatusTerjemah = { tahap: 'diam', progres: 0, antre: 0 };
+/** `mesin` = ada teks yang belum punya terjemahan tangan, jadi memakai penerjemah browser. `versi` naik saat terjemahan baru masuk. */
+export type StatusTerjemah = { tahap: 'diam' | 'tidak-didukung' | 'mengunduh' | 'siap' | 'gagal'; progres: number; antre: number; mesin: boolean; versi: number };
+let status: StatusTerjemah = { tahap: 'diam', progres: 0, antre: 0, mesin: false, versi: 0 };
 const pendengar = new Set<() => void>();
 function ubahStatus(s: Partial<StatusTerjemah>) {
   status = { ...status, ...s };
@@ -20,6 +21,9 @@ function ubahStatus(s: Partial<StatusTerjemah>) {
 }
 function useTahap(): StatusTerjemah['tahap'] {
   return useSyncExternalStore((f) => { pendengar.add(f); return () => pendengar.delete(f); }, () => status.tahap, () => status.tahap);
+}
+function useVersi() {
+  return useSyncExternalStore((f) => { pendengar.add(f); return () => pendengar.delete(f); }, () => status.versi, () => status.versi);
 }
 export function useStatusTerjemah(): StatusTerjemah {
   return useSyncExternalStore((f) => { pendengar.add(f); return () => pendengar.delete(f); }, () => status, () => status);
@@ -66,6 +70,16 @@ const memori = new Map<string, string>(Object.entries(KONTEN_EN));
 const hasilEnglish = new Set<string>(Object.values(KONTEN_EN));
 export function cacheSinkron(teks: string): string | undefined {
   return memori.get(teks);
+}
+export function tambahEnglish(kamus: Record<string, string>) {
+  let baru = 0;
+  for (const [k, v] of Object.entries(kamus)) if (memori.get(k) !== v) { memori.set(k, v); hasilEnglish.add(v); hasilEnglish.add(v.trim()); baru++; }
+  if (baru) queueMicrotask(() => ubahStatus({ versi: status.versi + 1 }));
+}
+let judul: Promise<void> | null = null;
+/** Judul modul, materi, dan soal. Penerjemah browser baru dipakai setelah daftar ini masuk. */
+export function muatJudulEnglish(): Promise<void> {
+  return (judul ??= fetch('/api/isi/judul-en').then(async (r) => { if (r.ok) tambahEnglish(await r.json() as Record<string, string>); else judul = null; }).catch(() => { judul = null; }));
 }
 /** Daftarkan teks yang memang sudah ditulis dalam English supaya tidak diterjemahkan lagi. */
 export function tandaiEnglish(teks: (string | undefined)[]) {
@@ -144,11 +158,16 @@ let jalan = Promise.resolve();
 export function terjemahkan(teks: string): Promise<string> {
   const ada = memori.get(teks);
   if (ada !== undefined) return Promise.resolve(ada);
+  if (hasilEnglish.has(teks) || !/[A-Za-z]{2}/.test(teks.replace(POLA_KODE, ''))) { memori.set(teks, teks); return Promise.resolve(teks); }
   const proses = sedang.get(teks);
   if (proses) return proses;
   ubahStatus({ antre: status.antre + 1 });
   const p = (async () => {
     try {
+      await muatJudulEnglish();
+      const tangan = memori.get(teks);
+      if (tangan !== undefined) return tangan;
+      if (!status.mesin) ubahStatus({ mesin: true });
       const c = await bacaCache(teks);
       if (c !== undefined) { memori.set(teks, c); hasilEnglish.add(c); return c; }
       const t = await siapkanPenerjemah();
@@ -175,6 +194,7 @@ export function terjemahkan(teks: string): Promise<string> {
 export function useKonten(teks: string | undefined): string {
   const bahasa = useBahasa();
   const tahap = useTahap();
+  useVersi();
   const [, paksa] = useState(0);
   const siap = teks !== undefined ? memori.get(teks) : undefined;
   useEffect(() => {

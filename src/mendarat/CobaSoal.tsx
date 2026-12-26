@@ -2,7 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router';
 import { pilih, useBahasa } from '../lib/bahasa';
 import { jalankan as jalankanKode, type HasilJalan } from '../lib/runner';
-import { TANTANGAN, type Tantangan } from '../../shared/kurikulum/index.ts';
+import type { Tantangan } from '../../shared/kurikulum/index.ts';
+import { TANTANGAN } from './katalog.ts';
 
 const Editor = lazy(() => import('../components/Editor').then((m) => ({ default: m.Editor })));
 

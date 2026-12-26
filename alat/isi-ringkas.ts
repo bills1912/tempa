@@ -27,6 +27,10 @@ const blokMateri = (x: unknown) => objek(x) && Object.values(x).length > 0 && Ob
 export const isiRingkas = (): Plugin => ({
   name: 'tempa-isi-ringkas', enforce: 'pre',
   async load(id) {
+    if (id.split('?')[0]!.endsWith('/src/mendarat/katalog.ts')) {
+      const isi = (await import(pathToFileURL(id.split('?')[0]!).href)) as O;
+      return Object.entries(isi).map(([k, v]) => `export const ${k} = ${JSON.stringify(v)};`).join('\n');
+    }
     const m = id.split('?')[0]!.match(FILE);
     if (!m || UTUH.has(m[2]!)) return null;
     const isi = (await import(pathToFileURL(id.split('?')[0]!).href)) as O;

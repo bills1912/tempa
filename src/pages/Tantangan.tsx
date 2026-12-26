@@ -21,7 +21,7 @@ import { ATURAN_PER_KODE, labelAturan, type Aturan } from '../../shared/modul/pe
 import { ReplaySimulasi, VizHasil } from '../components/Visual';
 import { AngkaNaik, Kosong, Label, LencanaTier, Tab, TeksKaya, Tombol, cx, pegas, Konten } from '../components/ui';
 import { persen } from '../lib/format';
-import { pilih, tx } from '../lib/bahasa';
+import { bahasaAktif, pilih, tx } from '../lib/bahasa';
 import { useIsi } from '../lib/isi';
 import { MemuatIsi, Terkunci } from '../components/Terkunci';
 
@@ -160,6 +160,7 @@ function Isi({ id, c }: { id: string; c: DataTantangan | undefined }) {
           ]} />
           <AnimatePresence mode="wait">
             <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }} className={cx('pt-4 leading-relaxed text-stone-700', modeBaca ? 'mx-auto max-w-4xl text-[16px]' : 'text-[15px]')}>
+              {bahasaAktif() === 'en' && (c as { enLengkap?: boolean }).enLengkap === false && <p translate="no" className="mb-5 rounded-2xl bg-stone-100 px-4 py-2.5 text-sm text-stone-600">Our own English version of this lesson is still being written. Until then, your browser translates it automatically, so some sentences may read oddly.</p>}
               {tab === 'materi' && c.materi && (<>
                 <p className="mb-6 flex items-center gap-2 rounded-2xl bg-stone-50 px-4 py-2.5 text-sm text-stone-500"><BookOpen className="size-4 shrink-0 text-aksen-500" />{tx("Mode baca: fokus pada materi. Editor kode dan instruksi latihan muncul di tab")}{" "}<b className="text-stone-700">{tx("Latihan")}</b>.</p>
                 <Materi blok={c.materi} bahasa={c.lang} />
