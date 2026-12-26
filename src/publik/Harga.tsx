@@ -11,7 +11,7 @@ export function Harga({ info }: { info: InfoSaya }) {
   if (!j || j.mode === 'tutup') return null;
   const buka = j.mode === 'buka';
   const hemat = Math.round((1 - j.harga.tahunan / (j.harga.bulanan * 12)) * 100);
-  const PRO = [pilih('Semua modul Python, dari Pemula sampai Industri', 'Every Python module, Beginner to Industry'), pilih('Semua tantangan bertier dan bab cerita', 'All tiered challenges and story chapters'), pilih('Akademi: graph database dan RF-DETR', 'Academy: graph databases and RF-DETR'), pilih('Modul Rust sebagai bonus', 'Rust modules as a bonus')];
+  const PRO = [pilih('Semua modul Python, dari Pemula sampai Industri', 'Every Python module, Beginner to Industry'), pilih('Semua tantangan bertier dan bab cerita', 'All tiered challenges and story chapters'), pilih('Akademi: graph database dan RF-DETR', 'Academy: graph databases and RF-DETR'), pilih('30 soal Bongkar Kode AI', '30 Break the AI Code problems'), pilih('Ujian Python & Data dengan sertifikat yang bisa diperiksa', 'Python & Data exam with a verifiable certificate'), pilih('Modul Rust sebagai bonus', 'Rust modules as a bonus')];
   const aksi = (paket: KodePaket, label: string) => (buka ? <Link className="tmb tmb-biru" to={`/langganan?paket=${paket}`}>{label}</Link> : <a className="tmb" href="#tunggu">{pilih('Ikut daftar tunggu', 'Join the waitlist')}</a>);
   return (
     <>

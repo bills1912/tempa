@@ -7,7 +7,7 @@ import { db } from '../db.ts';
 import { bacaSesi, cabutSemuaSesi, cabutSesi, cocokSandi, hapusCookie, hashSandi, type Env, type Pengguna } from '../auth.ts';
 import { alamatOtpauth, buatPembatas, cekEmail, cekKodeTotp, cekSandiBaru, rahasiaTotpBaru } from '../keamanan.ts';
 import { bersihkan, gabungkan, progresKosong } from '../../shared/progres.ts';
-import { GagalError, bacaJson } from '../util.ts';
+import { GagalError, bacaJson, teks } from '../util.ts';
 
 export const akun = new Hono<Env>();
 
@@ -44,6 +44,14 @@ akun.delete('/progres', (c) => {
 });
 
 /* ---------- Email, unduh data, hapus akun ---------- */
+akun.put('/akun/nama', async (c) => {
+  const p = c.get('pengguna');
+  if (p.lewat) throw new GagalError('Nama hanya bisa diubah dari akunnya sendiri.', 403);
+  const nama = teks((await bacaJson(c)).nama, 80);
+  if (nama.length < 2) throw new GagalError('Nama minimal 2 karakter.');
+  db.prepare('UPDATE pengguna SET nama = ? WHERE id = ?').run(nama, p.id);
+  return c.json({ ok: true });
+});
 akun.put('/akun/email', async (c) => {
   const p = c.get('pengguna');
   const { email, sandi } = await bacaJson(c);
@@ -64,6 +72,9 @@ akun.get('/akun/unduh', (c) => {
     progres: g ? JSON.parse(g.data) : null,
     sesi: semua('SELECT dibuat, terakhir_aktif, ip, user_agent FROM sesi WHERE pengguna_id = ?'),
     catatanMasuk: semua('SELECT waktu, ip, user_agent, hasil FROM log_masuk WHERE username = ? COLLATE NOCASE', c.get('pengguna').username),
+    bongkar: semua('SELECT soal, baris, benar, dibuat FROM bongkar_jawab WHERE pengguna_id = ?'),
+    ujian: semua('SELECT mulai, selesai, skor, rincian FROM ujian WHERE pengguna_id = ?'),
+    sertifikat: semua('SELECT kode, nama, skor, total, dibuat FROM sertifikat WHERE pengguna_id = ?'),
     pesanan: semua('SELECT kode, paket, jumlah, status, metode, dibuat, dibayar FROM pesanan WHERE pengguna_id = ?'),
   });
 });

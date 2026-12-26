@@ -19,7 +19,7 @@ Latihan coding bertier (Tier 1 Fondasi → Tier 5 Riset) untuk Data Science, ML/
 | `MIDTRANS_SERVER_KEY`, `MIDTRANS_PRODUKSI` | Pembayaran otomatis; `1` untuk transaksi sungguhan. Webhook: `/api/bayar/midtrans` |
 | `RESEND_API_KEY`, `EMAIL_PENGIRIM` | Email lupa sandi dan bukti bayar |
 | `ALAMAT_SITUS` | Alamat lengkap situs untuk tautan email dan pembayaran (bila memakai domain sendiri) |
-| `CADANGAN_URL`, `CADANGAN_KUNCI` | Salinan database harian ke luar server |
+| `CADANGAN_URL`, `CADANGAN_KUNCI` | Salinan database harian ke luar server. Pemulihan: hentikan layanan, `gunzip` salinannya, simpan sebagai `$DATA_DIR/tempa-v2.db` (hapus `-wal` dan `-shm` lama), jalankan lagi |
 | `SETUP_TOKEN` | Kode wajib untuk mendaftar admin pertama |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile (CAPTCHA) |
 | `SESSION_SECRET` | (opsional) kunci tanda tangan sesi ≥ 32 karakter |

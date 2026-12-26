@@ -30,7 +30,8 @@ Penjualan & isi terkunci:
 - Batas gratis hanya di `shared/paket.ts`. Mode penjualan (`tutup`/`tunggu`/`buka`), harga, kontak, dan penjual diatur admin di Pengaturan > Penjualan. Selama belum `buka`, semua akun mendapat akses penuh.
 - Pembayaran: `server/midtrans.ts` (webhook `/api/bayar/midtrans`); status selalu diambil ulang dari Midtrans. Perubahan status pesanan hanya lewat `lunaskan`/`batalkan`/`refundkan` di `server/langganan.ts`.
 - **Bongkar Kode AI** (`/bongkar`): soal dibuat `test/bongkar.py` (keluaran dari kode yang dijalankan), kunci hanya di server. Halaman publik di `src/publik/`; ubah `Dokumen.tsx` bila pemrosesan data berubah.
-- Skor masih dilaporkan browser: jangan menyebutnya sertifikat atau bukti kompetensi.
+- Skor latihan dilaporkan browser: jangan menyebutnya sertifikat. Sertifikat hanya dari ujian `/ujian` yang dinilai `server/routes/ujian.ts`; aturannya di `shared/ujian.ts`, bank soal dibuat `test/ujian.py` (jawaban dari kode yang dijalankan). Kunci `server/data/*.json` tidak boleh ikut ke web.
+- Bongkar Kode AI punya 10 soal publik (`/publik/bongkar`) dan 20 soal Pro (`/isi/bongkar`); hanya jawaban pertama yang dicatat.
 - Suara narator disembunyikan saat mode `buka` karena rekamannya memakai lisensi nonkomersial.
 - Uji: `npm run test:jual`.
 

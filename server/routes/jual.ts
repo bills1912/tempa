@@ -13,7 +13,7 @@ import { buatHalamanBayar, midtransAktif, midtransProduksi, segarkanPesanan, tan
 import { emailAktif, kirimEmail } from '../email.ts';
 import { infoCadangan, salinDatabase, statusLuar } from '../cadangan.ts';
 import { PAKET, rupiah, type KodePaket, type ModeJual } from '../../shared/paket.ts';
-import { KUNCI_BONGKAR, SOAL_BONGKAR } from '../data/bongkar.ts';
+import { KUNCI_BONGKAR, SOAL_BONGKAR, bongkarBenar } from '../data/bongkar.ts';
 
 const BANYAK = 'Terlalu banyak permintaan. Coba lagi nanti.';
 export const publik = new Hono<Env>();
@@ -39,10 +39,8 @@ publik.post('/publik/bongkar/:id', async (c) => {
   bongkarPerIp.tambah(ip);
   const id = c.req.param('id');
   const k = KUNCI_BONGKAR[id];
-  if (!k) throw new GagalError('Soal tidak ditemukan.', 404);
-  const { baris } = await bacaJson(c);
-  const jawab = Number.isInteger(baris) ? (baris as number) : -1;
-  const benar = k.baris.length ? k.baris.includes(jawab) : jawab === 0;
+  if (!k || !SOAL_BONGKAR.some((s) => s.id === id)) throw new GagalError('Soal tidak ditemukan.', 404);
+  const benar = bongkarBenar(id, (await bacaJson(c)).baris);
   catatKejadian(`bongkar:${id}:${benar ? 'benar' : 'salah'}`);
   return c.json({ benar, ...k });
 });

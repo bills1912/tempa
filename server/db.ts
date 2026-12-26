@@ -59,6 +59,18 @@ const MIGRASI: string[] = [
      id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE COLLATE NOCASE, asal TEXT, dibuat INTEGER NOT NULL);
    CREATE TABLE kejadian (
      hari TEXT NOT NULL, nama TEXT NOT NULL, jumlah INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (hari, nama));`,
+  /* 4 — jawaban pertama Bongkar Kode AI Pro, ujian yang dinilai server, dan sertifikat */
+  `CREATE TABLE bongkar_jawab (
+     pengguna_id INTEGER NOT NULL REFERENCES pengguna(id) ON DELETE CASCADE, soal TEXT NOT NULL,
+     baris INTEGER NOT NULL, benar INTEGER NOT NULL, dibuat INTEGER NOT NULL, PRIMARY KEY (pengguna_id, soal));
+   CREATE TABLE ujian (
+     id INTEGER PRIMARY KEY, pengguna_id INTEGER NOT NULL REFERENCES pengguna(id) ON DELETE CASCADE,
+     soal TEXT NOT NULL, jawaban TEXT NOT NULL, mulai INTEGER NOT NULL, batas INTEGER NOT NULL,
+     selesai INTEGER, skor INTEGER, rincian TEXT);
+   CREATE INDEX ujian_pengguna ON ujian(pengguna_id);
+   CREATE TABLE sertifikat (
+     kode TEXT PRIMARY KEY, pengguna_id INTEGER NOT NULL REFERENCES pengguna(id) ON DELETE CASCADE,
+     nama TEXT NOT NULL, skor INTEGER NOT NULL, total INTEGER NOT NULL, rincian TEXT NOT NULL, dibuat INTEGER NOT NULL);`,
 ];
 
 db.exec('CREATE TABLE IF NOT EXISTS migrasi (versi INTEGER PRIMARY KEY)');

@@ -188,10 +188,17 @@ function Data() {
 function AkunSaya({ pengguna }: { pengguna: Pengguna }) {
   const { beritahu, konfirmasi } = useUmpan();
   const qc = useQueryClient();
+  const [nama, setNama] = useState(pengguna.nama);
   const [email, setEmail] = useState(pengguna.email ?? ''), [sandi, setSandi] = useState(''), [sandiHapus, setSandiHapus] = useState('');
   if (pengguna.lewat) return null;
   return (
     <div translate="no" className="mt-5 grid max-w-2xl gap-5">
+      <form className="kartu space-y-3 p-6" onSubmit={async (e) => { e.preventDefault(); try { await api.put('/akun/nama', { nama }); beritahu('sukses', pilih('Nama disimpan.', 'Name saved.')); void qc.invalidateQueries({ queryKey: ['saya'] }); } catch (x) { beritahu('galat', (x as Error).message); } }}>
+        <h3 className="text-lg font-extrabold">{pilih('Nama lengkap', 'Full name')}</h3>
+        <p className="text-sm text-stone-600">{pilih('Nama ini yang tercetak di sertifikat.', 'This is the name printed on your certificate.')}</p>
+        <Kolom label={pilih('Nama', 'Name')}><Masukan autoComplete="name" required minLength={2} maxLength={80} value={nama} onChange={(e) => setNama(e.target.value)} /></Kolom>
+        <Tombol type="submit">{pilih('Simpan nama', 'Save name')}</Tombol>
+      </form>
       <form className="kartu space-y-3 p-6" onSubmit={async (e) => { e.preventDefault(); try { await api.put('/akun/email', { email, sandi }); setSandi(''); beritahu('sukses', pilih('Email disimpan.', 'Email saved.')); void qc.invalidateQueries({ queryKey: ['saya'] }); } catch (x) { beritahu('galat', (x as Error).message); } }}>
         <h3 className="text-lg font-extrabold">{pilih('Email akun', 'Account email')}</h3>
         <p className="text-sm text-stone-600">{pilih('Dipakai untuk memulihkan akun dan mengirim bukti pembayaran.', 'Used to recover your account and send payment receipts.')}</p>

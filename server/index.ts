@@ -21,6 +21,7 @@ import { akun } from './routes/akun.ts';
 import { admin, hashToken } from './routes/admin.ts';
 import { apiMaster } from './routes/master.ts';
 import { isi } from './routes/isi.ts';
+import { ujian, ujianPublik } from './routes/ujian.ts';
 import { publik, bayar, adminJual } from './routes/jual.ts';
 import { infoJual, aksesPenuh } from './langganan.ts';
 import { emailAktif, kirimEmail } from './email.ts';
@@ -308,6 +309,7 @@ app.post('/api/auth/keluar', (c) => {
 /* API Master Admin (tanda tangan HMAC) & login sekali klik — sebelum wajibLogin */
 app.route('/api', apiMaster);
 app.route('/api', publik);
+app.route('/api', ujianPublik);
 app.use('/api/*', wajibLogin);
 /* Kendali fitur dari Master Admin (per peran / pengguna) */
 app.use('/api/*', async (c, next) => {
@@ -318,6 +320,7 @@ app.use('/api/*', async (c, next) => {
 });
 app.route('/api', akun);
 app.route('/api', isi);
+app.route('/api', ujian);
 app.route('/api', bayar);
 app.route('/api', admin);
 app.route('/api', adminJual);
@@ -328,6 +331,16 @@ if (fs.existsSync(DIST)) {
   const root = path.relative(process.cwd(), DIST);
   app.use('/*', serveStatic({ root }));
   const indexHtml = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+  // judul dan deskripsi untuk pratinjau tautan yang dibagikan
+  const pratinjau = (judul: string, isi: string, jalur: string) => indexHtml
+    .replace(/<title>[^<]*<\/title>/, `<title>${judul}</title>`)
+    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, `$1${isi}`)
+    .replace(/(<meta property="og:title" content=")[^"]*/, `$1${judul}`)
+    .replace(/(<meta property="og:url" content="https:\/\/[^/"]*\/)[^"]*/, `$1${jalur}`);
+  const bongkarHtml = pratinjau('Bongkar Kode AI · Tempa', 'Kodenya jalan tanpa error, tetapi angkanya mungkin salah. Tunjuk barisnya sebelum melihat jawaban. 10 soal, tanpa akun.', 'bongkar');
+  const sertifikatHtml = pratinjau('Sertifikat Python &amp; Data · Tempa', 'Periksa keaslian sertifikat ujian Python &amp; Data dari Tempa.', 'sertifikat');
+  app.get('/bongkar', (c) => c.html(bongkarHtml));
+  app.get('/sertifikat/:kode', (c) => c.html(sertifikatHtml));
   app.get('*', (c) => (path.extname(c.req.path) ? c.text('Tidak ditemukan', 404) : c.html(indexHtml)));
 }
 

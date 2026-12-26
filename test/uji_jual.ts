@@ -5,6 +5,8 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { gunzipSync, gzipSync } from 'node:zlib';
+import { DatabaseSync } from 'node:sqlite';
 
 const PORT = 8795, PALSU = 8796, KUNCI = 'kunci-uji', S = `http://127.0.0.1:${PORT}`;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uji-tempa-'));
@@ -33,6 +35,42 @@ async function minta(cara: string, url: string, isi?: unknown, kue = ''): Promis
 const SANDI = 'KataSandiUji-12345';
 const daftar = (u: string, x: object = {}) => minta('POST', '/auth/daftar', { nama: u, username: u, sandi: SANDI, email: `${u}@contoh.id`, ...x });
 const kabar = (kode: string, jumlah: string, kunci = KUNCI) => minta('POST', '/bayar/midtrans', { order_id: kode, status_code: '200', gross_amount: jumlah, signature_key: crypto.createHash('sha512').update(kode + '200' + jumlah + kunci).digest('hex') });
+const BANK = JSON.parse(fs.readFileSync('server/data/ujian.json', 'utf8')) as { kode: string; data?: string; jawab: string }[];
+const BK = JSON.parse(fs.readFileSync('server/data/bongkar.json', 'utf8')) as { id: string; baris: number[]; pro?: boolean }[];
+async function ujiUjian(k: string) {
+  const b = (await minta('GET', '/isi/bongkar', undefined, k)).d;
+  cek('bongkar pro tanpa kunci', b.soal.length === 20 && b.soal.every((x: object) => !('baris' in x) && !('betul' in x) && !('sebab' in x)));
+  cek('soal pro tidak bisa lewat jalur publik', (await minta('POST', '/publik/bongkar/count-bintang', { baris: 2 })).s === 404);
+  cek('bongkar pro salah', (await minta('POST', '/isi/bongkar/count-bintang', { baris: 3 }, k)).d.benar === false);
+  await minta('POST', '/isi/bongkar/count-bintang', { baris: 2 }, k);
+  cek('jawaban pertama yang dicatat', (await minta('GET', '/isi/bongkar', undefined, k)).d.jawab['count-bintang'].benar === false);
+  const kerjakan = async (salah: number) => {
+    const m = (await minta('POST', '/ujian/mulai', {}, k)).d;
+    const jawab = m.soal.map((s: any) => (s.jenis === 'bongkar' ? BK.find((x) => x.id === s.id)!.baris[0] ?? 0 : BANK.find((x) => x.kode === s.kode && x.data === s.data)!.jawab));
+    cek('30 soal tanpa kunci', m.soal.length === 30 && m.soal.every((s: object) => !('jawab' in s) && !('baris' in s)));
+    for (let i = salah; i < 30; i++) await minta('PUT', `/ujian/${m.id}/jawab`, { nomor: i, jawab: typeof jawab[i] === 'string' ? ` ${jawab[i].replace(/, /g, ',').replace(/'/g, '"')} ` : jawab[i] }, k);
+    return m;
+  };
+  const m = await kerjakan(7);
+  cek('memuat ulang melanjutkan ujian yang sama', (await minta('POST', '/ujian/mulai', {}, k)).d.id === m.id);
+  cek('nomor tidak valid', (await minta('PUT', `/ujian/${m.id}/jawab`, { nomor: 30, jawab: 'x' }, k)).s === 400);
+  const h = (await minta('POST', `/ujian/${m.id}/selesai`, {}, k)).d;
+  cek('23 benar belum lulus', h.terakhir.skor === 23 && !h.sertifikat);
+  cek('jeda 24 jam', (await minta('POST', '/ujian/mulai', {}, k)).s === 429);
+  cek('jawaban setelah selesai ditolak', (await minta('PUT', `/ujian/${m.id}/jawab`, { nomor: 0, jawab: 'x' }, k)).s === 409);
+  sql((d) => d.exec('UPDATE ujian SET mulai = mulai - 90000000, batas = batas - 90000000'));
+  const m2 = await kerjakan(6);
+  const kunci = (x: any) => x.soal.map((s: any) => s.kode + s.data).join();
+  cek('percobaan kedua soalnya lain', kunci(m) !== kunci(m2) && !m2.soal.some((s: any) => s.jenis === 'output' && m.soal.some((y: any) => y.kode === s.kode && y.data === s.data)));
+  sql((d) => d.prepare('UPDATE ujian SET batas = ? WHERE id = ?').run(Date.now() - 60e3, m2.id));
+  const h2 = (await minta('GET', '/ujian', undefined, k)).d;
+  cek('waktu habis tetap dinilai, 24 benar lulus', h2.sertifikat?.skor === 24);
+  const sp = (await minta('GET', `/publik/sertifikat/${h2.sertifikat.kode.toLowerCase()}`)).d;
+  cek('sertifikat bisa diperiksa tanpa akun', sp.nama === 'budi' && sp.total === 30 && !('pengguna_id' in sp));
+  cek('kode palsu', (await minta('GET', '/publik/sertifikat/TMP-AAAAA-AAAAA')).s === 404);
+  cek('sudah lulus', (await minta('POST', '/ujian/mulai', {}, k)).s === 409);
+}
+function sql(f: (d: DatabaseSync) => void) { const d = new DatabaseSync(path.join(dir, 'tempa-v2.db')); try { f(d); } finally { d.close(); } }
 try {
   for (let i = 0; i < 80; i++) { try { await fetch(S + '/api/auth/saya'); break; } catch { await new Promise((r) => setTimeout(r, 150)); } }
   const a = (await daftar('ujiadmin', { kode_setup: 'uji' })).kue;
@@ -77,7 +115,9 @@ try {
   st.gross_amount = '59000.00'; st.fraud_status = 'challenge';
   await kabar(p.kode, '59000.00'); cek('menunggu tinjauan fraud', !(await akses(u)));
   st.fraud_status = 'accept';
+  cek('ujian terkunci sebelum bayar', (await minta('POST', '/ujian/mulai', {}, u)).s === 402 && (await minta('GET', '/isi/bongkar', undefined, u)).s === 402 && (await minta('POST', '/isi/bongkar/count-bintang', { baris: 2 }, u)).s === 402);
   await kabar(p.kode, '59000.00'); cek('lunas', await akses(u));
+  await ujiUjian(u);
   const sampai = (await minta('GET', '/bayar/saya', undefined, u)).d.sampai;
   await kabar(p.kode, '59000.00'); await kabar(p.kode, '59000.00');
   cek('masa aktif tidak bertambah dua kali', (await minta('GET', '/bayar/saya', undefined, u)).d.sampai === sampai && Math.abs(sampai - Date.now() - 30 * 864e5) < 60e3);
@@ -109,6 +149,7 @@ try {
   const v2 = (await minta('POST', '/auth/masuk', { username: 'sari', sandi: 'SandiBaru-9988' })).kue;
   cek('masuk dengan sandi baru', v2);
   cek('hapus akun perlu sandi', (await minta('POST', '/akun/hapus', { sandi: 'salah' }, v2)).s === 400);
+  cek('ganti nama', (await minta('PUT', '/akun/nama', { nama: 'Sari Dewi' }, v2)).s === 200 && (await minta('GET', '/auth/saya', undefined, v2)).d.pengguna.nama === 'Sari Dewi');
   cek('unduh data', (await minta('GET', '/akun/unduh', undefined, v2)).d.akun?.username === 'sari');
   cek('hapus akun', (await minta('POST', '/akun/hapus', { sandi: 'SandiBaru-9988' }, v2)).s === 200 && (await minta('GET', '/progres', undefined, v2)).s === 401);
 
@@ -120,6 +161,12 @@ try {
   cek('cadangan hanya admin', (await minta('GET', '/admin/cadangan', undefined, u)).s === 403 && (await minta('GET', '/admin/cadangan', undefined, a)).s === 200);
   let k = 0; for (let i = 0; i < 9; i++) if ((await minta('PUT', '/akun/email', { email: 'b@contoh.id', sandi: 'salah' }, u)).s === 429) k++;
   cek('tebak sandi dibatasi', k > 0);
+  const cad = path.join(dir, 'cadangan', fs.readdirSync(path.join(dir, 'cadangan')).filter((f) => f.endsWith('.db')).at(-1)!);
+  const unduh = Buffer.from(await (await fetch(S + '/api/admin/cadangan', { headers: { cookie: a } })).arrayBuffer());
+  const pulih = path.join(dir, 'pulih.db'); fs.writeFileSync(pulih, gunzipSync(gzipSync(unduh)));
+  const dp = new DatabaseSync(pulih, { readOnly: true });
+  cek('cadangan utuh dan berisi akun', (dp.prepare('PRAGMA integrity_check').get() as any).integrity_check === 'ok' && (dp.prepare("SELECT COUNT(*) n FROM pengguna WHERE username = 'budi'").get() as any).n === 1 && (dp.prepare('SELECT COUNT(*) n FROM sertifikat').get() as any).n === 1);
+  dp.close(); cek('salinan harian ada', fs.statSync(cad).size > 0);
 } finally { srv.kill(); palsu.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 console.log(gagal ? `${gagal} dari ${n} uji gagal` : `${n} uji lulus`);
 process.exit(gagal ? 1 : 0);

@@ -1,0 +1,1298 @@
+[
+{
+"id": "D1-1",
+"pola": "D1",
+"topik": "dasar",
+"kode": "x = 24\ny = 6\nprint(x // y, x % y)",
+"jawab": "4 0"
+},
+{
+"id": "D1-2",
+"pola": "D1",
+"topik": "dasar",
+"kode": "x = 49\ny = 8\nprint(x // y, x % y)",
+"jawab": "6 1"
+},
+{
+"id": "D1-3",
+"pola": "D1",
+"topik": "dasar",
+"kode": "x = 58\ny = 4\nprint(x // y, x % y)",
+"jawab": "14 2"
+},
+{
+"id": "D1-4",
+"pola": "D1",
+"topik": "dasar",
+"kode": "x = 31\ny = 8\nprint(x // y, x % y)",
+"jawab": "3 7"
+},
+{
+"id": "D1-5",
+"pola": "D1",
+"topik": "dasar",
+"kode": "x = 56\ny = 8\nprint(x // y, x % y)",
+"jawab": "7 0"
+},
+{
+"id": "D1-6",
+"pola": "D1",
+"topik": "dasar",
+"kode": "x = 43\ny = 8\nprint(x // y, x % y)",
+"jawab": "5 3"
+},
+{
+"id": "D2-1",
+"pola": "D2",
+"topik": "dasar",
+"kode": "print(6 + 5 * 3 ** 2)",
+"jawab": "51"
+},
+{
+"id": "D2-2",
+"pola": "D2",
+"topik": "dasar",
+"kode": "print(3 + 2 * 2 ** 2)",
+"jawab": "11"
+},
+{
+"id": "D2-3",
+"pola": "D2",
+"topik": "dasar",
+"kode": "print(2 + 4 * 2 ** 2)",
+"jawab": "18"
+},
+{
+"id": "D2-4",
+"pola": "D2",
+"topik": "dasar",
+"kode": "print(5 + 2 * 3 ** 2)",
+"jawab": "23"
+},
+{
+"id": "D2-5",
+"pola": "D2",
+"topik": "dasar",
+"kode": "print(4 + 3 * 3 ** 2)",
+"jawab": "31"
+},
+{
+"id": "D2-6",
+"pola": "D2",
+"topik": "dasar",
+"kode": "print(4 + 4 * 3 ** 2)",
+"jawab": "40"
+},
+{
+"id": "D3-1",
+"pola": "D3",
+"topik": "dasar",
+"kode": "a = \"8\"\nb = 3\nprint(a * 3, int(a) + b)",
+"jawab": "888 11"
+},
+{
+"id": "D3-2",
+"pola": "D3",
+"topik": "dasar",
+"kode": "a = \"7\"\nb = 3\nprint(a * 3, int(a) + b)",
+"jawab": "777 10"
+},
+{
+"id": "D3-3",
+"pola": "D3",
+"topik": "dasar",
+"kode": "a = \"6\"\nb = 6\nprint(a * 3, int(a) + b)",
+"jawab": "666 12"
+},
+{
+"id": "D3-4",
+"pola": "D3",
+"topik": "dasar",
+"kode": "a = \"9\"\nb = 4\nprint(a * 3, int(a) + b)",
+"jawab": "999 13"
+},
+{
+"id": "D3-5",
+"pola": "D3",
+"topik": "dasar",
+"kode": "a = \"6\"\nb = 2\nprint(a * 3, int(a) + b)",
+"jawab": "666 8"
+},
+{
+"id": "D3-6",
+"pola": "D3",
+"topik": "dasar",
+"kode": "a = \"7\"\nb = 7\nprint(a * 3, int(a) + b)",
+"jawab": "777 14"
+},
+{
+"id": "D4-1",
+"pola": "D4",
+"topik": "dasar",
+"kode": "a, b, c = 8, 7, 1\na, b = b, a + c\nprint(a, b, c)",
+"jawab": "7 9 1"
+},
+{
+"id": "D4-2",
+"pola": "D4",
+"topik": "dasar",
+"kode": "a, b, c = 7, 8, 9\na, b = b, a + c\nprint(a, b, c)",
+"jawab": "8 16 9"
+},
+{
+"id": "D4-3",
+"pola": "D4",
+"topik": "dasar",
+"kode": "a, b, c = 2, 7, 5\na, b = b, a + c\nprint(a, b, c)",
+"jawab": "7 7 5"
+},
+{
+"id": "D4-4",
+"pola": "D4",
+"topik": "dasar",
+"kode": "a, b, c = 8, 7, 5\na, b = b, a + c\nprint(a, b, c)",
+"jawab": "7 13 5"
+},
+{
+"id": "D4-5",
+"pola": "D4",
+"topik": "dasar",
+"kode": "a, b, c = 5, 7, 9\na, b = b, a + c\nprint(a, b, c)",
+"jawab": "7 14 9"
+},
+{
+"id": "D4-6",
+"pola": "D4",
+"topik": "dasar",
+"kode": "a, b, c = 8, 1, 5\na, b = b, a + c\nprint(a, b, c)",
+"jawab": "1 13 5"
+},
+{
+"id": "D5-1",
+"pola": "D5",
+"topik": "dasar",
+"kode": "x = 39.36\nprint(int(x), round(x, 1))",
+"jawab": "39 39.4"
+},
+{
+"id": "D5-2",
+"pola": "D5",
+"topik": "dasar",
+"kode": "x = 17.96\nprint(int(x), round(x, 1))",
+"jawab": "17 18.0"
+},
+{
+"id": "D5-3",
+"pola": "D5",
+"topik": "dasar",
+"kode": "x = 96.26\nprint(int(x), round(x, 1))",
+"jawab": "96 96.3"
+},
+{
+"id": "D5-4",
+"pola": "D5",
+"topik": "dasar",
+"kode": "x = 90.76\nprint(int(x), round(x, 1))",
+"jawab": "90 90.8"
+},
+{
+"id": "D5-5",
+"pola": "D5",
+"topik": "dasar",
+"kode": "x = 71.36\nprint(int(x), round(x, 1))",
+"jawab": "71 71.4"
+},
+{
+"id": "D5-6",
+"pola": "D5",
+"topik": "dasar",
+"kode": "x = 72.46\nprint(int(x), round(x, 1))",
+"jawab": "72 72.5"
+},
+{
+"id": "D6-1",
+"pola": "D6",
+"topik": "dasar",
+"kode": "w = \"statistika\"\nprint(w[3:6], w[-1], len(w))",
+"jawab": "tis a 10"
+},
+{
+"id": "D6-2",
+"pola": "D6",
+"topik": "dasar",
+"kode": "w = \"pemetaan\"\nprint(w[2:5], w[-1], len(w))",
+"jawab": "met n 8"
+},
+{
+"id": "D6-3",
+"pola": "D6",
+"topik": "dasar",
+"kode": "w = \"pemetaan\"\nprint(w[3:6], w[-1], len(w))",
+"jawab": "eta n 8"
+},
+{
+"id": "D6-4",
+"pola": "D6",
+"topik": "dasar",
+"kode": "w = \"pelabuhan\"\nprint(w[3:6], w[-1], len(w))",
+"jawab": "abu n 9"
+},
+{
+"id": "D6-5",
+"pola": "D6",
+"topik": "dasar",
+"kode": "w = \"perahu\"\nprint(w[3:6], w[-1], len(w))",
+"jawab": "ahu u 6"
+},
+{
+"id": "D6-6",
+"pola": "D6",
+"topik": "dasar",
+"kode": "w = \"perahu\"\nprint(w[2:5], w[-1], len(w))",
+"jawab": "rah u 6"
+},
+{
+"id": "A1-1",
+"pola": "A1",
+"topik": "alur",
+"kode": "total = 0\nfor i in range(1, 11):\n    if i % 3 == 0:\n        continue\n    total += i\nprint(total)",
+"jawab": "37"
+},
+{
+"id": "A1-2",
+"pola": "A1",
+"topik": "alur",
+"kode": "total = 0\nfor i in range(1, 12):\n    if i % 2 == 0:\n        continue\n    total += i\nprint(total)",
+"jawab": "36"
+},
+{
+"id": "A1-3",
+"pola": "A1",
+"topik": "alur",
+"kode": "total = 0\nfor i in range(1, 8):\n    if i % 2 == 0:\n        continue\n    total += i\nprint(total)",
+"jawab": "16"
+},
+{
+"id": "A1-4",
+"pola": "A1",
+"topik": "alur",
+"kode": "total = 0\nfor i in range(1, 15):\n    if i % 4 == 0:\n        continue\n    total += i\nprint(total)",
+"jawab": "81"
+},
+{
+"id": "A1-5",
+"pola": "A1",
+"topik": "alur",
+"kode": "total = 0\nfor i in range(1, 15):\n    if i % 3 == 0:\n        continue\n    total += i\nprint(total)",
+"jawab": "75"
+},
+{
+"id": "A1-6",
+"pola": "A1",
+"topik": "alur",
+"kode": "total = 0\nfor i in range(1, 8):\n    if i % 3 == 0:\n        continue\n    total += i\nprint(total)",
+"jawab": "19"
+},
+{
+"id": "A2-1",
+"pola": "A2",
+"topik": "alur",
+"kode": "n = 40\nstep = 0\nwhile n > 6:\n    n = n // 2\n    step += 1\nprint(step, n)",
+"jawab": "3 5"
+},
+{
+"id": "A2-2",
+"pola": "A2",
+"topik": "alur",
+"kode": "n = 26\nstep = 0\nwhile n > 6:\n    n = n // 2\n    step += 1\nprint(step, n)",
+"jawab": "2 6"
+},
+{
+"id": "A2-3",
+"pola": "A2",
+"topik": "alur",
+"kode": "n = 52\nstep = 0\nwhile n > 5:\n    n = n // 2\n    step += 1\nprint(step, n)",
+"jawab": "4 3"
+},
+{
+"id": "A2-4",
+"pola": "A2",
+"topik": "alur",
+"kode": "n = 48\nstep = 0\nwhile n > 4:\n    n = n // 2\n    step += 1\nprint(step, n)",
+"jawab": "4 3"
+},
+{
+"id": "A2-5",
+"pola": "A2",
+"topik": "alur",
+"kode": "n = 47\nstep = 0\nwhile n > 6:\n    n = n // 2\n    step += 1\nprint(step, n)",
+"jawab": "3 5"
+},
+{
+"id": "A2-6",
+"pola": "A2",
+"topik": "alur",
+"kode": "n = 24\nstep = 0\nwhile n > 5:\n    n = n // 2\n    step += 1\nprint(step, n)",
+"jawab": "3 3"
+},
+{
+"id": "A3-1",
+"pola": "A3",
+"topik": "alur",
+"kode": "def f(x, y=7):\n    x = x * 2\n    return x + y\n\nx = 9\nprint(f(x), f(x, 1), x)",
+"jawab": "25 19 9"
+},
+{
+"id": "A3-2",
+"pola": "A3",
+"topik": "alur",
+"kode": "def f(x, y=5):\n    x = x * 2\n    return x + y\n\nx = 3\nprint(f(x), f(x, 1), x)",
+"jawab": "11 7 3"
+},
+{
+"id": "A3-3",
+"pola": "A3",
+"topik": "alur",
+"kode": "def f(x, y=4):\n    x = x * 2\n    return x + y\n\nx = 8\nprint(f(x), f(x, 1), x)",
+"jawab": "20 17 8"
+},
+{
+"id": "A3-4",
+"pola": "A3",
+"topik": "alur",
+"kode": "def f(x, y=2):\n    x = x * 2\n    return x + y\n\nx = 9\nprint(f(x), f(x, 1), x)",
+"jawab": "20 19 9"
+},
+{
+"id": "A3-5",
+"pola": "A3",
+"topik": "alur",
+"kode": "def f(x, y=2):\n    x = x * 2\n    return x + y\n\nx = 3\nprint(f(x), f(x, 1), x)",
+"jawab": "8 7 3"
+},
+{
+"id": "A3-6",
+"pola": "A3",
+"topik": "alur",
+"kode": "def f(x, y=3):\n    x = x * 2\n    return x + y\n\nx = 9\nprint(f(x), f(x, 1), x)",
+"jawab": "21 19 9"
+},
+{
+"id": "A4-1",
+"pola": "A4",
+"topik": "alur",
+"kode": "def f(n):\n    if n <= 1:\n        return 1\n    return n + f(n - 2)\n\nprint(f(15))",
+"jawab": "64"
+},
+{
+"id": "A4-2",
+"pola": "A4",
+"topik": "alur",
+"kode": "def f(n):\n    if n <= 1:\n        return 1\n    return n + f(n - 2)\n\nprint(f(9))",
+"jawab": "25"
+},
+{
+"id": "A4-3",
+"pola": "A4",
+"topik": "alur",
+"kode": "def f(n):\n    if n <= 1:\n        return 1\n    return n + f(n - 2)\n\nprint(f(7))",
+"jawab": "16"
+},
+{
+"id": "A4-4",
+"pola": "A4",
+"topik": "alur",
+"kode": "def f(n):\n    if n <= 1:\n        return 1\n    return n + f(n - 2)\n\nprint(f(6))",
+"jawab": "13"
+},
+{
+"id": "A4-5",
+"pola": "A4",
+"topik": "alur",
+"kode": "def f(n):\n    if n <= 1:\n        return 1\n    return n + f(n - 2)\n\nprint(f(14))",
+"jawab": "57"
+},
+{
+"id": "A4-6",
+"pola": "A4",
+"topik": "alur",
+"kode": "def f(n):\n    if n <= 1:\n        return 1\n    return n + f(n - 2)\n\nprint(f(10))",
+"jawab": "31"
+},
+{
+"id": "A5-1",
+"pola": "A5",
+"topik": "alur",
+"kode": "s = 82\nif s >= 60:\n    g = \"C\"\nelif s >= 80:\n    g = \"A\"\nelse:\n    g = \"E\"\nprint(g, s >= 80 or s < 50)",
+"jawab": "C True"
+},
+{
+"id": "A5-2",
+"pola": "A5",
+"topik": "alur",
+"kode": "s = 88\nif s >= 60:\n    g = \"C\"\nelif s >= 80:\n    g = \"A\"\nelse:\n    g = \"E\"\nprint(g, s >= 80 or s < 50)",
+"jawab": "C True"
+},
+{
+"id": "A5-3",
+"pola": "A5",
+"topik": "alur",
+"kode": "s = 80\nif s >= 60:\n    g = \"C\"\nelif s >= 80:\n    g = \"A\"\nelse:\n    g = \"E\"\nprint(g, s >= 80 or s < 50)",
+"jawab": "C True"
+},
+{
+"id": "A5-4",
+"pola": "A5",
+"topik": "alur",
+"kode": "s = 62\nif s >= 60:\n    g = \"C\"\nelif s >= 80:\n    g = \"A\"\nelse:\n    g = \"E\"\nprint(g, s >= 80 or s < 50)",
+"jawab": "C False"
+},
+{
+"id": "A5-5",
+"pola": "A5",
+"topik": "alur",
+"kode": "s = 49\nif s >= 60:\n    g = \"C\"\nelif s >= 80:\n    g = \"A\"\nelse:\n    g = \"E\"\nprint(g, s >= 80 or s < 50)",
+"jawab": "E True"
+},
+{
+"id": "A5-6",
+"pola": "A5",
+"topik": "alur",
+"kode": "s = 40\nif s >= 60:\n    g = \"C\"\nelif s >= 80:\n    g = \"A\"\nelse:\n    g = \"E\"\nprint(g, s >= 80 or s < 50)",
+"jawab": "E True"
+},
+{
+"id": "A6-1",
+"pola": "A6",
+"topik": "alur",
+"kode": "def f(items):\n    items.append(5)\n    items = [7]\n    return items\n\na = [1]\nb = f(a)\nprint(a, b)",
+"jawab": "[1, 5] [7]"
+},
+{
+"id": "A6-2",
+"pola": "A6",
+"topik": "alur",
+"kode": "def f(items):\n    items.append(2)\n    items = [8]\n    return items\n\na = [1]\nb = f(a)\nprint(a, b)",
+"jawab": "[1, 2] [8]"
+},
+{
+"id": "A6-3",
+"pola": "A6",
+"topik": "alur",
+"kode": "def f(items):\n    items.append(3)\n    items = [7]\n    return items\n\na = [1]\nb = f(a)\nprint(a, b)",
+"jawab": "[1, 3] [7]"
+},
+{
+"id": "A6-4",
+"pola": "A6",
+"topik": "alur",
+"kode": "def f(items):\n    items.append(9)\n    items = [2]\n    return items\n\na = [1]\nb = f(a)\nprint(a, b)",
+"jawab": "[1, 9] [2]"
+},
+{
+"id": "A6-5",
+"pola": "A6",
+"topik": "alur",
+"kode": "def f(items):\n    items.append(9)\n    items = [8]\n    return items\n\na = [1]\nb = f(a)\nprint(a, b)",
+"jawab": "[1, 9] [8]"
+},
+{
+"id": "A6-6",
+"pola": "A6",
+"topik": "alur",
+"kode": "def f(items):\n    items.append(4)\n    items = [1]\n    return items\n\na = [1]\nb = f(a)\nprint(a, b)",
+"jawab": "[1, 4] [1]"
+},
+{
+"id": "K1-1",
+"pola": "K1",
+"topik": "koleksi",
+"kode": "a = [7, 3, 2, 5]\nb = a\nc = a[:]\nb.append(19)\nprint(sum(a), sum(c), len(a) - len(c))",
+"jawab": "36 17 1"
+},
+{
+"id": "K1-2",
+"pola": "K1",
+"topik": "koleksi",
+"kode": "a = [9, 7, 4, 2]\nb = a\nc = a[:]\nb.append(26)\nprint(sum(a), sum(c), len(a) - len(c))",
+"jawab": "48 22 1"
+},
+{
+"id": "K1-3",
+"pola": "K1",
+"topik": "koleksi",
+"kode": "a = [4, 7, 1, 8]\nb = a\nc = a[:]\nb.append(22)\nprint(sum(a), sum(c), len(a) - len(c))",
+"jawab": "42 20 1"
+},
+{
+"id": "K1-4",
+"pola": "K1",
+"topik": "koleksi",
+"kode": "a = [2, 1, 7, 3]\nb = a\nc = a[:]\nb.append(30)\nprint(sum(a), sum(c), len(a) - len(c))",
+"jawab": "43 13 1"
+},
+{
+"id": "K1-5",
+"pola": "K1",
+"topik": "koleksi",
+"kode": "a = [6, 1, 8, 5]\nb = a\nc = a[:]\nb.append(25)\nprint(sum(a), sum(c), len(a) - len(c))",
+"jawab": "45 20 1"
+},
+{
+"id": "K1-6",
+"pola": "K1",
+"topik": "koleksi",
+"kode": "a = [6, 5, 4, 3]\nb = a\nc = a[:]\nb.append(39)\nprint(sum(a), sum(c), len(a) - len(c))",
+"jawab": "57 18 1"
+},
+{
+"id": "K2-1",
+"pola": "K2",
+"topik": "koleksi",
+"kode": "d = {}\nfor x in [1, 4, 4, 5, 5, 2]:\n    d[x] = d.get(x, 0) + 1\nprint(max(d.values()), len(d))",
+"jawab": "2 4"
+},
+{
+"id": "K2-2",
+"pola": "K2",
+"topik": "koleksi",
+"kode": "d = {}\nfor x in [2, 5, 5, 2, 4, 5]:\n    d[x] = d.get(x, 0) + 1\nprint(max(d.values()), len(d))",
+"jawab": "3 3"
+},
+{
+"id": "K2-3",
+"pola": "K2",
+"topik": "koleksi",
+"kode": "d = {}\nfor x in [3, 4, 5, 2, 1, 5]:\n    d[x] = d.get(x, 0) + 1\nprint(max(d.values()), len(d))",
+"jawab": "2 5"
+},
+{
+"id": "K2-4",
+"pola": "K2",
+"topik": "koleksi",
+"kode": "d = {}\nfor x in [4, 1, 2, 2, 1, 5]:\n    d[x] = d.get(x, 0) + 1\nprint(max(d.values()), len(d))",
+"jawab": "2 4"
+},
+{
+"id": "K2-5",
+"pola": "K2",
+"topik": "koleksi",
+"kode": "d = {}\nfor x in [1, 4, 2, 4, 1, 2]:\n    d[x] = d.get(x, 0) + 1\nprint(max(d.values()), len(d))",
+"jawab": "2 3"
+},
+{
+"id": "K2-6",
+"pola": "K2",
+"topik": "koleksi",
+"kode": "d = {}\nfor x in [5, 2, 5, 2, 2, 2]:\n    d[x] = d.get(x, 0) + 1\nprint(max(d.values()), len(d))",
+"jawab": "4 2"
+},
+{
+"id": "K3-1",
+"pola": "K3",
+"topik": "koleksi",
+"kode": "v = [13, 9, 14, 18, 28, 3]\nprint([x * 2 for x in v if x % 2 == 0])",
+"jawab": "[28, 36, 56]"
+},
+{
+"id": "K3-2",
+"pola": "K3",
+"topik": "koleksi",
+"kode": "v = [13, 10, 6, 12, 28, 9]\nprint([x * 2 for x in v if x % 2 == 0])",
+"jawab": "[20, 12, 24, 56]"
+},
+{
+"id": "K3-3",
+"pola": "K3",
+"topik": "koleksi",
+"kode": "v = [15, 16, 25, 27, 14, 10]\nprint([x * 2 for x in v if x % 2 == 0])",
+"jawab": "[32, 28, 20]"
+},
+{
+"id": "K3-4",
+"pola": "K3",
+"topik": "koleksi",
+"kode": "v = [15, 6, 11, 17, 16, 30]\nprint([x * 2 for x in v if x % 2 == 0])",
+"jawab": "[12, 32, 60]"
+},
+{
+"id": "K3-5",
+"pola": "K3",
+"topik": "koleksi",
+"kode": "v = [4, 17, 26, 29, 28, 9]\nprint([x * 2 for x in v if x % 2 == 0])",
+"jawab": "[8, 52, 56]"
+},
+{
+"id": "K3-6",
+"pola": "K3",
+"topik": "koleksi",
+"kode": "v = [27, 4, 28, 7, 8, 1]\nprint([x * 2 for x in v if x % 2 == 0])",
+"jawab": "[8, 56, 16]"
+},
+{
+"id": "K4-1",
+"pola": "K4",
+"topik": "koleksi",
+"kode": "v = [3, 29, 15, 21, 11]\nprint(sorted(v)[1:3], v[::-1][0])",
+"jawab": "[11, 15] 11"
+},
+{
+"id": "K4-2",
+"pola": "K4",
+"topik": "koleksi",
+"kode": "v = [14, 18, 26, 27, 28]\nprint(sorted(v)[1:3], v[::-1][0])",
+"jawab": "[18, 26] 28"
+},
+{
+"id": "K4-3",
+"pola": "K4",
+"topik": "koleksi",
+"kode": "v = [28, 22, 6, 1, 12]\nprint(sorted(v)[1:3], v[::-1][0])",
+"jawab": "[6, 12] 12"
+},
+{
+"id": "K4-4",
+"pola": "K4",
+"topik": "koleksi",
+"kode": "v = [28, 6, 12, 18, 22]\nprint(sorted(v)[1:3], v[::-1][0])",
+"jawab": "[12, 18] 22"
+},
+{
+"id": "K4-5",
+"pola": "K4",
+"topik": "koleksi",
+"kode": "v = [19, 26, 18, 7, 4]\nprint(sorted(v)[1:3], v[::-1][0])",
+"jawab": "[7, 18] 4"
+},
+{
+"id": "K4-6",
+"pola": "K4",
+"topik": "koleksi",
+"kode": "v = [20, 23, 9, 18, 25]\nprint(sorted(v)[1:3], v[::-1][0])",
+"jawab": "[18, 20] 25"
+},
+{
+"id": "K5-1",
+"pola": "K5",
+"topik": "koleksi",
+"kode": "a = {2, 3, 5, 6}\nb = {2, 3, 5, 7}\nprint(len(a & b), len(a | b), len(a - b))",
+"jawab": "3 5 1"
+},
+{
+"id": "K5-2",
+"pola": "K5",
+"topik": "koleksi",
+"kode": "a = {1, 3, 4, 7}\nb = {1, 2, 3, 6}\nprint(len(a & b), len(a | b), len(a - b))",
+"jawab": "2 6 2"
+},
+{
+"id": "K5-3",
+"pola": "K5",
+"topik": "koleksi",
+"kode": "a = {1, 2, 3, 6}\nb = {1, 3, 5, 7}\nprint(len(a & b), len(a | b), len(a - b))",
+"jawab": "2 6 2"
+},
+{
+"id": "K5-4",
+"pola": "K5",
+"topik": "koleksi",
+"kode": "a = {2, 3, 5, 7}\nb = {1, 3, 4, 7}\nprint(len(a & b), len(a | b), len(a - b))",
+"jawab": "2 6 2"
+},
+{
+"id": "K5-5",
+"pola": "K5",
+"topik": "koleksi",
+"kode": "a = {1, 4, 5, 6}\nb = {1, 2, 3, 6}\nprint(len(a & b), len(a | b), len(a - b))",
+"jawab": "2 6 2"
+},
+{
+"id": "K5-6",
+"pola": "K5",
+"topik": "koleksi",
+"kode": "a = {1, 3, 5, 6}\nb = {1, 3, 4, 5}\nprint(len(a & b), len(a | b), len(a - b))",
+"jawab": "3 5 1"
+},
+{
+"id": "K6-1",
+"pola": "K6",
+"topik": "koleksi",
+"kode": "x = [7, 6, 5]\ny = [16, 29, 24, 23]\nprint(sum(a * b for a, b in zip(x, y)))",
+"jawab": "406"
+},
+{
+"id": "K6-2",
+"pola": "K6",
+"topik": "koleksi",
+"kode": "x = [2, 6, 7]\ny = [26, 31, 39, 18]\nprint(sum(a * b for a, b in zip(x, y)))",
+"jawab": "511"
+},
+{
+"id": "K6-3",
+"pola": "K6",
+"topik": "koleksi",
+"kode": "x = [7, 5, 9]\ny = [21, 11, 33, 32]\nprint(sum(a * b for a, b in zip(x, y)))",
+"jawab": "499"
+},
+{
+"id": "K6-4",
+"pola": "K6",
+"topik": "koleksi",
+"kode": "x = [7, 1, 3]\ny = [32, 20, 19, 33]\nprint(sum(a * b for a, b in zip(x, y)))",
+"jawab": "301"
+},
+{
+"id": "K6-5",
+"pola": "K6",
+"topik": "koleksi",
+"kode": "x = [2, 5, 7]\ny = [23, 20, 28, 38]\nprint(sum(a * b for a, b in zip(x, y)))",
+"jawab": "342"
+},
+{
+"id": "K6-6",
+"pola": "K6",
+"topik": "koleksi",
+"kode": "x = [1, 6, 2]\ny = [27, 11, 33, 13]\nprint(sum(a * b for a, b in zip(x, y)))",
+"jawab": "159"
+},
+{
+"id": "P1-1",
+"pola": "P1",
+"topik": "data",
+"kode": "import numpy as np\na = np.array([3, 2, 2, 1, 3, 9])\nm = a.reshape(2, 3)\nprint(m.sum(axis=0).tolist())",
+"jawab": "[4, 5, 11]"
+},
+{
+"id": "P1-2",
+"pola": "P1",
+"topik": "data",
+"kode": "import numpy as np\na = np.array([6, 5, 1, 7, 3, 6])\nm = a.reshape(2, 3)\nprint(m.sum(axis=0).tolist())",
+"jawab": "[13, 8, 7]"
+},
+{
+"id": "P1-3",
+"pola": "P1",
+"topik": "data",
+"kode": "import numpy as np\na = np.array([7, 7, 7, 4, 7, 4])\nm = a.reshape(2, 3)\nprint(m.sum(axis=0).tolist())",
+"jawab": "[11, 14, 11]"
+},
+{
+"id": "P1-4",
+"pola": "P1",
+"topik": "data",
+"kode": "import numpy as np\na = np.array([3, 3, 9, 1, 9, 9])\nm = a.reshape(2, 3)\nprint(m.sum(axis=0).tolist())",
+"jawab": "[4, 12, 18]"
+},
+{
+"id": "P1-5",
+"pola": "P1",
+"topik": "data",
+"kode": "import numpy as np\na = np.array([7, 5, 3, 4, 1, 1])\nm = a.reshape(2, 3)\nprint(m.sum(axis=0).tolist())",
+"jawab": "[11, 6, 4]"
+},
+{
+"id": "P1-6",
+"pola": "P1",
+"topik": "data",
+"kode": "import numpy as np\na = np.array([5, 9, 8, 7, 5, 6])\nm = a.reshape(2, 3)\nprint(m.sum(axis=0).tolist())",
+"jawab": "[12, 14, 14]"
+},
+{
+"id": "P2-1",
+"pola": "P2",
+"topik": "data",
+"kode": "import numpy as np\na = np.array([5, 21, 19, 3, 6, 18])\na[a > 6] = 0\nprint(int(a.sum()), int((a == 0).sum()))",
+"jawab": "14 3"
+},
+{
+"id": "P2-2",
+"pola": "P2",
+"topik": "data",
+"kode": "import numpy as np\na = np.array([2, 21, 28, 27, 17, 9])\na[a > 17] = 0\nprint(int(a.sum()), int((a == 0).sum()))",
+"jawab": "28 3"
+},
+{
+"id": "P2-3",
+"pola": "P2",
+"topik": "data",
+"kode": "import numpy as np\na = np.array([11, 21, 17, 25, 24, 30])\na[a > 21] = 0\nprint(int(a.sum()), int((a == 0).sum()))",
+"jawab": "49 3"
+},
+{
+"id": "P2-4",
+"pola": "P2",
+"topik": "data",
+"kode": "import numpy as np\na = np.array([2, 22, 27, 1, 21, 8])\na[a > 8] = 0\nprint(int(a.sum()), int((a == 0).sum()))",
+"jawab": "11 3"
+},
+{
+"id": "P2-5",
+"pola": "P2",
+"topik": "data",
+"kode": "import numpy as np\na = np.array([16, 2, 8, 22, 17, 5])\na[a > 8] = 0\nprint(int(a.sum()), int((a == 0).sum()))",
+"jawab": "15 3"
+},
+{
+"id": "P2-6",
+"pola": "P2",
+"topik": "data",
+"kode": "import numpy as np\na = np.array([30, 24, 28, 13, 23, 12])\na[a > 23] = 0\nprint(int(a.sum()), int((a == 0).sum()))",
+"jawab": "48 3"
+},
+{
+"id": "P3-1",
+"pola": "P3",
+"topik": "data",
+"kode": "import pandas as pd\ndf = pd.DataFrame({\"k\": [\"a\", \"b\", \"a\", \"b\"], \"v\": [4, 9, 5, 6]})\nprint(df.groupby(\"k\")[\"v\"].sum().to_dict())",
+"jawab": "{'a': 9, 'b': 15}"
+},
+{
+"id": "P3-2",
+"pola": "P3",
+"topik": "data",
+"kode": "import pandas as pd\ndf = pd.DataFrame({\"k\": [\"a\", \"b\", \"a\", \"b\"], \"v\": [4, 6, 6, 8]})\nprint(df.groupby(\"k\")[\"v\"].sum().to_dict())",
+"jawab": "{'a': 10, 'b': 14}"
+},
+{
+"id": "P3-3",
+"pola": "P3",
+"topik": "data",
+"kode": "import pandas as pd\ndf = pd.DataFrame({\"k\": [\"a\", \"b\", \"a\", \"b\"], \"v\": [8, 9, 8, 5]})\nprint(df.groupby(\"k\")[\"v\"].sum().to_dict())",
+"jawab": "{'a': 16, 'b': 14}"
+},
+{
+"id": "P3-4",
+"pola": "P3",
+"topik": "data",
+"kode": "import pandas as pd\ndf = pd.DataFrame({\"k\": [\"a\", \"b\", \"a\", \"b\"], \"v\": [4, 3, 7, 3]})\nprint(df.groupby(\"k\")[\"v\"].sum().to_dict())",
+"jawab": "{'a': 11, 'b': 6}"
+},
+{
+"id": "P3-5",
+"pola": "P3",
+"topik": "data",
+"kode": "import pandas as pd\ndf = pd.DataFrame({\"k\": [\"a\", \"b\", \"a\", \"b\"], \"v\": [8, 1, 6, 9]})\nprint(df.groupby(\"k\")[\"v\"].sum().to_dict())",
+"jawab": "{'a': 14, 'b': 10}"
+},
+{
+"id": "P3-6",
+"pola": "P3",
+"topik": "data",
+"kode": "import pandas as pd\ndf = pd.DataFrame({\"k\": [\"a\", \"b\", \"a\", \"b\"], \"v\": [7, 1, 3, 2]})\nprint(df.groupby(\"k\")[\"v\"].sum().to_dict())",
+"jawab": "{'a': 10, 'b': 3}"
+},
+{
+"id": "P4-1",
+"pola": "P4",
+"topik": "data",
+"kode": "import pandas as pd\ns = pd.Series([28, None, 32, 26])\nprint(s.count(), len(s), s.fillna(0).sum())",
+"jawab": "3 4 86.0"
+},
+{
+"id": "P4-2",
+"pola": "P4",
+"topik": "data",
+"kode": "import pandas as pd\ns = pd.Series([18, None, 16, 10])\nprint(s.count(), len(s), s.fillna(0).sum())",
+"jawab": "3 4 44.0"
+},
+{
+"id": "P4-3",
+"pola": "P4",
+"topik": "data",
+"kode": "import pandas as pd\ns = pd.Series([22, None, 28, 12])\nprint(s.count(), len(s), s.fillna(0).sum())",
+"jawab": "3 4 62.0"
+},
+{
+"id": "P4-4",
+"pola": "P4",
+"topik": "data",
+"kode": "import pandas as pd\ns = pd.Series([34, None, 34, 20])\nprint(s.count(), len(s), s.fillna(0).sum())",
+"jawab": "3 4 88.0"
+},
+{
+"id": "P4-5",
+"pola": "P4",
+"topik": "data",
+"kode": "import pandas as pd\ns = pd.Series([16, None, 14, 18])\nprint(s.count(), len(s), s.fillna(0).sum())",
+"jawab": "3 4 48.0"
+},
+{
+"id": "P4-6",
+"pola": "P4",
+"topik": "data",
+"kode": "import pandas as pd\ns = pd.Series([34, None, 30, 26])\nprint(s.count(), len(s), s.fillna(0).sum())",
+"jawab": "3 4 90.0"
+},
+{
+"id": "P5-1",
+"pola": "P5",
+"topik": "data",
+"kode": "import pandas as pd\na = pd.DataFrame({\"id\": [1, 2, 2], \"x\": [5, 1, 5]})\nb = pd.DataFrame({\"id\": [2, 2, 3], \"y\": [1, 4, 6]})\nm = a.merge(b, on=\"id\", how=\"inner\")\nprint(len(m), int(m[\"x\"].sum()))",
+"jawab": "4 12"
+},
+{
+"id": "P5-2",
+"pola": "P5",
+"topik": "data",
+"kode": "import pandas as pd\na = pd.DataFrame({\"id\": [1, 2, 2], \"x\": [3, 5, 5]})\nb = pd.DataFrame({\"id\": [2, 2, 3], \"y\": [1, 4, 6]})\nm = a.merge(b, on=\"id\", how=\"left\")\nprint(len(m), int(m[\"x\"].sum()))",
+"jawab": "5 23"
+},
+{
+"id": "P5-3",
+"pola": "P5",
+"topik": "data",
+"kode": "import pandas as pd\na = pd.DataFrame({\"id\": [1, 2, 2], \"x\": [9, 5, 5]})\nb = pd.DataFrame({\"id\": [2, 2, 3], \"y\": [1, 4, 6]})\nm = a.merge(b, on=\"id\", how=\"left\")\nprint(len(m), int(m[\"x\"].sum()))",
+"jawab": "5 29"
+},
+{
+"id": "P5-4",
+"pola": "P5",
+"topik": "data",
+"kode": "import pandas as pd\na = pd.DataFrame({\"id\": [1, 2, 2], \"x\": [3, 7, 5]})\nb = pd.DataFrame({\"id\": [2, 2, 3], \"y\": [1, 4, 6]})\nm = a.merge(b, on=\"id\", how=\"inner\")\nprint(len(m), int(m[\"x\"].sum()))",
+"jawab": "4 24"
+},
+{
+"id": "P5-5",
+"pola": "P5",
+"topik": "data",
+"kode": "import pandas as pd\na = pd.DataFrame({\"id\": [1, 2, 2], \"x\": [1, 8, 5]})\nb = pd.DataFrame({\"id\": [2, 2, 3], \"y\": [1, 4, 6]})\nm = a.merge(b, on=\"id\", how=\"left\")\nprint(len(m), int(m[\"x\"].sum()))",
+"jawab": "5 27"
+},
+{
+"id": "P5-6",
+"pola": "P5",
+"topik": "data",
+"kode": "import pandas as pd\na = pd.DataFrame({\"id\": [1, 2, 2], \"x\": [6, 3, 5]})\nb = pd.DataFrame({\"id\": [2, 2, 3], \"y\": [1, 4, 6]})\nm = a.merge(b, on=\"id\", how=\"inner\")\nprint(len(m), int(m[\"x\"].sum()))",
+"jawab": "4 16"
+},
+{
+"id": "P6-1",
+"pola": "P6",
+"topik": "data",
+"kode": "import pandas as pd\ndf = pd.DataFrame({\"v\": [12, 21, 35, 10, 11]})\nd = df.sort_values(\"v\")\nprint(d.index[0], d[\"v\"].iloc[-1])",
+"jawab": "3 35"
+},
+{
+"id": "P6-2",
+"pola": "P6",
+"topik": "data",
+"kode": "import pandas as pd\ndf = pd.DataFrame({\"v\": [2, 8, 33, 1, 24]})\nd = df.sort_values(\"v\")\nprint(d.index[0], d[\"v\"].iloc[-1])",
+"jawab": "3 33"
+},
+{
+"id": "P6-3",
+"pola": "P6",
+"topik": "data",
+"kode": "import pandas as pd\ndf = pd.DataFrame({\"v\": [5, 24, 20, 14, 35]})\nd = df.sort_values(\"v\")\nprint(d.index[0], d[\"v\"].iloc[-1])",
+"jawab": "0 35"
+},
+{
+"id": "P6-4",
+"pola": "P6",
+"topik": "data",
+"kode": "import pandas as pd\ndf = pd.DataFrame({\"v\": [10, 39, 40, 16, 9]})\nd = df.sort_values(\"v\")\nprint(d.index[0], d[\"v\"].iloc[-1])",
+"jawab": "4 40"
+},
+{
+"id": "P6-5",
+"pola": "P6",
+"topik": "data",
+"kode": "import pandas as pd\ndf = pd.DataFrame({\"v\": [7, 21, 32, 5, 25]})\nd = df.sort_values(\"v\")\nprint(d.index[0], d[\"v\"].iloc[-1])",
+"jawab": "3 32"
+},
+{
+"id": "P6-6",
+"pola": "P6",
+"topik": "data",
+"kode": "import pandas as pd\ndf = pd.DataFrame({\"v\": [17, 40, 20, 8, 23]})\nd = df.sort_values(\"v\")\nprint(d.index[0], d[\"v\"].iloc[-1])",
+"jawab": "3 40"
+},
+{
+"id": "Q1-1",
+"pola": "Q1",
+"topik": "sql",
+"kode": "SELECT SUM(qty) FROM sales\nWHERE city = 'Sibolga';",
+"data": "sales(city, qty)\nMedan, 40\nSibolga, 40\nNias, 10\nMedan, 45\nSibolga, 45\nNias, 20",
+"jawab": "85"
+},
+{
+"id": "Q1-2",
+"pola": "Q1",
+"topik": "sql",
+"kode": "SELECT SUM(qty) FROM sales\nWHERE city = 'Medan';",
+"data": "sales(city, qty)\nMedan, 55\nSibolga, 40\nNias, 50\nMedan, 30\nSibolga, 10\nNias, 10",
+"jawab": "85"
+},
+{
+"id": "Q1-3",
+"pola": "Q1",
+"topik": "sql",
+"kode": "SELECT SUM(qty) FROM sales\nWHERE city = 'Sibolga';",
+"data": "sales(city, qty)\nMedan, 40\nSibolga, 25\nNias, 25\nMedan, 55\nSibolga, 20\nNias, 15",
+"jawab": "45"
+},
+{
+"id": "Q1-4",
+"pola": "Q1",
+"topik": "sql",
+"kode": "SELECT SUM(qty) FROM sales\nWHERE city = 'Nias';",
+"data": "sales(city, qty)\nMedan, 35\nSibolga, 45\nNias, 45\nMedan, 30\nSibolga, 30\nNias, 60",
+"jawab": "105"
+},
+{
+"id": "Q1-5",
+"pola": "Q1",
+"topik": "sql",
+"kode": "SELECT SUM(qty) FROM sales\nWHERE city = 'Medan';",
+"data": "sales(city, qty)\nMedan, 40\nSibolga, 35\nNias, 30\nMedan, 15\nSibolga, 20\nNias, 40",
+"jawab": "55"
+},
+{
+"id": "Q1-6",
+"pola": "Q1",
+"topik": "sql",
+"kode": "SELECT SUM(qty) FROM sales\nWHERE city = 'Medan';",
+"data": "sales(city, qty)\nMedan, 60\nSibolga, 30\nNias, 30\nMedan, 35\nSibolga, 50\nNias, 35",
+"jawab": "95"
+},
+{
+"id": "Q2-1",
+"pola": "Q2",
+"topik": "sql",
+"kode": "SELECT COUNT(*) - COUNT(qty)\nFROM sales;",
+"data": "sales(city, qty)\nMedan, 15\nSibolga, NULL\nNias, 60\nMedan, NULL\nSibolga, 55\nNias, 60",
+"jawab": "2"
+},
+{
+"id": "Q2-2",
+"pola": "Q2",
+"topik": "sql",
+"kode": "SELECT COUNT(*) - COUNT(qty)\nFROM sales;",
+"data": "sales(city, qty)\nMedan, 30\nSibolga, NULL\nNias, 30\nMedan, 25\nSibolga, NULL\nNias, 25",
+"jawab": "2"
+},
+{
+"id": "Q2-3",
+"pola": "Q2",
+"topik": "sql",
+"kode": "SELECT COUNT(*) - COUNT(qty)\nFROM sales;",
+"data": "sales(city, qty)\nMedan, 20\nSibolga, 30\nNias, NULL\nMedan, 45\nSibolga, NULL\nNias, 25",
+"jawab": "2"
+},
+{
+"id": "Q2-4",
+"pola": "Q2",
+"topik": "sql",
+"kode": "SELECT COUNT(*) - COUNT(qty)\nFROM sales;",
+"data": "sales(city, qty)\nMedan, 55\nSibolga, 35\nNias, NULL\nMedan, NULL\nSibolga, 45\nNias, 60",
+"jawab": "2"
+},
+{
+"id": "Q2-5",
+"pola": "Q2",
+"topik": "sql",
+"kode": "SELECT COUNT(qty) FROM sales;",
+"data": "sales(city, qty)\nMedan, 10\nSibolga, 55\nNias, 40\nMedan, 55\nSibolga, NULL\nNias, NULL",
+"jawab": "4"
+},
+{
+"id": "Q2-6",
+"pola": "Q2",
+"topik": "sql",
+"kode": "SELECT COUNT(qty) FROM sales;",
+"data": "sales(city, qty)\nMedan, 35\nSibolga, NULL\nNias, 55\nMedan, 30\nSibolga, 5\nNias, NULL",
+"jawab": "4"
+},
+{
+"id": "Q3-1",
+"pola": "Q3",
+"topik": "sql",
+"kode": "SELECT city FROM sales\nGROUP BY city\nORDER BY SUM(qty) DESC, city\nLIMIT 1;",
+"data": "sales(city, qty)\nMedan, 25\nSibolga, 45\nNias, 60\nMedan, 25\nSibolga, 15\nNias, 30",
+"jawab": "Nias"
+},
+{
+"id": "Q3-2",
+"pola": "Q3",
+"topik": "sql",
+"kode": "SELECT city FROM sales\nGROUP BY city\nORDER BY SUM(qty) DESC, city\nLIMIT 1;",
+"data": "sales(city, qty)\nMedan, 50\nSibolga, 55\nNias, 50\nMedan, 35\nSibolga, 40\nNias, 40",
+"jawab": "Sibolga"
+},
+{
+"id": "Q3-3",
+"pola": "Q3",
+"topik": "sql",
+"kode": "SELECT city FROM sales\nGROUP BY city\nORDER BY SUM(qty) DESC, city\nLIMIT 1;",
+"data": "sales(city, qty)\nMedan, 30\nSibolga, 5\nNias, 5\nMedan, 20\nSibolga, 55\nNias, 10",
+"jawab": "Sibolga"
+},
+{
+"id": "Q3-4",
+"pola": "Q3",
+"topik": "sql",
+"kode": "SELECT city FROM sales\nGROUP BY city\nORDER BY SUM(qty) DESC, city\nLIMIT 1;",
+"data": "sales(city, qty)\nMedan, 55\nSibolga, 25\nNias, 30\nMedan, 5\nSibolga, 20\nNias, 40",
+"jawab": "Nias"
+},
+{
+"id": "Q3-5",
+"pola": "Q3",
+"topik": "sql",
+"kode": "SELECT city FROM sales\nGROUP BY city\nORDER BY SUM(qty) DESC, city\nLIMIT 1;",
+"data": "sales(city, qty)\nMedan, 45\nSibolga, 25\nNias, 50\nMedan, 55\nSibolga, 30\nNias, 10",
+"jawab": "Medan"
+},
+{
+"id": "Q3-6",
+"pola": "Q3",
+"topik": "sql",
+"kode": "SELECT city FROM sales\nGROUP BY city\nORDER BY SUM(qty) DESC, city\nLIMIT 1;",
+"data": "sales(city, qty)\nMedan, 45\nSibolga, 60\nNias, 20\nMedan, 45\nSibolga, 5\nNias, 10",
+"jawab": "Medan"
+},
+{
+"id": "Q4-1",
+"pola": "Q4",
+"topik": "sql",
+"kode": "SELECT COUNT(*) FROM (\n  SELECT city FROM sales\n  GROUP BY city\n  HAVING SUM(qty) > 70\n);",
+"data": "sales(city, qty)\nMedan, 15\nSibolga, 30\nNias, 20\nMedan, 40\nSibolga, 20\nNias, 50",
+"jawab": "0"
+},
+{
+"id": "Q4-2",
+"pola": "Q4",
+"topik": "sql",
+"kode": "SELECT COUNT(*) FROM (\n  SELECT city FROM sales\n  GROUP BY city\n  HAVING SUM(qty) > 70\n);",
+"data": "sales(city, qty)\nMedan, 15\nSibolga, 60\nNias, 25\nMedan, 10\nSibolga, 50\nNias, 35",
+"jawab": "1"
+},
+{
+"id": "Q4-3",
+"pola": "Q4",
+"topik": "sql",
+"kode": "SELECT COUNT(*) FROM (\n  SELECT city FROM sales\n  GROUP BY city\n  HAVING SUM(qty) > 45\n);",
+"data": "sales(city, qty)\nMedan, 45\nSibolga, 55\nNias, 50\nMedan, 45\nSibolga, 15\nNias, 10",
+"jawab": "3"
+},
+{
+"id": "Q4-4",
+"pola": "Q4",
+"topik": "sql",
+"kode": "SELECT COUNT(*) FROM (\n  SELECT city FROM sales\n  GROUP BY city\n  HAVING SUM(qty) > 65\n);",
+"data": "sales(city, qty)\nMedan, 25\nSibolga, 35\nNias, 5\nMedan, 15\nSibolga, 45\nNias, 60",
+"jawab": "1"
+},
+{
+"id": "Q4-5",
+"pola": "Q4",
+"topik": "sql",
+"kode": "SELECT COUNT(*) FROM (\n  SELECT city FROM sales\n  GROUP BY city\n  HAVING SUM(qty) > 55\n);",
+"data": "sales(city, qty)\nMedan, 20\nSibolga, 40\nNias, 55\nMedan, 55\nSibolga, 30\nNias, 30",
+"jawab": "3"
+},
+{
+"id": "Q4-6",
+"pola": "Q4",
+"topik": "sql",
+"kode": "SELECT COUNT(*) FROM (\n  SELECT city FROM sales\n  GROUP BY city\n  HAVING SUM(qty) > 55\n);",
+"data": "sales(city, qty)\nMedan, 30\nSibolga, 50\nNias, 40\nMedan, 25\nSibolga, 40\nNias, 30",
+"jawab": "2"
+},
+{
+"id": "Q5-1",
+"pola": "Q5",
+"topik": "sql",
+"kode": "SELECT qty FROM sales\nORDER BY qty DESC\nLIMIT 1 OFFSET 1;",
+"data": "sales(city, qty)\nMedan, 5\nSibolga, 55\nNias, 40\nMedan, 15\nSibolga, 5\nNias, 40",
+"jawab": "40"
+},
+{
+"id": "Q5-2",
+"pola": "Q5",
+"topik": "sql",
+"kode": "SELECT qty FROM sales\nORDER BY qty DESC\nLIMIT 1 OFFSET 1;",
+"data": "sales(city, qty)\nMedan, 30\nSibolga, 25\nNias, 40\nMedan, 20\nSibolga, 30\nNias, 25",
+"jawab": "30"
+},
+{
+"id": "Q5-3",
+"pola": "Q5",
+"topik": "sql",
+"kode": "SELECT qty FROM sales\nORDER BY qty DESC\nLIMIT 1 OFFSET 1;",
+"data": "sales(city, qty)\nMedan, 45\nSibolga, 60\nNias, 35\nMedan, 25\nSibolga, 20\nNias, 50",
+"jawab": "50"
+},
+{
+"id": "Q5-4",
+"pola": "Q5",
+"topik": "sql",
+"kode": "SELECT qty FROM sales\nORDER BY qty DESC\nLIMIT 1 OFFSET 1;",
+"data": "sales(city, qty)\nMedan, 5\nSibolga, 35\nNias, 10\nMedan, 60\nSibolga, 60\nNias, 55",
+"jawab": "60"
+},
+{
+"id": "Q5-5",
+"pola": "Q5",
+"topik": "sql",
+"kode": "SELECT qty FROM sales\nORDER BY qty DESC\nLIMIT 1 OFFSET 1;",
+"data": "sales(city, qty)\nMedan, 55\nSibolga, 45\nNias, 55\nMedan, 45\nSibolga, 25\nNias, 40",
+"jawab": "55"
+},
+{
+"id": "Q5-6",
+"pola": "Q5",
+"topik": "sql",
+"kode": "SELECT qty FROM sales\nORDER BY qty DESC\nLIMIT 1 OFFSET 1;",
+"data": "sales(city, qty)\nMedan, 50\nSibolga, 10\nNias, 45\nMedan, 45\nSibolga, 50\nNias, 30",
+"jawab": "50"
+},
+{
+"id": "Q6-1",
+"pola": "Q6",
+"topik": "sql",
+"kode": "SELECT COUNT(*)\nFROM sales a\nJOIN sales b ON a.city = b.city\n  AND a.qty < b.qty;",
+"data": "sales(city, qty)\nMedan, 40\nSibolga, 30\nNias, 55\nMedan, 30\nSibolga, 30",
+"jawab": "1"
+},
+{
+"id": "Q6-2",
+"pola": "Q6",
+"topik": "sql",
+"kode": "SELECT COUNT(*)\nFROM sales a\nJOIN sales b ON a.city = b.city;",
+"data": "sales(city, qty)\nMedan, 10\nSibolga, 45\nNias, 15\nMedan, 25\nSibolga, 45",
+"jawab": "9"
+},
+{
+"id": "Q6-3",
+"pola": "Q6",
+"topik": "sql",
+"kode": "SELECT COUNT(*)\nFROM sales a\nJOIN sales b ON a.city = b.city;",
+"data": "sales(city, qty)\nMedan, 55\nSibolga, 10\nNias, 50\nMedan, 20\nSibolga, 5",
+"jawab": "9"
+},
+{
+"id": "Q6-4",
+"pola": "Q6",
+"topik": "sql",
+"kode": "SELECT COUNT(*)\nFROM sales a\nJOIN sales b ON a.city = b.city\n  AND a.qty < b.qty;",
+"data": "sales(city, qty)\nMedan, 20\nSibolga, 20\nNias, 35\nMedan, 45\nSibolga, 45",
+"jawab": "2"
+},
+{
+"id": "Q6-5",
+"pola": "Q6",
+"topik": "sql",
+"kode": "SELECT COUNT(*)\nFROM sales a\nJOIN sales b ON a.city = b.city\n  AND a.qty < b.qty;",
+"data": "sales(city, qty)\nMedan, 45\nSibolga, 20\nNias, 25\nMedan, 60\nSibolga, 40",
+"jawab": "2"
+},
+{
+"id": "Q6-6",
+"pola": "Q6",
+"topik": "sql",
+"kode": "SELECT COUNT(*)\nFROM sales a\nJOIN sales b ON a.city = b.city;",
+"data": "sales(city, qty)\nMedan, 45\nSibolga, 55\nNias, 30\nMedan, 30\nSibolga, 55",
+"jawab": "9"
+}
+]
