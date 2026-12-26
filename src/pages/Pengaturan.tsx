@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
+import { NAMA_VARIAN, VARIAN } from '../../shared/paket.ts';
 import { useFitur, useSaya } from '../lib/hooks';
 import { AnimatePresence, motion } from 'motion/react';
 import { Copy, Download, KeyRound, Laptop, Link2, LogOut, PartyPopper, Play, ShieldCheck, Trash2, Upload, UserCheck, Volume2 } from 'lucide-react';
@@ -254,7 +255,7 @@ const OPSI_PERAN = [
 type NilaiPeran = (typeof OPSI_PERAN)[number]['nilai'];
 
 /* ---------------- Admin: pengguna ---------------- */
-type BarisPengguna = { id: number; username: string; nama: string; peran: string; status: string; totp_aktif: number; dibuat: string; email: string | null; organisasi: string | null; langganan_sampai: number | null };
+type BarisPengguna = { id: number; username: string; nama: string; peran: string; status: string; totp_aktif: number; dibuat: string; email: string | null; organisasi: string | null; langganan_sampai: number | null; reguler_sampai: number | null };
 function DaftarPengguna({ saya }: { saya: Pengguna }) {
   const { beritahu, konfirmasi } = useUmpan();
   const q = useQuery({ queryKey: ['admin-pengguna'], queryFn: () => api.get<BarisPengguna[]>('/admin/pengguna') });
@@ -271,9 +272,9 @@ function DaftarPengguna({ saya }: { saya: Pengguna }) {
               <td className="px-3 py-3"><Label warna={u.status === 'aktif' ? 'hijau' : u.status === 'menunggu' ? 'aksen' : 'merah'}>{u.status}</Label></td>
               <td className="px-3 py-3" translate="no"><div className="flex items-center gap-2">
                 <input defaultValue={u.organisasi ?? ''} maxLength={80} aria-label={pilih(`Organisasi ${u.nama}`, `Organisation of ${u.nama}`)} placeholder={pilih('Tanpa organisasi', 'No organisation')} className="w-36 rounded-lg border border-stone-200 bg-permukaan px-2 py-1.5 text-xs" onBlur={(e) => { if (e.target.value.trim() !== (u.organisasi ?? '')) void ubah(u.id, { organisasi: e.target.value }); }} />
-                <Tombol kecil varian="kedua" className="shrink-0 whitespace-nowrap" onClick={async () => { const hari = window.prompt(pilih('Tambah akses Pro berapa hari?', 'How many days of Pro access to add?'), '30'); if (!hari) return; try { await api.post(`/admin/akses/${u.id}`, { hari: Number(hari) }); q.refetch(); beritahu('sukses', tx("Disimpan.")); } catch (e) { beritahu('galat', (e as Error).message); } }}>+ Pro</Tombol>
+                {VARIAN.map((v) => <Tombol key={v} kecil varian="kedua" className="shrink-0 whitespace-nowrap" onClick={async () => { const n = pilih(...NAMA_VARIAN[v]), hari = window.prompt(pilih(`Tambah akses ${n} berapa hari?`, `How many days of ${n} access to add?`), '30'); if (!hari) return; try { await api.post(`/admin/akses/${u.id}`, { hari: Number(hari), varian: v }); q.refetch(); beritahu('sukses', tx("Disimpan.")); } catch (e) { beritahu('galat', (e as Error).message); } }}>+ {pilih(...NAMA_VARIAN[v])}</Tombol>)}
                 {u.status === 'aktif' && <Tombol kecil varian="kedua" className="shrink-0 whitespace-nowrap" onClick={async () => { if (!(await konfirmasi({ judul: pilih('Buat tautan ganti sandi?', 'Create a password link?'), pesan: pilih(`Pastikan yang meminta benar-benar ${u.nama}, lalu kirim lewat kontak yang kamu kenal. Berlaku 24 jam, sekali pakai.`, `Make sure the request really comes from ${u.nama}, and send it through a contact you know. Works once, for 24 hours.`), tombol: pilih('Buat dan salin', 'Create and copy') }))) return; try { const { token } = await api.post<{ token: string }>(`/admin/pengguna/${u.id}/tautan-sandi`); const t = `${location.origin}/atur-ulang#${token}`; try { await navigator.clipboard.writeText(t); beritahu('sukses', pilih('Tautan disalin.', 'Link copied.')); } catch { window.prompt(pilih('Salin tautan ini:', 'Copy this link:'), t); } } catch (e) { beritahu('galat', (e as Error).message); } }}>{pilih('Tautan sandi', 'Password link')}</Tombol>}
-              </div>{(u.langganan_sampai ?? 0) > Date.now() && <div className="mt-1 text-xs text-emerald-700">Pro {pilih('sampai', 'until')} {new Date(u.langganan_sampai!).toISOString().slice(0, 10)}</div>}</td>
+              </div>{([['pro', u.langganan_sampai], ['reguler', u.reguler_sampai]] as const).map(([v, t]) => (t ?? 0) > Date.now() && <div key={v} className="mt-1 text-xs text-emerald-700">{pilih(...NAMA_VARIAN[v])} {pilih('sampai', 'until')} {new Date(t!).toISOString().slice(0, 10)}</div>)}</td>
               <td className="px-5 py-3">{u.id !== saya.id && (u.status === 'aktif'
                 ? <Tombol kecil varian="hantu" onClick={() => ubah(u.id, { status: 'nonaktif' })}>{tx("Nonaktifkan")}</Tombol>
                 : <Tombol kecil varian="lembut" ikon={<UserCheck className="size-3.5" />} onClick={() => ubah(u.id, { status: 'aktif' })}>{u.status === 'menunggu' ? tx("Setujui") : tx("Aktifkan")}</Tombol>)}</td>

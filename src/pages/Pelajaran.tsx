@@ -28,8 +28,8 @@ const NAMA: Record<Langkah['jenis'], string> = {
 export function Pelajaran() {
   const { id = '' } = useParams();
   const ada = PELAJARAN.has(id);
-  const { data, galat, terkunci, ulang } = useIsi<{ langkah: Langkah[] }>(ada ? `pelajaran/${id}` : null);
-  if (terkunci) return <Terkunci />;
+  const { data, galat, terkunci, butuh, ulang } = useIsi<{ langkah: Langkah[] }>(ada ? `pelajaran/${id}` : null);
+  if (terkunci) return <Terkunci butuh={butuh} />;
   if (ada && !data) return <MemuatIsi galat={galat} ulang={ulang} />;
   return <Isi key={id} id={id} langkah={data?.langkah ?? []} />;
 }

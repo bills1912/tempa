@@ -9,7 +9,7 @@ import { useUmpan } from '../components/umpan';
 import { Kolom, Label, Masukan, Segmen, Tombol } from '../components/ui';
 import { CorongPenjualan, KodePenjualan, type Corong } from './KodePenjualan';
 import { MemuatIsi } from '../components/Terkunci';
-import { rupiah, type InfoJual, type ModeJual } from '../../shared/paket.ts';
+import { DAFTAR_PAKET, NAMA_PERIODE, NAMA_VARIAN, PAKET, namaPaket, rupiah, type InfoJual, type KodePaket, type ModeJual } from '../../shared/paket.ts';
 
 type Baris = { kode: string; username: string; paket: string; jumlah: number; status: string; gerbang: string; metode: string | null; dibuat: number; oleh: string | null };
 type Isi = InfoJual & { corong: Corong;
@@ -36,11 +36,11 @@ export function Penjualan() {
 function Panel({ d, segarkan }: { d: Isi; segarkan: () => Promise<unknown> }) {
   const { beritahu, konfirmasi } = useUmpan();
   const qc = useQueryClient();
-  const [f, setF] = useState({ bulanan: String(d.harga.bulanan), tahunan: String(d.harga.tahunan), kontak: d.kontak, penjual: d.penjual, instruksi: d.instruksi });
+  const [f, setF] = useState({ harga: Object.fromEntries(DAFTAR_PAKET.map((k) => [k, String(d.harga[k])])) as Record<KodePaket, string>, kontak: d.kontak, penjual: d.penjual, instruksi: d.instruksi });
   const jalan = async (kerja: () => Promise<unknown>, pesan = pilih('Disimpan.', 'Saved.')) => { try { await kerja(); await segarkan(); void qc.invalidateQueries({ queryKey: ['saya'] }); beritahu('sukses', pesan); } catch (e) { beritahu('galat', (e as Error).message); } };
-  const simpan = (e: FormEvent) => { e.preventDefault(); void jalan(() => api.put('/admin/penjualan', { ...f, bulanan: Number(f.bulanan), tahunan: Number(f.tahunan) })); };
+  const simpan = (e: FormEvent) => { e.preventDefault(); void jalan(() => api.put('/admin/penjualan', { ...f, harga: Object.fromEntries(DAFTAR_PAKET.map((k) => [k, Number(f.harga[k])])) })); };
   const mode = async (m: ModeJual) => {
-    if (m === 'buka' && !(await konfirmasi({ judul: pilih('Buka penjualan?', 'Open sales?'), pesan: pilih('Isi Pro langsung terkunci bagi akun pelajar yang belum berlangganan, termasuk akun lama.', 'Pro content is locked right away for learner accounts without a plan, including existing ones.'), tombol: pilih('Buka', 'Open') }))) return;
+    if (m === 'buka' && !(await konfirmasi({ judul: pilih('Buka penjualan?', 'Open sales?'), pesan: pilih('Isi berbayar langsung terkunci bagi akun pelajar yang belum berlangganan, termasuk akun lama.', 'Paid content is locked right away for learner accounts without a plan, including existing ones.'), tombol: pilih('Buka', 'Open') }))) return;
     await jalan(() => api.put('/admin/penjualan', { mode: m }));
   };
   const aksi = async (p: Baris, a: 'lunas' | 'batal' | 'refund', label: string) => { if (await konfirmasi({ judul: `${label}: ${p.kode}?`, pesan: a === 'refund' ? pilih('Ini mencabut masa aktifnya saja. Uangnya tetap harus kamu kembalikan sendiri lewat Midtrans atau transfer.', 'This only removes the active time. You still have to return the money yourself through Midtrans or a transfer.') : `${p.username} · ${rupiah(p.jumlah)}`, tombol: label, bahaya: a !== 'lunas' })) await jalan(() => api.post(`/admin/pesanan/${p.kode}/${a}`)); };
@@ -57,8 +57,7 @@ function Panel({ d, segarkan }: { d: Isi; segarkan: () => Promise<unknown> }) {
       <form className="kartu space-y-3 p-6" onSubmit={simpan}>
         <h3 className="text-lg font-extrabold">{pilih('Harga dan identitas', 'Prices and identity')}</h3>
         <div className="grid grid-cols-2 gap-3">
-          <Kolom label={pilih('Bulanan (Rp)', 'Monthly (Rp)')}><Masukan inputMode="numeric" value={f.bulanan} onChange={(e) => setF({ ...f, bulanan: e.target.value.replace(/\D/g, '') })} /></Kolom>
-          <Kolom label={pilih('Tahunan (Rp)', 'Yearly (Rp)')}><Masukan inputMode="numeric" value={f.tahunan} onChange={(e) => setF({ ...f, tahunan: e.target.value.replace(/\D/g, '') })} /></Kolom>
+          {([1, 6, 12] as const).flatMap((b) => (['reguler', 'pro'] as const).map((v) => { const k = `${v}-${b}` as const; return <Kolom key={k} label={`${pilih(...NAMA_VARIAN[v])}, ${pilih(...NAMA_PERIODE[PAKET[k].bulan])} (Rp)`}><Masukan inputMode="numeric" value={f.harga[k]} onChange={(e) => setF({ ...f, harga: { ...f.harga, [k]: e.target.value.replace(/\D/g, '') } })} /></Kolom>; }))}
         </div>
         <Kolom label={pilih('Nama penjual', 'Seller name')} petunjuk={pilih('Tampil di syarat, privasi, dan refund.', 'Shown in the terms, privacy, and refund pages.')}><Masukan maxLength={120} value={f.penjual} onChange={(e) => setF({ ...f, penjual: e.target.value })} /></Kolom>
         <Kolom label={pilih('Kontak pelanggan', 'Customer contact')} petunjuk={pilih('Nomor WhatsApp atau email. Tampil untuk umum.', 'WhatsApp number or email. Visible to everyone.')}><Masukan maxLength={160} value={f.kontak} onChange={(e) => setF({ ...f, kontak: e.target.value })} /></Kolom>
@@ -72,7 +71,7 @@ function Panel({ d, segarkan }: { d: Isi; segarkan: () => Promise<unknown> }) {
         {!d.pesanan.length && <p className="mt-2 text-sm text-stone-500">{pilih('Belum ada pesanan.', 'No orders yet.')}</p>}
         <ul className="mt-3 space-y-2">{d.pesanan.map((p) => (
           <li key={p.kode} className="flex flex-wrap items-center gap-2 rounded-2xl border border-stone-200 p-3 text-sm">
-            <div className="min-w-52 flex-1"><div className="font-semibold">@{p.username} · {rupiah(p.jumlah)}</div><div className="text-xs text-stone-500"><span className="font-mono">{p.kode}</span> · {p.paket} · {p.gerbang === 'sandbox' ? pilih('uji sandbox', 'sandbox test') : p.metode ?? p.gerbang} · {jam(p.dibuat)}</div></div>
+            <div className="min-w-52 flex-1"><div className="font-semibold">@{p.username} · {rupiah(p.jumlah)}</div><div className="text-xs text-stone-500"><span className="font-mono">{p.kode}</span> · {pilih(...namaPaket(p.paket))} · {p.gerbang === 'sandbox' ? pilih('uji sandbox', 'sandbox test') : p.metode ?? p.gerbang} · {jam(p.dibuat)}</div></div>
             <Label warna={p.status === 'lunas' ? 'hijau' : p.status === 'menunggu' ? 'aksen' : 'merah'}>{p.status}</Label>
             <Link className="min-h-9 content-center px-1 font-semibold underline" to={`/invoice/${p.kode}`}>Invoice</Link>
             {p.status === 'menunggu' && <><Tombol kecil onClick={() => aksi(p, 'lunas', pilih('Tandai lunas', 'Mark as paid'))}>{pilih('Tandai lunas', 'Mark as paid')}</Tombol><Tombol kecil varian="hantu" onClick={() => aksi(p, 'batal', pilih('Batalkan', 'Cancel order'))}>{pilih('Batalkan', 'Cancel order')}</Tombol></>}

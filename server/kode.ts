@@ -3,9 +3,9 @@ import crypto from 'node:crypto';
 import { db, transaksi } from './db.ts';
 import { tambahMasa } from './langganan.ts';
 import { GagalError, teks } from './util.ts';
-import type { KodeCek } from '../shared/paket.ts';
+import type { KodeCek, Varian } from '../shared/paket.ts';
 
-export type Kode = { kode: string; jenis: 'diskon' | 'akses'; nilai: number; kuota: number; sampai: number | null; organisasi: string | null; catatan: string | null; aktif: number; dibuat: number };
+export type Kode = { kode: string; jenis: 'diskon' | 'akses'; nilai: number; varian: Varian; kuota: number; sampai: number | null; organisasi: string | null; catatan: string | null; aktif: number; dibuat: number };
 const HURUF = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const acak = () => 'TIM-' + Array.from({ length: 10 }, (_, i) => (i === 5 ? '-' : '') + HURUF[crypto.randomInt(HURUF.length)]).join('');
 const rapi = (x: unknown) => teks(x, 40).toUpperCase().replace(/\s+/g, '');
@@ -22,14 +22,14 @@ export function periksaKode(x: unknown, penggunaId: number): Kode {
   if (terpakai(k) >= k.kuota) throw new GagalError('Kuota kode ini sudah habis.', 410);
   return k;
 }
-export const ringkasKode = (k: Kode): KodeCek => ({ kode: k.kode, jenis: k.jenis, nilai: k.nilai, organisasi: k.organisasi });
+export const ringkasKode = (k: Kode): KodeCek => ({ kode: k.kode, jenis: k.jenis, nilai: k.nilai, varian: k.varian, organisasi: k.organisasi });
 
 export const tukarKode = (x: unknown, penggunaId: number) => transaksi(() => {
   const k = periksaKode(x, penggunaId);
   if (k.jenis !== 'akses') throw new GagalError('Ini kode diskon. Pakai saat memesan paket.');
   db.prepare('INSERT INTO kode_pakai (kode, pengguna_id, dibuat) VALUES (?, ?, ?)').run(k.kode, penggunaId, Date.now());
   if (k.organisasi) db.prepare('UPDATE pengguna SET organisasi = ? WHERE id = ? AND organisasi IS NULL').run(k.organisasi, penggunaId);
-  return { sampai: tambahMasa(penggunaId, k.nilai), hari: k.nilai };
+  return { sampai: tambahMasa(penggunaId, k.nilai, k.varian), hari: k.nilai, varian: k.varian };
 });
 
 export const daftarKode = () => (db.prepare('SELECT * FROM kode ORDER BY dibuat DESC LIMIT 200').all() as Kode[]).map((k) => ({ ...k, terpakai: terpakai(k) }));
@@ -44,7 +44,7 @@ export function buatKode(b: Record<string, unknown>): string {
   const kode = jenis === 'diskon' ? rapi(b.kode) : acak();
   if (!/^[A-Z0-9-]{4,24}$/.test(kode)) throw new GagalError('Kode 4 sampai 24 karakter: huruf, angka, atau strip.');
   if (db.prepare('SELECT 1 FROM kode WHERE kode = ?').get(kode)) throw new GagalError('Kode itu sudah ada.', 409);
-  db.prepare('INSERT INTO kode (kode, jenis, nilai, kuota, sampai, organisasi, catatan, dibuat) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(kode, jenis, nilai, kuota, sampai, jenis === 'akses' ? teks(b.organisasi, 80) || null : null, teks(b.catatan, 120) || null, Date.now());
+  db.prepare('INSERT INTO kode (kode, jenis, nilai, varian, kuota, sampai, organisasi, catatan, dibuat) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').run(kode, jenis, nilai, b.varian === 'reguler' ? 'reguler' : 'pro', kuota, sampai, jenis === 'akses' ? teks(b.organisasi, 80) || null : null, teks(b.catatan, 120) || null, Date.now());
   return kode;
 }
 export const aturAktif = (kode: string, aktif: boolean) => Boolean(db.prepare('UPDATE kode SET aktif = ? WHERE kode = ?').run(aktif ? 1 : 0, kode).changes);

@@ -95,3 +95,10 @@
 @media (prefers-reduced-motion: reduce) { .srt-mini { transition: none; } .srt-meja:hover .srt-mini { transform: none; } }
 @media print { .srt { print-color-adjust: exact; } }
 .inv tfoot .inv-potong th, .inv tfoot .inv-potong td { padding-bottom: 0; font-size: 16px; font-weight: 500; }
+.tab-periode { display: inline-flex; flex-wrap: wrap; border: 2px solid var(--tinta); background: var(--putih); }
+.tab-periode button { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 8px; min-height: 48px; padding: 6px 18px; font-size: 16px; font-weight: 600; color: var(--tinta); }
+.tab-periode button + button { border-left: 2px solid var(--tinta); } .tab-periode button[aria-pressed='true'] { background: var(--tinta); color: #fff; }
+.tab-periode small { padding: 1px 7px; background: var(--kuning); color: #1a2045; font-size: 13px; font-weight: 700; }
+.tab-periode + .harga { margin-top: 20px; } .produk aside .tab-periode { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .produk aside .tab-periode button { flex-direction: column; padding: 8px 4px; font-size: 15px; line-height: 1.25; }
+.produk .produk-lain { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 560px) { .tab-periode { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .tab-periode button { flex-direction: column; padding: 8px 4px; font-size: 15px; line-height: 1.25; } }

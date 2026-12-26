@@ -129,7 +129,7 @@ export function PetaCerita() {
                             <LencanaKesulitan k={c.kesulitan!} />
                             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-500"><G.ikon className="size-3.5" />{G.label}</span>
                             <span className="text-[11px] font-semibold text-stone-400">{BAHASA[c.lang]} · <Clock className="inline size-3" /> {c.minutes}m</span>
-                            {!akses.soal(c) && <Lock className="size-3.5 shrink-0 text-stone-500" aria-label="Pro" />}
+                            {!akses.soal(c) && <Lock className="size-3.5 shrink-0 text-stone-500" aria-label={tx("Terkunci")} />}
                             {rekom && <span className="rounded-full bg-aksen-500 px-2 py-0.5 text-[10px] font-bold text-white">{tx("Berikutnya")}</span>}
                           </div>
                           <div className="mt-1 flex items-start gap-3"><span className="flex-1 font-bold leading-snug text-stone-800"><Konten teks={c.title} /></span><span className="pt-0.5"><Bintang n={b} /></span></div>

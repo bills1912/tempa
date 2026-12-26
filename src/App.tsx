@@ -70,7 +70,8 @@ export default function App() {
   useEffect(() => { if (!isLoading && !depan) buangSampul(); }, [isLoading, depan]);
   if (isLoading || !data) return memuat;
   const publik = lokasi.pathname.replace(/\/$/, '');
-  const halaman = publik === '/bongkar' ? <Bongkar info={data} /> : publik === '/kontak' ? <Kontak info={data} /> : publik === '/paket/bulanan' || publik === '/paket/tahunan' ? <Paket info={data} kode={publik.slice(7) as 'bulanan'} />
+  const halaman = publik === '/bongkar' ? <Bongkar info={data} /> : publik === '/kontak' ? <Kontak info={data} /> : publik === '/paket/reguler' || publik === '/paket/pro' ? <Paket info={data} varian={publik.slice(7) as 'pro'} />
+    : publik === '/paket/bulanan' || publik === '/paket/tahunan' ? <Paket info={data} varian="reguler" awal={publik === '/paket/tahunan' ? 12 : 1} />
     : publik.startsWith('/invoice/') ? <Invoice info={data} kode={publik.slice(9)} />
     : publik.startsWith('/sertifikat/') ? <Sertifikat info={data} kode={publik.slice(12)} /> : publik === '/atur-ulang' ? <AturUlang />
     : publik === '/syarat' || publik === '/privasi' || publik === '/refund' ? <Dokumen jenis={publik.slice(1) as 'syarat'} info={data} /> : null;

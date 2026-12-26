@@ -29,8 +29,9 @@ const srv = spawn(process.execPath, ['--experimental-strip-types', '--disable-wa
 let n = 0, gagal = 0;
 const cek = (nama: string, ok: unknown) => { n++; if (!ok) { gagal++; console.error('GAGAL', nama); } };
 type Balas = { s: number; d: any; kue: string };
+let ip = '10.0.0.1';
 async function minta(cara: string, url: string, isi?: unknown, kue = ''): Promise<Balas> {
-  const r = await fetch(S + '/api' + url, { method: cara, headers: { ...(cara !== 'GET' ? { 'Content-Type': 'application/json' } : {}), cookie: kue }, body: isi ? JSON.stringify(isi) : undefined });
+  const r = await fetch(S + '/api' + url, { method: cara, headers: { ...(cara !== 'GET' ? { 'Content-Type': 'application/json' } : {}), cookie: kue, 'x-real-ip': ip }, body: isi ? JSON.stringify(isi) : undefined });
   const t = await r.text(); let d: unknown = t; try { d = JSON.parse(t); } catch { /* */ }
   return { s: r.status, d, kue: (r.headers.getSetCookie()[0] ?? '').split(';')[0]! };
 }
@@ -92,18 +93,44 @@ async function ujiKode(k: string, a: string) {
   cek('kuota kode akses habis', (await tukar(tim, a)).s === 410);
   await buat({ jenis: 'diskon', nilai: 25, kuota: 1, kode: 'awal tahun' });
   cek('kode diskon bukan kode akses', (await tukar('AWALTAHUN', k)).s === 400);
-  const harga = (await minta('GET', '/bayar/saya', undefined, k)).d.harga.tahunan;
-  const o = (await minta('POST', '/bayar/pesan', { paket: 'tahunan', setuju: true, lewat: 'wa', kode: 'AWALTAHUN' }, k)).d;
+  const harga = (await minta('GET', '/bayar/saya', undefined, k)).d.harga['pro-12'];
+  const o = (await minta('POST', '/bayar/pesan', { paket: 'pro-12', setuju: true, lewat: 'wa', kode: 'AWALTAHUN' }, k)).d;
   cek('diskon 25% dan jalur WhatsApp', o.gerbang === 'manual' && o.jumlah === harga - Math.round(harga * 0.25));
   const iv = (await minta('GET', `/bayar/pesanan/${o.kode}/invoice`, undefined, k)).d;
   cek('invoice memuat diskon', iv.potongan + iv.jumlah === harga && iv.kodeDiskon === 'AWALTAHUN');
   await minta('POST', `/admin/pesanan/${o.kode}/lunas`, {}, a);
-  cek('diskon tidak bisa dipakai lagi', (await minta('POST', '/bayar/pesan', { paket: 'bulanan', setuju: true, kode: 'AWALTAHUN' }, k)).s === 409);
+  cek('diskon tidak bisa dipakai lagi', (await minta('POST', '/bayar/pesan', { paket: 'pro-1', setuju: true, kode: 'AWALTAHUN' }, k)).s === 409);
   await buat({ jenis: 'diskon', nilai: 10, kuota: 9, kode: 'MATI10' }); await minta('PUT', '/admin/kode/MATI10', { aktif: false }, a);
   cek('kode mati ditolak', (await minta('POST', '/bayar/kode', { kode: 'MATI10' }, k)).s === 404);
   await minta('POST', '/publik/jejak', { nama: 'depan' }); await minta('POST', '/publik/jejak', { nama: 'sembarang' });
   const c = (await minta('GET', '/admin/penjualan', undefined, a)).d;
   cek('corong penjualan', c.corong.depan === 1 && c.corong.lunas >= 1 && c.corong.pendapatan >= o.jumlah && !JSON.stringify(c.kejadian).includes('sembarang'));
+}
+async function ujiVarian(u: string, a: string, semua: any[]) {
+  const { butuhSoal } = await import('../shared/paket.ts');
+  const [reg, pro] = [1, 2].map((t) => semua.find((c) => butuhSoal(c) === t)!.id), HARI = 864e5;
+  const buka = async (id: string) => (await minta('GET', `/isi/soal/${id}`, undefined, u)).s === 200, status = async () => (await minta('GET', '/bayar/saya', undefined, u)).d;
+  const beli = async (paket: string) => { const o = (await minta('POST', '/bayar/pesan', { paket, setuju: true, lewat: 'wa' }, u)).d; await minta('POST', `/admin/pesanan/${o.kode}/lunas`, {}, a); return o; };
+  const dekat = (x: number, hari: number) => Math.abs(x - Date.now() - hari * HARI) < 60e3;
+  cek('tanpa paket: Reguler terkunci', !(await buka(reg)) && /paket Reguler/.test(JSON.stringify((await minta('GET', `/isi/soal/${reg}`, undefined, u)).d)));
+  const r = await beli('reguler-1'); let s = await status();
+  cek('Reguler 59.000 per bulan', r.jumlah === 59000 && s.tingkat === 1 && s.aktif.varian === 'reguler' && dekat(s.aktif.sampai, 30));
+  cek('Reguler tidak membuka isi Pro', (await buka(reg)) && !(await buka(pro)) && /paket Pro/.test(JSON.stringify((await minta('GET', `/isi/soal/${pro}`, undefined, u)).d)));
+  cek('Reguler tidak membuka ujian', (await minta('POST', '/ujian/python/mulai', {}, u)).s === 402 && (await minta('GET', '/isi/bongkar', undefined, u)).s === 402 && (await minta('GET', '/isi/ujian/py-fungsi', undefined, u)).s !== 402);
+  const p = await beli('pro-6'); s = await status();
+  cek('naik ke Pro, sisa Reguler ditunda', s.tingkat === 2 && dekat(s.aktif.sampai, 180) && dekat(s.nanti, 210) && (await buka(pro)));
+  await minta('POST', `/admin/pesanan/${p.kode}/refund`, {}, a); s = await status();
+  cek('refund Pro mengembalikan Reguler semula', s.tingkat === 1 && dekat(s.aktif.sampai, 30));
+  await minta('POST', `/admin/pesanan/${r.kode}/refund`, {}, a); cek('refund Reguler', (await status()).tingkat === 0);
+  const p2 = await beli('pro-1'), r2 = await beli('reguler-12'); s = await status();
+  cek('Reguler menunggu Pro habis', s.aktif.varian === 'pro' && dekat(s.aktif.sampai, 30) && dekat(s.nanti, 395));
+  for (const o of [r2, p2]) await minta('POST', `/admin/pesanan/${o.kode}/refund`, {}, a);
+  cek('paket lama dan asal ditolak', (await minta('POST', '/bayar/pesan', { paket: 'tahunan', setuju: true }, u)).s === 400 && (await minta('POST', '/bayar/pesan', { paket: 'toString', setuju: true }, u)).s === 400);
+  const o = (await minta('POST', '/bayar/pesan', { paket: 'pro-1', setuju: true, lewat: 'wa' }, u)).d;
+  sql((d) => d.prepare("UPDATE pesanan SET paket = 'tahunan', hari = 365 WHERE kode = ?").run(o.kode)); await minta('POST', `/admin/pesanan/${o.kode}/lunas`, {}, a); s = await status();
+  cek('pesanan lama tetap Pro', s.aktif.varian === 'pro' && dekat(s.aktif.sampai, 365)); await minta('POST', `/admin/pesanan/${o.kode}/refund`, {}, a);
+  const k = (await minta('POST', '/admin/kode', { jenis: 'akses', varian: 'reguler', nilai: 10, kuota: 1 }, a)).d.kode; await minta('POST', '/bayar/kode/tukar', { kode: k }, u); s = await status();
+  cek('kode akses Reguler', s.tingkat === 1 && dekat(s.aktif.sampai, 10)); sql((d) => d.prepare('UPDATE pengguna SET reguler_sampai = NULL').run());
 }
 async function ujiBatasKabar(kode: string) { let s = 0; for (let i = 0; i < 25; i++) s = (await kabar(kode, '1.00', 'salah')).s; cek('kabar palsu beruntun dibatasi', s === 429); }
 async function ujiSertifikatModul(k: string, a: string) {
@@ -118,7 +145,7 @@ async function ujiSertifikatModul(k: string, a: string) {
   cek('sertifikat modul terbit sekali', s.s === 200 && s.d.kode === s2.d.kode && s.d.jenis === 'modul' && s.d.total === satu.length);
   const pub = (await minta('GET', `/publik/sertifikat/${s.d.kode}`)).d;
   cek('sertifikat modul bisa diperiksa', pub.jenis === 'modul' && pub.judul.length === 2 && pub.bahasa === 'python' && !('pengguna_id' in pub));
-  const masa = (await minta('GET', '/bayar/saya', undefined, k)).d.sampai;
+  const masa = (await minta('GET', '/bayar/saya', undefined, k)).d.aktif?.sampai ?? 0;
   sql((d) => d.prepare("UPDATE pengguna SET langganan_sampai = 0 WHERE username = 'budi'").run());
   await simpan(pro, k);
   cek('modul Pro perlu paket', (await ambil('rs-milik', k)).s === 402);
@@ -142,7 +169,7 @@ async function ujiSandbox() {
     const a = (await m('POST', '/auth/daftar', { ...x, username: 'bosuji', kode_setup: 'uji' })).kue;
     await m('PUT', '/admin/pengaturan', { mode_pendaftaran: 'terbuka' }, a); await m('PUT', '/admin/penjualan', { mode: 'buka' }, a);
     const u = (await m('POST', '/auth/daftar', { ...x, email: 'pembeli@contoh.id', username: 'pembeli' })).kue;
-    const beli = (k: string) => m('POST', '/bayar/pesan', { paket: 'bulanan', setuju: true }, k);
+    const beli = (k: string) => m('POST', '/bayar/pesan', { paket: 'pro-1', setuju: true }, k);
     const pu = (await beli(u)).d, pa = (await beli(a)).d, su = (await m('GET', '/bayar/saya', undefined, u)).d;
     cek('sandbox: pembeli biasa tetap manual', pu.gerbang === 'manual' && !pu.token && !su.otomatis && !su.snap && su.instruksi);
     cek('sandbox: admin memakai jendela uji', pa.gerbang === 'sandbox' && pa.token && (await m('GET', '/bayar/saya', undefined, a)).d.uji);
@@ -150,7 +177,7 @@ async function ujiSandbox() {
     d.prepare("UPDATE pesanan SET gerbang = 'midtrans' WHERE kode = ?").run(pu.kode); d.close();
     status.set(pu.kode, { order_id: pu.kode, status_code: '200', transaction_status: 'settlement', gross_amount: `${pu.jumlah}.00`, currency: 'IDR' });
     await m('POST', `/bayar/pesanan/${pu.kode}/periksa`, {}, u);
-    cek('sandbox: bayar simulasi tidak membuka Pro', !(await m('GET', '/bayar/saya', undefined, u)).d.akses);
+    cek('sandbox: bayar simulasi tidak membuka Pro', !(await m('GET', '/bayar/saya', undefined, u)).d.aktif);
     status.set(pa.kode, { order_id: pa.kode, status_code: '200', transaction_status: 'settlement', gross_amount: `${pa.jumlah}.00`, currency: 'IDR' });
     cek('sandbox: admin bisa menguji sampai lunas', (await m('POST', `/bayar/pesanan/${pa.kode}/periksa`, {}, a)).d.status === 'lunas');
   } finally { s2.kill(); fs.rmSync(dir2, { recursive: true, force: true }); }
@@ -169,51 +196,52 @@ try {
   const { PELAJARAN_MODUL } = await import('../shared/modul/index.ts');
   const { TANTANGAN, KISAH } = await import('../shared/kurikulum/index.ts');
   const { KURSUS, pelajaranKursus } = await import('../shared/akademi/index.ts');
-  const { soalGratis, pelajaranGratis } = await import('../shared/paket.ts');
-  const semua = [...TANTANGAN, ...KISAH, ...PELAJARAN_MODUL], pro = semua.find((c) => !soalGratis(c))!, gratis = semua.find((c) => soalGratis(c))!;
+  const { butuhSoal, butuhPelajaran } = await import('../shared/paket.ts');
+  const semua = [...TANTANGAN, ...KISAH, ...PELAJARAN_MODUL], pro = semua.find((c) => butuhSoal(c) === 2)!, gratis = semua.find((c) => !butuhSoal(c))!;
   cek('tanpa akun ditolak', (await minta('GET', `/isi/soal/${pro.id}`)).s === 401);
   cek('sebelum dibuka semua terbuka', (await minta('GET', `/isi/soal/${pro.id}`, undefined, u)).s === 200);
   cek('bukan admin', (await minta('PUT', '/admin/penjualan', { mode: 'buka' }, u)).s === 403);
-  cek('belum bisa beli', (await minta('POST', '/bayar/pesan', { paket: 'bulanan', setuju: true }, u)).s === 403);
+  cek('belum bisa beli', (await minta('POST', '/bayar/pesan', { paket: 'pro-1', setuju: true }, u)).s === 403);
   await minta('PUT', '/admin/pengaturan', { mode_pendaftaran: 'undangan' }, a);
   cek('syarat belum lengkap', (await minta('PUT', '/admin/penjualan', { mode: 'buka' }, a)).s === 400);
   await minta('PUT', '/admin/pengaturan', { mode_pendaftaran: 'terbuka' }, a);
   cek('dibuka', (await minta('PUT', '/admin/penjualan', { mode: 'buka', kontak: 'halo@contoh.id', penjual: 'Uji' }, a)).s === 200);
 
   let bocor = 0, salahKunci = 0;
-  for (const c of semua.filter((c, i) => i % 3 === 0 || (soalGratis(c) && i % 2))) { const r = await minta('GET', `/isi/soal/${c.id}`, undefined, u); if ((r.s === 200) !== soalGratis(c)) salahKunci++; if (r.s === 200 && r.d.ref && !['sql', 'sparql'].includes(c.lang)) bocor++; }
+  for (const c of semua.filter((c, i) => i % 3 === 0 || (!butuhSoal(c) && i % 2))) { const r = await minta('GET', `/isi/soal/${c.id}`, undefined, u); if ((r.s === 200) === !!butuhSoal(c)) salahKunci++; if (r.s === 200 && r.d.ref && !['sql', 'sparql'].includes(c.lang)) bocor++; }
   cek(`kunci soal (${salahKunci})`, !salahKunci); cek('solusi tidak ikut terkirim', !bocor);
-  for (const l of KURSUS.flatMap(pelajaranKursus)) cek('kunci akademi ' + l.id, ((await minta('GET', `/isi/pelajaran/${l.id}`, undefined, u)).s === 200) === pelajaranGratis(l.id));
+  for (const l of KURSUS.flatMap(pelajaranKursus)) cek('kunci akademi ' + l.id, ((await minta('GET', `/isi/pelajaran/${l.id}`, undefined, u)).s === 200) === !butuhPelajaran(l.id));
   cek('solusi pro terkunci', (await minta('GET', `/isi/soal/${pro.id}/solusi`, undefined, u)).s === 402);
   cek('solusi gratis', (await minta('GET', `/isi/soal/${gratis.id}/solusi`, undefined, u)).d.ref);
   cek('admin penuh', (await minta('GET', `/isi/soal/${pro.id}`, undefined, a)).s === 200);
 
-  cek('harus setuju', (await minta('POST', '/bayar/pesan', { paket: 'bulanan' }, u)).s === 400);
-  const p = (await minta('POST', '/bayar/pesan', { paket: 'bulanan', setuju: true, jumlah: 1 }, u)).d;
-  cek('harga dari server', p.jumlah === 59000 && p.tautan);
+  cek('harus setuju', (await minta('POST', '/bayar/pesan', { paket: 'pro-1' }, u)).s === 400);
+  const p = (await minta('POST', '/bayar/pesan', { paket: 'pro-1', setuju: true, jumlah: 1 }, u)).d;
+  cek('harga dari server', p.jumlah === 150000 && p.tautan);
   const sy = (await minta('GET', '/bayar/saya', undefined, u)).d;
   cek('jendela bayar di halaman', /^[0-9a-f-]{36}$/.test(p.token) && sy.snap.kunci === 'klien-uji' && !JSON.stringify(sy).includes(KUNCI));
   cek('CSP mengizinkan jendela bayar', ((await fetch(S + '/')).headers.get('content-security-policy') ?? '').includes(`127.0.0.1:${PALSU}`));
-  cek('pesanan dipakai ulang', (await minta('POST', '/bayar/pesan', { paket: 'bulanan', setuju: true }, u)).d.kode === p.kode);
+  cek('pesanan dipakai ulang', (await minta('POST', '/bayar/pesan', { paket: 'pro-1', setuju: true }, u)).d.kode === p.kode);
   cek('pesanan orang lain', (await minta('POST', `/bayar/pesanan/${p.kode}/periksa`, {}, v)).s === 404);
-  cek('tanda tangan palsu, pesanan tidak dikenal', (await kabar('TMP-000000-TIDAKADA00', '59000.00', 'salah')).s === 403);
+  cek('tanda tangan palsu, pesanan tidak dikenal', (await kabar('TMP-000000-TIDAKADA00', '150000.00', 'salah')).s === 403);
   const akses = async (k: string) => (await minta('GET', `/isi/soal/${pro.id}`, undefined, k)).s === 200;
-  cek('tanda tangan palsu tidak membuka akses', (await kabar(p.kode, '59000.00', 'salah')).s === 200 && !(await akses(u)));
-  await kabar(p.kode, '59000.00'); cek('kabar sah tetapi Midtrans bilang pending', !(await akses(u)));
+  cek('tanda tangan palsu tidak membuka akses', (await kabar(p.kode, '150000.00', 'salah')).s === 200 && !(await akses(u)));
+  await kabar(p.kode, '150000.00'); cek('kabar sah tetapi Midtrans bilang pending', !(await akses(u)));
   const st = status.get(p.kode)!;
   Object.assign(st, { transaction_status: 'settlement', status_code: '200', gross_amount: '1000.00' });
-  await kabar(p.kode, '59000.00'); cek('jumlah tidak cocok', !(await akses(u)));
-  st.gross_amount = '59000.00'; st.fraud_status = 'challenge';
-  await kabar(p.kode, '59000.00'); cek('menunggu tinjauan fraud', !(await akses(u)));
+  await kabar(p.kode, '150000.00'); cek('jumlah tidak cocok', !(await akses(u)));
+  st.gross_amount = '150000.00'; st.fraud_status = 'challenge';
+  await kabar(p.kode, '150000.00'); cek('menunggu tinjauan fraud', !(await akses(u)));
   st.fraud_status = 'accept';
   cek('ujian terkunci sebelum bayar', (await minta('POST', '/ujian/python/mulai', {}, u)).s === 402 && (await minta('GET', '/isi/bongkar', undefined, u)).s === 402 && (await minta('POST', '/isi/bongkar/count-bintang', { baris: 2 }, u)).s === 402);
-  await kabar(p.kode, '59000.00', 'kunci-tanda-berbeda'); cek('lunas walau Signature Secret Key berbeda', await akses(u));
+  await kabar(p.kode, '150000.00', 'kunci-tanda-berbeda'); cek('lunas walau Signature Secret Key berbeda', await akses(u));
   await ujiUjian(u);
-  const sampai = (await minta('GET', '/bayar/saya', undefined, u)).d.sampai;
-  await kabar(p.kode, '59000.00'); await kabar(p.kode, '59000.00');
-  cek('masa aktif tidak bertambah dua kali', (await minta('GET', '/bayar/saya', undefined, u)).d.sampai === sampai && Math.abs(sampai - Date.now() - 30 * 864e5) < 60e3);
+  const sampai = (await minta('GET', '/bayar/saya', undefined, u)).d.aktif.sampai;
+  await kabar(p.kode, '150000.00'); await kabar(p.kode, '150000.00');
+  cek('masa aktif tidak bertambah dua kali', (await minta('GET', '/bayar/saya', undefined, u)).d.aktif.sampai === sampai && Math.abs(sampai - Date.now() - 30 * 864e5) < 60e3);
   cek('orang lain tetap terkunci', !(await akses(v)));
-  st.transaction_status = 'refund'; await kabar(p.kode, '59000.00'); cek('refund mencabut akses', !(await akses(u)));
+  st.transaction_status = 'refund'; await kabar(p.kode, '150000.00'); cek('refund mencabut akses', !(await akses(u)));
+  ip = '10.0.0.3'; await ujiVarian(u, a, semua);
 
   const t = (await minta('POST', '/admin/undangan', { peran: 'mentor', organisasi: 'Kelas A' }, a)).d.token;
   const m = (await daftar('mentora', { undangan: t })).kue;
@@ -266,13 +294,13 @@ try {
   cek('bongkar dinilai', typeof (await minta('POST', `/publik/bongkar/${bk[0]!.id}`, { baris: 0 })).d.benar === 'boolean');
   const isian = async () => Object.fromEntries((await master('GET', '/master/pengaturan')).d.bagian.flatMap((x: any) => x.isian).map((x: any) => [x.kunci, x.nilai]));
   const semula = await isian();
-  cek('master melihat penjualan', semula.jual_mode && semula.harga_bulanan > 0 && semula.kontak);
-  cek('master mengubah harga', (await master('PATCH', '/master/pengaturan', { nilai: { harga_bulanan: 75000 } })).s === 200 && (await isian()).harga_bulanan === 75000);
-  cek('master menolak harga salah', (await master('PATCH', '/master/pengaturan', { nilai: { harga_bulanan: 5 } })).s === 400);
+  cek('master melihat penjualan', semula.jual_mode && semula['harga_reguler-1'] > 0 && semula.kontak);
+  cek('master mengubah harga', (await master('PATCH', '/master/pengaturan', { nilai: { 'harga_reguler-1': 75000 } })).s === 200 && (await isian())['harga_reguler-1'] === 75000);
+  cek('master menolak harga salah', (await master('PATCH', '/master/pengaturan', { nilai: { 'harga_reguler-1': 5 } })).s === 400);
   await master('PATCH', '/master/pengaturan', { nilai: { mode_pendaftaran: 'undangan', jual_mode: 'tunggu' } });
   cek('master tidak bisa membuka tanpa pendaftaran', (await master('PATCH', '/master/pengaturan', { nilai: { jual_mode: 'buka' } })).s === 400);
   cek('master membuka penjualan', (await master('PATCH', '/master/pengaturan', { nilai: { jual_mode: 'buka', mode_pendaftaran: 'terbuka' } })).s === 200 && (await isian()).jual_mode === 'buka');
-  await master('PATCH', '/master/pengaturan', { nilai: { harga_bulanan: semula.harga_bulanan } });
+  await master('PATCH', '/master/pengaturan', { nilai: { 'harga_reguler-1': semula['harga_reguler-1'] } });
   await ujiSertifikatModul(u, a);
   await ujiBatasKabar(p.kode);
   await ujiKode(u, a);
@@ -282,9 +310,9 @@ try {
   cek('invoice admin', (await inv(kodeInv, a)).s === 200);
   cek('invoice orang lain ditolak', (await inv(kodeInv, m)).s === 404 && (await inv(kodeInv, '')).s === 401);
   snapMati = true;
-  const pm = (await minta('POST', '/bayar/pesan', { paket: 'tahunan', setuju: true }, u)).d;
+  const pm = (await minta('POST', '/bayar/pesan', { paket: 'pro-12', setuju: true }, u)).d;
   cek('Midtrans menolak: pesanan beralih ke manual', pm.gerbang === 'manual' && pm.status === 'menunggu' && (await minta('GET', '/bayar/saya', undefined, u)).d.instruksi);
-  cek('Midtrans menolak: admin melihat galat', (await minta('POST', '/bayar/pesan', { paket: 'tahunan', setuju: true }, a)).s === 502);
+  cek('Midtrans menolak: admin melihat galat', (await minta('POST', '/bayar/pesan', { paket: 'pro-12', setuju: true }, a)).s === 502);
   snapMati = false;
   await ujiSandbox();
   cek('cadangan hanya admin', (await minta('GET', '/admin/cadangan', undefined, u)).s === 403 && (await minta('GET', '/admin/cadangan', undefined, a)).s === 200);

@@ -1,3 +1,4 @@
+import { NAMA_VARIAN } from '../../shared/paket.ts';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
 import { ArrowRight, CalendarCheck, Flame, GraduationCap, Medal, Target, Timer } from 'lucide-react';
@@ -27,7 +28,7 @@ export function Beranda({ pengguna }: { pengguna: Pengguna }) {
     { ikon: Medal, nilai: latihanTuntas(progres), label: tx("latihan modul tuntas") },
   ];
   const jam = new Date().getHours();
-  const sampai = pengguna.langganan_sampai ?? 0, selisih = Math.ceil((sampai - Date.now()) / 864e5);
+  const pro = pengguna.langganan_sampai ?? 0, reg = pengguna.reguler_sampai ?? 0, sampai = Math.max(pro, reg), namaHabis = pilih(...NAMA_VARIAN[pro >= reg ? 'pro' : 'reguler']), selisih = Math.ceil((sampai - Date.now()) / 864e5);
   const sisaPro = info?.jual?.mode === 'buka' && sampai && selisih <= 7 && selisih > -14 ? selisih : null;
   const sapa = jam < 11 ? tx("Selamat pagi") : jam < 15 ? tx("Selamat siang") : jam < 19 ? tx("Selamat sore") : tx("Selamat malam");
 
@@ -35,7 +36,7 @@ export function Beranda({ pengguna }: { pengguna: Pengguna }) {
     <motion.div variants={bertahap(0.07)} initial="hidden" animate="show">
       <motion.p variants={muncul} className="text-sm font-semibold text-aksen-600">{sapa}, {pengguna.nama.split(' ')[0]} 👋</motion.p>
       {info?.punyaKode === false && !pengguna.lewat && <Link translate="no" to="/pengaturan" className="mt-3 flex min-h-11 items-center rounded-2xl border border-stone-200 bg-permukaan px-4 py-2 text-sm font-semibold text-stone-700">{pilih('Buat kode pemulihan supaya kamu bisa mengganti kata sandi sendiri saat lupa.', 'Create a recovery code so you can change your password yourself if you forget it.')}</Link>}
-      {sisaPro !== null && <Link translate="no" to="/langganan" className="mt-3 flex min-h-11 items-center rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-950">{sisaPro > 0 ? pilih(`Paket Pro habis ${sisaPro} hari lagi. Perpanjang supaya materi tetap terbuka.`, `Your Pro plan ends in ${sisaPro} days. Extend it to keep the lessons open.`) : pilih('Paket Pro sudah habis. Progresmu tetap tersimpan.', 'Your Pro plan has ended. Your progress is still saved.')}</Link>}
+      {sisaPro !== null && <Link translate="no" to="/langganan" className="mt-3 flex min-h-11 items-center rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-950">{sisaPro > 0 ? pilih(`Paket ${namaHabis} habis ${sisaPro} hari lagi. Perpanjang supaya materi tetap terbuka.`, `Your ${namaHabis} plan ends in ${sisaPro} days. Extend it to keep the lessons open.`) : pilih(`Paket ${namaHabis} sudah habis. Progresmu tetap tersimpan.`, `Your ${namaHabis} plan has ended. Your progress is still saved.`)}</Link>}
       <div className="mt-3 grid gap-5 lg:grid-cols-[1.15fr_1fr]">
         <motion.div variants={muncul} whileHover={{ y: -3 }} transition={pegas} className="permukaan-gelap relative overflow-hidden rounded-[28px] bg-arang-900 p-7 text-white shadow-melayang">
           <motion.div className="absolute -right-16 -top-16 size-64 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--a-500)_55%,transparent),transparent)]" animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 5, repeat: Infinity }} />

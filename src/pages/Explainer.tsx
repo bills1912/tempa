@@ -2,9 +2,12 @@
 import { lazy, Suspense } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { motion } from 'motion/react';
-import { ArrowLeft, ArrowRight, Boxes, FileUp, ScanSearch } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Boxes, FileUp, Lock, ScanSearch } from 'lucide-react';
 import { JudulHalaman, cx, pegas, Konten } from '../components/ui';
-import { tx } from '../lib/bahasa';
+import { pilih, tx } from '../lib/bahasa';
+import { useAkses } from '../lib/isi';
+import { Terkunci } from '../components/Terkunci';
+import { NAMA_VARIAN, butuhVisualizer } from '../../shared/paket.ts';
 
 const ExplainerRf = lazy(() => import('../akademi/explainer/Explainer'));
 const ExplainerYolo = lazy(() => import('../akademi/explainer/ExplainerYolo'));
@@ -29,7 +32,10 @@ const MODEL = {
 } as const;
 type Kunci = keyof typeof MODEL;
 
+const varianModel = (k: Kunci) => (butuhVisualizer(k) === 2 ? 'pro' as const : 'reguler' as const);
+
 export function HalamanVisualizer() {
+  const akses = useAkses();
   return (
     <div>
       <JudulHalaman judul={tx("Visualizer Model")} sub={tx("Bedah model deteksi objek secara interaktif: lihat data mengalir dari piksel sampai kotak deteksi, buka arsitekturnya modul demi modul, atau unggah model Anda sendiri untuk melihat isi dan hasil evaluasinya.")} />
@@ -44,7 +50,7 @@ export function HalamanVisualizer() {
                 <div className="mt-4 text-[22px] font-extrabold"><Konten teks={m.judul} /></div>
                 <div className={cx('text-[12.5px] font-bold uppercase tracking-wider', k === 'model-saya' ? 'text-white/60' : 'text-aksen-600')}>{m.label2}</div>
                 <p className={cx('mt-3 flex-1 text-[14px] leading-relaxed', k === 'model-saya' ? 'text-white/75' : 'text-stone-600')}><Konten teks={m.ringkas} /></p>
-                <span className="mt-5 inline-flex items-center gap-2 text-[14px] font-bold">{tx("Buka")}{" "}<ArrowRight className="size-4 transition group-hover:translate-x-1" /></span>
+                <span className="mt-5 inline-flex items-center gap-2 text-[14px] font-bold">{akses.visualizer(k) ? <>{tx("Buka")}{" "}<ArrowRight className="size-4 transition group-hover:translate-x-1" /></> : <span translate="no" className="inline-flex items-center gap-2"><Lock className="size-4" />{pilih('Paket', 'Plan:')} {pilih(...NAMA_VARIAN[varianModel(k)])}</span>}</span>
               </Link>
             </motion.div>
           );
@@ -55,6 +61,7 @@ export function HalamanVisualizer() {
 }
 
 export function HalamanExplainer() {
+  const akses = useAkses();
   const { model } = useParams();
   const k: Kunci = model && model in MODEL ? (model as Kunci) : 'rfdetr';
   const m = MODEL[k];
@@ -67,9 +74,9 @@ export function HalamanExplainer() {
         ))}
       </div>
       <JudulHalaman judul={m.judul} sub={m.sub} />
-      <Suspense fallback={<div className="grid h-64 place-items-center text-sm text-stone-400">{tx("Menyiapkan…")}</div>}>
+      {!akses.visualizer(k) ? <Terkunci butuh={varianModel(k)} /> : <Suspense fallback={<div className="grid h-64 place-items-center text-sm text-stone-400">{tx("Menyiapkan…")}</div>}>
         {k === 'rfdetr' ? <ExplainerRf /> : k === 'yolo26' ? <ExplainerYolo /> : <VisualizerModel />}
-      </Suspense>
+      </Suspense>}
     </div>
   );
 }

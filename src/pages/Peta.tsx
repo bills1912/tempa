@@ -83,7 +83,7 @@ function PetaTier() {
                             {b && <motion.span className={cx('absolute inset-y-0 left-0 w-1', kuasai ? 'bg-emerald-500' : 'bg-aksen-500')} layoutId={undefined} />}
                             <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-stone-400">
                               <span>{BAHASA[c.lang]} · <span className="lg:hidden">T{c.tier} · </span>{c.lang === 'javascript' && c.sim ? 'simulasi' : 'from scratch'}</span>
-                              {!akses.soal(c) ? <Lock className="size-3.5 text-stone-500" aria-label="Pro" /> : kuasai ? <CheckCircle2 className="size-3.5 text-emerald-500" /> : <span className="flex items-center gap-1"><Clock className="size-3" />{c.minutes}m</span>}
+                              {!akses.soal(c) ? <Lock className="size-3.5 text-stone-500" aria-label={tx("Terkunci")} /> : kuasai ? <CheckCircle2 className="size-3.5 text-emerald-500" /> : <span className="flex items-center gap-1"><Clock className="size-3" />{c.minutes}m</span>}
                             </div>
                             <div className="mt-1 text-[13px] font-bold leading-snug text-stone-800"><Konten teks={c.title} /></div>
                             {b && <div className="mt-1.5 text-[11px] font-semibold text-stone-500 angka">{b.s}/{poinMaks(c)}{" "}{tx("poin")}</div>}

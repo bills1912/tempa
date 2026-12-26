@@ -47,7 +47,7 @@ function Ujian({ bahasa }: { bahasa: BahasaUjian }) {
           <Hasil r={d.sertifikat.rincian} />
           <Link to={`/sertifikat/${d.sertifikat.kode}`} className="mt-5 inline-block"><Tombol besar ikon={<ExternalLink className="size-4" />}>{pilih('Buka sertifikat', 'Open the certificate')}</Tombol></Link>
         </section>
-      ) : !akses.penuh && !d.berjalan ? <Terkunci /> : (
+      ) : !akses.penuh && !d.berjalan ? <Terkunci butuh="pro" /> : (
         <>
           {d.terakhir && <section className="kartu mb-5 max-w-3xl p-6"><h2 className="text-lg font-extrabold">{pilih('Percobaan terakhir', 'Last attempt')}: {d.terakhir.skor}/{d.terakhir.total}</h2><p className="mt-1 text-sm text-stone-600">{pilih(`Batas lulus ${MINIMAL_BENAR} benar. Ulangi topik yang nilainya rendah.`, `You need ${MINIMAL_BENAR} correct to pass. Go over the topics with low scores.`)}</p><Hasil r={d.terakhir.rincian} /></section>}
           <section className="kartu max-w-3xl p-6">

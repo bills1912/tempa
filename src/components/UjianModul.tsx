@@ -30,9 +30,9 @@ type Prop = { id: string; judul: string; jumlah?: number; bahasa: string; buka: 
 export function UjianModul(p: Prop) {
   const [pernah, setPernah] = useState(false);
   if (p.buka && !pernah) setPernah(true);
-  const { data, galat, terkunci, ulang } = useIsi<Soal[]>(pernah ? `ujian/${p.id}` : null);
+  const { data, galat, terkunci, butuh, ulang } = useIsi<Soal[]>(pernah ? `ujian/${p.id}` : null);
   if (data) return <Ujian {...p} soal={data} />;
-  return <Jendela buka={p.buka} tutup={p.tutup} judul={p.judul}>{terkunci ? <Terkunci /> : <MemuatIsi galat={galat} ulang={ulang} />}</Jendela>;
+  return <Jendela buka={p.buka} tutup={p.tutup} judul={p.judul}>{terkunci ? <Terkunci butuh={butuh} /> : <MemuatIsi galat={galat} ulang={ulang} />}</Jendela>;
 }
 
 function Ujian({ id, judul, soal, jumlah, bahasa, buka, tutup }: Prop & { soal: Soal[] }) {

@@ -6,16 +6,17 @@ import { Check, CreditCard, MessageCircle, RefreshCw } from 'lucide-react';
 import { api } from '../lib/api';
 import { pilih, useBahasa } from '../lib/bahasa';
 import { useUmpan } from '../components/umpan';
-import { JudulHalaman, Label, Tombol, cx } from '../components/ui';
+import { JudulHalaman, Label, Segmen, Tombol, cx } from '../components/ui';
 import { MemuatIsi } from '../components/Terkunci';
 import { useJejak } from '../lib/jejak';
+import { isiVarian } from '../lib/isiPaket';
 import { useSaya } from '../lib/hooks';
 import { bayarSnap } from '../lib/snap';
 import { tautanKontak } from '../../shared/kontak.ts';
-import { PAKET, potonganDiskon, rupiah, type InfoJual, type KodeCek, type KodePaket } from '../../shared/paket.ts';
+import { NAMA_PERIODE, NAMA_VARIAN, PAKET, PERIODE, VARIAN, hematPersen, namaPaket, paketSah, potonganDiskon, rupiah, varianPesanan, type InfoJual, type KodeCek, type KodePaket, type Tingkat, type Varian } from '../../shared/paket.ts';
 
-type Pesanan = { kode: string; paket: KodePaket; jumlah: number; status: 'menunggu' | 'lunas' | 'batal' | 'refund'; gerbang: string; tautan: string | null; token: string | null; dibuat: number; dibayar: number | null };
-type Saya = InfoJual & { akses: boolean; sampai: number | null; otomatis: boolean; uji: boolean; snap: { url: string; kunci: string } | null; instruksi: string; pesanan: Pesanan[] };
+type Pesanan = { kode: string; paket: string; jumlah: number; status: 'menunggu' | 'lunas' | 'batal' | 'refund'; gerbang: string; tautan: string | null; token: string | null; dibuat: number; dibayar: number | null };
+type Saya = InfoJual & { tingkat: Tingkat; aktif: { varian: Varian; sampai: number } | null; nanti: number | null; otomatis: boolean; uji: boolean; snap: { url: string; kunci: string } | null; instruksi: string; pesanan: Pesanan[] };
 const tanggal = (n: number) => new Date(n).toLocaleDateString(pilih('id-ID', 'en-GB'), { dateStyle: 'long' });
 
 export function Langganan() {
@@ -25,9 +26,9 @@ export function Langganan() {
   useJejak('langganan', peran !== undefined && peran !== 'admin');
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['langganan'], queryFn: () => api.get<Saya>('/bayar/saya') });
-  const [kueri, setKueri] = useSearchParams();
-  const dipilih: KodePaket | null = kueri.get('paket') === 'bulanan' ? 'bulanan' : kueri.get('paket') === 'tahunan' ? 'tahunan' : null;
-  const [paket, setPaket] = useState<KodePaket>(dipilih ?? 'tahunan');
+  const [kueri] = useSearchParams();
+  const minta = kueri.get('paket');
+  const [pilihan, setPaket] = useState<KodePaket | null>(paketSah(minta) ? minta : minta === 'bulanan' ? 'reguler-1' : minta === 'tahunan' ? 'reguler-12' : null);
   const [setuju, setSetuju] = useState(false), [proses, setProses] = useState(''), [macet, setMacet] = useState<Pesanan | null>(null);
   const [kode, setKode] = useState(kueri.get('kode') ?? ''), [diskon, setDiskon] = useState<KodeCek | null>(null);
   const d = q.data, lanjut = kueri.get('bayar'), sudah = useRef(false);
@@ -36,8 +37,8 @@ export function Langganan() {
     if (p && !sudah.current) { sudah.current = true; void bukaBayar(p); }
   });
   if (!d) return <MemuatIsi galat={q.error} ulang={() => q.refetch()} />;
-  const aktif = (d.sampai ?? 0) > Date.now();
-  const nama = (k: KodePaket) => (k === 'bulanan' ? pilih('Pro bulanan', 'Pro monthly') : pilih('Pro tahunan', 'Pro yearly'));
+  const aktif = d.aktif, nama = (k: string) => pilih(...namaPaket(k));
+  const paket: KodePaket = pilihan ?? `${aktif?.varian ?? 'reguler'}-1`, { varian, bulan } = PAKET[paket];
   const tagihan = d.pesanan.find((p) => p.status === 'menunggu' && p.gerbang === 'manual');
   const wa = tagihan && tautanKontak(d.kontak, pilih(`Halo, saya mau membayar pesanan Tempa.\nNomor pesanan: ${tagihan.kode}\nPaket: ${nama(tagihan.paket)}\nTotal: ${rupiah(tagihan.jumlah)}`, `Hello, I would like to pay for my Tempa order.\nOrder number: ${tagihan.kode}\nPlan: ${nama(tagihan.paket)}\nTotal: ${rupiah(tagihan.jumlah)}`));
   const STATUS = { menunggu: ['aksen', pilih('Menunggu pembayaran', 'Awaiting payment')], lunas: ['hijau', pilih('Lunas', 'Paid')], batal: ['merah', pilih('Batal', 'Cancelled')], refund: ['biru', 'Refund'] } as const;
@@ -62,9 +63,9 @@ export function Langganan() {
     try {
       const k = await api.post<KodeCek>('/bayar/kode', { kode });
       if (k.jenis === 'diskon') { setDiskon(k); beritahu('sukses', pilih(`Diskon ${k.nilai}% dipakai.`, `${k.nilai}% discount applied.`)); }
-      else if (await konfirmasi({ judul: pilih(`Aktifkan Pro ${k.nilai} hari?`, `Activate Pro for ${k.nilai} days?`), pesan: k.organisasi ? pilih(`Kode ini dari ${k.organisasi}. Akunmu akan masuk ke tim itu, dan mentornya bisa melihat progres belajarmu.`, `This code is from ${k.organisasi}. Your account joins that team, and its mentor can see your learning progress.`) : pilih('Kode ini hanya bisa kamu pakai sekali.', 'You can use this code only once.'), tombol: pilih('Aktifkan', 'Activate') })) {
+      else if (await konfirmasi({ judul: pilih(`Aktifkan ${NAMA_VARIAN[k.varian][0]} ${k.nilai} hari?`, `Activate ${NAMA_VARIAN[k.varian][1]} for ${k.nilai} days?`), pesan: k.organisasi ? pilih(`Kode ini dari ${k.organisasi}. Akunmu akan masuk ke tim itu, dan mentornya bisa melihat progres belajarmu.`, `This code is from ${k.organisasi}. Your account joins that team, and its mentor can see your learning progress.`) : pilih('Kode ini hanya bisa kamu pakai sekali.', 'You can use this code only once.'), tombol: pilih('Aktifkan', 'Activate') })) {
         await api.post('/bayar/kode/tukar', { kode }); setKode('');
-        beritahu('sukses', pilih('Paket Pro aktif.', 'Your Pro plan is active.'));
+        beritahu('sukses', pilih(`Paket ${NAMA_VARIAN[k.varian][0]} aktif.`, `Your ${NAMA_VARIAN[k.varian][1]} plan is active.`));
         await q.refetch(); await qc.invalidateQueries({ queryKey: ['saya'] }); qc.removeQueries({ queryKey: ['isi'] });
       }
     } catch (e) { beritahu('galat', (e as Error).message); }
@@ -84,7 +85,7 @@ export function Langganan() {
     setProses(kode);
     try {
       const p = await api.post<Pesanan>(`/bayar/pesanan/${kode}/periksa`);
-      beritahu(p.status === 'lunas' ? 'sukses' : 'info', p.status === 'lunas' ? pilih('Pembayaran diterima. Paket Pro aktif.', 'Payment received. Your Pro plan is active.') : pilih('Pembayaran belum kami terima.', 'We have not received the payment yet.'));
+      beritahu(p.status === 'lunas' ? 'sukses' : 'info', p.status === 'lunas' ? pilih(`Pembayaran diterima. Paket ${NAMA_VARIAN[varianPesanan(p.paket)][0]} aktif.`, `Payment received. Your ${NAMA_VARIAN[varianPesanan(p.paket)][1]} plan is active.`) : pilih('Pembayaran belum kami terima.', 'We have not received the payment yet.'));
       await q.refetch(); await qc.invalidateQueries({ queryKey: ['saya'] }); qc.removeQueries({ queryKey: ['isi'] });
     } catch (e) { beritahu('galat', (e as Error).message); }
     setProses('');
@@ -93,26 +94,28 @@ export function Langganan() {
     <div translate="no">
       <JudulHalaman judul={pilih('Langganan', 'Subscription')} sub={pilih('Paket yang aktif, pembayaran, dan riwayat pesananmu.', 'Your active plan, payments, and order history.')} />
       <section className="kartu max-w-3xl p-6">
-        <h2 className="text-lg font-extrabold">{aktif ? pilih('Paket Pro aktif', 'Pro plan active') : d.akses ? pilih('Semua isi terbuka untuk akunmu', 'All content is open for your account') : pilih('Paket gratis', 'Free plan')}</h2>
-        <p className="mt-1 text-sm text-stone-600">{aktif ? pilih(`Berlaku sampai ${tanggal(d.sampai!)}. Tidak diperpanjang otomatis.`, `Valid until ${tanggal(d.sampai!)}. It does not renew automatically.`)
+        <h2 className="text-lg font-extrabold">{aktif ? pilih(`Paket ${NAMA_VARIAN[aktif.varian][0]} aktif`, `${NAMA_VARIAN[aktif.varian][1]} plan active`) : d.tingkat === 2 ? pilih('Semua isi terbuka untuk akunmu', 'All content is open for your account') : pilih('Paket gratis', 'Free plan')}</h2>
+        <p className="mt-1 text-sm text-stone-600">{aktif ? pilih(`Berlaku sampai ${tanggal(aktif.sampai)}. Tidak diperpanjang otomatis.`, `Valid until ${tanggal(aktif.sampai)}. It does not renew automatically.`) + (d.nanti ? pilih(` Setelah itu lanjut dengan Reguler sampai ${tanggal(d.nanti)}.`, ` After that you continue on Regular until ${tanggal(d.nanti)}.`) : '')
           : d.mode !== 'buka' ? pilih('Penjualan belum dibuka. Selama itu kamu bisa memakai seluruh isi Tempa.', 'Sales have not opened. Until then you can use everything in Tempa.')
-          : d.akses ? pilih('Peranmu memberi akses penuh tanpa paket berbayar.', 'Your role gives you full access without a paid plan.')
+          : d.tingkat === 2 ? pilih('Peranmu memberi akses penuh tanpa paket berbayar.', 'Your role gives you full access without a paid plan.')
           : pilih('Kamu bisa membuka modul pertama, bab pertama tiap cerita, dan semua tantangan Tier 1.', 'You can open the first module, the first chapter of each story, and every Tier 1 challenge.')}</p>
       </section>
 
       {d.mode === 'buka' && (
         <section className="kartu mt-5 max-w-3xl p-6">
-          <h2 className="text-lg font-extrabold">{aktif ? pilih('Perpanjang', 'Extend') : dipilih ? pilih('Paket yang kamu pilih', 'Your chosen plan') : pilih('Pilih paket', 'Choose a plan')}</h2>
+          <h2 className="text-lg font-extrabold">{aktif ? pilih('Perpanjang atau ganti paket', 'Extend or change plan') : pilih('Pilih paket', 'Choose a plan')}</h2>
+          <div className="mt-4"><Segmen id="lama-paket" nilai={String(bulan)} ubah={(b: string) => setPaket(`${varian}-${b}` as KodePaket)} opsi={PERIODE.map((b) => { const n = pilih(...NAMA_PERIODE[b]); return { nilai: String(b), label: n[0]!.toUpperCase() + n.slice(1) }; })} /></div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={pilih('Paket', 'Plan')}>
-            {(dipilih ? [dipilih] : (['tahunan', 'bulanan'] as KodePaket[])).map((k) => (
-              <button key={k} type="button" role="radio" aria-checked={paket === k} onClick={() => setPaket(k)} className={cx('rounded-2xl border-2 p-4 text-left', paket === k ? 'border-aksen-500 bg-aksen-50' : 'border-stone-200 hover:border-stone-300')}>
-                <span className="flex items-center justify-between font-bold">{nama(k)}{paket === k && <Check className="size-4 text-aksen-600" />}</span>
+            {VARIAN.map((v) => { const k = `${v}-${bulan}` as const; return (
+              <button key={v} type="button" role="radio" aria-checked={varian === v} onClick={() => setPaket(k)} className={cx('flex flex-col rounded-2xl border-2 p-4 text-left', varian === v ? 'border-aksen-500 bg-aksen-50' : 'border-stone-200 hover:border-stone-300')}>
+                <span className="flex items-center justify-between font-bold">{pilih(...NAMA_VARIAN[v])}<span className="flex items-center gap-2">{hematPersen(d.harga, v, bulan) > 0 && <Label warna="hijau">{pilih(`Hemat ${hematPersen(d.harga, v, bulan)}%`, `Save ${hematPersen(d.harga, v, bulan)}%`)}</Label>}{varian === v && <Check className="size-4 text-aksen-600" />}</span></span>
                 <span className="angka mt-1 block text-2xl font-extrabold text-stone-900">{rupiah(d.harga[k])}</span>
-                <span className="text-sm text-stone-600">{pilih(`untuk ${PAKET[k].hari} hari`, `for ${PAKET[k].hari} days`)}</span>
+                <span className="text-sm text-stone-600">{pilih(`untuk ${PAKET[k].hari} hari`, `for ${PAKET[k].hari} days`)}{bulan > 1 && pilih(`, setara ${rupiah(Math.round(d.harga[k] / bulan))} per bulan`, `, about ${rupiah(Math.round(d.harga[k] / bulan))} a month`)}</span>
+                <span className="mt-3 block space-y-1 text-sm text-stone-700">{isiVarian(v).map(([x]) => <span key={x} className="flex gap-2"><Check className="mt-1 size-3.5 shrink-0 text-aksen-600" />{x}</span>)}</span>
               </button>
-            ))}
+            ); })}
           </div>
-          {dipilih && <button type="button" className="mt-2 min-h-11 text-sm font-semibold text-stone-600 underline" onClick={() => setKueri({}, { replace: true })}>{pilih('Ganti paket', 'Change plan')}</button>}
+          {aktif && aktif.varian !== varian && <p className="mt-3 text-sm text-stone-700">{varian === 'pro' ? pilih('Pro langsung aktif setelah dibayar. Sisa hari Regulermu ditunda, lalu berjalan lagi setelah Pro habis.', 'Pro starts as soon as you pay. Your remaining Regular days are paused and continue once Pro ends.') : pilih('Reguler mulai berjalan setelah masa Pro kamu habis.', 'Regular starts once your Pro plan ends.')}</p>}
           <form className="mt-4 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); void pakaiKode(); }}>
             <label className="min-w-48 flex-1 text-sm font-semibold text-stone-700">{pilih('Punya kode akses atau diskon?', 'Have an access or discount code?')}<input value={kode} maxLength={40} autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={(e) => { setKode(e.target.value); setDiskon(null); }} className="mt-1.5 block h-11 w-full rounded-xl border border-stone-200 bg-permukaan px-3 font-mono text-sm uppercase text-stone-900" /></label>
             <Tombol type="submit" varian="kedua" disabled={!kode.trim() || !!diskon} memuat={proses === 'kode'}>{diskon ? pilih('Dipakai', 'Applied') : pilih('Pakai', 'Apply')}</Tombol>

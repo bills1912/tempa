@@ -8,12 +8,12 @@ import { ambilPengaturan, catatKejadian, db } from '../db.ts';
 import { wajibAdmin, type Env } from '../auth.ts';
 import { buatPembatas, cekEmail, cekTurnstile } from '../keamanan.ts';
 import { GagalError, bacaJson, ipKlien, teks } from '../util.ts';
-import { batalkan, cariPesanan, infoJual, instruksiBayar, lunaskan, refundkan, simpanJual, tambahMasa, aksesPenuh, type Pesanan } from '../langganan.ts';
+import { batalkan, cariPesanan, infoJual, instruksiBayar, lunaskan, refundkan, simpanJual, tambahMasa, tingkat, type Pesanan } from '../langganan.ts';
 import { GERBANG, bisaMidtrans, buatHalamanBayar, midtransAktif, midtransProduksi, segarkanPesanan, snapWeb, tandaSah, tokenSnap } from '../midtrans.ts';
 import { aturAktif, buatKode, daftarKode, periksaKode, ringkasKode, tukarKode } from '../kode.ts';
 import { emailAktif, kirimEmail } from '../email.ts';
 import { infoCadangan, salinDatabase, statusLuar } from '../cadangan.ts';
-import { PAKET, potonganDiskon, rupiah, type InvoicePesanan, type KodePaket, type ModeJual } from '../../shared/paket.ts';
+import { DAFTAR_PAKET, PAKET, namaPaket, paketAktif, paketSah, potonganDiskon, rupiah, varianPesanan, type InvoicePesanan, type KodePaket, type ModeJual } from '../../shared/paket.ts';
 import { KUNCI_BONGKAR, SOAL_BONGKAR, bongkarBenar } from '../data/bongkar.ts';
 
 const BANYAK = 'Terlalu banyak permintaan. Coba lagi nanti.';
@@ -72,8 +72,8 @@ publik.post('/bayar/midtrans', async (c) => {
 function kabari(kode: string) {
   const p = cariPesanan(kode);
   if (!p?.pengguna_id || p.status !== 'lunas') return;
-  const u = db.prepare('SELECT nama, email, langganan_sampai FROM pengguna WHERE id = ?').get(p.pengguna_id) as { nama: string; email: string | null; langganan_sampai: number } | undefined;
-  if (u?.email) void kirimEmail(u.email, `Pembayaran Tempa ${p.kode} diterima`, `Halo ${u.nama},\n\nPembayaran ${rupiah(p.jumlah)} untuk ${PAKET[p.paket]?.nama ?? p.paket} sudah diterima.\nNomor pesanan: ${p.kode}\nAktif sampai: ${new Date(u.langganan_sampai).toLocaleDateString('id-ID', { dateStyle: 'long' })}\n\nLangganan tidak diperpanjang otomatis.\nInvoice: {alamat}/invoice/${p.kode}`);
+  const u = db.prepare('SELECT nama, email, langganan_sampai, reguler_sampai FROM pengguna WHERE id = ?').get(p.pengguna_id) as { nama: string; email: string | null; langganan_sampai: number | null; reguler_sampai: number | null } | undefined;
+  if (u?.email) void kirimEmail(u.email, `Pembayaran Tempa ${p.kode} diterima`, `Halo ${u.nama},\n\nPembayaran ${rupiah(p.jumlah)} untuk Tempa ${namaPaket(p.paket)[0]} sudah diterima.\nNomor pesanan: ${p.kode}\nAktif sampai: ${new Date((varianPesanan(p.paket) === 'pro' ? u.langganan_sampai : u.reguler_sampai) ?? 0).toLocaleDateString('id-ID', { dateStyle: 'long' })}\n\nLangganan tidak diperpanjang otomatis.\nInvoice: {alamat}/invoice/${p.kode}`);
 }
 
 /* ---------- Pengguna ---------- */
@@ -85,7 +85,7 @@ const HARI = 864e5;
 bayar.get('/bayar/saya', (c) => {
   const p = c.get('pengguna');
   const rows = db.prepare('SELECT * FROM pesanan WHERE pengguna_id = ? ORDER BY id DESC LIMIT 20').all(p.id) as Pesanan[];
-  return c.json({ ...infoJual(), akses: aksesPenuh(p), sampai: p.langganan_sampai ?? null, otomatis: bisaMidtrans(p.peran), snap: bisaMidtrans(p.peran) ? snapWeb() : null, uji: bisaMidtrans(p.peran) && !midtransProduksi(), instruksi: rows.some((x) => x.status === 'menunggu' && x.gerbang === 'manual') ? instruksiBayar() : '', pesanan: rows.map(rapikan) });
+  return c.json({ ...infoJual(), tingkat: tingkat(p), aktif: paketAktif(p), nanti: paketAktif(p)?.varian === 'pro' && (p.reguler_sampai ?? 0) > p.langganan_sampai! ? p.reguler_sampai : null, otomatis: bisaMidtrans(p.peran), snap: bisaMidtrans(p.peran) ? snapWeb() : null, uji: bisaMidtrans(p.peran) && !midtransProduksi(), instruksi: rows.some((x) => x.status === 'menunggu' && x.gerbang === 'manual') ? instruksiBayar() : '', pesanan: rows.map(rapikan) });
 });
 const kodePerAkun = buatPembatas(15, 60 * 60e3);
 const batasiKode = (id: number) => { const k = String(id); if (kodePerAkun.penuh(k)) throw new GagalError(BANYAK, 429); kodePerAkun.tambah(k); };
@@ -107,21 +107,21 @@ bayar.post('/bayar/pesan', async (c) => {
   const { paket, setuju, lewat, kode: kodeDiskon } = await bacaJson(c);
   const info = infoJual();
   if (info.mode !== 'buka') throw new GagalError('Penjualan belum dibuka.', 403);
-  if (paket !== 'bulanan' && paket !== 'tahunan') throw new GagalError('Paket tidak dikenal.');
+  if (!paketSah(paket)) throw new GagalError('Paket tidak dikenal.');
   if (setuju !== true) throw new GagalError('Setujui syarat layanan dan kebijakan refund dulu.');
   if (pesanPerAkun.penuh(String(p.id))) throw new GagalError(BANYAK, 429);
   const diskon = kodeDiskon ? periksaKode(kodeDiskon, p.id) : null;
   if (diskon && diskon.jenis !== 'diskon') throw new GagalError('Ini kode akses. Tukarkan di bagian Punya kode.');
   let gerbang = lewat !== 'wa' && bisaMidtrans(p.peran) ? GERBANG : 'manual';
-  const potongan = diskon ? potonganDiskon(info.harga[paket as KodePaket], diskon.nilai) : 0;
-  const jumlah = info.harga[paket as KodePaket] - potongan;
+  const potongan = diskon ? potonganDiskon(info.harga[paket], diskon.nilai) : 0;
+  const jumlah = info.harga[paket] - potongan;
   const lama = db.prepare("SELECT * FROM pesanan WHERE pengguna_id = ? AND paket = ? AND jumlah = ? AND gerbang = ? AND kode_diskon IS ? AND status = 'menunggu' AND dibuat > ? ORDER BY id DESC LIMIT 1").get(p.id, paket, jumlah, gerbang, diskon?.kode ?? null, Date.now() - HARI) as Pesanan | undefined;
   if (lama) return c.json(rapikan(lama));
   pesanPerAkun.tambah(String(p.id));
   const kode = `TMP-${new Date().toISOString().slice(2, 10).replaceAll('-', '')}-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
   let tautan: string | null = null;
   if (gerbang !== 'manual') {
-    try { tautan = await buatHalamanBayar({ kode, jumlah }, PAKET[paket as KodePaket].nama, p); }
+    try { tautan = await buatHalamanBayar({ kode, jumlah }, namaPaket(paket)[0], p); }
     catch (e) {
       console.error('[bayar]', (e as Error).message);
       if (p.peran === 'admin') throw new GagalError(`Pembayaran belum bisa dibuka. ${(e as Error).message}.`, 502);
@@ -129,7 +129,7 @@ bayar.post('/bayar/pesan', async (c) => {
     }
   }
   db.prepare('INSERT INTO pesanan (kode, pengguna_id, username, paket, hari, jumlah, gerbang, tautan, dibuat, kode_diskon, potongan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .run(kode, p.id, p.username, paket, PAKET[paket as KodePaket].hari, jumlah, gerbang, tautan, Date.now(), diskon?.kode ?? null, potongan);
+    .run(kode, p.id, p.username, paket, PAKET[paket].hari, jumlah, gerbang, tautan, Date.now(), diskon?.kode ?? null, potongan);
   catatKejadian('pesan');
   return c.json(rapikan(cariPesanan(kode)!));
 });
@@ -195,7 +195,8 @@ export function aturPenjualan(b: Record<string, unknown>) {
   const isi = (v: unknown, n: number) => (typeof v === 'string' ? teks(v, n) : undefined);
   const mode = b.mode as ModeJual | undefined;
   if (mode !== undefined && !['tutup', 'tunggu', 'buka'].includes(mode)) throw new GagalError('Mode penjualan tidak valid.');
-  simpanJual({ bulanan: harga(b.bulanan), tahunan: harga(b.tahunan), kontak: isi(b.kontak, 160), penjual: isi(b.penjual, 120), instruksi: isi(b.instruksi, 1500) });
+  const hargaBaru = (b.harga && typeof b.harga === 'object' ? b.harga : {}) as Record<string, unknown>;
+  simpanJual({ harga: Object.fromEntries(DAFTAR_PAKET.map((k) => [k, harga(hargaBaru[k])])), kontak: isi(b.kontak, 160), penjual: isi(b.penjual, 120), instruksi: isi(b.instruksi, 1500) });
   if (mode === 'buka' && syarat().some((s) => s.wajib && !s.beres)) throw new GagalError('Belum bisa dibuka: lengkapi dulu semua syarat wajib.');
   if (mode === undefined && infoJual().mode === 'buka' && syarat().some((s) => s.wajib && !s.beres)) simpanJual({ mode: 'tunggu' });
   simpanJual({ mode });
@@ -211,10 +212,10 @@ adminJual.post('/admin/pesanan/:kode/:aksi', async (c) => {
   return c.json({ ok: true });
 });
 adminJual.post('/admin/akses/:id', async (c) => {
-  const { hari } = await bacaJson(c);
+  const { hari, varian } = await bacaJson(c);
   const n = Number(hari);
   if (!Number.isInteger(n) || n < 1 || n > 1100) throw new GagalError('Jumlah hari 1 sampai 1.100.');
-  const sampai = tambahMasa(Number(c.req.param('id')), n);
+  const sampai = tambahMasa(Number(c.req.param('id')), n, varian === 'reguler' ? 'reguler' : 'pro');
   if (!sampai) throw new GagalError('Pengguna tidak ditemukan.', 404);
   return c.json({ sampai });
 });

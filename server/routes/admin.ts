@@ -25,7 +25,7 @@ admin.get('/tim', wajibMentor, (c) => {
 
 /* ---------- Pengguna ---------- */
 admin.get('/admin/pengguna', wajibAdmin, (c) =>
-  c.json(db.prepare('SELECT id, username, nama, peran, status, totp_aktif, dibuat, email, organisasi, langganan_sampai FROM pengguna ORDER BY status DESC, nama').all()));
+  c.json(db.prepare('SELECT id, username, nama, peran, status, totp_aktif, dibuat, email, organisasi, langganan_sampai, reguler_sampai FROM pengguna ORDER BY status DESC, nama').all()));
 
 admin.put('/admin/pengguna/:id', wajibAdmin, async (c) => {
   const id = Number(c.req.param('id'));

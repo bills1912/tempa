@@ -6,10 +6,11 @@ import { api } from '../lib/api';
 import { pilih, useBahasa } from '../lib/bahasa';
 import { useUmpan } from '../components/umpan';
 import { Kolom, Label, Masukan, Segmen, Tombol } from '../components/ui';
+import { NAMA_VARIAN, VARIAN, type Varian } from '../../shared/paket.ts';
 import { rupiah } from '../../shared/paket.ts';
 
 export type Corong = Record<'depan' | 'paket' | 'terkunci' | 'langganan' | 'pesan' | 'lunas' | 'pendapatan', number>;
-type Kode = { kode: string; jenis: 'diskon' | 'akses'; nilai: number; kuota: number; terpakai: number; sampai: number | null; organisasi: string | null; catatan: string | null; aktif: number };
+type Kode = { kode: string; jenis: 'diskon' | 'akses'; nilai: number; varian: Varian; kuota: number; terpakai: number; sampai: number | null; organisasi: string | null; catatan: string | null; aktif: number };
 
 export function CorongPenjualan({ c }: { c: Corong }) {
   useBahasa();
@@ -34,12 +35,12 @@ export function KodePenjualan() {
   const { beritahu } = useUmpan();
   const q = useQuery({ queryKey: ['admin-kode'], queryFn: () => api.get<Kode[]>('/admin/kode') });
   const awal = { kode: '', nilai: '', kuota: '', sampai: '', organisasi: '', catatan: '' };
-  const [jenis, setJenis] = useState<'akses' | 'diskon'>('akses'), [f, setF] = useState(awal), [proses, setProses] = useState(false);
+  const [jenis, setJenis] = useState<'akses' | 'diskon'>('akses'), [varian, setVarian] = useState<Varian>('pro'), [f, setF] = useState(awal), [proses, setProses] = useState(false);
   const akses = jenis === 'akses';
   const salin = async (teks: string) => { try { await navigator.clipboard.writeText(teks); beritahu('sukses', pilih('Disalin.', 'Copied.')); } catch { beritahu('info', teks); } };
   const buat = async (e: FormEvent) => {
     e.preventDefault(); setProses(true);
-    try { const r = await api.post<{ kode: string }>('/admin/kode', { jenis, ...f }); setF(awal); await q.refetch(); beritahu('sukses', pilih(`Kode ${r.kode} siap dipakai.`, `Code ${r.kode} is ready.`)); } catch (x) { beritahu('galat', (x as Error).message); }
+    try { const r = await api.post<{ kode: string }>('/admin/kode', { jenis, varian, ...f }); setF(awal); await q.refetch(); beritahu('sukses', pilih(`Kode ${r.kode} siap dipakai.`, `Code ${r.kode} is ready.`)); } catch (x) { beritahu('galat', (x as Error).message); }
     setProses(false);
   };
   const atur = async (k: Kode) => { try { await api.put(`/admin/kode/${k.kode}`, { aktif: !k.aktif }); await q.refetch(); } catch (x) { beritahu('galat', (x as Error).message); } };
@@ -47,10 +48,11 @@ export function KodePenjualan() {
   return (
     <section className="kartu p-6 lg:col-span-2">
       <h3 className="text-lg font-extrabold">{pilih('Kode akses dan diskon', 'Access and discount codes')}</h3>
-      <p className="mt-1 max-w-2xl text-sm text-stone-600">{pilih('Kode akses untuk kampus, kantor, atau komunitas: mereka membayar ke kamu, lalu anggotanya memasukkan kode dan paket Pro langsung aktif. Kode diskon dipakai pembeli saat memesan.', 'Access codes are for campuses, offices, or communities: they pay you, their members enter the code, and Pro starts right away. Buyers use discount codes when ordering.')}</p>
+      <p className="mt-1 max-w-2xl text-sm text-stone-600">{pilih('Kode akses untuk kampus, kantor, atau komunitas: mereka membayar ke kamu, lalu anggotanya memasukkan kode dan paketnya langsung aktif. Kode diskon dipakai pembeli saat memesan.', 'Access codes are for campuses, offices, or communities: they pay you, their members enter the code, and the plan starts right away. Buyers use discount codes when ordering.')}</p>
       <form onSubmit={buat} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <div className="sm:col-span-2 lg:col-span-3"><Segmen id="jenis-kode" nilai={jenis} ubah={(x: 'akses' | 'diskon') => { setJenis(x); setF(awal); }} opsi={[{ nilai: 'akses', label: pilih('Kode akses tim', 'Team access code') }, { nilai: 'diskon', label: pilih('Kode diskon', 'Discount code') }]} /></div>
         {!akses && <Kolom label={pilih('Kode', 'Code')} petunjuk={pilih('Contoh: AWALTAHUN', 'Example: NEWYEAR')}><Masukan required maxLength={24} {...isi('kode')} /></Kolom>}
+        {akses && <div className="sm:col-span-2 lg:col-span-3"><Segmen id="varian-kode" nilai={varian} ubah={(x: Varian) => setVarian(x)} opsi={VARIAN.map((v) => ({ nilai: v, label: pilih(...NAMA_VARIAN[v]) }))} /></div>}
         <Kolom label={akses ? pilih('Masa akses (hari)', 'Access length (days)') : pilih('Diskon (%)', 'Discount (%)')}><Masukan required inputMode="numeric" maxLength={4} {...isi('nilai')} /></Kolom>
         <Kolom label={akses ? pilih('Jumlah orang', 'Number of people') : pilih('Maksimal pembeli', 'Maximum buyers')}><Masukan required inputMode="numeric" maxLength={4} {...isi('kuota')} /></Kolom>
         <Kolom label={pilih('Berlaku sampai (boleh kosong)', 'Valid until (optional)')}><Masukan type="date" {...isi('sampai')} /></Kolom>
@@ -61,7 +63,7 @@ export function KodePenjualan() {
       {q.data?.length === 0 && <p className="mt-5 text-sm text-stone-600">{pilih('Belum ada kode.', 'No codes yet.')}</p>}
       <ul className="mt-5 space-y-2">{q.data?.map((k) => (
         <li key={k.kode} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-stone-200 p-3 text-sm">
-          <div className="min-w-52 flex-1"><div className="font-mono font-bold text-stone-900">{k.kode}</div><div className="text-xs text-stone-600">{k.jenis === 'akses' ? pilih(`Akses ${k.nilai} hari`, `${k.nilai} days of access`) : pilih(`Diskon ${k.nilai}%`, `${k.nilai}% off`)} · {pilih(`dipakai ${k.terpakai} dari ${k.kuota}`, `used ${k.terpakai} of ${k.kuota}`)}{k.organisasi && ` · ${k.organisasi}`}{k.sampai && ` · ${pilih('sampai', 'until')} ${new Date(k.sampai).toLocaleDateString(pilih('id-ID', 'en-GB'), { dateStyle: 'medium' })}`}{k.catatan && ` · ${k.catatan}`}</div></div>
+          <div className="min-w-52 flex-1"><div className="font-mono font-bold text-stone-900">{k.kode}</div><div className="text-xs text-stone-600">{k.jenis === 'akses' ? pilih(`${NAMA_VARIAN[k.varian][0]} ${k.nilai} hari`, `${NAMA_VARIAN[k.varian][1]} for ${k.nilai} days`) : pilih(`Diskon ${k.nilai}%`, `${k.nilai}% off`)} · {pilih(`dipakai ${k.terpakai} dari ${k.kuota}`, `used ${k.terpakai} of ${k.kuota}`)}{k.organisasi && ` · ${k.organisasi}`}{k.sampai && ` · ${pilih('sampai', 'until')} ${new Date(k.sampai).toLocaleDateString(pilih('id-ID', 'en-GB'), { dateStyle: 'medium' })}`}{k.catatan && ` · ${k.catatan}`}</div></div>
           {!k.aktif && <Label warna="merah">{pilih('Dimatikan', 'Off')}</Label>}
           <Tombol kecil varian="kedua" ikon={<Copy className="size-3.5" />} onClick={() => salin(`${location.origin}/langganan?kode=${k.kode}`)}>{pilih('Salin tautan', 'Copy link')}</Tombol>
           <Tombol kecil varian="hantu" onClick={() => atur(k)}>{k.aktif ? pilih('Matikan', 'Turn off') : pilih('Nyalakan', 'Turn on')}</Tombol>

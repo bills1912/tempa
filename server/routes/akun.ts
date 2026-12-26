@@ -69,7 +69,7 @@ akun.get('/akun/unduh', (c) => {
   const g = satu('SELECT data FROM progres WHERE pengguna_id = ?') as { data: string } | undefined;
   c.header('Content-Disposition', 'attachment; filename="tempa-data-saya.json"');
   return c.json({
-    akun: satu('SELECT username, nama, email, organisasi, peran, status, langganan_sampai, dibuat FROM pengguna WHERE id = ?'),
+    akun: satu('SELECT username, nama, email, organisasi, peran, status, langganan_sampai, reguler_sampai, dibuat FROM pengguna WHERE id = ?'),
     progres: g ? JSON.parse(g.data) : null,
     sesi: semua('SELECT dibuat, terakhir_aktif, ip, user_agent FROM sesi WHERE pengguna_id = ?'),
     catatanMasuk: semua('SELECT waktu, ip, user_agent, hasil FROM log_masuk WHERE username = ? COLLATE NOCASE', c.get('pengguna').username),

@@ -169,7 +169,7 @@ function KartuModul({ m, progres }: { m: DataModul; progres: Progres }) {
                 {c.modul?.tugas && <span className="shrink-0 rounded-md bg-violet-100 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-violet-700">{tx("Tugas")}</span>}
                 <span className="hidden shrink-0 items-center gap-1 text-xs text-stone-400 sm:inline-flex"><Clock className="size-3" />{c.minutes}m</span>
                 {skor !== undefined && <span className="angka shrink-0 text-xs font-semibold text-stone-500">{skor}/{POIN_MODUL[m.level]}</span>}
-                {!akses.soal(c) && <Lock className="size-3.5 shrink-0 text-stone-500" aria-label="Pro" />}
+                {!akses.soal(c) && <Lock className="size-3.5 shrink-0 text-stone-500" aria-label={tx("Terkunci")} />}
                 <ArrowRight className="size-4 shrink-0 text-stone-300 transition-transform group-hover:translate-x-0.5 group-hover:text-aksen-500" />
               </Link>
             </li>
@@ -197,7 +197,7 @@ function DaftarMateri({ m, progres }: { m: DataModul; progres: Progres }) {
               <span className="min-w-0 flex-1"><span className={cx('block truncate text-sm font-semibold', ok === task.length ? 'text-stone-500' : 'text-stone-800')}><Konten teks={mt.judul} /></span></span>
               {tugas && <span className="shrink-0 rounded-md bg-violet-100 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-violet-700">{tx("Tugas")}</span>}
               <span className="angka shrink-0 text-xs font-semibold text-stone-500">{ok}/{task.length}</span>
-              {!akses.soal(task[0]) && <Lock className="size-3.5 shrink-0 text-stone-500" aria-label="Pro" />}
+              {!akses.soal(task[0]) && <Lock className="size-3.5 shrink-0 text-stone-500" aria-label={tx("Terkunci")} />}
               <ArrowRight className="size-4 shrink-0 text-stone-300 transition-transform group-hover:translate-x-0.5 group-hover:text-aksen-500" />
             </Link>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-[3.1rem]">

@@ -103,7 +103,7 @@ function KartuKursus({ k, progres }: { k: Kursus; progres: Progres }) {
                           {st.selesai ? <CheckCircle2 className="size-5" /> : l.uji ? <ClipboardCheck className="size-5" /> : nomor}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-start gap-2 font-bold leading-snug text-stone-900"><Konten teks={l.judul} />{!akses.pelajaran(l.id) && <Lock className="size-3.5 shrink-0 text-stone-500" aria-label="Pro" />}</div>
+                          <div className="flex items-start gap-2 font-bold leading-snug text-stone-900"><Konten teks={l.judul} />{!akses.pelajaran(l.id) && <Lock className="size-3.5 shrink-0 text-stone-500" aria-label={tx("Terkunci")} />}</div>
                           <p className="mt-1 line-clamp-2 text-[13px] text-stone-500"><Konten teks={l.ringkas} /></p>
                         </div>
                       </div>

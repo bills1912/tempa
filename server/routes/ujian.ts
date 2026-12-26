@@ -5,14 +5,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { catatKejadian, db } from '../db.ts';
 import type { Env, Pengguna } from '../auth.ts';
-import { aksesPenuh } from '../langganan.ts';
+import { pastikanTingkat } from '../langganan.ts';
 import { buatPembatas } from '../keamanan.ts';
 import { GagalError, bacaJson, ipKlien } from '../util.ts';
 import { KUNCI_BONGKAR, SOAL_BONGKAR_PRO, bongkarBenar } from '../data/bongkar.ts';
 import { UJIAN, UJIAN_BAHASA, type BahasaUjian, type Rincian, type SoalUjian, type StatusUjian, type Topik, type UjianBerjalan } from '../../shared/ujian.ts';
 import { JUDUL_MODUL_EN, type SertifikatPublik, type SertifikatSaya } from '../../shared/sertifikat.ts';
 import { MODUL_PER_ID } from '../../shared/modul/index.ts';
-import { ujianGratis } from '../../shared/paket.ts';
+import { butuhModul } from '../../shared/paket.ts';
 import type { Progres } from '../../shared/progres.ts';
 
 type Butir = { id: string; pola: string; topik: Topik; kode: string; data?: string; jawab: string };
@@ -24,7 +24,7 @@ const TENGGANG = 30_000;
 
 export const ujian = new Hono<Env>();
 export const ujianPublik = new Hono<Env>();
-const jaga = (p: Pengguna) => { if (!aksesPenuh(p)) throw new GagalError('Bagian ini termasuk paket Pro.', 402); };
+const jaga = (p: Pengguna) => pastikanTingkat(p, 2);
 
 /* ---------- Bongkar Kode AI Pro ---------- */
 ujian.get('/isi/bongkar', (c) => {
@@ -177,7 +177,7 @@ ujian.post('/sertifikat-saya/modul/:id', (c) => {
   if (p.lewat) throw new GagalError('Sertifikat hanya bisa diambil dari akunnya sendiri.', 403);
   const ada = sertifikatSaya(p.id, 'modul', m.id);
   if (ada) return c.json(ada);
-  if (!ujianGratis(m.id)) jaga(p);
+  pastikanTingkat(p, butuhModul(m.id));
   const g = db.prepare('SELECT data FROM progres WHERE pengguna_id = ?').get(p.id) as { data: string } | undefined;
   const terbaik = g ? (JSON.parse(g.data) as Progres).terbaik : {}, total = m.pelajaran.length;
   const lulus = m.pelajaran.filter((x) => { const t = terbaik[x.id]; return t && t.n > 0 && t.p === t.n; }).length;

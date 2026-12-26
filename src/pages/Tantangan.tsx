@@ -31,8 +31,8 @@ const kunciDraf = (id: string) => `tempa:draf:${id}`;
 export function Tantangan() {
   const { id = '' } = useParams();
   const ada = PER_ID.has(id);
-  const { data, galat, terkunci, ulang } = useIsi<DataTantangan>(ada ? `soal/${id}` : null);
-  if (terkunci) return <Terkunci />;
+  const { data, galat, terkunci, butuh, ulang } = useIsi<DataTantangan>(ada ? `soal/${id}` : null);
+  if (terkunci) return <Terkunci butuh={butuh} />;
   if (ada && !data) return <MemuatIsi galat={galat} ulang={ulang} />;
   return <Isi key={id} id={id} c={data} />;
 }

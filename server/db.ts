@@ -87,6 +87,9 @@ const MIGRASI: string[] = [
      dibuat INTEGER NOT NULL, PRIMARY KEY (kode, pengguna_id));
    ALTER TABLE pesanan ADD COLUMN kode_diskon TEXT;
    ALTER TABLE pesanan ADD COLUMN potongan INTEGER NOT NULL DEFAULT 0;`,
+  /* 8 — varian Reguler di samping Pro; langganan_sampai tetap masa aktif Pro */
+  `ALTER TABLE pengguna ADD COLUMN reguler_sampai INTEGER;
+   ALTER TABLE kode ADD COLUMN varian TEXT NOT NULL DEFAULT 'pro';`,
 ];
 
 db.exec('CREATE TABLE IF NOT EXISTS migrasi (versi INTEGER PRIMARY KEY)');

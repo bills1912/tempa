@@ -369,7 +369,7 @@ export function Mendarat({ info }: { info: InfoSaya }) {
               <Stasiun>{pilih('Harga', 'Pricing')}</Stasiun>
               <div className="kepala">
                 <Judul bagian={[{ teks: pilih('Mulai gratis.', 'Start for free.') }, { teks: pilih('Lanjut kalau cocok', 'Go on if it fits'), plat: 'biru' }]} />
-                <p>{info.jual.mode === 'buka' ? pilih('Coba dulu isi gratisnya sampai yakin. Paket Pro membuka semuanya.', 'Use the free content until you are sure. The Pro plan opens everything.') : pilih('Pembayaran belum dibuka. Ini rencana harganya, dan kamu bisa ikut daftar tunggu.', 'Payments are not open yet. These are the planned prices, and you can join the waitlist.')}</p>
+                <p>{info.jual.mode === 'buka' ? pilih('Coba dulu isi gratisnya sampai yakin. Reguler untuk belajar dari dasar, Pro untuk semua isi.', 'Use the free content until you are sure. Regular covers learning from the basics, Pro opens everything.') : pilih('Pembayaran belum dibuka. Ini rencana harganya, dan kamu bisa ikut daftar tunggu.', 'Payments are not open yet. These are the planned prices, and you can join the waitlist.')}</p>
               </div>
               <Harga info={info} />
             </section>

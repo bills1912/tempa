@@ -26,7 +26,7 @@ import { asalSnap, keadaanBayar, periksaKunci } from './midtrans.ts';
 import { bukaPenjualanSekali } from './langganan.ts';
 import { ujian, ujianPublik } from './routes/ujian.ts';
 import { publik, bayar, adminJual } from './routes/jual.ts';
-import { infoJual, aksesPenuh } from './langganan.ts';
+import { infoJual, tingkat } from './langganan.ts';
 import { emailAktif, kirimEmail } from './email.ts';
 import { jadwalkanCadangan } from './cadangan.ts';
 import { jalankanPemulihanAdmin } from './pemulihan.ts';
@@ -139,7 +139,7 @@ app.get('/api/auth/saya', (c) => {
   const perluSetup = jumlahPengguna() === 0;
   const saya = penggunaDariSesi(c);
   return c.json({
-    pengguna: saya, akses: saya ? aksesPenuh(saya) : false, jual: infoJual(), lupaSandi: emailAktif(), punyaKode: saya ? punyaKodePulih(saya.id) : false, perluSetup, perluKodeSetup: perluSetup && Boolean(SETUP_TOKEN),
+    pengguna: saya, tingkat: saya ? tingkat(saya) : 0, jual: infoJual(), lupaSandi: emailAktif(), punyaKode: saya ? punyaKodePulih(saya.id) : false, perluSetup, perluKodeSetup: perluSetup && Boolean(SETUP_TOKEN),
     // fitur yang dimatikan dari Master Admin untuk akun ini → menunya disembunyikan
     fiturNonaktif: (() => { const p = penggunaDariSesi(c); return p ? kendali.nonaktif({ peran: p.peran, penggunaId: p.id }) : []; })(),
     modePendaftaran: ambilPengaturan().mode_pendaftaran, turnstile: turnstileAktif() ? KUNCI_SITUS : null,

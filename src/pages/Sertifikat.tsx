@@ -70,7 +70,7 @@ export function MenuSertifikat() {
                     </span>
                   </button>
                   <div className="flex flex-1 flex-col p-4">
-                    <span className="text-xs font-semibold text-stone-600">{x.jenis === 'ujian' ? pilih('Ujian akhir', 'Final exam') : pilih('Modul', 'Module')}{x.terkunci && !x.kode ? ' · Pro' : ''}</span>
+                    <span className="text-xs font-semibold text-stone-600">{x.jenis === 'ujian' ? pilih('Ujian akhir', 'Final exam') : pilih('Modul', 'Module')}{x.terkunci && !x.kode ? ` · ${x.jenis === 'ujian' ? 'Pro' : pilih('Reguler', 'Regular')}` : ''}</span>
                     <h3 className="mt-0.5 font-extrabold leading-snug text-stone-900">{pilih(...x.judul)}</h3>
                     {x.jenis === 'modul' && !x.kode && <div className="mt-3"><div className="flex justify-between text-xs font-semibold text-stone-600"><span>{pilih('Latihan lulus', 'Exercises passed')}</span><span className="angka">{x.lulus}/{x.total}</span></div><div className="mt-1.5 h-2 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-aksen-500" style={{ width: `${(x.lulus / x.total) * 100}%` }} /></div></div>}
                     {x.jenis === 'ujian' && !x.kode && <p className="mt-2 text-sm text-stone-600">{pilih('Didapat setelah lulus ujian akhir di halaman Modul Belajar.', 'Earned by passing the final exam on the Learning Modules page.')}</p>}
