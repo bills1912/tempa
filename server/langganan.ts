@@ -1,7 +1,7 @@
 /** Mode penjualan, hak akses isi Pro, dan masa langganan. */
 import { ambilNilai, db, simpanModePendaftaran, simpanNilai, transaksi } from './db.ts';
 import type { Pengguna } from './auth.ts';
-import { PAKET, type InfoJual, type KodePaket, type ModeJual } from '../shared/paket.ts';
+import { PAKET, USAHA, type InfoJual, type KodePaket, type ModeJual } from '../shared/paket.ts';
 
 const angka = (k: string, bawaan: number) => { const n = Number(ambilNilai(k)); return Number.isInteger(n) && n >= 1000 ? n : bawaan; };
 export function infoJual(): InfoJual {
@@ -9,7 +9,7 @@ export function infoJual(): InfoJual {
   return {
     mode: m === 'tutup' || m === 'buka' ? m : 'tunggu',
     harga: { bulanan: angka('harga_bulanan', PAKET.bulanan.harga), tahunan: angka('harga_tahunan', PAKET.tahunan.harga) },
-    kontak: ambilNilai('kontak') || '082166174086', penjual: ambilNilai('penjual') || 'Bill Van Ricardo Zalukhu',
+    kontak: ambilNilai('kontak') || '082166174086', penjual: ambilNilai('penjual') || USAHA,
   };
 }
 export const instruksiBayar = () => ambilNilai('instruksi_bayar') || 'Kirim nomor pesananmu lewat WhatsApp. Kami balas dengan cara bayarnya, lalu paketmu aktif setelah pembayaran diterima.';

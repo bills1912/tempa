@@ -2,6 +2,7 @@
 import type { InfoSaya } from '../lib/types';
 import { pilih, useBahasa } from '../lib/bahasa';
 import { tautanKontak } from '../../shared/kontak.ts';
+import { PEMILIK, USAHA } from '../../shared/paket.ts';
 import { Publik } from './Publik';
 
 type Bagian = [[string, string], ([string, string] | [string, string][])[]];
@@ -10,7 +11,7 @@ const JUDUL = { syarat: ['Syarat layanan', 'Terms of service'], privasi: ['Kebij
 
 const ISI: Record<keyof typeof JUDUL, Bagian[]> = {
   syarat: [
-    [['Layanan', 'The service'], [['Tempa adalah tempat latihan coding di web. Sebagian isi gratis, sebagian memerlukan paket Pro. Daftar isi tiap paket tertulis di halaman depan.', 'Tempa is a coding practice site. Some content is free and some needs the Pro plan. What each plan includes is listed on the front page.']]],
+    [['Layanan', 'The service'], [['Tempa adalah tempat latihan coding di web, dimiliki dan dikelola oleh Van Data Alchemist. Sebagian isi gratis, sebagian memerlukan paket Pro. Daftar isi tiap paket tertulis di halaman depan.', 'Tempa is a coding practice site owned and run by Van Data Alchemist. Some content is free and some needs the Pro plan. What each plan includes is listed on the front page.']]],
     [['Akun', 'Your account'], [['Satu akun untuk satu orang. Jaga kata sandimu dan jangan membagikan akun. Kalau usiamu di bawah 18 tahun, minta izin orang tua atau wali sebelum mendaftar dan membayar.', 'One account per person. Keep your password safe and do not share the account. If you are under 18, ask a parent or guardian before signing up or paying.']]],
     [['Pembayaran', 'Payment'], [['Paket dibayar di muka untuk 30 atau 365 hari. Tidak ada perpanjangan otomatis. Harga yang berlaku adalah harga yang tampil saat kamu membuat pesanan.', 'Plans are paid up front for 30 or 365 days. There is no automatic renewal. The price that applies is the one shown when you place the order.']]],
     [['Yang tidak boleh', 'What is not allowed'], [[['Menyalin, menjual, atau menyebarkan materi, soal, tes, dan solusi Tempa.', 'Copying, selling, or distributing Tempa lessons, problems, tests, or solutions.'], ['Mengganggu layanan, membobol akun orang lain, atau memalsukan hasil belajar.', 'Disrupting the service, breaking into other accounts, or faking learning results.']]]],
@@ -43,7 +44,7 @@ export function Dokumen({ jenis, info }: { jenis: keyof typeof JUDUL; info: Info
       <article className="dok">
         <h1>{pilih(j[0], j[1])}</h1><p>{pilih(...TANGGAL)}</p>
         {ISI[jenis].map(([h, isi]) => <section key={h[0]}><h2>{pilih(...h)}</h2>{isi.map((x, k) => (Array.isArray(x[0]) ? <ul key={k}>{(x as [string, string][]).map((y) => <li key={y[0]}>{pilih(...y)}</li>)}</ul> : <p key={k}>{pilih(...(x as [string, string]))}</p>))}</section>)}
-        <section><h2>{pilih('Kontak', 'Contact')}</h2><p>{penjual || 'Bill Van Ricardo Zalukhu'} · {t ? <a href={t.url} target="_blank" rel="noopener noreferrer">{t.jenis === 'wa' ? `WhatsApp ${t.tampil}` : t.tampil}</a> : <a href="https://github.com/bills1912" target="_blank" rel="noopener noreferrer">github.com/bills1912</a>}</p></section>
+        <section><h2>{pilih('Kontak', 'Contact')}</h2><p>{penjual || USAHA} ({PEMILIK}) · {t ? <a href={t.url} target="_blank" rel="noopener noreferrer">{t.jenis === 'wa' ? `WhatsApp ${t.tampil}` : t.tampil}</a> : <a href="https://github.com/bills1912" target="_blank" rel="noopener noreferrer">github.com/bills1912</a>}</p></section>
       </article>
     </Publik>
   );

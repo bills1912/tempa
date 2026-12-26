@@ -1,14 +1,19 @@
 /** KREDIT PEMBUAT — tampil di kaki setiap halaman. Sesuai LICENSE, tidak boleh dihapus atau disembunyikan. */
 import { cx } from './ui';
 import { ChipVersi } from './ChipVersi';
+import { pilih, useBahasa } from '../lib/bahasa';
+import { USAHA } from '../../shared/paket.ts';
 
 export const PEMBUAT = { nama: 'Bill Van Ricardo Zalukhu', github: 'bills1912', tahun: 2026 };
 
 export function Kredit({ className }: { className?: string }) {
+  useBahasa();
   const { nama, github, tahun } = PEMBUAT;
   const kini = new Date().getFullYear();
   return (
     <footer className={cx('flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-stone-400', className)}>
+      <span translate="no">{pilih('Produk dari', 'A product of')} <span className="font-semibold text-stone-500">{USAHA}</span></span>
+      <span aria-hidden className="hidden sm:inline">·</span>
       <span>Tempa © {kini > tahun ? `${tahun}–${kini}` : tahun} <span className="font-semibold text-stone-500">{nama}</span></span>
       <span aria-hidden className="hidden sm:inline">·</span>
       <a href={`https://github.com/${github}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-md px-1 font-semibold text-stone-500 transition-colors hover:text-aksen-700">

@@ -8,6 +8,8 @@ export const PAKET: Record<KodePaket, { nama: string; hari: number; harga: numbe
 };
 /** tutup = tanpa harga; tunggu = harga perkenalan + daftar tunggu; buka = bisa dibeli dan isi Pro terkunci */
 export type ModeJual = 'tutup' | 'tunggu' | 'buka';
+export const USAHA = 'Van Data Alchemist';
+export const PEMILIK = 'Bill Van Ricardo Zalukhu';
 export type InfoJual = { mode: ModeJual; harga: Record<KodePaket, number>; kontak: string; penjual: string };
 
 const MODUL_GRATIS = new Set(['py-langkah', 'rs-langkah']);

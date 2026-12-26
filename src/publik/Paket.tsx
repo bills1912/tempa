@@ -2,7 +2,7 @@
 import { Link } from 'react-router';
 import { pilih, useBahasa } from '../lib/bahasa';
 import type { InfoSaya } from '../lib/types';
-import { PAKET, rupiah, type KodePaket } from '../../shared/paket.ts';
+import { PAKET, USAHA, rupiah, type KodePaket } from '../../shared/paket.ts';
 import { TombolKontak } from './Kontak';
 import { Publik } from './Publik';
 import { Tunggu } from './Tunggu';
@@ -34,6 +34,8 @@ export function Paket({ info, kode }: { info: InfoSaya; kode: KodePaket }) {
           <p>{pilih(`Sekali bayar untuk ${hari} hari. Tidak diperpanjang otomatis.`, `One payment for ${hari} days. It does not renew automatically.`)}</p>
           {j?.mode === 'buka' ? <Link className="tmb tmb-biru" to={`/langganan?paket=${kode}`}>{pilih('Pesan sekarang', 'Order now')}</Link> : <p><b>{pilih('Penjualan belum dibuka.', 'Sales are not open yet.')}</b></p>}
           <TombolKontak info={info} className="tmb" pesan={pilih(`Halo, saya mau bertanya tentang ${nama}.`, `Hello, I have a question about ${nama}.`)} />
+          <h2>{pilih('Penjual', 'Seller')}</h2>
+          <p>{j?.penjual || USAHA}</p>
           <h2>{pilih('Cara menerima', 'How you receive it')}</h2>
           <p>{pilih('Produk digital, tidak ada barang yang dikirim. Akses terbuka di akunmu setelah pembayaran diterima.', 'A digital product, nothing is shipped. Access opens in your account once the payment is received.')}</p>
           <h2>Refund</h2>
