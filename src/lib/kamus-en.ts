@@ -471,7 +471,7 @@ export const KAMUS_EN: Record<string, string> = {
   "Terang": "Light",
   "Gelap": "Dark",
   "Sistem": "System",
-  "Percikan Tempa": "Forge Sparks",
+  "Percikan Tempa": "Tempa Sparks",
   "Konfeti": "Confetti",
   "Kembang Api": "Fireworks",
   "Palu menghantam landasan, percikan bara memancar.": "The hammer strikes the anvil, embers fly.",

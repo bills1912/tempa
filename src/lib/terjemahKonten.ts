@@ -92,7 +92,8 @@ async function bacaCache(k: string): Promise<string | undefined> {
   return new Promise((ok) => {
     try {
       const r = d.transaction('en').objectStore('en').get(k);
-      r.onsuccess = () => ok(r.result as string | undefined);
+      // hasil lama yang menerjemahkan nama Tempa dibuang
+      r.onsuccess = () => ok(/\bTempa\b/.test(k) && !/\bTempa\b/.test(r.result ?? '') ? undefined : r.result as string | undefined);
       r.onerror = () => ok(undefined);
     } catch { ok(undefined); }
   });
@@ -104,7 +105,8 @@ async function tulisCache(k: string, v: string) {
 }
 
 /* ---------- pelindung kode ---------- */
-const POLA_KODE = /(```[\s\S]*?```|\[\[.+?\]\]|`[^`\n]+`)/g;
+/** Kode dan nama merek tidak diterjemahkan. */
+const POLA_KODE = /(```[\s\S]*?```|\[\[.+?\]\]|`[^`\n]+`|\bTempa\b)/g;
 const hitung = (s: string, x: string) => s.split(x).length - 1;
 
 async function terjemahMentah(t: Penerjemah, teks: string): Promise<string> {
@@ -125,10 +127,10 @@ async function terjemahKaya(t: Penerjemah, teks: string): Promise<string> {
     const utuh = kode.every((_, i) => hitung(hasil, `⟦${i}⟧`) === 1) && hitung(hasil, '**') === hitung(teks, '**');
     if (utuh) return hasil.replace(/⟦(\d+)⟧/g, (_, i) => kode[Number(i)]!);
   } catch { /* jatuh ke mode potongan */ }
-  const potongan = teks.split(/(```[\s\S]*?```|\[\[.+?\]\]|`[^`\n]+`|\*\*[^*]+\*\*)/g);
+  const potongan = teks.split(/(```[\s\S]*?```|\[\[.+?\]\]|`[^`\n]+`|\*\*[^*]+\*\*|\bTempa\b)/g);
   const keluar: string[] = [];
   for (const b of potongan) {
-    if (!b || /^(```[\s\S]*```|\[\[.+\]\]|`[^`\n]+`)$/.test(b)) keluar.push(b);
+    if (!b || /^(```[\s\S]*```|\[\[.+\]\]|`[^`\n]+`|Tempa)$/.test(b)) keluar.push(b);
     else if (b.startsWith('**') && b.endsWith('**') && b.length > 4) keluar.push('**' + (await terjemahMentah(t, b.slice(2, -2))).trim() + '**');
     else keluar.push(await terjemahMentah(t, b));
   }
