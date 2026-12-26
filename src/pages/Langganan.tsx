@@ -118,6 +118,7 @@ export function Langganan() {
             <li key={p.kode} className="flex flex-wrap items-center gap-3 rounded-2xl border border-stone-200 p-3 text-sm">
               <div className="min-w-48 flex-1"><div className="font-semibold">{nama(p.paket)} · {rupiah(p.jumlah)}</div><div className="text-xs text-stone-500"><span className="font-mono">{p.kode}</span> · {tanggal(p.dibuat)}</div></div>
               <Label warna={STATUS[p.status][0]}>{STATUS[p.status][1]}</Label>
+              <Link className="min-h-9 content-center px-1 text-sm font-semibold underline" to={`/invoice/${p.kode}`}>Invoice</Link>
               {p.status === 'menunggu' && p.tautan && <Tombol kecil ikon={<CreditCard className="size-3.5" />} onClick={() => bukaBayar(p)}>{pilih('Lanjut bayar', 'Continue to pay')}</Tombol>}
               {p.status === 'menunggu' && p.tautan && <Tombol kecil varian="kedua" memuat={proses === p.kode} ikon={<RefreshCw className="size-3.5" />} onClick={() => periksa(p.kode)}>{pilih('Periksa', 'Check')}</Tombol>}
             </li>

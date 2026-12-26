@@ -12,7 +12,7 @@ import { batalkan, cariPesanan, infoJual, instruksiBayar, lunaskan, refundkan, s
 import { GERBANG, bisaMidtrans, buatHalamanBayar, midtransAktif, midtransProduksi, segarkanPesanan, snapWeb, tandaSah, tokenSnap } from '../midtrans.ts';
 import { emailAktif, kirimEmail } from '../email.ts';
 import { infoCadangan, salinDatabase, statusLuar } from '../cadangan.ts';
-import { PAKET, rupiah, type KodePaket, type ModeJual } from '../../shared/paket.ts';
+import { PAKET, rupiah, type InvoicePesanan, type KodePaket, type ModeJual } from '../../shared/paket.ts';
 import { KUNCI_BONGKAR, SOAL_BONGKAR, bongkarBenar } from '../data/bongkar.ts';
 
 const BANYAK = 'Terlalu banyak permintaan. Coba lagi nanti.';
@@ -58,7 +58,7 @@ function kabari(kode: string) {
   const p = cariPesanan(kode);
   if (!p?.pengguna_id || p.status !== 'lunas') return;
   const u = db.prepare('SELECT nama, email, langganan_sampai FROM pengguna WHERE id = ?').get(p.pengguna_id) as { nama: string; email: string | null; langganan_sampai: number } | undefined;
-  if (u?.email) void kirimEmail(u.email, `Pembayaran Tempa ${p.kode} diterima`, `Halo ${u.nama},\n\nPembayaran ${rupiah(p.jumlah)} untuk ${PAKET[p.paket]?.nama ?? p.paket} sudah diterima.\nNomor pesanan: ${p.kode}\nAktif sampai: ${new Date(u.langganan_sampai).toLocaleDateString('id-ID', { dateStyle: 'long' })}\n\nLangganan tidak diperpanjang otomatis.\n{alamat}/langganan`);
+  if (u?.email) void kirimEmail(u.email, `Pembayaran Tempa ${p.kode} diterima`, `Halo ${u.nama},\n\nPembayaran ${rupiah(p.jumlah)} untuk ${PAKET[p.paket]?.nama ?? p.paket} sudah diterima.\nNomor pesanan: ${p.kode}\nAktif sampai: ${new Date(u.langganan_sampai).toLocaleDateString('id-ID', { dateStyle: 'long' })}\n\nLangganan tidak diperpanjang otomatis.\nInvoice: {alamat}/invoice/${p.kode}`);
 }
 
 /* ---------- Pengguna ---------- */
@@ -100,6 +100,14 @@ bayar.post('/bayar/pesan', async (c) => {
     .run(kode, p.id, p.username, paket, PAKET[paket as KodePaket].hari, jumlah, gerbang, tautan, Date.now());
   catatKejadian('pesan');
   return c.json(rapikan(cariPesanan(kode)!));
+});
+bayar.get('/bayar/pesanan/:kode/invoice', (c) => {
+  const p = cariPesanan(c.req.param('kode')), saya = c.get('pengguna');
+  if (!p || (p.pengguna_id !== saya.id && saya.peran !== 'admin')) throw new GagalError('Pesanan tidak ditemukan.', 404);
+  const u = p.pengguna_id ? db.prepare('SELECT nama, username, email FROM pengguna WHERE id = ?').get(p.pengguna_id) as { nama: string; username: string; email: string | null } | undefined : undefined;
+  const { penjual, kontak } = infoJual();
+  const isi: InvoicePesanan = { kode: p.kode, paket: p.paket, hari: p.hari, jumlah: p.jumlah, status: p.status, metode: p.metode, uji: p.gerbang === 'sandbox', dibuat: p.dibuat, dibayar: p.dibayar, nama: u?.nama ?? p.username, username: u?.username ?? p.username, email: u?.email ?? null, penjual, kontak };
+  return c.json(isi);
 });
 bayar.post('/bayar/pesanan/:kode/periksa', async (c) => {
   const kode = c.req.param('kode');

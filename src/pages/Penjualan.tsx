@@ -1,4 +1,5 @@
 /** Admin: mode penjualan, harga, identitas penjual, pesanan, daftar tunggu, dan cadangan. */
+import { Link } from 'react-router';
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Circle, Download, Trash2 } from 'lucide-react';
@@ -70,6 +71,7 @@ function Panel({ d, segarkan }: { d: Isi; segarkan: () => Promise<unknown> }) {
           <li key={p.kode} className="flex flex-wrap items-center gap-2 rounded-2xl border border-stone-200 p-3 text-sm">
             <div className="min-w-52 flex-1"><div className="font-semibold">@{p.username} · {rupiah(p.jumlah)}</div><div className="text-xs text-stone-500"><span className="font-mono">{p.kode}</span> · {p.paket} · {p.gerbang === 'sandbox' ? pilih('uji sandbox', 'sandbox test') : p.metode ?? p.gerbang} · {jam(p.dibuat)}</div></div>
             <Label warna={p.status === 'lunas' ? 'hijau' : p.status === 'menunggu' ? 'aksen' : 'merah'}>{p.status}</Label>
+            <Link className="min-h-9 content-center px-1 font-semibold underline" to={`/invoice/${p.kode}`}>Invoice</Link>
             {p.status === 'menunggu' && <><Tombol kecil onClick={() => aksi(p, 'lunas', pilih('Tandai lunas', 'Mark as paid'))}>{pilih('Tandai lunas', 'Mark as paid')}</Tombol><Tombol kecil varian="hantu" onClick={() => aksi(p, 'batal', pilih('Batalkan', 'Cancel order'))}>{pilih('Batalkan', 'Cancel order')}</Tombol></>}
             {p.status === 'lunas' && <Tombol kecil varian="hantu" onClick={() => aksi(p, 'refund', 'Refund')}>Refund</Tombol>}
           </li>

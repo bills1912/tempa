@@ -218,6 +218,11 @@ try {
   cek('master tidak bisa membuka tanpa pendaftaran', (await master('PATCH', '/master/pengaturan', { nilai: { jual_mode: 'buka' } })).s === 400);
   cek('master membuka penjualan', (await master('PATCH', '/master/pengaturan', { nilai: { jual_mode: 'buka', mode_pendaftaran: 'terbuka' } })).s === 200 && (await isian()).jual_mode === 'buka');
   await master('PATCH', '/master/pengaturan', { nilai: { harga_bulanan: semula.harga_bulanan } });
+  const inv = (kode: string, k: string) => minta('GET', `/bayar/pesanan/${kode}/invoice`, undefined, k);
+  const kodeInv = (await minta('GET', '/bayar/saya', undefined, u)).d.pesanan[0].kode, iv = (await inv(kodeInv, u)).d;
+  cek('invoice pemilik', iv.kode === kodeInv && iv.nama === 'budi' && iv.penjual && iv.jumlah > 0);
+  cek('invoice admin', (await inv(kodeInv, a)).s === 200);
+  cek('invoice orang lain ditolak', (await inv(kodeInv, m)).s === 404 && (await inv(kodeInv, '')).s === 401);
   snapMati = true;
   const pm = (await minta('POST', '/bayar/pesan', { paket: 'tahunan', setuju: true }, u)).d;
   cek('Midtrans menolak: pesanan beralih ke manual', pm.gerbang === 'manual' && pm.status === 'menunggu' && (await minta('GET', '/bayar/saya', undefined, u)).d.instruksi);
