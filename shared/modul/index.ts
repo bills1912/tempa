@@ -37,6 +37,7 @@ import { DALAM_6 } from './rust-dalam-6.ts';
 import { DALAM_7 } from './rust-dalam-7.ts';
 import { DALAM_8 } from './rust-dalam-8.ts';
 import { DALAM_9 } from './rust-dalam-9.ts';
+import { DALAM_PY } from './py-dalam.ts';
 
 /** Penjelasan mendalam tambahan: disisipkan sebelum Ringkasan pelajaran. */
 const DALAM_RUST: Record<string, Tantangan['materi']> = { ...DALAM_1, ...DALAM_2, ...DALAM_3, ...DALAM_4, ...DALAM_5, ...DALAM_6, ...DALAM_7, ...DALAM_8, ...DALAM_9 };
@@ -48,6 +49,14 @@ export { LEVEL, ringkasLevel, type Level, type Modul, type Soal };
 export const MODUL: Modul[] = [PY_L1_LANGKAH, PY_L1_FUNGSI, PY_L1_KONDISI, PY_L1_ULANG, PY_L1_KOLEKSI, PY_L2_LANJUT, PY_L2_NUMPY, PY_L2_PANDAS, PY_L3_EDA, PY_L4_SKLEARN, PY_L4_ALUR, PY_L5_DARI_NOL, PY_L5_PYTORCH, PY_L5_INDUSTRI, RS_L1_LANGKAH, RS_L1_FUNGSI, RS_L1_KONDISI, RS_L1_ULANG, RS_L1_DATA, RS_L2_MILIK, RS_L2_STRUCT, RS_L2_OPTION, RS_L2_KOLEKSI, RS_L2_ITER, RS_L3_TRAIT, RS_L3_LANJUT, RS_L4_KONKURENSI, RS_L5_DATA, RS_L5_WEB];
 
 for (const m of MODUL) {
+  for (const mt of m.materiList ?? []) {
+    const dalam = DALAM_PY[mt.id];
+    if (!dalam) continue;
+    for (const p of m.pelajaran) {
+      const i = mt.task.includes(p.id) ? (p.materi ?? []).findLastIndex((b) => b.t === 'h' && b.teks === 'Ringkasan') : -1;
+      if (i >= 0) p.materi = [...p.materi!.slice(0, i), ...dalam, ...p.materi!.slice(i)];
+    }
+  }
   for (const p of m.pelajaran) {
     if (MATERI_RUST[p.id]) p.materi = MATERI_RUST[p.id];
     const dalam = DALAM_RUST[p.id];

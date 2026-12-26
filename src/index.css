@@ -368,3 +368,7 @@ h1, h2, .font-judul { font-family: var(--font-judul); font-optical-sizing: auto;
 
 .skema-masuk { animation: skema-masuk .45s ease-out both; }
 @keyframes skema-masuk { from { opacity: 0; } }
+
+.skema-denyut { animation: skema-denyut 1.8s ease-out infinite; }
+@keyframes skema-denyut { 0% { box-shadow: 0 0 0 0 rgb(44 92 240 / .5); } 70%, 100% { box-shadow: 0 0 0 26px rgb(44 92 240 / 0); } }
+@media (prefers-reduced-motion: reduce) { .skema-denyut { animation: none; } }

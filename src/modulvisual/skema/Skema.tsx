@@ -21,14 +21,11 @@ export function Skema({ isi }: { isi: IsiSkema }) {
   const rata = useMemo(() => gambar.flatMap((g, a) => g.langkah.map((_, k) => [a, k] as const)), [gambar]);
   const [n, setN] = useState(0), [main, setMain] = useState(false), [laju, setLaju] = useState(1);
   const [a, k] = rata[n]!, g = gambar[a]!, kata = g.langkah[k]!, akhir = n === rata.length - 1;
-  const wadah = useRef<HTMLElement>(null), tampak = useRef(false), disentuh = useRef(false);
-  const [lihat, setLihat] = useState(false);
+  const wadah = useRef<HTMLElement>(null);
+  const [lihat, setLihat] = useState(false), [mulai, setMulai] = useState(false);
 
   useEffect(() => {
-    const o = new IntersectionObserver(([e]) => {
-      tampak.current = e!.isIntersecting; setLihat(e!.isIntersecting);
-      if (e!.isIntersecting && !disentuh.current && !matchMedia('(prefers-reduced-motion: reduce)').matches) { disentuh.current = true; setMain(true); }
-    }, { threshold: 0.6 });
+    const o = new IntersectionObserver(([e]) => setLihat(e!.isIntersecting), { threshold: 0.4 });
     o.observe(wadah.current!);
     return () => o.disconnect();
   }, []);
@@ -38,8 +35,8 @@ export function Skema({ isi }: { isi: IsiSkema }) {
     const t = setTimeout(() => setN((x) => x + 1), (1900 + kata.length * 42) / laju);
     return () => clearTimeout(t);
   }, [main, lihat, n, akhir, laju, kata.length]);
-  const ke = (x: number) => { disentuh.current = true; setMain(false); setN(Math.max(0, Math.min(rata.length - 1, x))); };
-  const putar = () => { disentuh.current = true; if (main) setMain(false); else { if (akhir) setN(0); setMain(true); } };
+  const ke = (x: number) => { setMulai(true); setMain(false); setN(Math.max(0, Math.min(rata.length - 1, x))); };
+  const putar = () => { setMulai(true); if (main) setMain(false); else { if (akhir) setN(0); setMain(true); } };
   const kunci = (e: React.KeyboardEvent) => {
     if ((e.target as HTMLElement).closest('button') && e.key === ' ') return;
     if (e.key === 'ArrowRight') { e.preventDefault(); ke(n + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); ke(n - 1); } else if (e.key === ' ') { e.preventDefault(); putar(); }
@@ -59,8 +56,14 @@ export function Skema({ isi }: { isi: IsiSkema }) {
           ))}
         </div>
       </header>
-      <div className="bg-[length:20px_20px] bg-[linear-gradient(#eef1f9_1px,transparent_1px),linear-gradient(90deg,#eef1f9_1px,transparent_1px)]">
+      <div className="relative bg-[length:20px_20px] bg-[linear-gradient(#eef1f9_1px,transparent_1px),linear-gradient(90deg,#eef1f9_1px,transparent_1px)]">
         <svg key={a} viewBox="0 0 400 300" className="skema-masuk mx-auto block w-full max-w-[640px]" role="img" aria-label={g.nama}>{g.lukis(k)}</svg>
+        {!mulai && (
+          <button type="button" onClick={putar} className="group absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white/70 outline-none">
+            <span className="skema-denyut grid size-20 place-items-center rounded-full bg-[#1a2045] text-white transition-colors group-hover:bg-[#2c5cf0] group-focus-visible:ring-4 group-focus-visible:ring-[#ffcf4d]"><Play className="ml-1 size-9 fill-current" /></span>
+            <span className="rounded-md bg-white px-3 py-1 text-base font-bold text-[#1a2045]">{pilih('Klik Play untuk memulai', 'Click Play to start')}</span>
+          </button>
+        )}
       </div>
       <p className="min-h-[5.6rem] border-t border-[#c9d1e8] px-4 py-3 text-[15px] leading-relaxed text-[#1a2045] sm:min-h-[4.2rem] [&_b]:!text-[#1a2045] [&_strong]:!text-[#1a2045] [&_code]:!bg-[#eef1f9] [&_code]:!text-[#1f3fae]" aria-live={main ? 'off' : 'polite'}><TeksKaya teks={kata} /></p>
       <footer className="flex items-center gap-1 border-t border-[#c9d1e8] px-2 py-1.5">

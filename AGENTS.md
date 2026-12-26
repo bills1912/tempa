@@ -30,6 +30,7 @@ Penjualan & isi terkunci:
 - Batas gratis hanya di `shared/paket.ts`. Mode penjualan (`tutup`/`tunggu`/`buka`), harga, kontak, dan penjual diatur admin di Pengaturan > Penjualan. Selama belum `buka`, semua akun mendapat akses penuh.
 - Invoice `/invoice/:kode` (`src/publik/Invoice.tsx`), hanya untuk pemilik pesanan dan admin; pesanan sandbox ditandai simulasi.
 - Kode diskon dan kode akses tim: `server/kode.ts`, dikelola di Pengaturan, tab Penjualan (`src/pages/KodePenjualan.tsx`). Kuota diskon dihitung dari pesanan lunas. Corong penjualan (`corong:*`) hanya hitungan harian tanpa identitas.
+- Pendalaman materi Python Pemula ada di `shared/modul/py-dalam.ts` (kunci = id materi). Setiap contohnya wajib lolos `python3 test/uji_dalam.py`.
 - Halaman produk publik `/paket/{bulanan,tahunan}` dan `/kontak`; kontak WhatsApp atau email lewat `shared/kontak.ts`. Pembayaran tetap di dalam halaman Tempa (`src/lib/snap.ts`, kriteria Midtrans) dan harga selalu Rupiah.
 - Pembayaran: `server/midtrans.ts` (webhook `/api/bayar/midtrans`); status selalu diambil ulang dari Midtrans. Perubahan status pesanan hanya lewat `lunaskan`/`batalkan`/`refundkan` di `server/langganan.ts`.
 - **Bongkar Kode AI** (`/bongkar`): soal dibuat `test/bongkar.py` (keluaran dari kode yang dijalankan), kunci hanya di server. Halaman publik di `src/publik/`; ubah `Dokumen.tsx` bila pemrosesan data berubah.
