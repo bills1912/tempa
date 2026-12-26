@@ -9,7 +9,7 @@ import { wajibAdmin, type Env } from '../auth.ts';
 import { buatPembatas, cekEmail, cekTurnstile } from '../keamanan.ts';
 import { GagalError, bacaJson, ipKlien, teks } from '../util.ts';
 import { batalkan, cariPesanan, infoJual, instruksiBayar, lunaskan, refundkan, simpanJual, tambahMasa, aksesPenuh, type Pesanan } from '../langganan.ts';
-import { buatHalamanBayar, midtransAktif, midtransProduksi, segarkanPesanan, tandaSah } from '../midtrans.ts';
+import { buatHalamanBayar, midtransAktif, midtransProduksi, segarkanPesanan, snapWeb, tandaSah, tokenSnap } from '../midtrans.ts';
 import { emailAktif, kirimEmail } from '../email.ts';
 import { infoCadangan, salinDatabase, statusLuar } from '../cadangan.ts';
 import { PAKET, rupiah, type KodePaket, type ModeJual } from '../../shared/paket.ts';
@@ -64,12 +64,12 @@ function kabari(kode: string) {
 /* ---------- Pengguna ---------- */
 export const bayar = new Hono<Env>();
 const pesanPerAkun = buatPembatas(10, 60 * 60e3);
-const rapikan = (p: Pesanan) => ({ kode: p.kode, paket: p.paket, jumlah: p.jumlah, status: p.status, gerbang: p.gerbang, tautan: p.status === 'menunggu' ? p.tautan : null, dibuat: p.dibuat, dibayar: p.dibayar });
+const rapikan = (p: Pesanan) => ({ kode: p.kode, paket: p.paket, jumlah: p.jumlah, status: p.status, gerbang: p.gerbang, tautan: p.status === 'menunggu' ? p.tautan : null, token: p.status === 'menunggu' ? tokenSnap(p.tautan) : null, dibuat: p.dibuat, dibayar: p.dibayar });
 const HARI = 864e5;
 bayar.get('/bayar/saya', (c) => {
   const p = c.get('pengguna');
   const rows = db.prepare('SELECT * FROM pesanan WHERE pengguna_id = ? ORDER BY id DESC LIMIT 20').all(p.id) as Pesanan[];
-  return c.json({ ...infoJual(), akses: aksesPenuh(p), sampai: p.langganan_sampai ?? null, otomatis: midtransAktif(), instruksi: rows.some((x) => x.status === 'menunggu' && x.gerbang === 'manual') ? instruksiBayar() : '', pesanan: rows.map(rapikan) });
+  return c.json({ ...infoJual(), akses: aksesPenuh(p), sampai: p.langganan_sampai ?? null, otomatis: midtransAktif(), snap: snapWeb(), instruksi: rows.some((x) => x.status === 'menunggu' && x.gerbang === 'manual') ? instruksiBayar() : '', pesanan: rows.map(rapikan) });
 });
 bayar.post('/bayar/pesan', async (c) => {
   const p = c.get('pengguna');

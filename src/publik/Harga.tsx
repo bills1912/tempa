@@ -12,7 +12,7 @@ export function Harga({ info }: { info: InfoSaya }) {
   const buka = j.mode === 'buka';
   const hemat = Math.round((1 - j.harga.tahunan / (j.harga.bulanan * 12)) * 100);
   const PRO = [pilih('Semua modul Python, dari Pemula sampai Industri', 'Every Python module, Beginner to Industry'), pilih('Semua tantangan bertier dan bab cerita', 'All tiered challenges and story chapters'), pilih('Akademi: graph database dan RF-DETR', 'Academy: graph databases and RF-DETR'), pilih('30 soal Bongkar Kode AI', '30 Break the AI Code problems'), pilih('Ujian Python & Data dengan sertifikat yang bisa diperiksa', 'Python & Data exam with a verifiable certificate'), pilih('Modul Rust sebagai bonus', 'Rust modules as a bonus')];
-  const aksi = (paket: KodePaket, label: string) => (buka ? <Link className="tmb tmb-biru" to={`/langganan?paket=${paket}`}>{label}</Link> : <a className="tmb" href="#tunggu">{pilih('Ikut daftar tunggu', 'Join the waitlist')}</a>);
+  const aksi = (paket: KodePaket, label: string) => (buka ? <Link className="tmb tmb-biru" to={`/paket/${paket}`}>{label}</Link> : <a className="tmb" href="#tunggu">{pilih('Ikut daftar tunggu', 'Join the waitlist')}</a>);
   return (
     <>
       <ul className="harga">
@@ -33,7 +33,7 @@ export function Harga({ info }: { info: InfoSaya }) {
           <ul>{PRO.map((x) => <li key={x}>{x}</li>)}</ul>{aksi('tahunan', pilih('Pilih tahunan', 'Choose yearly'))}
         </li>
       </ul>
-      <p style={{ marginTop: 18 }}>{pilih('Tidak ada perpanjangan otomatis. Uang kembali penuh dalam 7 hari sejak pembayaran pertama. ', 'No automatic renewal. Full refund within 7 days of your first payment. ')}<Link to="/refund" style={{ textDecoration: 'underline' }}>{pilih('Baca kebijakan refund', 'Read the refund policy')}</Link>.{!buka && pilih(' Harga di atas adalah rencana harga perkenalan dan bisa berubah sebelum dibuka.', ' The prices above are the planned introductory prices and may change before launch.')}</p>
+      <p style={{ marginTop: 18 }}>{pilih('Tidak ada perpanjangan otomatis. Uang kembali penuh dalam 7 hari sejak pembayaran pertama. ', 'No automatic renewal. Full refund within 7 days of your first payment. ')}<Link to="/refund" style={{ textDecoration: 'underline' }}>{pilih('Baca kebijakan refund', 'Read the refund policy')}</Link>.{' '}<Link to="/kontak" style={{ textDecoration: 'underline' }}>{pilih('Ada pertanyaan? Hubungi kami', 'Questions? Contact us')}</Link>.{!buka && pilih(' Harga di atas adalah rencana harga perkenalan dan bisa berubah sebelum dibuka.', ' The prices above are the planned introductory prices and may change before launch.')}</p>
       {!buka && <div id="tunggu"><Tunggu asal="depan" turnstile={info.turnstile} /></div>}
     </>
   );

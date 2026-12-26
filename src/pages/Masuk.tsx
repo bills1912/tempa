@@ -10,6 +10,7 @@ import { Kolom, Masukan, Segmen, Tombol, cx, pegas } from '../components/ui';
 import { Turnstile, type PeganganTurnstile } from '../components/Turnstile';
 import { IlustrasiLandasan, LatarBara } from '../components/Latar';
 import { Kredit } from '../components/Kredit';
+import { tautanKontak } from '../../shared/kontak.ts';
 import { KodePulih } from '../components/KodePulih';
 import { pilih, tx } from '../lib/bahasa';
 import { PemilihBahasa } from '../components/PemilihBahasa';
@@ -78,6 +79,7 @@ export function Masuk({ info }: { info: InfoSaya }) {
     setKodeBaru(null); setMode('masuk'); setF((x) => ({ ...x, sandi: '', pulih: '' })); setToken('');
   };
 
+  const kontak = tautanKontak(info.jual?.kontak ?? '', pilih(`Halo, saya lupa kata sandi Tempa. Username saya: ${f.username}`, `Hello, I forgot my Tempa password. My username: ${f.username}`));
   const bolehDaftar = info.perluSetup || Boolean(undangan) || info.modePendaftaran !== 'undangan';
   const judul = kodeBaru ? pilih('Simpan kode pemulihan', 'Save your recovery code') : tiket2fa ? tx("Verifikasi 2 langkah") : info.perluSetup ? tx("Siapkan admin pertama") : mode === 'lupa' ? pilih('Lupa kata sandi', 'Forgot password') : mode === 'masuk' ? tx("Selamat datang kembali") : tx("Buat akun Tempa");
 
@@ -159,7 +161,7 @@ export function Masuk({ info }: { info: InfoSaya }) {
               {!tiket2fa && mode === 'masuk' && !info.perluSetup && <button type="button" onClick={() => { setMode('lupa'); setGalat(''); setSukses(''); }} className="mx-auto block min-h-11 text-sm font-semibold text-stone-600 underline">{pilih('Lupa kata sandi?', 'Forgot your password?')}</button>}
               {mode === 'lupa' && !tiket2fa && <div translate="no" className="space-y-1 text-center text-sm text-stone-600">
                 {info.lupaSandi && <button type="button" className="min-h-11 font-semibold underline" onClick={() => { setLewatEmail((v) => !v); setGalat(''); setSukses(''); }}>{lewatEmail ? pilih('Pakai kode pemulihan', 'Use a recovery code') : pilih('Kirim tautan ke email saja', 'Email me a link instead')}</button>}
-                <p>{pilih('Kodenya hilang? Minta admin membuatkan tautan ganti sandi', 'Lost the code? Ask the admin for a password link')}{info.jual?.kontak ? <>: <b className="break-all">{info.jual.kontak}</b></> : '.'}</p>
+                <p>{pilih('Kodenya hilang? Minta admin membuatkan tautan ganti sandi', 'Lost the code? Ask the admin for a password link')}{kontak ? <>: <a className="font-semibold underline" href={kontak.url} target="_blank" rel="noopener noreferrer">{kontak.jenis === 'wa' ? `WhatsApp ${kontak.tampil}` : kontak.tampil}</a></> : '.'}</p>
                 <button type="button" className="min-h-11 font-semibold underline" onClick={() => { setMode('masuk'); setLewatEmail(false); setGalat(''); setSukses(''); }}>{pilih('Kembali ke halaman masuk', 'Back to sign in')}</button>
               </div>}
               {!tiket2fa && mode === 'daftar' && !info.perluSetup && <p translate="no" className="text-center text-xs text-stone-500">{pilih('Dengan mendaftar kamu menyetujui ', 'By signing up you agree to the ')}<Link className="underline" to="/syarat">{pilih('syarat layanan', 'terms')}</Link>{pilih(' dan ', ' and ')}<Link className="underline" to="/privasi">{pilih('kebijakan privasi', 'privacy policy')}</Link>.</p>}

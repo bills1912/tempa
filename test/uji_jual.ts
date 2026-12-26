@@ -15,14 +15,14 @@ let surat = '';
 const palsu = http.createServer((q, r) => {
   let b = ''; q.on('data', (d) => (b += d)); q.on('end', () => {
     r.setHeader('Content-Type', 'application/json');
-    if (q.url!.startsWith('/snap')) { const d = JSON.parse(b).transaction_details; status.set(d.order_id, { order_id: d.order_id, status_code: '201', transaction_status: 'pending', gross_amount: `${d.gross_amount}.00`, currency: 'IDR' }); return r.end(JSON.stringify({ redirect_url: `http://127.0.0.1:${PALSU}/bayar/${d.order_id}` })); }
+    if (q.url!.startsWith('/snap')) { const d = JSON.parse(b).transaction_details; status.set(d.order_id, { order_id: d.order_id, status_code: '201', transaction_status: 'pending', gross_amount: `${d.gross_amount}.00`, currency: 'IDR' }); return r.end(JSON.stringify({ redirect_url: `http://127.0.0.1:${PALSU}/snap/v4/redirection/aaaaaaaa-1111-2222-3333-${d.order_id.slice(-10).toLowerCase()}00` })); }
     if (q.url!.startsWith('/v2/')) return r.end(JSON.stringify(status.get(q.url!.split('/')[2]!) ?? { status_code: '404' }));
     surat = b; r.end('{}');
   });
 }).listen(PALSU);
 const srv = spawn(process.execPath, ['--experimental-strip-types', '--disable-warning=ExperimentalWarning', 'server/index.ts'], {
   stdio: ['ignore', 'ignore', 'inherit'],
-  env: { ...process.env, DATA_DIR: dir, PORT: String(PORT), SETUP_TOKEN: 'uji', NODE_ENV: 'development', MIDTRANS_SERVER_KEY: KUNCI, MIDTRANS_SNAP_URL: `http://127.0.0.1:${PALSU}`, MIDTRANS_API_URL: `http://127.0.0.1:${PALSU}`, RESEND_API_KEY: 'uji', EMAIL_PENGIRIM: 'uji@contoh.id', RESEND_URL: `http://127.0.0.1:${PALSU}/email`, ALAMAT_SITUS: S, CADANGAN_URL: '', TURNSTILE_SITE_KEY: '', TURNSTILE_SECRET_KEY: '' },
+  env: { ...process.env, DATA_DIR: dir, PORT: String(PORT), SETUP_TOKEN: 'uji', NODE_ENV: 'development', MIDTRANS_SERVER_KEY: KUNCI, MIDTRANS_CLIENT_KEY: 'klien-uji', MIDTRANS_SNAP_URL: `http://127.0.0.1:${PALSU}`, MIDTRANS_API_URL: `http://127.0.0.1:${PALSU}`, RESEND_API_KEY: 'uji', EMAIL_PENGIRIM: 'uji@contoh.id', RESEND_URL: `http://127.0.0.1:${PALSU}/email`, ALAMAT_SITUS: S, CADANGAN_URL: '', TURNSTILE_SITE_KEY: '', TURNSTILE_SECRET_KEY: '' },
 });
 let n = 0, gagal = 0;
 const cek = (nama: string, ok: unknown) => { n++; if (!ok) { gagal++; console.error('GAGAL', nama); } };
@@ -90,7 +90,9 @@ try {
   cek('sebelum dibuka semua terbuka', (await minta('GET', `/isi/soal/${pro.id}`, undefined, u)).s === 200);
   cek('bukan admin', (await minta('PUT', '/admin/penjualan', { mode: 'buka' }, u)).s === 403);
   cek('belum bisa beli', (await minta('POST', '/bayar/pesan', { paket: 'bulanan', setuju: true }, u)).s === 403);
+  await minta('PUT', '/admin/pengaturan', { mode_pendaftaran: 'undangan' }, a);
   cek('syarat belum lengkap', (await minta('PUT', '/admin/penjualan', { mode: 'buka' }, a)).s === 400);
+  await minta('PUT', '/admin/pengaturan', { mode_pendaftaran: 'terbuka' }, a);
   cek('dibuka', (await minta('PUT', '/admin/penjualan', { mode: 'buka', kontak: 'halo@contoh.id', penjual: 'Uji' }, a)).s === 200);
 
   let bocor = 0, salahKunci = 0;
@@ -104,6 +106,9 @@ try {
   cek('harus setuju', (await minta('POST', '/bayar/pesan', { paket: 'bulanan' }, u)).s === 400);
   const p = (await minta('POST', '/bayar/pesan', { paket: 'bulanan', setuju: true, jumlah: 1 }, u)).d;
   cek('harga dari server', p.jumlah === 59000 && p.tautan);
+  const sy = (await minta('GET', '/bayar/saya', undefined, u)).d;
+  cek('jendela bayar di halaman', /^[0-9a-f-]{36}$/.test(p.token) && sy.snap.kunci === 'klien-uji' && !JSON.stringify(sy).includes(KUNCI));
+  cek('CSP mengizinkan jendela bayar', ((await fetch(S + '/')).headers.get('content-security-policy') ?? '').includes(`127.0.0.1:${PALSU}`));
   cek('pesanan dipakai ulang', (await minta('POST', '/bayar/pesan', { paket: 'bulanan', setuju: true }, u)).d.kode === p.kode);
   cek('pesanan orang lain', (await minta('POST', `/bayar/pesanan/${p.kode}/periksa`, {}, v)).s === 404);
   cek('tanda tangan palsu', (await kabar(p.kode, '59000.00', 'salah')).s === 403);

@@ -22,6 +22,7 @@ import { admin, hashToken } from './routes/admin.ts';
 import { apiMaster } from './routes/master.ts';
 import { isi } from './routes/isi.ts';
 import { buatKodePulih, cariDenganKode, gantiDenganKode, punyaKodePulih } from './kodePulih.ts';
+import { asalSnap } from './midtrans.ts';
 import { ujian, ujianPublik } from './routes/ujian.ts';
 import { publik, bayar, adminJual } from './routes/jual.ts';
 import { infoJual, aksesPenuh } from './langganan.ts';
@@ -46,9 +47,10 @@ app.onError((err, c) => {
 const TS = 'https://challenges.cloudflare.com';
 const JSD = 'https://cdn.jsdelivr.net';
 const WEBR = 'https://webr.r-wasm.org';
+const BAYAR = asalSnap().join(' ');
 const CSP_HALAMAN = [
-  "default-src 'self'", `script-src 'self' ${TS} ${JSD} 'wasm-unsafe-eval'`, `frame-src 'self' ${TS}`,
-  `connect-src 'self' ${JSD}`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self' data:",
+  "default-src 'self'", `script-src 'self' ${TS} ${JSD} ${BAYAR} 'wasm-unsafe-eval'`, `frame-src 'self' ${TS} ${BAYAR}`,
+  `connect-src 'self' ${JSD} ${BAYAR}`, "style-src 'self' 'unsafe-inline'", `img-src 'self' data: blob: ${BAYAR}`, "font-src 'self' data:",
   "worker-src 'self' blob:", "manifest-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'",
 ].join('; ');
 const CSP_WORKER: Record<string, string> = {

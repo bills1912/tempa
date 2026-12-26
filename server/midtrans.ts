@@ -9,6 +9,11 @@ const PRODUKSI = process.env.MIDTRANS_PRODUKSI === '1';
 const SNAP = process.env.MIDTRANS_SNAP_URL ?? (PRODUKSI ? 'https://app.midtrans.com' : 'https://app.sandbox.midtrans.com');
 const API = process.env.MIDTRANS_API_URL ?? (PRODUKSI ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com');
 export const midtransAktif = () => Boolean(KUNCI);
+const KUNCI_KLIEN = (process.env.MIDTRANS_CLIENT_KEY ?? '').trim();
+/** Untuk jendela bayar di dalam halaman; tanpa client key, pembeli dialihkan ke halaman Midtrans. */
+export const snapWeb = () => (KUNCI && KUNCI_KLIEN ? { url: `${SNAP}/snap/snap.js`, kunci: KUNCI_KLIEN } : null);
+export const asalSnap = () => (snapWeb() ? [new URL(SNAP).origin, 'https://*.midtrans.com'] : []);
+export const tokenSnap = (tautan: string | null) => tautan?.match(/\/([0-9a-f-]{20,64})(?:[?#].*)?$/i)?.[1] ?? null;
 export const midtransProduksi = () => PRODUKSI;
 const kepala = () => ({ Authorization: 'Basic ' + Buffer.from(KUNCI + ':').toString('base64'), 'Content-Type': 'application/json', Accept: 'application/json' });
 

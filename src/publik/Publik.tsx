@@ -19,6 +19,7 @@ export function TautanDokumen() {
       <Link to="/syarat">{pilih('Syarat layanan', 'Terms')}</Link>
       <Link to="/privasi">{pilih('Privasi', 'Privacy')}</Link>
       <Link to="/refund">Refund</Link>
+      <Link to="/kontak">{pilih('Kontak', 'Contact')}</Link>
     </nav>
   );
 }

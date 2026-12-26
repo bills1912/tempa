@@ -52,7 +52,8 @@ export function Rel({ children, hidup }: { children: ReactNode; hidup: boolean }
     let raf = 0, sudut = 0;
     const atur = () => {
       raf = 0;
-      const y = innerHeight * 0.5 - wadah.current!.getBoundingClientRect().top;
+      if (!wadah.current) return;
+      const y = innerHeight * 0.5 - wadah.current.getBoundingClientRect().top;
       let l = 0;
       for (let i = 1; i < j.kunci.length; i++) {
         const a = j.kunci[i - 1], b = j.kunci[i];

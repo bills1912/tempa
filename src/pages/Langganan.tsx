@@ -2,16 +2,18 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, ExternalLink, RefreshCw } from 'lucide-react';
+import { Check, CreditCard, MessageCircle, RefreshCw } from 'lucide-react';
 import { api } from '../lib/api';
 import { pilih, useBahasa } from '../lib/bahasa';
 import { useUmpan } from '../components/umpan';
 import { JudulHalaman, Label, Tombol, cx } from '../components/ui';
 import { MemuatIsi } from '../components/Terkunci';
+import { bayarSnap } from '../lib/snap';
+import { tautanKontak } from '../../shared/kontak.ts';
 import { PAKET, rupiah, type InfoJual, type KodePaket } from '../../shared/paket.ts';
 
-type Pesanan = { kode: string; paket: KodePaket; jumlah: number; status: 'menunggu' | 'lunas' | 'batal' | 'refund'; gerbang: string; tautan: string | null; dibuat: number; dibayar: number | null };
-type Saya = InfoJual & { akses: boolean; sampai: number | null; otomatis: boolean; instruksi: string; pesanan: Pesanan[] };
+type Pesanan = { kode: string; paket: KodePaket; jumlah: number; status: 'menunggu' | 'lunas' | 'batal' | 'refund'; gerbang: string; tautan: string | null; token: string | null; dibuat: number; dibayar: number | null };
+type Saya = InfoJual & { akses: boolean; sampai: number | null; otomatis: boolean; snap: { url: string; kunci: string } | null; instruksi: string; pesanan: Pesanan[] };
 const tanggal = (n: number) => new Date(n).toLocaleDateString(pilih('id-ID', 'en-GB'), { dateStyle: 'long' });
 
 export function Langganan() {
@@ -27,14 +29,27 @@ export function Langganan() {
   if (!d) return <MemuatIsi galat={q.error} ulang={() => q.refetch()} />;
   const aktif = (d.sampai ?? 0) > Date.now();
   const nama = (k: KodePaket) => (k === 'bulanan' ? pilih('Pro bulanan', 'Pro monthly') : pilih('Pro tahunan', 'Pro yearly'));
+  const tagihan = d.pesanan.find((p) => p.status === 'menunggu' && p.gerbang === 'manual');
+  const wa = tagihan && tautanKontak(d.kontak, pilih(`Halo, saya mau membayar pesanan Tempa.\nNomor pesanan: ${tagihan.kode}\nPaket: ${nama(tagihan.paket)}\nTotal: ${rupiah(tagihan.jumlah)}`, `Hello, I would like to pay for my Tempa order.\nOrder number: ${tagihan.kode}\nPlan: ${nama(tagihan.paket)}\nTotal: ${rupiah(tagihan.jumlah)}`));
   const STATUS = { menunggu: ['aksen', pilih('Menunggu pembayaran', 'Awaiting payment')], lunas: ['hijau', pilih('Lunas', 'Paid')], batal: ['merah', pilih('Batal', 'Cancelled')], refund: ['biru', 'Refund'] } as const;
+  const bukaBayar = async (p: Pesanan) => {
+    if (d.snap && p.token) {
+      try {
+        const h = await bayarSnap(d.snap, p.token);
+        if (h === 'gagal') beritahu('galat', pilih('Pembayaran gagal. Coba lagi atau pilih metode lain.', 'The payment failed. Try again or choose another method.'));
+        else if (h !== 'ditutup') await periksa(p.kode);
+        await q.refetch(); return;
+      } catch { /* jendela bayar tidak bisa dimuat, pakai halaman Midtrans */ }
+    }
+    if (p.tautan) location.href = p.tautan;
+  };
   const pesan = async () => {
     setProses('pesan');
     try {
       const p = await api.post<Pesanan>('/bayar/pesan', { paket, setuju });
-      if (p.tautan) { location.href = p.tautan; return; }
-      beritahu('sukses', pilih('Pesanan dibuat. Ikuti cara bayarnya di bawah.', 'Order created. Follow the payment steps below.'));
       await q.refetch();
+      if (p.tautan) await bukaBayar(p);
+      else beritahu('sukses', pilih('Pesanan dibuat. Ikuti cara bayarnya di bawah.', 'Order created. Follow the payment steps below.'));
     } catch (e) { beritahu('galat', (e as Error).message); }
     setProses('');
   };
@@ -71,12 +86,13 @@ export function Langganan() {
             ))}
           </div>
           {dipilih && <button type="button" className="mt-2 min-h-11 text-sm font-semibold text-stone-600 underline" onClick={() => setKueri({}, { replace: true })}>{pilih('Ganti paket', 'Change plan')}</button>}
+          <dl className="mt-4 flex items-center justify-between border-y border-stone-200 py-3"><dt className="text-sm font-semibold text-stone-600">Total</dt><dd className="angka text-xl font-extrabold text-stone-900">{rupiah(d.harga[paket])}</dd></dl>
           <label className="mt-4 flex items-start gap-3 text-sm text-stone-700"><input type="checkbox" className="mt-0.5 size-5 accent-aksen-600" checked={setuju} onChange={(e) => setSetuju(e.target.checked)} /><span>{pilih('Saya setuju dengan ', 'I agree to the ')}<Link className="font-semibold underline" to="/syarat">{pilih('syarat layanan', 'terms of service')}</Link>{pilih(' dan ', ' and the ')}<Link className="font-semibold underline" to="/refund">{pilih('kebijakan refund', 'refund policy')}</Link>.</span></label>
-          <Tombol className="mt-4" besar disabled={!setuju} memuat={proses === 'pesan'} onClick={pesan}>{pilih(`Bayar ${rupiah(d.harga[paket])}`, `Pay ${rupiah(d.harga[paket])}`)}</Tombol>
+          <Tombol className="mt-4" besar disabled={!setuju} memuat={proses === 'pesan'} onClick={pesan}>{d.otomatis ? pilih(`Bayar ${rupiah(d.harga[paket])}`, `Pay ${rupiah(d.harga[paket])}`) : pilih('Buat pesanan', 'Place order')}</Tombol>
         </section>
       )}
 
-      {d.instruksi && <section className="kartu mt-5 max-w-3xl p-6"><h2 className="text-lg font-extrabold">{pilih('Cara bayar', 'How to pay')}</h2><p className="mt-2 whitespace-pre-line text-sm text-stone-700">{d.instruksi}</p><p className="mt-3 text-sm text-stone-600">{pilih('Sebutkan nomor pesanan saat membayar. Paket aktif setelah admin mencocokkan pembayaranmu.', 'Mention your order number when paying. Your plan starts once an admin has matched the payment.')}</p></section>}
+      {d.instruksi && <section className="kartu mt-5 max-w-3xl p-6"><h2 className="text-lg font-extrabold">{pilih('Cara bayar', 'How to pay')}</h2><p className="mt-2 whitespace-pre-line text-sm text-stone-700">{d.instruksi}</p><p className="mt-3 text-sm text-stone-600">{pilih('Sebutkan nomor pesanan saat membayar. Paket aktif setelah admin mencocokkan pembayaranmu.', 'Mention your order number when paying. Your plan starts once an admin has matched the payment.')}</p>{wa && <a className="mt-4 inline-block" href={wa.url} target="_blank" rel="noopener noreferrer"><Tombol ikon={<MessageCircle className="size-4" />}>{wa.jenis === 'wa' ? pilih('Kirim lewat WhatsApp', 'Send on WhatsApp') : pilih('Kirim lewat email', 'Send by email')}</Tombol></a>}</section>}
 
       {d.pesanan.length > 0 && (
         <section className="kartu mt-5 max-w-3xl p-6">
@@ -85,7 +101,7 @@ export function Langganan() {
             <li key={p.kode} className="flex flex-wrap items-center gap-3 rounded-2xl border border-stone-200 p-3 text-sm">
               <div className="min-w-48 flex-1"><div className="font-semibold">{nama(p.paket)} · {rupiah(p.jumlah)}</div><div className="text-xs text-stone-500"><span className="font-mono">{p.kode}</span> · {tanggal(p.dibuat)}</div></div>
               <Label warna={STATUS[p.status][0]}>{STATUS[p.status][1]}</Label>
-              {p.status === 'menunggu' && p.tautan && <a href={p.tautan}><Tombol kecil ikon={<ExternalLink className="size-3.5" />}>{pilih('Lanjut bayar', 'Continue to pay')}</Tombol></a>}
+              {p.status === 'menunggu' && p.tautan && <Tombol kecil ikon={<CreditCard className="size-3.5" />} onClick={() => bukaBayar(p)}>{pilih('Lanjut bayar', 'Continue to pay')}</Tombol>}
               {p.status === 'menunggu' && p.gerbang === 'midtrans' && <Tombol kecil varian="kedua" memuat={proses === p.kode} ikon={<RefreshCw className="size-3.5" />} onClick={() => periksa(p.kode)}>{pilih('Periksa', 'Check')}</Tombol>}
             </li>
           ))}</ul>

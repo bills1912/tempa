@@ -35,6 +35,8 @@ const Dokumen = lazy(() => import('./publik/Dokumen').then((m) => ({ default: m.
 const AturUlang = lazy(() => import('./publik/AturUlang').then((m) => ({ default: m.AturUlang })));
 const UjianSertifikat = lazy(() => import('./pages/UjianSertifikat').then((m) => ({ default: m.UjianSertifikat })));
 const Sertifikat = lazy(() => import('./publik/Sertifikat').then((m) => ({ default: m.Sertifikat })));
+const Kontak = lazy(() => import('./publik/Kontak').then((m) => ({ default: m.Kontak })));
+const Paket = lazy(() => import('./publik/Paket').then((m) => ({ default: m.Paket })));
 const Langganan = lazy(() => import('./pages/Langganan').then((m) => ({ default: m.Langganan })));
 const Mendarat = lazy(() => import('./mendarat/Mendarat').then((m) => ({ default: m.Mendarat })));
 
@@ -66,7 +68,8 @@ export default function App() {
   useEffect(() => { if (!isLoading && !depan) buangSampul(); }, [isLoading, depan]);
   if (isLoading || !data) return memuat;
   const publik = lokasi.pathname.replace(/\/$/, '');
-  const halaman = publik === '/bongkar' ? <Bongkar info={data} /> : publik.startsWith('/sertifikat/') ? <Sertifikat info={data} kode={publik.slice(12)} /> : publik === '/atur-ulang' ? <AturUlang />
+  const halaman = publik === '/bongkar' ? <Bongkar info={data} /> : publik === '/kontak' ? <Kontak info={data} /> : publik === '/paket/bulanan' || publik === '/paket/tahunan' ? <Paket info={data} kode={publik.slice(7) as 'bulanan'} />
+    : publik.startsWith('/sertifikat/') ? <Sertifikat info={data} kode={publik.slice(12)} /> : publik === '/atur-ulang' ? <AturUlang />
     : publik === '/syarat' || publik === '/privasi' || publik === '/refund' ? <Dokumen jenis={publik.slice(1) as 'syarat'} info={data} /> : null;
   if (halaman) return <Suspense fallback={memuat}>{halaman}</Suspense>;
   if (depan)

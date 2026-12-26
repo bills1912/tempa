@@ -18,6 +18,7 @@ import { Alur } from './Alur';
 import { TautVoxel } from './TautVoxel';
 import { Judul, Stasiun } from './Judul';
 import { Harga } from '../publik/Harga';
+import { tautanKontak } from '../../shared/kontak.ts';
 import { TautanDokumen } from '../publik/Publik';
 import { bukaSampul } from '../lib/sampul';
 import { Lapis, Latar, useParalaks } from './Latar';
@@ -356,7 +357,7 @@ export function Mendarat({ info }: { info: InfoSaya }) {
                 <h3>{pilih('Untuk kelas, tim, dan perusahaan', 'For classes, teams, and companies')}</h3>
                 <p>{pilih('Undang anggota, atur peran mentor dan pelajar, lalu pantau progres semuanya di satu halaman.', 'Invite members, assign mentor and learner roles, and follow everyone’s progress on one page.')}</p>
               </div>
-              <a className="tmb" href={/^[^\s@]+@[^\s@]+$/.test(info.jual?.kontak ?? '') ? `mailto:${info.jual!.kontak}` : GITHUB} target="_blank" rel="noopener noreferrer">{pilih('Tanya soal lisensi', 'Ask about licensing')}</a>
+              <a className="tmb" href={tautanKontak(info.jual?.kontak ?? '', pilih('Halo, saya mau bertanya soal lisensi Tempa untuk tim.', 'Hello, I would like to ask about a Tempa team licence.'))?.url ?? GITHUB} target="_blank" rel="noopener noreferrer">{pilih('Tanya soal lisensi', 'Ask about licensing')}</a>
             </aside>
           </section>
 

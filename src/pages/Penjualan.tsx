@@ -59,7 +59,7 @@ function Panel({ d, segarkan }: { d: Isi; segarkan: () => Promise<unknown> }) {
           <Kolom label={pilih('Tahunan (Rp)', 'Yearly (Rp)')}><Masukan inputMode="numeric" value={f.tahunan} onChange={(e) => setF({ ...f, tahunan: e.target.value.replace(/\D/g, '') })} /></Kolom>
         </div>
         <Kolom label={pilih('Nama penjual', 'Seller name')} petunjuk={pilih('Tampil di syarat, privasi, dan refund.', 'Shown in the terms, privacy, and refund pages.')}><Masukan maxLength={120} value={f.penjual} onChange={(e) => setF({ ...f, penjual: e.target.value })} /></Kolom>
-        <Kolom label={pilih('Kontak pelanggan', 'Customer contact')} petunjuk={pilih('Email khusus bisnis. Tampil untuk umum.', 'A business email. Visible to everyone.')}><Masukan maxLength={160} value={f.kontak} onChange={(e) => setF({ ...f, kontak: e.target.value })} /></Kolom>
+        <Kolom label={pilih('Kontak pelanggan', 'Customer contact')} petunjuk={pilih('Nomor WhatsApp atau email. Tampil untuk umum.', 'WhatsApp number or email. Visible to everyone.')}><Masukan maxLength={160} value={f.kontak} onChange={(e) => setF({ ...f, kontak: e.target.value })} /></Kolom>
         <Kolom label={pilih('Instruksi bayar manual', 'Manual payment instructions')} petunjuk={pilih('Dipakai selama Midtrans belum aktif.', 'Used while Midtrans is not active.')}><textarea className="min-h-24 w-full rounded-xl border border-stone-200 bg-permukaan p-3 text-sm" maxLength={1500} value={f.instruksi} onChange={(e) => setF({ ...f, instruksi: e.target.value })} /></Kolom>
         <Tombol type="submit">{pilih('Simpan', 'Save')}</Tombol>
       </form>

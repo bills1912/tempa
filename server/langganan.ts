@@ -9,10 +9,10 @@ export function infoJual(): InfoJual {
   return {
     mode: m === 'tutup' || m === 'buka' ? m : 'tunggu',
     harga: { bulanan: angka('harga_bulanan', PAKET.bulanan.harga), tahunan: angka('harga_tahunan', PAKET.tahunan.harga) },
-    kontak: ambilNilai('kontak') ?? '', penjual: ambilNilai('penjual') ?? '',
+    kontak: ambilNilai('kontak') || '082166174086', penjual: ambilNilai('penjual') || 'Bill Van Ricardo Zalukhu',
   };
 }
-export const instruksiBayar = () => ambilNilai('instruksi_bayar') ?? '';
+export const instruksiBayar = () => ambilNilai('instruksi_bayar') || 'Kirim nomor pesananmu lewat WhatsApp. Kami balas dengan cara bayarnya, lalu paketmu aktif setelah pembayaran diterima.';
 export function simpanJual(x: Partial<{ mode: ModeJual; bulanan: number; tahunan: number; kontak: string; penjual: string; instruksi: string }>) {
   const kunci = { mode: 'jual_mode', bulanan: 'harga_bulanan', tahunan: 'harga_tahunan', kontak: 'kontak', penjual: 'penjual', instruksi: 'instruksi_bayar' } as const;
   for (const [k, v] of Object.entries(x)) if (v !== undefined) simpanNilai(kunci[k as keyof typeof kunci], String(v));
