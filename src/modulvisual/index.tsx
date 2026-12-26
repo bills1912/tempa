@@ -21,6 +21,7 @@ export const VISUAL: Record<string, LazyExoticComponent<ComponentType<PropsVisua
   'rs-konkurensi': v(() => import('./rust/Konkurensi')),
   'rs-regresi': v(() => import('./rust/Regresi')),
   'rs-web': v(() => import('./rust/Web')),
+  'py-langkah': v(() => import('./skema/Langkah')),
   'py-cetak': v(() => import('./python/Cetak')),
   'py-nama': v(() => import('./python/Nama')),
   'py-operator': v(() => import('./python/Operator')),
