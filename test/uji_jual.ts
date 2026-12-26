@@ -11,10 +11,11 @@ import { DatabaseSync } from 'node:sqlite';
 const PORT = 8795, PALSU = 8796, KUNCI = 'kunci-uji', S = `http://127.0.0.1:${PORT}`;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uji-tempa-'));
 const status = new Map<string, Record<string, unknown>>();
-let surat = '';
+let surat = '', snapMati = false;
 const palsu = http.createServer((q, r) => {
   let b = ''; q.on('data', (d) => (b += d)); q.on('end', () => {
     r.setHeader('Content-Type', 'application/json');
+    if (q.url!.startsWith('/snap') && snapMati) { r.statusCode = 401; return r.end('{}'); }
     if (q.url!.startsWith('/snap')) { const d = JSON.parse(b).transaction_details; status.set(d.order_id, { order_id: d.order_id, status_code: '201', transaction_status: 'pending', gross_amount: `${d.gross_amount}.00`, currency: 'IDR' }); return r.end(JSON.stringify({ redirect_url: `http://127.0.0.1:${PALSU}/snap/v4/redirection/aaaaaaaa-1111-2222-3333-${d.order_id.slice(-10).toLowerCase()}00` })); }
     if (q.url!.startsWith('/v2/')) return r.end(JSON.stringify(status.get(q.url!.split('/')[2]!) ?? { status_code: '404' }));
     surat = b; r.end('{}');
@@ -217,6 +218,11 @@ try {
   cek('master tidak bisa membuka tanpa pendaftaran', (await master('PATCH', '/master/pengaturan', { nilai: { jual_mode: 'buka' } })).s === 400);
   cek('master membuka penjualan', (await master('PATCH', '/master/pengaturan', { nilai: { jual_mode: 'buka', mode_pendaftaran: 'terbuka' } })).s === 200 && (await isian()).jual_mode === 'buka');
   await master('PATCH', '/master/pengaturan', { nilai: { harga_bulanan: semula.harga_bulanan } });
+  snapMati = true;
+  const pm = (await minta('POST', '/bayar/pesan', { paket: 'tahunan', setuju: true }, u)).d;
+  cek('Midtrans menolak: pesanan beralih ke manual', pm.gerbang === 'manual' && pm.status === 'menunggu' && (await minta('GET', '/bayar/saya', undefined, u)).d.instruksi);
+  cek('Midtrans menolak: admin melihat galat', (await minta('POST', '/bayar/pesan', { paket: 'tahunan', setuju: true }, a)).s === 502);
+  snapMati = false;
   await ujiSandbox();
   cek('cadangan hanya admin', (await minta('GET', '/admin/cadangan', undefined, u)).s === 403 && (await minta('GET', '/admin/cadangan', undefined, a)).s === 200);
   let k = 0; for (let i = 0; i < 9; i++) if ((await minta('PUT', '/akun/email', { email: 'b@contoh.id', sandi: 'salah' }, u)).s === 429) k++;

@@ -9,10 +9,11 @@ const PRODUKSI = process.env.MIDTRANS_PRODUKSI === '1';
 const SNAP = process.env.MIDTRANS_SNAP_URL ?? (PRODUKSI ? 'https://app.midtrans.com' : 'https://app.sandbox.midtrans.com');
 const API = process.env.MIDTRANS_API_URL ?? (PRODUKSI ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com');
 export const midtransAktif = () => Boolean(KUNCI);
-/** Sandbox memakai uang simulasi, jadi hanya admin yang boleh memakainya. */
+/** Sandbox memakai uang simulasi, jadi hanya admin yang bisa memakainya. */
 export const GERBANG = PRODUKSI ? 'midtrans' : 'sandbox';
-export const bisaMidtrans = (peran: string) => midtransAktif() && (PRODUKSI || peran === 'admin');
 let keadaan = KUNCI ? 'diperiksa' : 'mati';
+/** Kunci yang jelas salah tidak dipakai untuk pembeli; admin tetap melihat galatnya. */
+export const bisaMidtrans = (peran: string) => midtransAktif() && (peran === 'admin' || (PRODUKSI && ['siap', 'diperiksa', 'tidak terhubung'].includes(keadaan)));
 export const keadaanBayar = () => ({ mode: PRODUKSI ? 'produksi' : 'sandbox', kunci: keadaan });
 /** Meminta status pesanan yang tidak ada: 401 berarti kunci tidak dikenal di lingkungan itu. */
 async function diterima(api: string) {

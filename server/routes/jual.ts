@@ -81,7 +81,7 @@ bayar.post('/bayar/pesan', async (c) => {
   if (paket !== 'bulanan' && paket !== 'tahunan') throw new GagalError('Paket tidak dikenal.');
   if (setuju !== true) throw new GagalError('Setujui syarat layanan dan kebijakan refund dulu.');
   if (pesanPerAkun.penuh(String(p.id))) throw new GagalError(BANYAK, 429);
-  const gerbang = bisaMidtrans(p.peran) ? GERBANG : 'manual';
+  let gerbang = bisaMidtrans(p.peran) ? GERBANG : 'manual';
   const jumlah = info.harga[paket as KodePaket];
   const lama = db.prepare("SELECT * FROM pesanan WHERE pengguna_id = ? AND paket = ? AND jumlah = ? AND gerbang = ? AND status = 'menunggu' AND dibuat > ? ORDER BY id DESC LIMIT 1").get(p.id, paket, jumlah, gerbang, Date.now() - HARI) as Pesanan | undefined;
   if (lama) return c.json(rapikan(lama));
@@ -90,7 +90,11 @@ bayar.post('/bayar/pesan', async (c) => {
   let tautan: string | null = null;
   if (gerbang !== 'manual') {
     try { tautan = await buatHalamanBayar({ kode, jumlah }, PAKET[paket as KodePaket].nama, p); }
-    catch (e) { console.error('[bayar]', (e as Error).message); throw new GagalError('Halaman pembayaran belum bisa dibuka. Coba lagi sebentar lagi.', 502); }
+    catch (e) {
+      console.error('[bayar]', (e as Error).message);
+      if (p.peran === 'admin') throw new GagalError(`Pembayaran belum bisa dibuka. ${(e as Error).message}.`, 502);
+      gerbang = 'manual';
+    }
   }
   db.prepare('INSERT INTO pesanan (kode, pengguna_id, username, paket, hari, jumlah, gerbang, tautan, dibuat) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .run(kode, p.id, p.username, paket, PAKET[paket as KodePaket].hari, jumlah, gerbang, tautan, Date.now());
