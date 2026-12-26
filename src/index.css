@@ -288,6 +288,12 @@ h1, h2, .font-judul { font-family: var(--font-judul); font-optical-sizing: auto;
 /* Scrollbar tipis (strip tab): hanya horizontal, tidak memakan tinggi. */
 @supports not selector(::-webkit-scrollbar) { .gulir-tipis { scrollbar-width: thin; } }
 .gulir-tipis::-webkit-scrollbar { height: 4px; }
+/* Menu samping: scrollbar tipis, tepi memudar bila masih ada menu di atas atau bawahnya. */
+.gulir-menu { --pa: 0px; --pb: 0px; padding-left: 12px; padding-right: 7px; scrollbar-gutter: stable; mask-image: linear-gradient(to bottom, transparent, #000 var(--pa), #000 calc(100% - var(--pb)), transparent); }
+.gulir-menu[data-atas] { --pa: 28px; } .gulir-menu[data-bawah] { --pb: 28px; }
+.gulir-menu::-webkit-scrollbar { width: 5px; } .gulir-menu::-webkit-scrollbar-track { background: transparent; }
+.gulir-menu::-webkit-scrollbar-thumb { border: 0; border-radius: 9px; background: transparent !important; } .gulir-menu:hover::-webkit-scrollbar-thumb, .gulir-menu:focus-within::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--a-400) 45%, transparent) !important; }
+@supports not selector(::-webkit-scrollbar) { .gulir-menu { scrollbar-width: thin; } }
 .gulir-tipis::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--a-400) 30%, transparent) !important; }
 .gulir-tipis::-webkit-scrollbar-thumb { border: 0; }
 

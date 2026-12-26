@@ -1,5 +1,6 @@
 /** Status terjemahan otomatis isi materi (hanya tampil saat antarmuka English). */
 import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Languages, Loader2, X } from 'lucide-react';
 import { aturBahasa, tx, useBahasa } from '../lib/bahasa';
@@ -30,16 +31,17 @@ export function IndikatorTerjemah() {
   } else if (st.antre > 0) {
     isi = <div className="flex items-center gap-2 font-semibold text-stone-800"><Loader2 className="size-4 animate-spin" />{tx('Menerjemahkan isi materi…')} <span className="angka text-stone-500">{st.antre}</span></div>;
   }
-  return (
+  // di luar bilah atas, karena efek blur di sana membuat posisi fixed ikut ke atas
+  return createPortal(
     <AnimatePresence>
       {isi && !tutup && (
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} role="status"
-          className="fixed bottom-4 left-4 z-50 flex max-w-sm gap-3 rounded-2xl border border-stone-200 bg-permukaan p-3.5 text-sm shadow-melayang">
+          className="fixed bottom-4 left-4 right-4 z-40 flex sm:left-auto sm:max-w-sm gap-3 rounded-2xl border border-stone-200 bg-permukaan p-3.5 text-sm shadow-melayang">
           <Languages className="mt-0.5 size-4 shrink-0 text-aksen-600" />
           <div className="min-w-0 flex-1">{isi}</div>
           <button type="button" aria-label={tx('Tutup')} onClick={() => setTutup(true)} className="self-start rounded-md p-0.5 text-stone-400 hover:text-stone-700"><X className="size-4" /></button>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>, document.body,
   );
 }

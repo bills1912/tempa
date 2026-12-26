@@ -1,5 +1,5 @@
 /** Tata letak utama: menu samping (bisa diringkas), bilah atas, sesi fokus, dan pencarian cepat (Ctrl+K). */
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useKunciGulir } from '../lib/kunciGulir';
 import { useGulirRute } from '../lib/gulirRute';
 import { NavLink, useLocation, useNavigate } from 'react-router';
@@ -65,7 +65,7 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
 
   const isi = (r: boolean) => (
     <div className="flex h-full flex-col">
-      <div className={cx('flex items-center gap-3 py-6', r ? 'justify-center' : 'px-5')}>
+      <div className={cx('flex shrink-0 items-center gap-3 py-6', r ? 'justify-center' : 'px-5')}>
         <Logo className="size-10 shrink-0" whileHover={{ rotate: -12, scale: 1.06 }} transition={pegas} />
         {!r && (
           <motion.div initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} className="min-w-0 whitespace-nowrap">
@@ -74,11 +74,11 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
           </motion.div>
         )}
       </div>
-      <button onClick={() => setCari(true)} className={cx('mb-4 flex items-center gap-2.5 rounded-xl border border-stone-200 bg-permukaan text-sm text-stone-400 transition hover:border-stone-300', r ? 'mx-auto size-11 justify-center' : 'mx-4 px-3 py-2.5')}
-        aria-label={tx("Cari cepat")}>
-        <Search className="size-4" />{!r && <><span className="flex-1 text-left">{tx("Cari tantangan…")}</span><kbd className="rounded-md bg-stone-100 px-1.5 py-0.5 text-[11px] font-semibold text-stone-500">Ctrl K</kbd></>}
+      <button onClick={() => setCari(true)} title={r ? tx("Cari cepat") : undefined} aria-label={tx("Cari cepat")}
+        className={cx('mb-3 flex h-11 shrink-0 items-center rounded-xl border border-stone-200 bg-permukaan text-sm text-stone-500 transition hover:border-stone-300 hover:text-stone-700', r ? 'mx-auto w-11 justify-center' : 'mx-4 gap-2.5 px-3')}>
+        <Search className="size-[18px] shrink-0" />{!r && <><span translate="no" className="min-w-0 flex-1 truncate text-left">{pilihTeks('Cari…', 'Search…')}</span><kbd className="hidden shrink-0 whitespace-nowrap lg:block rounded-md bg-stone-100 px-1.5 py-0.5 text-[11px] font-semibold text-stone-500">Ctrl K</kbd></>}
       </button>
-      <nav className="flex-1 space-y-0.5 px-3">
+      <MenuGulir rute={lokasi.pathname} kunci={r}>
         {MENU.map((m) => (
           <NavLink key={m.ke} to={m.ke} end={m.ke === '/' || m.ke === '/akademi' ? m.ke === '/' : false} title={r ? m.label : undefined} className="relative block">
             {({ isActive }) => (
@@ -90,8 +90,8 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
             )}
           </NavLink>
         ))}
-      </nav>
-      <div className={cx('m-3 flex items-center gap-3 rounded-2xl bg-permukaan p-3 shadow-lembut', r && 'flex-col p-2')}>
+      </MenuGulir>
+      <div className={cx('m-3 flex shrink-0 items-center gap-3 rounded-2xl bg-permukaan p-3 shadow-lembut', r && 'flex-col p-2')}>
         <Avatar nama={pengguna.nama} />
         {!r && <div className="min-w-0 flex-1" translate="no"><div className="truncate text-sm font-bold text-stone-800">{pengguna.nama}</div><div className="truncate text-xs capitalize text-stone-400">{pengguna.peran} · @{pengguna.username}</div></div>}
         <button onClick={keluar} title={tx("Keluar")} aria-label={tx("Keluar")} className="rounded-lg p-2 text-stone-400 transition hover:bg-rose-50 hover:text-rose-600"><LogOut className="size-4" /></button>
@@ -115,7 +115,7 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
         {laci && (
           <motion.div className="fixed inset-0 z-50 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: 'none' }}>
             <div className="absolute inset-0 bg-arang-900/30" onClick={() => setLaci(false)} />
-            <motion.aside initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }} transition={pegas} className="absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto overscroll-contain bg-kanvas shadow-melayang">{isi(false)}</motion.aside>
+            <motion.aside initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }} transition={pegas} className="absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-hidden bg-kanvas shadow-melayang">{isi(false)}</motion.aside>
           </motion.div>
         )}
       </AnimatePresence>
@@ -134,6 +134,31 @@ export function Tata({ pengguna, children }: { pengguna: Pengguna; children: Rea
       <CariCepat buka={cari} tutup={() => setCari(false)} />
     </div>
   );
+}
+
+/** Hanya daftar menu yang bergulir; logo, pencarian, dan akun tetap di tempat. */
+function MenuGulir({ rute, kunci, children }: { rute: string; kunci: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+  const [tepi, setTepi] = useState({ atas: false, bawah: false });
+  const ukur = useCallback(() => {
+    const n = ref.current;
+    if (!n) return;
+    const atas = n.scrollTop > 2, bawah = n.scrollHeight - n.clientHeight - n.scrollTop > 2;
+    setTepi((t) => (t.atas === atas && t.bawah === bawah ? t : { atas, bawah }));
+  }, []);
+  useEffect(() => {
+    const n = ref.current;
+    if (!n) return;
+    const a = n.querySelector<HTMLElement>('[aria-current="page"]');
+    if (a) {
+      const k = a.getBoundingClientRect(), w = n.getBoundingClientRect();
+      if (k.top < w.top + 24) n.scrollTop -= w.top + 24 - k.top; else if (k.bottom > w.bottom - 24) n.scrollTop += k.bottom - w.bottom + 24;
+    }
+    ukur();
+    const o = new ResizeObserver(ukur); o.observe(n);
+    return () => o.disconnect();
+  }, [rute, kunci, ukur]);
+  return <nav ref={ref} translate="no" onScroll={ukur} data-atas={tepi.atas || undefined} data-bawah={tepi.bawah || undefined} className="gulir-menu min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain py-1">{children}</nav>;
 }
 
 function BilahAtas({ bukaLaci }: { bukaLaci: () => void }) {
